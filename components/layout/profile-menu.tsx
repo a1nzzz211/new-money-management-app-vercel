@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -101,21 +102,23 @@ export function ProfileMenu({
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuLabel>{t.language}</DropdownMenuLabel>
-        <DropdownMenuItem
-          onClick={() => changeLocale("id")}
-          disabled={isPending}
-        >
-          <span className="flex-1">{t.indonesian}</span>
-          {locale === "id" ? <CheckIcon className="size-4" /> : null}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => changeLocale("en")}
-          disabled={isPending}
-        >
-          <span className="flex-1">{t.english}</span>
-          {locale === "en" ? <CheckIcon className="size-4" /> : null}
-        </DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>{t.language}</DropdownMenuLabel>
+          <DropdownMenuItem
+            onClick={() => changeLocale("id")}
+            disabled={isPending}
+          >
+            <span className="flex-1">{t.indonesian}</span>
+            {locale === "id" ? <CheckIcon className="size-4" /> : null}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => changeLocale("en")}
+            disabled={isPending}
+          >
+            <span className="flex-1">{t.english}</span>
+            {locale === "en" ? <CheckIcon className="size-4" /> : null}
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
 
