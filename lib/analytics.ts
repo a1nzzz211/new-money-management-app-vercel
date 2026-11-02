@@ -1,6 +1,7 @@
 import { differenceInCalendarDays, endOfMonth, parseISO } from "date-fns";
 import type { MonthlySummaryRow, TransactionWithCategory } from "@/lib/data";
 import type { BudgetWithCategory } from "@/lib/data";
+import type { Debt } from "@/lib/types";
 import {
   awalBulan,
   hariDalamBulan,
@@ -366,4 +367,83 @@ export function requiredPerMonth(
   if (remaining <= 0) return 0;
   if (monthsLeft <= 0) return null;
   return remaining / monthsLeft;
+}
+
+export type DebtHealth = "paid" | "overdue" | "dueSoon" | "upcoming";
+
+/** Calendar days between `today` and a debt's due date (negative = overdue). */
+export function daysUntilDue(dueDate: string, today: string = hariIni()): number {
+  return differenceInCalendarDays(parseISO(dueDate), parseISO(today));
+}
+
+/** Classify a debt for badges, sorting priority, and reminders. */
+export function debtHealth(
+  debt: Pick<Debt, "status" | "due_date">,
+  today: string = hariIni(),
+): DebtHealth {
+  if (debt.status === "paid") return "paid";
+  const days = daysUntilDue(debt.due_date, today);
+  if (days < 0) return "overdue";
+  if (days <= 7) return "dueSoon";
+  return "upcoming";
+}
+
+/** Indonesian label for a debt's current countdown state. */
+export function debtDueLabel(
+  debt: Pick<Debt, "status" | "due_date">,
+  today: string = hariIni(),
+): string {
+  const health = debtHealth(debt, today);
+  if (health === "paid") return "Lunas";
+
+  const days = daysUntilDue(debt.due_date, today);
+  if (days < 0) return `Terlambat ${Math.abs(days)} hari`;
+  if (days === 0) return "Jatuh tempo hari ini";
+  return `Jatuh tempo dalam ${days} hari`;
+}
+
+export interface DebtTotals {
+  activeAmount: number;
+  activeCount: number;
+  dueSoonCount: number; // unpaid, due in 0..7 days
+  overdueCount: number;
+  counterpartyCount: number; // unique unpaid counterparties
+  paidCount: number;
+  allCount: number;
+}
+
+/** Aggregate the debt list into the stats-card shape. */
+export function getDebtTotals(
+  debts: Debt[],
+  today: string = hariIni(),
+): DebtTotals {
+  const totals: DebtTotals = {
+    activeAmount: 0,
+    activeCount: 0,
+    dueSoonCount: 0,
+    overdueCount: 0,
+    counterpartyCount: 0,
+    paidCount: 0,
+    allCount: debts.length,
+  };
+
+  const counterparties = new Set<string>();
+
+  for (const debt of debts) {
+    if (debt.status === "paid") {
+      totals.paidCount += 1;
+      continue;
+    }
+
+    totals.activeCount += 1;
+    totals.activeAmount += Number(debt.amount);
+    counterparties.add(debt.counterparty.trim().toLowerCase());
+
+    const health = debtHealth(debt, today);
+    if (health === "overdue") totals.overdueCount += 1;
+    else if (health === "dueSoon") totals.dueSoonCount += 1;
+  }
+
+  totals.counterpartyCount = counterparties.size;
+  return totals;
 }

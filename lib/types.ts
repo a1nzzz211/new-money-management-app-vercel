@@ -1,6 +1,7 @@
 export type TransactionType = "income" | "expense" | "savings";
 export type CategoryKind = "income" | "expense" | "savings";
 export type GoalStatus = "active" | "achieved" | "archived";
+export type DebtStatus = "unpaid" | "paid";
 
 export const CURRENCY_CODES = ["IDR", "MYR", "USD", "EUR", "JPY", "CNY"] as const;
 export type Currency = (typeof CURRENCY_CODES)[number];
@@ -76,6 +77,19 @@ export type GoalContribution = {
   created_at: string;
 };
 
+export type Debt = {
+  id: string;
+  user_id: string;
+  counterparty: string;
+  amount: number;
+  due_date: string; // ISO date (YYYY-MM-DD)
+  notes: string | null;
+  status: DebtStatus;
+  paid_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 // Minimal Supabase Database generic shape used by createServerClient<Database>.
 export interface Database {
   public: {
@@ -114,6 +128,12 @@ export interface Database {
         Row: GoalContribution;
         Insert: Partial<GoalContribution>;
         Update: Partial<GoalContribution>;
+        Relationships: [];
+      };
+      debts: {
+        Row: Debt;
+        Insert: Partial<Debt>;
+        Update: Partial<Debt>;
         Relationships: [];
       };
     };

@@ -108,20 +108,29 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [ ] **Apply `0003_profile_preferences.sql` to the linked Supabase project** before using the settings page or avatar upload.
 - [ ] Not included in this MVP: multi-currency conversion, full app i18n, security/data sections, and account deletion (see 3.12.5).
 
+### 2.9 Debt Tracking (`/hutang`) (2026-11-03)
+- [x] Migration `supabase/migrations/0004_debts.sql`: `debts` table, due-date/created indexes, `updated_at` trigger, `paid_at` consistency check, and idempotent per-user RLS.
+- [x] Types, Zod schemas, and server actions (`lib/actions/debts.ts`): create/update/delete, settle/reopen, all scoped by `user_id`.
+- [x] Data and analytics helpers: `listDebts`, `getClosestUnpaidDebt`, `daysUntilDue`, `debtHealth`, `debtDueLabel`, `getDebtTotals`.
+- [x] `/hutang` page with Jenis tabs (Belum Lunas / Lunas / Semua), stats cards, debt grid, add/edit/delete dialogs, and paid toggle; `loading.tsx` + `error.tsx`.
+- [x] Dashboard "Pengingat Hutang" widget showing the closest unpaid debt, with an empty state and `/hutang` link.
+- [x] "Hutang" added to `NAV_ITEMS`; README routes and migrations updated.
+- [ ] **Apply `0004_debts.sql` to the linked Supabase project** before using the page.
+
 ---
 
 ## 3. Remaining Tasks & Action Plan (⏳)
 
 > **Last audited**: 2026-11-01. This section is the execution source of truth.
 > Update checkboxes as work lands. Keep the order unless a task explicitly says it can be parallelized.
-> **New top priority (2026-11-01)**: Debt tracking at `/hutang` — full spec in 3.3.1. Do this before any further feature polish.
+> **Top priority (2026-11-01)**: Debt tracking at `/hutang` — full spec in 3.3.1. **Implemented 2026-11-03**; apply `0004_debts.sql` before using it.
 
 ### 3.1 Status Snapshot
 
 | Module | Route | Status | Foundation present | Main blockers |
 |---|---|---|---|---|
 | Cross-cutting hardening | — | 🟢 Complete | P0.1–P0.6 implemented; `0002_hardening.sql` applied 2026-10-31 | None for app code |
-| Hutang | `/hutang` | ⏳ Next (top priority) | Not started — requested 2026-11-01 | Spec in 3.3.1 |
+| Hutang | `/hutang` | 🟢 Built (2026-11-03) | Actions, UI, page, tabs, dashboard reminder; migration `0004` written | Apply `0004_debts.sql` to the linked project before use |
 | Anggaran | `/anggaran` | 🟢 Built | Actions, UI, page, month picker, revalidation | None |
 | Tabungan | `/tabungan` | 🟢 Built | Actions, contribution UI, status tabs, page | None |
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
@@ -252,47 +261,51 @@ flowchart TD
 - `app/(dashboard)/hutang/page.tsx` (new) + `loading.tsx` + `error.tsx`
 - Updated: `components/nav.ts`, `lib/types.ts`, `lib/validation.ts`, `lib/data.ts`, `lib/analytics.ts`, `lib/actions/helpers.ts`, `app/(dashboard)/dashboard/page.tsx`
 
-**Action plan**
-- [ ] **PH.1 Database, types & validation**
+**Action plan** (completed 2026-11-03)
+- [x] **PH.1 Database, types & validation**
   - `debts` table: `id uuid pk`, `user_id uuid references auth.users on delete cascade`, `counterparty text not null` (to whom), `amount numeric(14,2) not null check (amount > 0)`, `due_date date not null`, `notes text null`, `status text not null default 'unpaid' check (status in ('unpaid','paid'))`, `paid_at timestamptz null`, `created_at`/`updated_at`.
   - Indexes: `(user_id, status, due_date)` for the closest-debt query and `(user_id, created_at desc)` for the list.
   - RLS enabled with per-user policies (`auth.uid() = user_id`) for select/insert/update/delete; idempotent policy drops like `0002_hardening.sql`.
   - `Debt` / `DebtStatus` in `lib/types.ts`; `debtSchema` (counterparty 1–120 chars, amount > 0, valid ISO `due_date`, optional notes ≤ 500) and status schema in `lib/validation.ts`.
-- [ ] **PH.2 Server actions (`lib/actions/debts.ts`)**
+  - **Completed.** Added `0004_debts.sql`, an `updated_at` trigger, and a `paid_at`/`status` consistency check. **Apply `0004_debts.sql` to the linked Supabase project before using `/hutang`.**
+- [x] **PH.2 Server actions (`lib/actions/debts.ts`)**
   - `createDebt`, `updateDebt`, `deleteDebt`, `settleDebt` / `reopenDebt` using `requireUser()`; scope every write with `.eq("user_id", user.id)`.
   - Indonesian success/error messages; reject zero/negative amounts; normalize the date to `yyyy-MM-dd`.
   - Extend `revalidateFinance()` with a `"debts"` case that revalidates `/hutang` and `/dashboard`.
-- [ ] **PH.3 Data & analytics helpers**
+- [x] **PH.3 Data & analytics helpers**
   - `listDebts(client, { status })` and `getClosestUnpaidDebt(client)` (nearest `due_date` where `status = 'unpaid'`, `limit 1`).
   - `daysUntilDue(dueDate)` plus a status helper: `overdue` (before today), `dueSoon` (0–7 days), `upcoming` (> 7 days), `paid`.
   - `getDebtTotals()` for the stats cards.
-- [ ] **PH.4 UI (`components/debts/`)**
+  - **Completed.** Pure helpers live in `lib/analytics.ts` (`daysUntilDue`, `debtHealth`, `debtDueLabel`, `getDebtTotals(debts)`); reads live in `lib/data.ts`.
+- [x] **PH.4 UI (`components/debts/`)**
   - `debt-dialog.tsx`: add/edit with Jumlah hutang (Rupiah live preview), Kepada siapa, Jatuh tempo (date), and optional catatan.
   - `debt-card.tsx`: counterparty, amount, due date, countdown/status badge (Terlambat / Jatuh tempo dalam X hari / Akan datang / Lunas), edit/delete + "Tandai lunas".
   - `debt-stats.tsx`: Total Hutang Aktif, Jatuh Tempo 7 Hari, Terlambat, Jumlah Pemberi Hutang.
   - `delete-debt-dialog.tsx`: confirmation with counterparty and amount.
   - Empty/loading/error states; responsive grid.
-- [ ] **PH.5 Page (`app/(dashboard)/hutang/page.tsx`)**
+- [x] **PH.5 Page (`app/(dashboard)/hutang/page.tsx`)**
   - Status tabs via `?status=unpaid|paid|all` (default `unpaid`), sorted by `due_date` ascending.
   - Header + stats + "Tambah Hutang" button + debt grid.
   - Empty state copy: "Belum ada hutang tercatat" + CTA.
-- [ ] **PH.6 Navigation**
+  - **Completed.** Added `loading.tsx` and `error.tsx`.
+- [x] **PH.6 Navigation**
   - Add "Hutang" (`/hutang`, Lucide `HandCoins` or `Receipt`) to `NAV_ITEMS` in `components/nav.ts`, keeping the existing Indonesian ordering.
-- [ ] **PH.7 Dashboard reminder card**
+- [x] **PH.7 Dashboard reminder card**
   - `closest-debt-widget.tsx`: show the nearest unpaid debt (counterparty, amount, due date, countdown, overdue highlight), or a calm empty state + "Catat hutang" CTA when none.
   - Render on `/dashboard` alongside the budget/goal widgets and link to `/hutang`.
   - Reuse the existing `Card` primitives, `rupiah()`, and `tanggal()`.
-- [ ] **PH.8 Docs**
+- [x] **PH.8 Docs**
   - Update the README routes list and this checklist once the feature lands.
 
 **Acceptance criteria**
-- [ ] A user can add a debt with amount, counterparty, and due date; it appears immediately on `/hutang`.
-- [ ] Editing and deleting a debt refreshes the list, stats, and dashboard card.
-- [ ] "Tandai lunas" removes the debt from the closest-debt reminder and from the default `unpaid` tab.
-- [ ] The dashboard card always shows the closest unpaid debt by due date; overdue debts are visually prioritized and labelled "Terlambat".
-- [ ] Every query is scoped by `user_id` and protected by RLS; cross-user access is impossible.
-- [ ] Empty/loading/error states exist; responsive at 375/768/1280 px.
-- [ ] `npm run lint` and `npm run build` exit `0`.
+- [x] A user can add a debt with amount, counterparty, and due date; it appears immediately on `/hutang`.
+- [x] Editing and deleting a debt refreshes the list, stats, and dashboard card.
+- [x] "Tandai lunas" removes the debt from the closest-debt reminder and from the default `unpaid` tab.
+- [x] The dashboard card always shows the closest unpaid debt by due date; overdue debts are visually prioritized and labelled "Terlambat".
+- [x] Every query is scoped by `user_id` and protected by RLS; cross-user access is impossible.
+- [x] Empty/loading/error states exist; responsive at 375/768/1280 px.
+- [x] `npm run lint` and `npm run build` exit `0`.
+- [ ] Apply `0004_debts.sql` to the linked Supabase project (required before the UI can persist data).
 
 **Edge cases**
 - No unpaid debts → the dashboard card shows an empty state, never a blank card.

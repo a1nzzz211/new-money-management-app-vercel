@@ -31,6 +31,7 @@ export default function DashboardLoading() {
         <div className="flex flex-col gap-6 lg:col-span-3">
           <div className="h-[180px] rounded-xl bg-card ring-1 ring-foreground/10" />
           <div className="h-[180px] rounded-xl bg-card ring-1 ring-foreground/10" />
+          <div className="h-[180px] rounded-xl bg-card ring-1 ring-foreground/10" />
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ A modern personal finance and expense tracking web application built with **Next
 
 - 🔐 **Supabase Authentication**: Seamless Google OAuth login and server-side session management.
 - 🎯 **Budget Management**: Set monthly spending limits per expense category, track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses.
+- 💸 **Debt Tracking**: Record who you owe, how much, and when it is due; mark debts as paid, filter by status, and keep the closest unpaid debt visible on the dashboard.
 - 🐷 **Savings Goals**: Create financial targets with optional deadlines, record contributions that also appear as savings transactions, and track progress with status tabs and monthly estimates.
 - 🧾 **Transaction History & Export**: Browse the full ledger with inclusive date-range filters, sort by date or amount, and export the filtered data to CSV or a styled XLSX workbook with summary sheets and native charts.
 - 🏷️ **Category Management**: Grouped expense, income, and savings categories with custom colors, transaction usage counts, protected defaults, and safe deletion that reassigns transactions to a fallback category.
@@ -15,7 +16,7 @@ A modern personal finance and expense tracking web application built with **Next
   - Interactive 6-month cashflow trend chart powered by Recharts.
   - Monthly expense breakdown by category with visual progress bars.
   - Recent transactions list.
-  - Quick widgets for budget limits and savings goal targets.
+  - Quick widgets for budget limits, savings goal targets, and the closest unpaid debt.
 - 👤 **Profile & Settings**: Header profile menu with language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`.
 - 🛡️ **Robust Security**: Full Row-Level Security (RLS) policies on Supabase tables to ensure users only access their own data.
 - 📱 **Responsive Design**: Modern dashboard layout with desktop sidebar and mobile drawer navigation.
@@ -31,6 +32,7 @@ A modern personal finance and expense tracking web application built with **Next
 | `/dashboard` | Overview metrics, trend chart, budget/goal widgets |
 | `/transaksi` | Month-based transaction ledger with filters and CRUD |
 | `/anggaran` | Monthly budgets per expense category |
+| `/hutang` | Debt tracking with due dates and paid/unpaid tabs |
 | `/tabungan` | Savings goals, contributions, status tabs |
 | `/analisis` | 1/3/6/12-month analytics, category distribution, budget adherence |
 | `/histori` | Date-range ledger with CSV/XLSX export |
@@ -100,7 +102,8 @@ Apply the SQL migration file to your Supabase project:
 2. Open `supabase/migrations/0001_init.sql` and execute the script.
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
 4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
-5. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
+5. Run `supabase/migrations/0004_debts.sql` to add debt tracking and its RLS policies (safe to re-run).
+6. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally
 
@@ -138,6 +141,7 @@ Before deploying, complete this checklist:
    - Fresh project: run `supabase/migrations/0001_init.sql`.
    - Existing project: run `supabase/migrations/0002_hardening.sql` (safe to re-run). Applied to the production project on 2026-10-31.
    - Profile settings: run `supabase/migrations/0003_profile_preferences.sql` (safe to re-run) before using `/pengaturan`; it adds `profiles.locale`/`theme`, the currency check, and the `avatars` bucket with per-user storage RLS.
+   - Debt tracking: run `supabase/migrations/0004_debts.sql` (safe to re-run) before using `/hutang`; it adds the `debts` table, indexes, update trigger, and per-user RLS.
 5. **Export size limit**: Vercel caps Function request/response bodies at **4.5 MB**. CSV/XLSX exports build the whole file in memory, so very large date ranges can fail with `413 FUNCTION_PAYLOAD_TOO_LARGE`. Keep ranges reasonable or switch the export handlers to streaming if large exports are required.
 6. **Verify after deploy**:
    - Google sign-in, callback to `/auth/callback`, and logout.

@@ -4,6 +4,7 @@ import { APP_LOCALES, CURRENCY_CODES, THEME_MODES } from "@/lib/types";
 export const TRANSACTION_TYPES = ["income", "expense", "savings"] as const;
 export const CATEGORY_KINDS = ["income", "expense", "savings"] as const;
 export const GOAL_STATUSES = ["active", "achieved", "archived"] as const;
+export const DEBT_STATUSES = ["unpaid", "paid"] as const;
 
 /** Avatar upload limits, shared by the client input and the server action. */
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -85,6 +86,31 @@ export const goalSchema = z.object({
   deadline: isoDate.optional().or(z.literal("")),
 });
 export type GoalFormValues = z.infer<typeof goalSchema>;
+
+export const debtSchema = z.object({
+  id: z.string().uuid().optional(),
+  counterparty: z
+    .string()
+    .trim()
+    .min(1, "Nama pemberi hutang wajib diisi")
+    .max(120, "Maksimal 120 karakter"),
+  amount: z.coerce
+    .number({ message: "Nominal harus angka" })
+    .positive("Nominal harus lebih dari 0")
+    .max(1_000_000_000_000, "Nominal terlalu besar"),
+  dueDate: isoDate,
+  notes: z
+    .string()
+    .trim()
+    .max(500, "Maksimal 500 karakter")
+    .optional()
+    .or(z.literal("")),
+});
+export type DebtFormValues = z.infer<typeof debtSchema>;
+
+export const debtStatusSchema = z.enum(DEBT_STATUSES, {
+  message: "Status hutang tidak valid",
+});
 
 export const contributionSchema = z.object({
   goalId: z.string().uuid({ message: "Pilih target" }),

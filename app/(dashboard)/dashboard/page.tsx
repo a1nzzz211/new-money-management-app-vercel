@@ -6,6 +6,7 @@ import {
   getMonthlySummary,
   listBudgetsForMonth,
   listGoalsWithProgress,
+  getClosestUnpaidDebt,
 } from "@/lib/data";
 import {
   totalsByMonth,
@@ -30,6 +31,7 @@ import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { BudgetSummaryWidget } from "@/components/dashboard/budget-summary-widget";
 import { GoalsSummaryWidget } from "@/components/dashboard/goals-summary-widget";
+import { ClosestDebtWidget } from "@/components/dashboard/closest-debt-widget";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -52,6 +54,7 @@ export default async function DashboardPage() {
     summaryRows,
     budgets,
     goals,
+    closestDebt,
   ] = await Promise.all([
     listMonthTransactions(supabase, currentMonth),
     listMonthTransactions(supabase, prevMonth),
@@ -59,6 +62,7 @@ export default async function DashboardPage() {
     getMonthlySummary(supabase, 6),
     listBudgetsForMonth(supabase, currentMonth),
     listGoalsWithProgress(supabase),
+    getClosestUnpaidDebt(supabase),
   ]);
 
   // Aggregations
@@ -309,6 +313,29 @@ export default async function DashboardPage() {
 
         {/* Quick Side Widgets (3 cols on lg) */}
         <div className="flex flex-col gap-6 lg:col-span-3">
+          {/* Closest Debt Widget */}
+          <Card className="shadow-xs">
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div>
+                <CardTitle className="text-sm font-semibold">
+                  Pengingat Hutang
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Hutang terdekat jatuh tempo
+                </CardDescription>
+              </div>
+              <Link
+                href="/hutang"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Kelola
+              </Link>
+            </CardHeader>
+            <CardContent>
+              <ClosestDebtWidget debt={closestDebt} />
+            </CardContent>
+          </Card>
+
           {/* Budget Widget */}
           <Card className="shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-3">

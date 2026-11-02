@@ -2,6 +2,8 @@ import type { createClient } from "@/lib/supabase/server";
 import type {
   Budget,
   Category,
+  Debt,
+  DebtStatus,
   Profile,
   SavingsGoal,
   Transaction,
@@ -471,4 +473,48 @@ export async function listGoalsWithProgress(
     saved: totals[g.id] ?? 0,
     unlinkedContributions: unlinked[g.id] ?? 0,
   }));
+}
+
+// ---------------------------------------------------------------------------
+// Debts
+// ---------------------------------------------------------------------------
+export interface DebtFilters {
+  status?: DebtStatus;
+  userId?: string;
+}
+
+/** Debts ordered by due date (closest first) with a stable secondary sort. */
+export async function listDebts(
+  client: Client,
+  filters: DebtFilters = {},
+): Promise<Debt[]> {
+  let query = client
+    .from("debts")
+    .select("*")
+    .order("due_date", { ascending: true })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (filters.userId) query = query.eq("user_id", filters.userId);
+  if (filters.status) query = query.eq("status", filters.status);
+
+  const { data } = await query;
+  return (data as Debt[]) ?? [];
+}
+
+/** The nearest unpaid debt by due date, or null when everything is settled. */
+export async function getClosestUnpaidDebt(
+  client: Client,
+): Promise<Debt | null> {
+  const { data } = await client
+    .from("debts")
+    .select("*")
+    .eq("status", "unpaid")
+    .order("due_date", { ascending: true })
+    .order("created_at", { ascending: true })
+    .order("id", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  return (data as Debt) ?? null;
 }

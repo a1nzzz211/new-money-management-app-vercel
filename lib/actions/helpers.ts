@@ -70,7 +70,12 @@ export async function verifyCategoryKind(
   return { ok: true, category };
 }
 
-export type FinanceScope = "transactions" | "budgets" | "goals" | "categories";
+export type FinanceScope =
+  | "transactions"
+  | "budgets"
+  | "goals"
+  | "categories"
+  | "debts";
 
 const REVALIDATE_PATHS: Record<FinanceScope, string[]> = {
   transactions: [
@@ -93,6 +98,7 @@ const REVALIDATE_PATHS: Record<FinanceScope, string[]> = {
     "/dashboard",
     "/histori",
   ],
+  debts: ["/hutang", "/dashboard"],
 };
 
 /** Revalidate every route affected by a finance mutation. */
