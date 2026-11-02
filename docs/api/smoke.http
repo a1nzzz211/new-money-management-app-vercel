@@ -1,0 +1,289 @@
+# =============================================================================
+# Money Tracker - Supabase REST / RLS smoke test
+#
+# Requires the VS Code "REST Client" extension (humao.rest-client).
+# Values come from docs/api/.env (copy docs/api/.env.example first).
+#
+# RUN ORDER (important):
+#   1. "Sign in as user A"  -> captures tokenA + userAId
+#   2. "Sign in as user B"  -> captures tokenB + userBId
+#   3. Everything else, top to bottom.
+#
+# A PASS looks like:
+#   - own reads return rows (200)
+#   - cross-user reads fail closed: [] (200)
+#   - cross-user PATCH/DELETE: [] (200) or 204
+#   - insert with another user's user_id: 403 (42501)
+#   - anonymous read: [] (200) or 401
+#
+# NEVER use the service_role key here. It bypasses RLS.
+# =============================================================================
+
+@baseUrl = {{$dotenv SUPABASE_URL}}
+@apikey = {{$dotenv SUPABASE_ANON_KEY}}
+
+###
+# =============================================================================
+# STEP 1 - Sign in as user A (run this first)
+# Expected: 200 with access_token, refresh_token, and user.id
+# =============================================================================
+# @name loginA
+POST {{baseUrl}}/auth/v1/token?grant_type=password
+apikey: {{apikey}}
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv USER_A_EMAIL}}",
+  "password": "{{$dotenv USER_A_PASSWORD}}"
+}
+
+###
+# =============================================================================
+# STEP 1b - Sign in as user B (run after loginA)
+# Expected: 200 with access_token and user.id
+# =============================================================================
+# @name loginB
+POST {{baseUrl}}/auth/v1/token?grant_type=password
+apikey: {{apikey}}
+Content-Type: application/json
+
+{
+  "email": "{{$dotenv USER_B_EMAIL}}",
+  "password": "{{$dotenv USER_B_PASSWORD}}"
+}
+
+###
+# =============================================================================
+# Derived variables (auto-filled from the login responses)
+# If these show as literal text, run loginA/loginB first.
+# =============================================================================
+@tokenA = {{loginA.response.body.$.access_token}}
+@tokenB = {{loginB.response.body.$.access_token}}
+@userAId = {{loginA.response.body.$.user.id}}
+@userBId = {{loginB.response.body.$.user.id}}
+
+###
+# =============================================================================
+# STEP 2 - Own data (as user A)
+# Each of these should return only user A's rows.
+# =============================================================================
+
+# Profile: expect 1 row where id == userAId
+GET {{baseUrl}}/rest/v1/profiles?select=id,email,display_name,currency&id=eq.{{userAId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# Categories: expect the seeded defaults (13 rows) for user A only
+GET {{baseUrl}}/rest/v1/categories?select=id,name,kind,is_default&order=created_at.asc
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# Transactions: expect only user A's rows
+GET {{baseUrl}}/rest/v1/transactions?select=id,user_id,type,amount,occurred_on&order=occurred_on.desc&limit=20
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# Budgets: expect only user A's rows
+GET {{baseUrl}}/rest/v1/budgets?select=id,user_id,category_id,month,limit_amount&order=month.desc
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# Savings goals: expect only user A's rows
+GET {{baseUrl}}/rest/v1/savings_goals?select=id,user_id,name,target_amount,status&order=created_at.desc
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# Contributions: expect only user A's rows
+GET {{baseUrl}}/rest/v1/goal_contributions?select=id,user_id,goal_id,amount,contributed_on&order=contributed_on.desc
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# monthly_summary (view): expect only user A's rows
+GET {{baseUrl}}/rest/v1/monthly_summary?select=user_id,month,type,total,count&order=month.desc
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# =============================================================================
+# STEP 3 - Cross-user reads (as user A, targeting user B)
+# Expected for every request in this section: 200 + []
+# =============================================================================
+
+# User B's categories through user A's token: expect []
+GET {{baseUrl}}/rest/v1/categories?select=id,user_id,name&user_id=eq.{{userBId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# User B's transactions through user A's token: expect []
+GET {{baseUrl}}/rest/v1/transactions?select=id,user_id,amount&user_id=eq.{{userBId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# User B's budgets through user A's token: expect []
+GET {{baseUrl}}/rest/v1/budgets?select=id,user_id,month&user_id=eq.{{userBId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# User B's goals through user A's token: expect []
+GET {{baseUrl}}/rest/v1/savings_goals?select=id,user_id,name&user_id=eq.{{userBId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# User B's profile through user A's token: expect []
+GET {{baseUrl}}/rest/v1/profiles?select=id,email&id=eq.{{userBId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# monthly_summary filtered to user B through user A's token: expect []
+GET {{baseUrl}}/rest/v1/monthly_summary?select=user_id,month,total&user_id=eq.{{userBId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+
+###
+# =============================================================================
+# STEP 4 - Cross-user writes (as user A, targeting user B)
+# =============================================================================
+
+# 4a. Create a disposable transaction as user B (run as B).
+# Expected: 201 with the new row; its id is captured below.
+# @name createBTransaction
+POST {{baseUrl}}/rest/v1/transactions
+apikey: {{apikey}}
+Authorization: Bearer {{tokenB}}
+Content-Type: application/json
+Prefer: return=representation
+
+{
+  "user_id": "{{userBId}}",
+  "type": "expense",
+  "amount": 1234.56,
+  "description": "RLS smoke test - disposable (user B)"
+}
+
+###
+# Captured from createBTransaction. Run 4a first.
+@bTransactionId = {{createBTransaction.response.body.$[0].id}}
+
+###
+# 4b. Try to update user B's transaction as user A.
+# Expected: 200 + [] (RLS filters the row out; nothing is updated)
+PATCH {{baseUrl}}/rest/v1/transactions?id=eq.{{bTransactionId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+Prefer: return=representation
+
+{
+  "amount": 1
+}
+
+###
+# 4c. Try to delete user B's transaction as user A.
+# Expected: 200 + [] (nothing is deleted)
+DELETE {{baseUrl}}/rest/v1/transactions?id=eq.{{bTransactionId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Prefer: return=representation
+
+###
+# 4d. Try to insert a row owned by user B while authenticated as user A.
+# Expected: 403 with code "42501" (RLS WITH CHECK violation)
+POST {{baseUrl}}/rest/v1/transactions
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+Prefer: return=representation
+
+{
+  "user_id": "{{userBId}}",
+  "type": "expense",
+  "amount": 1,
+  "description": "RLS smoke test - should be rejected"
+}
+
+###
+# 4e. Verify user B's row still exists, then clean it up as user B.
+# Expected: 200 with the deleted row
+DELETE {{baseUrl}}/rest/v1/transactions?id=eq.{{bTransactionId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenB}}
+Prefer: return=representation
+
+###
+# =============================================================================
+# STEP 5 - Anonymous access (no Authorization header)
+# Expected: 200 + [] (RLS hides everything) or 401
+# If you see real rows here, RLS is broken.
+# =============================================================================
+GET {{baseUrl}}/rest/v1/transactions?select=id,user_id,amount&limit=5
+apikey: {{apikey}}
+
+###
+# Same check on the view: expect [] or 401
+GET {{baseUrl}}/rest/v1/monthly_summary?select=user_id,month,total&limit=5
+apikey: {{apikey}}
+
+###
+# =============================================================================
+# STEP 6 - Optional: RPC contribute_to_goal
+# Creates a goal as A, contributes once, then cleans up.
+# =============================================================================
+
+# 6a. Create a disposable goal as user A. Expected: 201 with the new row.
+# @name createAGoal
+POST {{baseUrl}}/rest/v1/savings_goals
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+Prefer: return=representation
+
+{
+  "user_id": "{{userAId}}",
+  "name": "RLS Smoke Goal",
+  "target_amount": 100000
+}
+
+###
+# Captured from createAGoal. Run 6a first.
+@goalAId = {{createAGoal.response.body.$[0].id}}
+
+###
+# 6b. Contribute to the goal via RPC. Expected: 200 with the transaction UUID.
+# @name contributeToGoal
+POST {{baseUrl}}/rest/v1/rpc/contribute_to_goal
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{
+  "p_goal_id": "{{goalAId}}",
+  "p_amount": 1000,
+  "p_contributed_on": "{{$datetime 'YYYY-MM-DD'}}"
+}
+
+###
+# 6c. Clean up: deleting the goal cascades its contribution.
+# Expected: 200 with the deleted goal row
+DELETE {{baseUrl}}/rest/v1/savings_goals?id=eq.{{goalAId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Prefer: return=representation
+
+###
+# 6d. Clean up the savings transaction created by the RPC.
+# Expected: 200 with the deleted row(s). Goal cleanup above must run first.
+DELETE {{baseUrl}}/rest/v1/transactions?description=like.*RLS%20Smoke%20Goal*
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Prefer: return=representation

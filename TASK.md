@@ -86,30 +86,56 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [x] `npm run lint` and `npm run build` pass.
 - [x] Local dev server runs at `http://localhost:3000`.
 
+### 2.7 REST / RLS Smoke Test Execution (2026-11-02)
+- [x] Seeded sample data for the two smoke-test users via `supabase/seed-user-data.sql` (categories, transactions for two months, budgets, goals, contributions). Re-runnable and tagged `[seed]`.
+- [x] Configured `docs/api/.env` (gitignored) and `.vscode/settings.json` (`rest-client.dotenvPath`) so `docs/api/smoke.http` resolves its variables.
+- [x] Executed the full smoke sequence against the linked Supabase project: **29/29 checks passed**.
+  - Own reads: user A saw 13 categories, 16 transactions, 5 budgets, 2 goals, 2 contributions, 6 monthly-summary rows.
+  - Cross-user reads (A → B): `200` + `[]` for categories, transactions, budgets, savings goals, profiles, and `monthly_summary`.
+  - Cross-user writes: PATCH/DELETE on B's row returned `[]`; B's row remained unchanged; insert with B's `user_id` returned `403` / `42501`.
+  - Anonymous reads (apikey only): `200` + `[]` for transactions and `monthly_summary`.
+  - `contribute_to_goal` RPC returned a transaction UUID; all disposable test rows were cleaned up.
+- [x] Disposable test rows created by the run were deleted; seeded demo data was left in place for manual UI testing.
+
+### 2.8 Profile Menu & Settings MVP (2026-11-02)
+- [x] Migration `supabase/migrations/0003_profile_preferences.sql`: `profiles.locale` (`id`/`en`), `profiles.theme` (`system`/`light`/`dark`), guarded currency check (`IDR/MYR/USD/EUR/JPY/CNY`), private `avatars` bucket (2 MB, JPEG/PNG/WebP), and folder-scoped storage RLS.
+- [x] Types, Zod schemas, and server actions (`lib/actions/profile.ts`): display name, preferences (locale/theme), avatar upload/remove.
+- [x] Private avatar resolution: store the storage path in `profiles.avatar_url`, sign it server-side, pass a short-lived URL to the header/settings; OAuth URLs still work unchanged.
+- [x] Header profile menu (`components/layout/profile-menu.tsx`): name/email header, Bahasa Indonesia/English switcher, Pengaturan link, and Keluar. The separate logout button was removed.
+- [x] `/pengaturan` page with profile name form, avatar uploader, and language/theme preferences; added `loading.tsx` and `error.tsx`.
+- [x] Locale + theme cookies drive `<html lang>` and the default theme; next-themes applies changes instantly.
+- [x] Partial i18n for the profile menu and settings page only (typed `id`/`en` dictionaries). Full app translation remains deferred.
+- [ ] **Apply `0003_profile_preferences.sql` to the linked Supabase project** before using the settings page or avatar upload.
+- [ ] Not included in this MVP: multi-currency conversion, full app i18n, security/data sections, and account deletion (see 3.12.5).
+
 ---
 
 ## 3. Remaining Tasks & Action Plan (⏳)
 
-> **Last audited**: 2026-10-30. This section is the execution source of truth.
+> **Last audited**: 2026-11-01. This section is the execution source of truth.
 > Update checkboxes as work lands. Keep the order unless a task explicitly says it can be parallelized.
+> **New top priority (2026-11-01)**: Debt tracking at `/hutang` — full spec in 3.3.1. Do this before any further feature polish.
 
 ### 3.1 Status Snapshot
 
 | Module | Route | Status | Foundation present | Main blockers |
 |---|---|---|---|---|
 | Cross-cutting hardening | — | 🟢 Complete | P0.1–P0.6 implemented; `0002_hardening.sql` applied 2026-10-31 | None for app code |
+| Hutang | `/hutang` | ⏳ Next (top priority) | Not started — requested 2026-11-01 | Spec in 3.3.1 |
 | Anggaran | `/anggaran` | 🟢 Built | Actions, UI, page, month picker, revalidation | None |
 | Tabungan | `/tabungan` | 🟢 Built | Actions, contribution UI, status tabs, page | None |
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
-| Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS two-user test (6.5) pending |
+| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02) | Profile menu, name/avatar forms, locale/theme preferences; migration `0003` written | Apply `0003` to the project; multi-currency, full i18n, and delete account deferred |
+| Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
 
 ```mermaid
 flowchart TD
-    P0["P0 · Cross-cutting hardening"] --> P1["P1 · Anggaran (/anggaran)"]
+    P0["P0 · Cross-cutting hardening"] --> PH["PH · Hutang (/hutang) · TOP PRIORITY"]
+    P0 --> P1["P1 · Anggaran (/anggaran)"]
     P0 --> P2["P2 · Tabungan (/tabungan)"]
     P1 --> P3["P3 · Analisis (/analisis)"]
     P2 --> P3
@@ -117,7 +143,10 @@ flowchart TD
     P4 --> P5["P5 · Kategori (/kategori)"]
     P5 --> P6["P6 · Supabase Production Setup"]
     P6 --> P7["P7 · Final QA & Release"]
+    PH --> P7
 ```
+
+- PH (Hutang) is the new top-priority feature and should start before any remaining feature polish. It does not block the already-completed P1–P6 modules.
 
 - P0.5 (migration hardening) must be done before any live Supabase testing.
 - P1–P5 can be developed in order; P3 depends on budgets and goals being real data producers.
@@ -208,6 +237,70 @@ flowchart TD
 - [x] Exactly-at-limit budgets are `warning`, not `over`.
 - [x] A transaction cannot reference another user's category or a category of the wrong kind.
 - [x] Adding/editing/deleting a transaction refreshes `/anggaran`.
+
+---
+
+### 3.3.1 Top Priority — Fitur Hutang (`/hutang`) (requested 2026-11-01)
+
+**Goal**: Let users record debts they owe, track to whom and when each debt is due, and surface the closest unpaid debt on the dashboard so it is never missed.
+
+**Files**
+- `supabase/migrations/0004_debts.sql` (new — `0003` is reserved by 3.12.5.1, so use the next free number at implementation time)
+- `lib/actions/debts.ts` (new)
+- `components/debts/debt-dialog.tsx`, `debt-card.tsx`, `debt-list.tsx`, `delete-debt-dialog.tsx`, `debt-stats.tsx` (new)
+- `components/dashboard/closest-debt-widget.tsx` (new)
+- `app/(dashboard)/hutang/page.tsx` (new) + `loading.tsx` + `error.tsx`
+- Updated: `components/nav.ts`, `lib/types.ts`, `lib/validation.ts`, `lib/data.ts`, `lib/analytics.ts`, `lib/actions/helpers.ts`, `app/(dashboard)/dashboard/page.tsx`
+
+**Action plan**
+- [ ] **PH.1 Database, types & validation**
+  - `debts` table: `id uuid pk`, `user_id uuid references auth.users on delete cascade`, `counterparty text not null` (to whom), `amount numeric(14,2) not null check (amount > 0)`, `due_date date not null`, `notes text null`, `status text not null default 'unpaid' check (status in ('unpaid','paid'))`, `paid_at timestamptz null`, `created_at`/`updated_at`.
+  - Indexes: `(user_id, status, due_date)` for the closest-debt query and `(user_id, created_at desc)` for the list.
+  - RLS enabled with per-user policies (`auth.uid() = user_id`) for select/insert/update/delete; idempotent policy drops like `0002_hardening.sql`.
+  - `Debt` / `DebtStatus` in `lib/types.ts`; `debtSchema` (counterparty 1–120 chars, amount > 0, valid ISO `due_date`, optional notes ≤ 500) and status schema in `lib/validation.ts`.
+- [ ] **PH.2 Server actions (`lib/actions/debts.ts`)**
+  - `createDebt`, `updateDebt`, `deleteDebt`, `settleDebt` / `reopenDebt` using `requireUser()`; scope every write with `.eq("user_id", user.id)`.
+  - Indonesian success/error messages; reject zero/negative amounts; normalize the date to `yyyy-MM-dd`.
+  - Extend `revalidateFinance()` with a `"debts"` case that revalidates `/hutang` and `/dashboard`.
+- [ ] **PH.3 Data & analytics helpers**
+  - `listDebts(client, { status })` and `getClosestUnpaidDebt(client)` (nearest `due_date` where `status = 'unpaid'`, `limit 1`).
+  - `daysUntilDue(dueDate)` plus a status helper: `overdue` (before today), `dueSoon` (0–7 days), `upcoming` (> 7 days), `paid`.
+  - `getDebtTotals()` for the stats cards.
+- [ ] **PH.4 UI (`components/debts/`)**
+  - `debt-dialog.tsx`: add/edit with Jumlah hutang (Rupiah live preview), Kepada siapa, Jatuh tempo (date), and optional catatan.
+  - `debt-card.tsx`: counterparty, amount, due date, countdown/status badge (Terlambat / Jatuh tempo dalam X hari / Akan datang / Lunas), edit/delete + "Tandai lunas".
+  - `debt-stats.tsx`: Total Hutang Aktif, Jatuh Tempo 7 Hari, Terlambat, Jumlah Pemberi Hutang.
+  - `delete-debt-dialog.tsx`: confirmation with counterparty and amount.
+  - Empty/loading/error states; responsive grid.
+- [ ] **PH.5 Page (`app/(dashboard)/hutang/page.tsx`)**
+  - Status tabs via `?status=unpaid|paid|all` (default `unpaid`), sorted by `due_date` ascending.
+  - Header + stats + "Tambah Hutang" button + debt grid.
+  - Empty state copy: "Belum ada hutang tercatat" + CTA.
+- [ ] **PH.6 Navigation**
+  - Add "Hutang" (`/hutang`, Lucide `HandCoins` or `Receipt`) to `NAV_ITEMS` in `components/nav.ts`, keeping the existing Indonesian ordering.
+- [ ] **PH.7 Dashboard reminder card**
+  - `closest-debt-widget.tsx`: show the nearest unpaid debt (counterparty, amount, due date, countdown, overdue highlight), or a calm empty state + "Catat hutang" CTA when none.
+  - Render on `/dashboard` alongside the budget/goal widgets and link to `/hutang`.
+  - Reuse the existing `Card` primitives, `rupiah()`, and `tanggal()`.
+- [ ] **PH.8 Docs**
+  - Update the README routes list and this checklist once the feature lands.
+
+**Acceptance criteria**
+- [ ] A user can add a debt with amount, counterparty, and due date; it appears immediately on `/hutang`.
+- [ ] Editing and deleting a debt refreshes the list, stats, and dashboard card.
+- [ ] "Tandai lunas" removes the debt from the closest-debt reminder and from the default `unpaid` tab.
+- [ ] The dashboard card always shows the closest unpaid debt by due date; overdue debts are visually prioritized and labelled "Terlambat".
+- [ ] Every query is scoped by `user_id` and protected by RLS; cross-user access is impossible.
+- [ ] Empty/loading/error states exist; responsive at 375/768/1280 px.
+- [ ] `npm run lint` and `npm run build` exit `0`.
+
+**Edge cases**
+- No unpaid debts → the dashboard card shows an empty state, never a blank card.
+- Due date today → "Jatuh tempo hari ini"; past → "Terlambat X hari".
+- Multiple debts with the same due date → stable secondary sort by amount/created_at.
+- Zero or negative amount → rejected by Zod and the database check.
+- Very large amount → `numeric(14,2)` with `rupiah()` formatting.
+- Deleting a user cascades their debts (no orphan rows).
 
 ---
 
@@ -500,13 +593,14 @@ flowchart TD
   NEXT_PUBLIC_SITE_URL=http://localhost:3000
   ```
   - Set production equivalents in the hosting provider.
-- [ ] **6.5 RLS smoke test**
-  - Sign in as user A and user B in separate browsers/profiles.
-  - Confirm each sees only their own categories, transactions, budgets, goals, and contributions.
-  - Attempt a direct query/action against the other user's row and confirm it is rejected.
-  - Confirm the `monthly_summary` view respects RLS without exposing other users' rows.
+- [x] **6.5 RLS smoke test** — read + write isolation verified in production 2026-11-01; full REST smoke including anonymous access passed 2026-11-02 (29/29).
+  - [x] **Read isolation (2026-11-01)**: signed in with two different Google accounts against the production deployment. User B (a friend) only saw their own categories, transactions, budgets, goals, and contributions — none of user A's rows appeared.
+  - [x] **View isolation (2026-11-01)**: `monthly_summary` behaved the same way — user B's summary only reflected their own data, confirming `security_invoker = true` is effective in production.
+  - [x] **Write isolation (2026-11-01)**: simulated an authenticated session in the SQL Editor (`begin` → `set local role authenticated` → `set_config('request.jwt.claims', '{"sub":"<user-A>","role":"authenticated"}')`) and targeted user B's rows. `select count(*)` returned `0` and `update public.transactions ... where id = '<user-B-tx>'` returned `UPDATE 0`; the transaction was rolled back. The original attempt failed because it ran as `postgres` (bypasses RLS) and used unquoted UUIDs.
+  - [x] **Anonymous session (2026-11-02)**: unauthenticated requests with only the `apikey` header returned `200` + `[]` for `transactions` and `monthly_summary`; no rows leaked.
+  - **Runnable checks:** `docs/api/smoke.http` (see `docs/api/README.md`) covers own reads for every table, cross-user reads/writes, the `monthly_summary` view, the anonymous case, and the `contribute_to_goal` RPC. Copy `docs/api/.env.example` to `docs/api/.env`, then run `loginA`/`loginB` first.
 - [ ] **6.6 Deployment** — full checklist in `README.md` → “Deployment (Vercel)”.
-  - **2026-10-31:** production deployed at `https://new-money-management-app-vercel.vercel.app`; active repo is `a1nzzz211/new-money-management-app-vercel` (auto-deploy on `main`); `0002_hardening.sql` applied. Unauthenticated smoke passed (`/` and `/login` 200, protected routes 307, export APIs 401). Logged-in OAuth, CRUD, exports, and RLS checks remain.
+  - **2026-10-31:** production deployed at `https://new-money-management-app-vercel.vercel.app`; active repo is `a1nzzz211/new-money-management-app-vercel` (auto-deploy on `main`); `0002_hardening.sql` applied. Unauthenticated smoke passed (`/` and `/login` 200, protected routes 307, export APIs 401). **2026-11-01:** logged-in OAuth and RLS read + write isolation verified (two accounts for reads; an authenticated-role simulation for the cross-user write probe). CRUD, exports, and the anonymous-session check remain.
   - Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` for both **Production** and **Preview**; `NEXT_PUBLIC_SITE_URL` must be the deployed origin with no trailing slash, then redeploy.
   - Update Supabase Auth **Site URL** to the production origin and add `https://<domain>/auth/callback` to **Redirect URLs** (plus a preview wildcard if preview OAuth is needed).
   - Keep the Google Cloud authorized redirect URI pointed at `https://<project-ref>.supabase.co/auth/v1/callback`; the Vercel domain is configured in Supabase.
@@ -517,7 +611,7 @@ flowchart TD
 **Acceptance criteria**
 - [x] Fresh sign-in seeds a profile and default categories.
 - [x] Google OAuth returns to `/auth/callback` and lands on `/dashboard`.
-- [ ] RLS blocks cross-user reads and writes.
+- [x] RLS blocks cross-user reads and writes. Reads (tables + `monthly_summary`), the cross-user write probe, and anonymous access were verified 2026-11-01/2026-11-02.
 - [x] No placeholder credentials remain in `.env.local`.
 
 ---
@@ -530,7 +624,7 @@ flowchart TD
 > - [x] **Export API auth**: `/api/export` and `/api/export/xlsx` now return JSON `401` for signed-out requests instead of an HTML redirect (proxy no longer intercepts `/api`).
 > - [x] **Production deployment (2026-10-31)**: live at `https://new-money-management-app-vercel.vercel.app` from repo `a1nzzz211/new-money-management-app-vercel` (commit `8bc422d`). Verified on production: `/login` and `/` return `200`; all protected routes return `307` → `/login`; `/api/export` returns JSON `401`. The previous `500 INTERNAL_SERVER_ERROR` is resolved.
 > - [x] **Code-level checks passed**: localization, empty/loading/error states, revalidation scopes, pagination, SQL constraints/RLS policies, and the CRUD action wiring were reviewed and corrected where needed (see notes below).
-> - [ ] **Authenticated runtime pass still required**: sign in with a real user and click through the CRUD matrix, the two-user RLS test (6.5), the 375/768/1280 px responsive pass, and CSV/XLSX download checks. These need a live session and cannot be automated from the repo.
+> - [ ] **Authenticated runtime pass still required**: click through the CRUD matrix, the 375/768/1280 px responsive pass, and the CSV/XLSX download checks. The two-user RLS read isolation (tables + `monthly_summary`), the cross-user write probe, and anonymous-session access were verified in production on 2026-11-01/2026-11-02.
 
 - [x] **Verification commands**
   - `npm run lint`
@@ -544,7 +638,7 @@ flowchart TD
 - [x] **Localization check**: all copy is Bahasa Indonesia; dates use `tanggal()`/`tanggalPendek()`/`namaBulan()`; UI amounts use `rupiah()`. Raw ISO dates remain only in CSV payloads by design.
 - [x] **Empty/loading/error states**: added the missing `app/(dashboard)/dashboard/error.tsx` and `app/(dashboard)/transaksi/error.tsx`; every route now has `loading.tsx` and `error.tsx` (or the shared fallback).
 - [x] **Revalidation matrix** verified after each mutation. Fixed gaps: `transactions` now revalidates `/kategori` (usage counts) and `/tabungan` (unlinked contributions); `goals` revalidates `/kategori`; `categories` revalidates `/histori`.
-- [x] **Data integrity**: schema uses `on delete set null` for transactions and `on delete cascade` for budgets/contributions; category deletion reassigns to a same-kind fallback; `contribute_to_goal` writes the transaction + contribution atomically and auto-marks achieved. Runtime RLS check still tracked in 6.5.
+- [x] **Data integrity**: schema uses `on delete set null` for transactions and `on delete cascade` for budgets/contributions; category deletion reassigns to a same-kind fallback; `contribute_to_goal` writes the transaction + contribution atomically and auto-marks achieved. Two-user RLS read isolation and the cross-user write probe were verified in production 2026-11-01 (tables + `monthly_summary`); the anonymous-session check is still tracked in 6.5.
 - [x] **Performance**: range/export queries paginate in 1,000-row chunks; removed the `/kategori` per-category N+1 query; `/transaksi` summary totals now cover the whole filtered range (not just the visible page) with chunked reads; indexes cover user/date, user/category, user/type, and user/month lookups.
 - [x] **Docs**: README covers routes, env setup, deployment, and limitations; this checklist records the audit state.
 - [ ] **Optional quality gate**: add Vitest for pure helpers (`lib/analytics.ts`, `lib/export.ts`, validation schemas) if the project accepts a test dependency.
@@ -578,6 +672,8 @@ flowchart TD
 #### 3.12.1 Profil Pengguna di Header
 
 > **Status 2026-10-28**: the header avatar is intentionally a non-interactive placeholder (`components/layout/topbar.tsx`) because there is no profile/account feature yet. Logout remains available through the adjacent "Keluar" button.
+>
+> **Superseded by 3.12.5 (2026-10-31)**: the avatar menu, `updateProfile`, and header items below are absorbed into the broader **Profile Menu, Settings & Multi-Currency** plan. Do not implement this subsection separately; keep it for history only.
 
 - [ ] **Profile route or modal**: show and edit display name, email, avatar, and currency preference.
 - [ ] **Server action**: `updateProfile` with Zod validation, scoped by the authenticated user, with `revalidatePath("/", "layout")`.
@@ -623,6 +719,186 @@ flowchart TD
 - [ ] **Verify**: Lighthouse PWA audit passes, install works on Android + iOS Safari, deep links to `/dashboard` keep the session, `npm run lint` and `npm run build` exit `0`.
 - [ ] **Out of scope**: push notifications and background sync until there is a concrete use case.
 
+#### 3.12.5 Profile Menu, Settings & Multi-Currency (requested 2026-10-31)
+
+**Goal**: Replace the static header avatar with an accessible **profile menu** (language switcher, Settings, Logout) and add a `/pengaturan` page that manages:
+1. Display name
+2. Avatar (click the avatar to upload/replace)
+3. Currency (IDR, MYR, USD, EUR, JPY, CNY) with automatic display conversion
+4. Account deletion with explicit confirmation
+5. Additional preferences that fit the app (theme, timezone, session safety, data export)
+
+> **Supersedes 3.12.1** for the header avatar, avatar menu, and `updateProfile` work. Do not implement both.
+
+> **Status 2026-11-02 — MVP shipped.** Implemented: migration `0003_profile_preferences.sql`, header profile menu (language, Pengaturan, Keluar), `/pengaturan` with display name, private avatar upload/removal, and locale/theme preferences, plus partial i18n for the menu/settings. **Deferred:** multi-currency engine (3.12.5.2), full app i18n (3.12.5.7), security/data sections, and account deletion (3.12.5.6). Apply `0003` before using the page.
+
+---
+
+##### Architecture decisions (confirm before coding)
+
+- **Base currency stays IDR in the database.** `transactions.amount`, `budgets.limit_amount`, `savings_goals.target_amount`, and `goal_contributions.amount` are not rewritten when the user changes currency. Only **display and form input** are converted. Switching currency is reversible and never duplicates or mutates financial history.
+- **Currency codes**: the UI labels "Yen" and "Yuan", stored as the ISO codes `JPY` and `CNY`. `profiles.currency` already exists (default `IDR`) from `0001`, so `0003` only adds the allowed-value constraint plus the `locale`/`theme` columns.
+- **Rates are resolved server-side only.** Use a free, no-key provider (`https://open.er-api.com/v6/latest/IDR`), cached with Next.js `unstable_cache` (TTL ~6h) plus a checked-in fallback snapshot. Never fetch rates from the browser and never expose keys.
+  - Provider returns `1 IDR = X <currency>`; keep `idrPerUnit = 1 / X` for both directions.
+  - Store `{ rates, asOf, source: "live" | "fallback" }` and show the timestamp in Settings.
+  - If the provider fails, keep the last cached/fallback rates and show "Kurs sementara, diperbarui <tanggal>" instead of blocking the app.
+- **Locale is cookie + profile based, with no URL prefix.** Add `profiles.locale` (`id` default, `en`) and mirror it in a cookie so the root layout, server actions, and client providers can resolve it. This avoids restructuring every route into `/[locale]/...`.
+- **Formatting uses the UI locale for separators and the selected currency for the symbol/decimals** (`Intl.NumberFormat(locale, { style: "currency", currency })`). IDR/JPY render 0 decimals; MYR/USD/EUR/CNY render 2. Keep a compact formatter for chart axes.
+- **Avatar storage is private.** New `avatars` bucket with per-user RLS; store the object **path** in `profiles.avatar_url` (not a signed URL), resolve a short-lived signed URL server-side, and fall back to initials. Validate JPEG/PNG/WebP, max 2 MB, square-cropped preview.
+- **Account deletion requires a server-only service-role client.** Deleting an OAuth user cannot be done with the anon key. Use `SUPABASE_SERVICE_ROLE_KEY` in a `server-only` module (`lib/supabase/admin.ts`), never in a `NEXT_PUBLIC_*` variable and never imported by a client component. Add it to `.env.example` and Vercel (Production + Preview).
+- **Exports stay auditable.** Export the nominal in the selected currency **and** the base IDR value plus the rate used, so numbers can be reconciled later.
+
+---
+
+##### Files (expected)
+
+- New database migration: `supabase/migrations/0003_profile_preferences.sql`
+- New: `lib/currency.ts` (rates, conversion, formatting), `lib/i18n/` (dictionaries + locale helpers), `lib/actions/profile.ts`, `lib/supabase/admin.ts`, `lib/supabase/storage.ts`
+- New UI: `components/layout/profile-menu.tsx`, `components/settings/profile-form.tsx`, `components/settings/avatar-uploader.tsx`, `components/settings/preferences-form.tsx`, `components/settings/danger-zone.tsx`, `components/settings/delete-account-dialog.tsx`
+- New page: `app/(dashboard)/pengaturan/page.tsx` + `loading.tsx` + `error.tsx`
+- Updated: `app/layout.tsx`, `app/(dashboard)/layout.tsx`, `components/layout/topbar.tsx`, `components/layout/dashboard-shell.tsx`, `components/nav.ts` (optional settings entry), `lib/types.ts`, `lib/validation.ts`, `lib/format.ts`, `lib/data.ts`
+- Updated currency consumers: dashboard cards/widgets/charts, transaction/budget/goal/contribution dialogs and tables, analytics cards/charts, `app/api/export/*`, `lib/export.ts`, `lib/export-xlsx.ts`
+- Docs/env: `.env.example`, `README.md`, `TASK.md`
+
+---
+
+##### Action plan
+
+**3.12.5.1 Database, types & validation**
+- [x] `0003_profile_preferences.sql` (idempotent, following the `0002` style):
+  - [x] `profiles.locale` (`text not null default 'id'`, check `in ('id','en')`).
+  - [x] `profiles.theme` (`text not null default 'system'`, check `in ('system','light','dark')`).
+  - [ ] `profiles.timezone` (optional phase 2; default `Asia/Jakarta`).
+  - [x] Add a guarded check constraint for `profiles.currency` allowing `IDR, MYR, USD, EUR, JPY, CNY` (existing rows default to `IDR`).
+  - [x] Create the `avatars` storage bucket (private) and RLS policies so a user can select/insert/update/delete only objects under `{auth.uid()}/*`; set size/MIME limits.
+  - [x] Backfill/verify the signup trigger still seeds default categories and profile values (new columns default automatically; no backfill needed).
+- [x] Update `lib/types.ts` (`Profile.locale`, `theme`, `currency` union) and `lib/validation.ts` (`profileSchema`, `preferencesSchema`, `currencySchema`, `localeSchema`, `themeSchema`; `deleteAccountSchema` still deferred).
+- [x] Update all server actions to scope by `user_id` and revalidate `("/", "layout")` after profile changes.
+
+**3.12.5.2 Currency engine (`lib/currency.ts`)**
+- [ ] `CURRENCIES` metadata: code, label (`Rupiah`, `Ringgit Malaysia`, `Dolar AS`, `Euro`, `Yen Jepang`, `Yuan Tiongkok`), locale hint, decimals.
+- [ ] `getRates(base = "IDR")`: server-only fetch + `unstable_cache` + timeout + fallback snapshot + `asOf`.
+- [ ] Pure helpers: `toBase(amount, currency, rates)`, `fromBase(amountIdr, currency, rates)`, `formatMoney(amountIdr, { currency, locale, rates })`, `formatMoneyShort(...)` for charts.
+- [ ] Centralize rounding (2 decimals in IDR storage; `Intl` controls display decimals) and guard `rates <= 0`/`NaN`.
+- [ ] Resolve the currency context once per request in `app/(dashboard)/layout.tsx` and pass it through a `PreferencesProvider` client context; server components receive the resolved `currency`/`rates` explicitly.
+- [ ] Refactor `lib/format.ts`: keep `rupiah()` temporarily as an IDR-only wrapper for untouched call sites, then remove it when the conversion pass is complete.
+- [ ] Replace every hardcoded `rupiah()`/`Rp` usage in the dashboard, dialogs, tables, widgets, charts, analytics, and export code with the new helpers.
+- [ ] Forms: input in the selected currency, live preview showing both the entered amount and the IDR base value; convert to IDR on submit; validate the converted value; never double-convert when the currency changes mid-form.
+- [ ] Exports: include `Mata Uang`, `Nominal`, `Kurs ke IDR`, `Nominal (IDR)` in CSV/XLSX; add a rate/currency note to the XLSX summary sheet; keep the existing chunked export and 4.5 MB caveat.
+
+**3.12.5.3 Header profile menu/tooltip (`components/layout/profile-menu.tsx`)**
+- [x] Replace the static avatar wrapper in `topbar.tsx` with a real `<button>` trigger (Base UI `DropdownMenu`), keeping the initials fallback and `aria-label`. (Tooltip not added.)
+- [x] Menu header: display name + email (non-interactive).
+- [x] **Language switcher**: "Bahasa Indonesia" / "English" with an active check; updates `profiles.locale` + cookie, then `router.refresh()`/layout revalidation so the UI and `html lang` change immediately. (Only the menu/settings copy is translated so far.)
+- [x] **Pengaturan** menu item linking to `/pengaturan`.
+- [x] **Keluar** item using the existing `signOut` server action; the separate "Keluar" button was removed so logout lives only in the menu.
+- [ ] Hover/focus tooltip with the user name and an explicit 375 px manual pass. (Base UI provides arrow-key/Escape/focus-return behavior.)
+- [x] Keep the avatar in sync after name/avatar changes without a full reload (layout revalidation + `router.refresh()`).
+
+**3.12.5.4 Settings page (`/pengaturan`)**
+- [x] Page header + sections; `loading.tsx` skeleton and `error.tsx` retry state; responsive two-column layout on `lg`.
+- [x] **Profil**: display name (Zod: 1–80 chars, trimmed), email read-only, member-since date, avatar uploader.
+- [x] **Preferensi**: language (ID/EN), theme (Terang/Gelap/Sistem). Currency is shown read-only with a "segera hadir" note; conversion/rates are deferred to 3.12.5.2.
+- [ ] **Keamanan**: note the 7-day session policy (3.12.3), "Keluar dari semua perangkat" (`signOut({ scope: "global" })`).
+- [ ] **Data**: "Unduh data saya" (JSON of transactions/budgets/goals/contributions), link to `/histori` exports.
+- [ ] **Zona berbahaya**: delete account (see 3.12.5.6).
+- [x] Use the UI primitives in `components/ui/` and match the existing Indonesian copy/formatting conventions.
+
+**3.12.5.5 Avatar upload/replace/remove (`components/settings/avatar-uploader.tsx`, `lib/actions/profile.ts`)**
+- [x] Clickable avatar + "Ganti foto" button; client-side preview, size/type validation, and a loading state.
+- [x] Server action receives `FormData`, validates MIME/size again, uploads to `avatars/{user.id}/{uuid}.{ext}`, updates `profiles.avatar_url` with the path, and deletes the previous object (cleanup failure must not block the profile update).
+- [x] "Hapus foto" resets to the initials fallback.
+- [x] Resolve signed URLs server-side with a short TTL (1 hour). Signing happens once per dashboard layout render; per-request memoization is not needed yet.
+
+**3.12.5.6 Delete account (`components/settings/delete-account-dialog.tsx`, `lib/actions/profile.ts`)**
+- [ ] Confirmation dialog lists exactly what is deleted: profile, avatar, categories, transactions, budgets, savings goals, contributions. State that it cannot be undone.
+- [ ] Require the user to type their account email (or `HAPUS`) and tick an "Saya memahami" checkbox; disable the destructive button until valid.
+- [ ] Require a recent session (e.g. `last_sign_in_at` within 10 minutes) and force a fresh Google sign-in if older; OAuth users have no password to re-enter.
+- [ ] Server action: `requireUser()` → admin client → delete the avatar object(s) → `auth.admin.deleteUser(user.id)` → global sign-out → redirect to `/login?deleted=1`.
+- [ ] Confirm database cascades remove all app rows (`auth.users` FKs) and that the deleted session can no longer read data.
+- [ ] Never import the admin client from a client component; add a build/lint guard or `import "server-only"` marker.
+- [ ] Add `SUPABASE_SERVICE_ROLE_KEY` to `.env.example` with a "server-only" comment and to Vercel for Production/Preview; document rotation if exposed.
+
+**3.12.5.7 Language / i18n**
+- [x] `lib/i18n/dictionaries.ts` with typed `id`/`en` dictionaries; `getDictionary(locale)` for server components and client components. `useI18n()` context is not needed for the current scope.
+- [x] Make `app/layout.tsx` read the locale cookie and set `<html lang>` dynamically. (No `I18nProvider` yet; client components receive `locale` as a prop.)
+- [ ] Switch `date-fns` locales (`id`/`enUS`) through the locale-aware date helpers (`tanggal`, `tanggalPendek`, `namaBulan`, `namaBulanPendek`).
+- [ ] Translate all user-facing copy in scope: landing, login, dashboard shell/nav, dialogs, tables, empty/loading/error states, settings, validation/action errors. (Only the profile menu and settings page are translated so far.)
+- [x] Keep the language choice per user (`profiles.locale`) and in a cookie so unauthenticated pages follow the last choice.
+- [x] Dictionary parity is enforced at the type level: the `en` object is typed as `Dictionary`, so a missing key fails TypeScript.
+
+**3.12.5.8 Additional settings (recommended, fits the app)**
+- [x] **Theme persistence** (Terang / Gelap / Sistem): `next-themes` is installed; the choice is persisted in `profiles.theme` + a cookie that sets the default theme on load, and applied instantly in Settings.
+- [ ] **Timezone** (`Asia/Jakarta` default): use it for `bulanIni()`/`hariIni()` and daily averages so month boundaries match the user, not the server. (Phase 2 if the date-helper refactor grows.)
+- [ ] **Ambang peringatan anggaran** (default 80%) if budget warnings remain in scope.
+- [ ] **Reduce motion** toggle only if a user-facing need appears; the app already honors `prefers-reduced-motion`.
+
+**3.12.5.9 QA & docs**
+- [ ] Tests (Vitest, optional project gate): conversion round-trip (`IDR → USD → IDR`), JPY/IDR decimals, fallback rates, dictionary parity, delete-account confirmation validation.
+- [ ] Verify currency switching leaves the database untouched and switching back restores the exact IDR values.
+- [ ] Verify a live rate change updates the displayed values after cache TTL without a redeploy.
+- [ ] Two-user RLS test for profiles and the `avatars` bucket.
+- [ ] Responsive/accessibility pass at 375/768/1280 px (menu, settings forms, dialog focus trap).
+- [x] Update README (routes + migration) and this checklist. No new env variables for the MVP (`.env.example` unchanged).
+- [x] `npm run lint` and `npm run build` exit `0` (2026-11-02).
+
+---
+
+##### Acceptance criteria
+
+- [ ] The header avatar opens an accessible menu containing the language switcher, **Pengaturan**, and **Keluar**; the old standalone logout button is gone.
+- [ ] Changing the language immediately updates the UI, `html lang`, dates, and persisted preference; reloading keeps it.
+- [ ] Changing the currency immediately converts every displayed amount (dashboard, transactions, budgets, goals, analytics, charts, dialogs, tables, exports) using server-resolved rates; no financial row is rewritten.
+- [ ] Switching currency back to IDR restores the exact original amounts.
+- [ ] Forms accept input in the selected currency, show the converted IDR equivalent, and store the correct base amount.
+- [ ] Name, avatar, and preferences changes persist and refresh the header without a full page reload.
+- [ ] Avatar upload enforces type/size, replaces/deletes the old object, and falls back to initials on removal.
+- [ ] Delete account requires typed confirmation + recent session, removes the auth user and all app rows/avatar, signs out globally, and leaves no accessible data.
+- [ ] `SUPABASE_SERVICE_ROLE_KEY` is server-only and absent from client bundles.
+- [ ] Empty/loading/error states exist for the settings page; responsive at 375/768/1280 px.
+- [ ] `npm run lint` and `npm run build` exit `0`; docs/env updates are committed.
+
+---
+
+##### Edge cases & decisions
+
+- **Rate provider down/rate-limited**: use cached/fallback rates, show `asOf` + a subtle warning in Settings, never render `NaN`/`Infinity`.
+- **Rounding drift**: convert only for display/input; store IDR with 2 decimals; show the rate and the base amount so the user can reconcile.
+- **Currency changed mid-form**: recompute the preview from the stored base value; do not convert an already-converted number.
+- **JPY/IDR zero decimals**: always format through `Intl` with the currency, not manual `toFixed(0)`.
+- **Delete-account stale session**: force re-login if `last_sign_in_at` is older than the threshold.
+- **Avatar cleanup failure**: profile save still succeeds; log/ignore the old-object deletion error.
+- **Signed URL expiry**: resolve per request; store the path, not the URL.
+- **Locale on unauthenticated pages**: cookie drives it; signed-in profile value wins after login.
+- **Export currency ambiguity**: include both selected currency and IDR + rate; never silently drop the base value.
+- **Migration safety**: `0003` must be idempotent and safe for existing users (`currency` values already `IDR`).
+- **Existing `rupiah()` call sites**: migrate in one pass with `grep` to avoid mixed-currency UI; temporary IDR wrapper only during the refactor.
+
+---
+
+##### Risks
+
+| ID | Risk | Impact | Mitigation |
+|---|---|---|---|
+| PR1 | Display-only conversion diverges from stored values | Users see different totals after switching or rate moves | Base IDR storage, show rate + base amount, round-trip tests |
+| PR2 | Service-role key exposed in the client bundle | Full database compromise | `server-only` module, env naming rules, code review, rotate if leaked |
+| PR3 | Rate provider outage or stale rates | Wrong converted display | Cache + checked-in fallback + `asOf` warning |
+| PR4 | Storage RLS misconfiguration | Users read/modify others' avatars | Private bucket + folder-scoped policies + two-user test |
+| PR5 | I18n scope creep | Partial translations, inconsistent copy | Typed dictionaries, parity check, phased page coverage |
+| PR6 | Irreversible account deletion | Accidental data loss | Typed confirmation, recent-session check, clear consequences list |
+| PR7 | Currency/export rounding mismatch | Reconciling exports is confusing | Emit selected currency + IDR + rate; document |
+| PR8 | Vercel 4.5 MB export cap | Large converted exports fail | Existing chunked reads + documented range/cap strategy |
+
+---
+
+##### Out of scope
+
+- Holding mixed currencies per transaction (each row already has one base amount).
+- Crypto assets, stocks, automatic bank sync, live streaming rates.
+- Email/push notifications for rate or budget alerts.
+- 2FA/password settings for OAuth-only accounts (revisit with Supabase MFA).
+- Full URL-prefixed i18n routing (`/[locale]`) unless SEO requirements change.
+
 ---
 
 ## 4. Coding Conventions & Guardrails
@@ -663,7 +939,7 @@ npm run build
 ```
 Both commands must exit with code `0`.
 
-**Last verified**: 2026-10-31 — `npm run lint` and `npm run build` both exited `0` after the Final QA fixes (export API auth, `/transaksi` filtered totals + month validation + page clamping, category usage N+1 removal, revalidation gaps, and missing error boundaries). Production deployment at `https://new-money-management-app-vercel.vercel.app` returns `200` for public routes, `307` redirects for protected routes, and JSON `401` for export APIs when signed out; the earlier `500` is resolved. Authenticated OAuth/CRUD/RLS verification is still pending.
+**Last verified**: 2026-11-02 — full REST/RLS smoke test passed 29/29 against the linked Supabase project (own reads, cross-user reads/writes, anonymous access, `contribute_to_goal`). Earlier, 2026-10-31: `npm run lint` and `npm run build` both exited `0` after the Final QA fixes (export API auth, `/transaksi` filtered totals + month validation + page clamping, category usage N+1 removal, revalidation gaps, and missing error boundaries). Production deployment at `https://new-money-management-app-vercel.vercel.app` returns `200` for public routes, `307` redirects for protected routes, and JSON `401` for export APIs when signed out; the earlier `500` is resolved. **2026-11-01:** logged-in OAuth and RLS read + write isolation verified; authenticated CRUD/exports remain.
 
 Additional checks for database work:
 - Apply the migration to a fresh Supabase project and confirm no SQL errors.

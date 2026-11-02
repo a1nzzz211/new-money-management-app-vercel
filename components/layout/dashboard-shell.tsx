@@ -18,10 +18,15 @@ import type { Profile } from "@/lib/types";
 
 interface DashboardShellProps {
   profile: Profile | null;
+  avatarUrl: string | null;
   children: React.ReactNode;
 }
 
-export function DashboardShell({ profile, children }: DashboardShellProps) {
+export function DashboardShell({
+  profile,
+  avatarUrl,
+  children,
+}: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
 
@@ -49,6 +54,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
       <div className="flex flex-1 flex-col min-w-0">
         <Topbar
           profile={profile}
+          avatarUrl={avatarUrl}
           leftElement={
             <Button
               variant="ghost"

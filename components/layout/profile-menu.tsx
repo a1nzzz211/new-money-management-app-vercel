@@ -1,0 +1,137 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import {
+  CheckIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { signOut } from "@/lib/auth/actions";
+import { updateLocale } from "@/lib/actions/profile";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { AppLocale, Profile } from "@/lib/types";
+
+function initialsFor(name: string): string {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
+
+export function ProfileMenu({
+  profile,
+  avatarUrl,
+}: {
+  profile: Profile | null;
+  avatarUrl: string | null;
+}) {
+  const router = useRouter();
+  const [isPending, startTransition] = React.useTransition();
+
+  const locale: AppLocale = profile?.locale ?? "id";
+  const t = getDictionary(locale);
+  const name = profile?.display_name ?? t.guest;
+  const initials = initialsFor(name) || "A";
+
+  const changeLocale = (next: AppLocale) => {
+    if (next === locale) return;
+
+    startTransition(async () => {
+      const result = await updateLocale(next);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      router.refresh();
+    });
+  };
+
+  const handleLogout = () => {
+    startTransition(() => {
+      void signOut();
+    });
+  };
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            aria-label={t.openMenu}
+            title={name}
+            disabled={isPending}
+          />
+        }
+      >
+        <Avatar size="sm">
+          {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
+          <AvatarFallback>{initials}</AvatarFallback>
+        </Avatar>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="end" className="w-64">
+        <div className="px-2 py-1.5">
+          <p className="truncate text-sm font-medium text-foreground">{name}</p>
+          {profile?.email ? (
+            <p className="truncate text-xs text-muted-foreground">
+              {profile.email}
+            </p>
+          ) : null}
+        </div>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuLabel>{t.language}</DropdownMenuLabel>
+        <DropdownMenuItem
+          onClick={() => changeLocale("id")}
+          disabled={isPending}
+        >
+          <span className="flex-1">{t.indonesian}</span>
+          {locale === "id" ? <CheckIcon className="size-4" /> : null}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => changeLocale("en")}
+          disabled={isPending}
+        >
+          <span className="flex-1">{t.english}</span>
+          {locale === "en" ? <CheckIcon className="size-4" /> : null}
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem render={<Link href="/pengaturan" />}>
+          <SettingsIcon />
+          {t.settings}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={handleLogout}
+          disabled={isPending}
+        >
+          <LogOutIcon />
+          {t.logout}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

@@ -16,6 +16,7 @@ A modern personal finance and expense tracking web application built with **Next
   - Monthly expense breakdown by category with visual progress bars.
   - Recent transactions list.
   - Quick widgets for budget limits and savings goal targets.
+- 👤 **Profile & Settings**: Header profile menu with language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`.
 - 🛡️ **Robust Security**: Full Row-Level Security (RLS) policies on Supabase tables to ensure users only access their own data.
 - 📱 **Responsive Design**: Modern dashboard layout with desktop sidebar and mobile drawer navigation.
 - 🇮🇩 **Localized**: Currency formatting in Indonesian Rupiah (`IDR`) and localized dates.
@@ -34,9 +35,20 @@ A modern personal finance and expense tracking web application built with **Next
 | `/analisis` | 1/3/6/12-month analytics, category distribution, budget adherence |
 | `/histori` | Date-range ledger with CSV/XLSX export |
 | `/kategori` | Category management with protected defaults |
+| `/pengaturan` | Profile, avatar, language, and theme preferences |
 | `/api/export`, `/api/export/xlsx` | Authenticated CSV/XLSX downloads (`401` when signed out) |
 
 All dashboard routes are protected by `proxy.ts` and redirect to `/login` when signed out.
+
+## API & RLS Testing
+
+The app has no custom JSON API; it uses Supabase PostgREST directly. For manual API calls and the two-user RLS smoke test:
+
+- Reference: [`docs/api/README.md`](docs/api/README.md)
+- Runnable requests (VS Code REST Client): [`docs/api/smoke.http`](docs/api/smoke.http)
+- Credentials template: `docs/api/.env.example` — copy it to `docs/api/.env` (gitignored)
+
+Never use the `service_role` key for these tests; it bypasses RLS.
 
 ## Tech Stack
 
@@ -87,7 +99,8 @@ Apply the SQL migration file to your Supabase project:
 1. Go to the Supabase Dashboard $\rightarrow$ **SQL Editor**.
 2. Open `supabase/migrations/0001_init.sql` and execute the script.
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
-4. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
+4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
+5. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally
 
@@ -124,6 +137,7 @@ Before deploying, complete this checklist:
 4. **Database migrations**:
    - Fresh project: run `supabase/migrations/0001_init.sql`.
    - Existing project: run `supabase/migrations/0002_hardening.sql` (safe to re-run). Applied to the production project on 2026-10-31.
+   - Profile settings: run `supabase/migrations/0003_profile_preferences.sql` (safe to re-run) before using `/pengaturan`; it adds `profiles.locale`/`theme`, the currency check, and the `avatars` bucket with per-user storage RLS.
 5. **Export size limit**: Vercel caps Function request/response bodies at **4.5 MB**. CSV/XLSX exports build the whole file in memory, so very large date ranges can fail with `413 FUNCTION_PAYLOAD_TOO_LARGE`. Keep ranges reasonable or switch the export handlers to streaming if large exports are required.
 6. **Verify after deploy**:
    - Google sign-in, callback to `/auth/callback`, and logout.

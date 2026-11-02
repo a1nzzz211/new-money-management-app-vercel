@@ -2,12 +2,23 @@ export type TransactionType = "income" | "expense" | "savings";
 export type CategoryKind = "income" | "expense" | "savings";
 export type GoalStatus = "active" | "achieved" | "archived";
 
+export const CURRENCY_CODES = ["IDR", "MYR", "USD", "EUR", "JPY", "CNY"] as const;
+export type Currency = (typeof CURRENCY_CODES)[number];
+
+export const APP_LOCALES = ["id", "en"] as const;
+export type AppLocale = (typeof APP_LOCALES)[number];
+
+export const THEME_MODES = ["system", "light", "dark"] as const;
+export type ThemeMode = (typeof THEME_MODES)[number];
+
 export type Profile = {
   id: string;
   email: string | null;
   display_name: string | null;
   avatar_url: string | null;
-  currency: string;
+  currency: Currency;
+  locale: AppLocale;
+  theme: ThemeMode;
   created_at: string;
 };
 

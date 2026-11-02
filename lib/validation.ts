@@ -1,8 +1,17 @@
 import { z } from "zod";
+import { APP_LOCALES, CURRENCY_CODES, THEME_MODES } from "@/lib/types";
 
 export const TRANSACTION_TYPES = ["income", "expense", "savings"] as const;
 export const CATEGORY_KINDS = ["income", "expense", "savings"] as const;
 export const GOAL_STATUSES = ["active", "achieved", "archived"] as const;
+
+/** Avatar upload limits, shared by the client input and the server action. */
+export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+export const AVATAR_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
 
 /** Predefined colors for categories (hex). */
 export const CATEGORY_COLORS = [
@@ -86,6 +95,31 @@ export const contributionSchema = z.object({
   contributedOn: isoDate,
 });
 export type ContributionFormValues = z.infer<typeof contributionSchema>;
+
+export const currencySchema = z.enum(CURRENCY_CODES, {
+  message: "Mata uang tidak valid",
+});
+export const localeSchema = z.enum(APP_LOCALES, {
+  message: "Bahasa tidak valid",
+});
+export const themeSchema = z.enum(THEME_MODES, {
+  message: "Tema tidak valid",
+});
+
+export const profileSchema = z.object({
+  displayName: z
+    .string()
+    .trim()
+    .min(1, "Nama tampilan wajib diisi")
+    .max(80, "Maksimal 80 karakter"),
+});
+export type ProfileFormValues = z.infer<typeof profileSchema>;
+
+export const preferencesSchema = z.object({
+  locale: localeSchema,
+  theme: themeSchema,
+});
+export type PreferencesFormValues = z.infer<typeof preferencesSchema>;
 
 /** Shape returned by every server action. */
 export type ActionResult = { ok: true } | { ok: false; error: string };
