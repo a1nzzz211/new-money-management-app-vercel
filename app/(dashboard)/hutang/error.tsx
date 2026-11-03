@@ -16,10 +16,11 @@ export default function HutangError({
       </div>
       <div className="space-y-1">
         <p className="text-sm font-medium text-foreground">
-          Gagal memuat hutang
+          Gagal memuat hutang/tagihan
         </p>
         <p className="max-w-sm text-xs text-muted-foreground">
-          Terjadi kesalahan saat mengambil data hutang. Silakan coba lagi.
+          Terjadi kesalahan saat mengambil data hutang/tagihan. Silakan coba
+          lagi.
         </p>
       </div>
       <Button type="button" size="sm" onClick={reset} className="mt-2">

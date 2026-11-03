@@ -28,7 +28,7 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   income: "Pemasukan",
   expense: "Pengeluaran",
   savings: "Tabungan",
-  debt: "Hutang",
+  debt: "Hutang/Tagihan",
 };
 
 export function transactionTypeLabel(tx: {
@@ -40,7 +40,9 @@ export function transactionTypeLabel(tx: {
     return tx.savings_flow === "withdrawal" ? "Penarikan Tabungan" : "Setoran Tabungan";
   }
   if (tx.type === "debt") {
-    return tx.debt_flow === "payment" ? "Pembayaran Hutang" : "Penerimaan Pinjaman";
+    return tx.debt_flow === "payment"
+      ? "Pembayaran Hutang/Tagihan"
+      : "Penerimaan Pinjaman";
   }
   return TRANSACTION_TYPE_LABELS[tx.type];
 }

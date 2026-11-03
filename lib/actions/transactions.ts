@@ -277,7 +277,7 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
     return {
       ok: false,
       error:
-        "Transaksi hutang dikelola dari halaman Hutang agar sisa hutang tetap akurat.",
+        "Transaksi hutang/tagihan dikelola dari halaman Hutang/Tagihan agar sisa hutang tetap akurat.",
     };
   }
 

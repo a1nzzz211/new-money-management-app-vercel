@@ -108,7 +108,7 @@ export function GoalCard({
       : "bg-primary";
 
   return (
-    <Card className="shadow-xs">
+    <Card className="flex h-full flex-col shadow-xs">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -157,7 +157,7 @@ export function GoalCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
             <p className="text-xs text-muted-foreground">Terkumpul</p>
@@ -231,7 +231,7 @@ export function GoalCard({
           <Button
             onClick={onContribute}
             size="sm"
-            className="mt-1 w-full gap-1.5"
+            className="mt-auto w-full gap-1.5"
           >
             <PlusIcon className="size-4" />
             Tambah Setoran

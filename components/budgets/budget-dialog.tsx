@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { createBudget, updateBudget } from "@/lib/actions/budgets";
+import { budgetAllocation, effectiveBudgetLimit } from "@/lib/analytics";
 import type { BudgetWithCategory } from "@/lib/data";
 import type { BudgetLimitMode, BudgetMode, Category } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
@@ -100,6 +101,31 @@ function BudgetFormContent({
     isEditing && initialData ? initialData.month.slice(0, 7) : month,
   );
 
+  // Allocation excludes the current budget while editing, so the user can
+  // raise its limit by exactly the amount that is still unassigned.
+  const allocation = budgetAllocation(
+    existingBudgets,
+    incomeBase,
+    initialData?.id,
+  );
+  const candidateLimit =
+    limitMode === "percent" ? percentNominal : toBase(parsedAmount);
+  const currentLimit = initialData
+    ? effectiveBudgetLimit(initialData, incomeBase)
+    : 0;
+  const exceedsAllocation =
+    incomeBase > 0 &&
+    candidateLimit > 0 &&
+    allocation.allocated + candidateLimit > incomeBase + 0.01;
+  // Legacy data may already exceed income; allow reducing it but not raising it.
+  const blockedByAllocation =
+    exceedsAllocation &&
+    (!initialData || candidateLimit > currentLimit + 0.01);
+  const remainingAfterAllocation = Math.max(
+    allocation.remaining - candidateLimit,
+    0,
+  );
+
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
@@ -124,6 +150,15 @@ function BudgetFormContent({
         );
         return;
       }
+    }
+
+    if (blockedByAllocation) {
+      toast.error(
+        `Total anggaran melebihi pemasukan. Sisa alokasi ${format(
+          Math.max(allocation.remaining, 0),
+        )}.`,
+      );
+      return;
     }
 
     run(async () => {
@@ -198,6 +233,42 @@ function BudgetFormContent({
       <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
         <span className="text-xs text-muted-foreground">Periode</span>
         <span className="text-sm font-medium text-foreground">{monthLabel}</span>
+      </div>
+
+      <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground">Pemasukan bulan ini</span>
+          <span className="font-medium tabular-nums text-foreground">
+            {format(incomeBase)}
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground">
+            {isEditing ? "Alokasi kategori lain" : "Sudah dialokasikan"}
+          </span>
+          <span className="font-medium tabular-nums text-foreground">
+            {format(allocation.allocated)} (
+            {Math.round(allocation.usedPct * 100)}%)
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t pt-1.5">
+          <span className="font-medium text-foreground">Sisa alokasi</span>
+          <span
+            className={`font-semibold tabular-nums ${
+              allocation.remaining < 0
+                ? "text-red-600 dark:text-red-400"
+                : "text-emerald-600 dark:text-emerald-400"
+            }`}
+          >
+            {format(allocation.remaining)}
+          </span>
+        </div>
+        {incomeBase <= 0 && (
+          <p className="text-amber-600 dark:text-amber-400">
+            Belum ada pemasukan bulan ini. Alokasi belum dapat diperiksa sampai
+            pemasukan dicatat.
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -292,6 +363,31 @@ function BudgetFormContent({
         </div>
       )}
 
+      {candidateLimit > 0 && incomeBase > 0 && (
+        <p
+          className={
+            blockedByAllocation
+              ? "text-xs font-medium text-red-600 dark:text-red-400"
+              : "text-xs text-muted-foreground"
+          }
+        >
+          {blockedByAllocation ? (
+            <>
+              Melebihi sisa alokasi {format(Math.max(allocation.remaining, 0))}.
+              Kurangi nominal atau persentase anggaran.
+            </>
+          ) : (
+            <>
+              Setelah anggaran ini, sisa alokasi{" "}
+              <span className="font-semibold text-foreground">
+                {format(remainingAfterAllocation)}
+              </span>
+              .
+            </>
+          )}
+        </p>
+      )}
+
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
           Penegakan Anggaran
@@ -337,7 +433,10 @@ function BudgetFormContent({
         <SubmitButton
           pending={isPending}
           pendingText="Menyimpan..."
-          disabled={!isEditing && availableCategories.length === 0}
+          disabled={
+            (!isEditing && availableCategories.length === 0) ||
+            blockedByAllocation
+          }
         >
           {isEditing ? "Simpan Perubahan" : "Simpan Anggaran"}
         </SubmitButton>

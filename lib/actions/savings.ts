@@ -5,6 +5,10 @@ import {
   requireUser,
   revalidateFinance,
 } from "@/lib/actions/helpers";
+import { netCashFlow } from "@/lib/analytics";
+import { getTransactionTotals } from "@/lib/data";
+import { rupiah } from "@/lib/format";
+import type { createClient } from "@/lib/supabase/server";
 import {
   savingsAccountSchema,
   savingsEntrySchema,
@@ -13,8 +17,37 @@ import {
   type SavingsEntryFormValues,
 } from "@/lib/validation";
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
 function normalizeNotes(notes: string | undefined): string | null {
   return notes?.trim() ? notes.trim() : null;
+}
+
+/**
+ * A savings deposit must leave non-negative cash flow for that month.
+ * The same "Arus Kas Bersih" number is displayed in the deposit dialog.
+ */
+async function assertDepositWithinCashFlow(
+  supabase: Supabase,
+  occurredOn: string,
+  amount: number,
+): Promise<ActionResult> {
+  const totals = await getTransactionTotals(supabase, {
+    month: occurredOn.slice(0, 7),
+  });
+  const available = netCashFlow(totals);
+
+  if (amount > available) {
+    return {
+      ok: false,
+      error:
+        available > 0
+          ? `Setoran melebihi arus kas bersih bulan ini (${rupiah(available)}).`
+          : "Arus kas bersih bulan ini belum tersedia untuk disetor.",
+    };
+  }
+
+  return { ok: true };
 }
 
 export async function createSavingsAccount(
@@ -247,7 +280,28 @@ export async function recordSavingsEntry(
 
   const auth = await requireUser();
   if (!auth.ok) return auth;
-  const { supabase } = auth;
+  const { supabase, user } = auth;
+
+  // A retried request must be treated as success before the cash-flow guard,
+  // because the first deposit has already reduced the available amount.
+  if (parsed.data.requestId) {
+    const { data: existing } = await supabase
+      .from("transactions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("request_id", parsed.data.requestId)
+      .maybeSingle();
+    if (existing) return { ok: true };
+  }
+
+  if (parsed.data.flow === "deposit") {
+    const guard = await assertDepositWithinCashFlow(
+      supabase,
+      parsed.data.occurredOn,
+      parsed.data.amount,
+    );
+    if (!guard.ok) return guard;
+  }
 
   const { error } = await supabase.rpc("record_savings_entry", {
     p_account_id: parsed.data.accountId,

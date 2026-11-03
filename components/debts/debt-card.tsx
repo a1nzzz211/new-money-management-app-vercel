@@ -66,7 +66,7 @@ export function DebtCard({
   const progress = Math.round(debtPaidPct(debt) * 100);
 
   return (
-    <Card className="shadow-xs">
+    <Card className="flex h-full flex-col shadow-xs">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -85,7 +85,7 @@ export function DebtCard({
             variant="ghost"
             size="icon-xs"
             onClick={onEdit}
-            title="Edit Hutang"
+            title="Edit Hutang/Tagihan"
             className="text-muted-foreground hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
@@ -120,7 +120,7 @@ export function DebtCard({
             variant="ghost"
             size="icon-xs"
             onClick={onDelete}
-            title="Hapus Hutang"
+            title="Hapus Hutang/Tagihan"
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2Icon className="size-3.5" />
@@ -129,16 +129,16 @@ export function DebtCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">Sisa Hutang</p>
+            <p className="text-xs text-muted-foreground">Sisa Hutang/Tagihan</p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={remaining} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Total Hutang</p>
+            <p className="text-xs text-muted-foreground">Total Hutang/Tagihan</p>
             <p className="text-sm font-semibold text-foreground">
               <Money value={Number(debt.amount)} />
             </p>
@@ -191,13 +191,13 @@ export function DebtCard({
             disabled={isStatusPending}
             size="sm"
             variant="outline"
-            className="mt-1 w-full gap-1.5"
+            className="mt-auto w-full gap-1.5"
           >
             <RotateCcwIcon className="size-4" />
             Buka Kembali
           </Button>
         ) : (
-          <div className="mt-1 grid grid-cols-2 gap-2">
+          <div className="mt-auto grid grid-cols-2 gap-2">
             <Button onClick={onPay} size="sm" className="gap-1.5">
               <WalletIcon className="size-4" />
               Bayar

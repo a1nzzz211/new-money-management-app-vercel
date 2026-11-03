@@ -44,6 +44,7 @@ import { GettingStartedCard } from "@/components/dashboard/getting-started-card"
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  BarChart3Icon,
   PiggyBankIcon,
   PlusIcon,
   TrendingDownIcon,
@@ -122,7 +123,7 @@ export default async function DashboardPage() {
             Dashboard
           </h1>
           <p className="text-sm text-muted-foreground">
-            Ringkasan aktivitas keuangan Anda pada bulan{" "}
+            Ringkasan arus kas, anggaran, dan laporan keuangan Anda pada bulan{" "}
             <span className="font-semibold text-foreground">
               {namaBulan(currentMonth)}
             </span>
@@ -130,7 +131,17 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/analisis"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "gap-1.5",
+            )}
+          >
+            <BarChart3Icon className="size-4" />
+            Lihat Laporan
+          </Link>
           <Link
             href="/transaksi"
             className={cn(buttonVariants({ size: "sm" }), "gap-1.5 shadow-xs")}
@@ -292,7 +303,7 @@ export default async function DashboardPage() {
               href="/analisis"
               className="text-xs font-medium text-primary hover:underline"
             >
-              Detail &rarr;
+              Laporan &rarr;
             </Link>
           </CardHeader>
           <CardContent>
@@ -331,10 +342,10 @@ export default async function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
-                  Pengingat Hutang
+                  Pengingat Hutang/Tagihan
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Hutang terdekat jatuh tempo
+                  Hutang/tagihan terdekat jatuh tempo
                 </CardDescription>
               </div>
               <Link

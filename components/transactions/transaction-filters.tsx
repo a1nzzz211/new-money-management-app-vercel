@@ -27,7 +27,7 @@ const TYPE_OPTIONS = [
   { value: "expense", label: "Pengeluaran" },
   { value: "income", label: "Pemasukan" },
   { value: "savings", label: "Tabungan" },
-  { value: "debt", label: "Hutang" },
+  { value: "debt", label: "Hutang/Tagihan" },
 ];
 
 export function TransactionFilters({ categories }: TransactionFiltersProps) {

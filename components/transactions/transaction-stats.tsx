@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { netCashFlow } from "@/lib/analytics";
 import type { TransactionTotals } from "@/lib/data";
 import {
   ArrowDownLeftIcon,
@@ -18,7 +19,7 @@ export function TransactionStats({
   debtIn,
   debtOut,
 }: TransactionTotals) {
-  const net = income + debtIn - expense - debtOut - savings;
+  const net = netCashFlow({ income, expense, savings, debtIn, debtOut });
 
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -97,7 +98,7 @@ export function TransactionStats({
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Arus Hutang
+              Arus Hutang/Tagihan
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <HandCoinsIcon className="size-3.5" />

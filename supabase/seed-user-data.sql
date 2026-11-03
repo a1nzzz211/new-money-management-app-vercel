@@ -49,7 +49,7 @@ begin
     ('Makanan & Minuman', 'expense', '#ef4444'),
     ('Transportasi',      'expense', '#f97316'),
     ('Belanja',           'expense', '#eab308'),
-    ('Tagihan',           'expense', '#3b82f6'),
+    ('Hutang/Tagihan',    'expense', '#ef4444'),
     ('Hiburan',           'expense', '#8b5cf6'),
     ('Kesehatan',         'expense', '#22c55e'),
     ('Lain-lain',         'expense', '#6b7280'),
@@ -98,13 +98,13 @@ begin
     ('expense', 'Makanan & Minuman',  60000.00, 'Makan malam',          v_month + 4),
     ('expense', 'Transportasi',       25000.00, 'Ojek online',          v_month + 3),
     ('expense', 'Belanja',           350000.00, 'Belanja bulanan',      v_month + 6),
-    ('expense', 'Tagihan',           500000.00, 'Tagihan listrik',      v_month + 7),
+    ('expense', 'Hutang/Tagihan',    500000.00, 'Tagihan listrik',      v_month + 7),
     ('expense', 'Hiburan',           150000.00, 'Nonton bioskop',      v_month + 8),
     ('expense', 'Kesehatan',         200000.00, 'Vitamin',              v_month + 10),
     ('savings', 'Tabungan',         1000000.00, 'Tabungan rutin',       v_month + 5),
     ('income',  'Gaji',            8500000.00, 'Gaji bulan lalu',      v_prev + 0),
     ('expense', 'Makanan & Minuman', 300000.00, 'Makan sebulan',        v_prev + 5),
-    ('expense', 'Tagihan',           450000.00, 'Tagihan bulan lalu',   v_prev + 7),
+    ('expense', 'Hutang/Tagihan',    450000.00, 'Tagihan bulan lalu',   v_prev + 7),
     ('savings', 'Tabungan',         1000000.00, 'Tabungan rutin',       v_prev + 5)
   ) as d(kind, category, amount, description, occurred_on);
 
@@ -140,7 +140,7 @@ begin
     (v_a, 'Makanan & Minuman', 1500000.00),
     (v_a, 'Transportasi',       500000.00),
     (v_a, 'Belanja',            750000.00),
-    (v_a, 'Tagihan',           1000000.00),
+    (v_a, 'Hutang/Tagihan',    1000000.00),
     (v_a, 'Hiburan',            500000.00),
     (v_b, 'Makanan & Minuman', 1000000.00),
     (v_b, 'Transportasi',       300000.00)

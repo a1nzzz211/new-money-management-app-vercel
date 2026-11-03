@@ -206,7 +206,9 @@ export function HistoryTable({
                           className="gap-1 border-transparent bg-amber-500/10 text-[11px] font-medium text-amber-600 dark:text-amber-400"
                         >
                           <HandCoinsIcon className="size-3" />
-                          {isDebtPayment ? "Bayar Hutang" : "Pinjaman"}
+                          {isDebtPayment
+                            ? "Bayar Hutang/Tagihan"
+                            : "Pinjaman"}
                         </Badge>
                       ) : (
                         <Badge

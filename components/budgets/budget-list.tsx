@@ -85,7 +85,7 @@ export function BudgetList({
               </Button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {statuses.map((status) => (
                 <BudgetCard
                   key={status.budget.id}

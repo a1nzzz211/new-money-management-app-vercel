@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getTransactionTotals, listSavingsAccounts } from "@/lib/data";
+import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
+import { Money } from "@/components/shared/money";
 import { SavingsStats } from "@/components/savings/savings-stats";
 import { SavingsList } from "@/components/savings/savings-list";
 import { cn } from "@/lib/utils";
@@ -33,6 +35,7 @@ export default async function TabunganPage({
   const activeAccounts = accounts.filter((account) => !account.is_archived);
   const archivedAccounts = accounts.filter((account) => account.is_archived);
   const visibleAccounts = archivedView ? archivedAccounts : activeAccounts;
+  const netAvailable = netCashFlow(totals);
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,7 +45,12 @@ export default async function TabunganPage({
             Tabungan
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pantau saldo tabungan bank, deposito, dan investasi Anda.
+            Pantau saldo tabungan bank, deposito, dan investasi Anda. Batas
+            setoran bulan ini:{" "}
+            <span className="font-semibold text-foreground">
+              <Money value={Math.max(netAvailable, 0)} />
+            </span>{" "}
+            (arus kas bersih).
           </p>
         </div>
         <Link
@@ -93,7 +101,11 @@ export default async function TabunganPage({
         </Link>
       </div>
 
-      <SavingsList accounts={visibleAccounts} archivedView={archivedView} />
+      <SavingsList
+        accounts={visibleAccounts}
+        archivedView={archivedView}
+        netAvailable={netAvailable}
+      />
     </div>
   );
 }

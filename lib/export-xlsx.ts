@@ -162,7 +162,7 @@ export async function buildTransactionsXlsx(
     ["Pengeluaran", totals.expense],
     ["Tabungan (Net)", totals.savings],
     ["Penerimaan Pinjaman", totals.debtIn],
-    ["Pembayaran Hutang", totals.debtOut],
+    ["Pembayaran Hutang/Tagihan", totals.debtOut],
     ["Arus Kas Bersih", net],
   ];
 

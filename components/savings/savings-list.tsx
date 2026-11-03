@@ -30,13 +30,18 @@ import {
 interface SavingsListProps {
   accounts: SavingsAccountBalance[];
   archivedView: boolean;
+  netAvailable: number;
 }
 
 type PendingAction =
   | { account: SavingsAccountBalance; mode: "archive" | "unarchive" | "delete" }
   | null;
 
-export function SavingsList({ accounts, archivedView }: SavingsListProps) {
+export function SavingsList({
+  accounts,
+  archivedView,
+  netAvailable,
+}: SavingsListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingAccount, setEditingAccount] =
     React.useState<SavingsAccountBalance | null>(null);
@@ -132,7 +137,7 @@ export function SavingsList({ accounts, archivedView }: SavingsListProps) {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {accounts.map((account) => (
                 <SavingsCard
                   key={account.id}
@@ -169,6 +174,7 @@ export function SavingsList({ accounts, archivedView }: SavingsListProps) {
         }}
         account={entry?.account ?? null}
         flow={entry?.flow ?? "deposit"}
+        netAvailable={netAvailable}
       />
 
       <AlertDialog

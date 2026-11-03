@@ -10,9 +10,10 @@ import {
 
 interface BudgetStatsProps {
   statuses: BudgetStatus[];
+  incomeBase: number;
 }
 
-export function BudgetStats({ statuses }: BudgetStatsProps) {
+export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
   const totalLimit = statuses.reduce(
     (sum, item) => sum + item.limit,
     0,
@@ -20,6 +21,8 @@ export function BudgetStats({ statuses }: BudgetStatsProps) {
   const totalSpent = statuses.reduce((sum, item) => sum + item.spent, 0);
   const remaining = totalLimit - totalSpent;
   const overCount = statuses.filter((item) => item.status === "over").length;
+  const allocationPct =
+    incomeBase > 0 ? Math.round((totalLimit / incomeBase) * 100) : null;
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -35,6 +38,17 @@ export function BudgetStats({ statuses }: BudgetStatsProps) {
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
             <Money value={totalLimit} />
+          </p>
+          <p
+            className={`text-[11px] ${
+              allocationPct !== null && allocationPct > 100
+                ? "font-medium text-red-600 dark:text-red-400"
+                : "text-muted-foreground"
+            }`}
+          >
+            {allocationPct === null
+              ? "Belum ada pemasukan"
+              : `${allocationPct}% dari pemasukan`}
           </p>
         </CardContent>
       </Card>

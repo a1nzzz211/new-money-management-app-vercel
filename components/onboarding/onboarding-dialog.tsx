@@ -33,7 +33,7 @@ const STEPS = [
   {
     title: "Selamat datang di Money Tracker",
     description:
-      "Kelola pemasukan, pengeluaran, tabungan, Target, dan hutang dalam satu tempat. Panduan singkat ini menunjukkan urutan yang disarankan.",
+      "Kelola pemasukan, pengeluaran, tabungan, Target, dan hutang/tagihan dalam satu tempat. Panduan singkat ini menunjukkan urutan yang disarankan.",
     href: null,
     cta: null,
     icon: SparklesIcon,
@@ -71,9 +71,9 @@ const STEPS = [
     icon: TargetIcon,
   },
   {
-    title: "5. Catat transaksi & hutang",
+    title: "5. Catat transaksi & hutang/tagihan",
     description:
-      "Gunakan tab Transaksi untuk pengeluaran, pemasukan, tabungan, atau hutang. Pembayaran hutang bisa dicicil dan progresnya terlacak.",
+      "Gunakan tab Transaksi untuk pengeluaran, pemasukan, tabungan, atau hutang/tagihan. Pembayaran hutang/tagihan bisa dicicil dan progresnya terlacak.",
     href: "/transaksi",
     cta: "Buka Transaksi",
     icon: ArrowLeftRightIcon,
@@ -81,7 +81,7 @@ const STEPS = [
   {
     title: "6. Pantau lewat Dashboard",
     description:
-      "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Target, dan hutang terdekat. Anda bisa membuka panduan ini lagi dari menu profil.",
+      "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Target, dan hutang/tagihan terdekat. Anda bisa membuka panduan ini lagi dari menu profil.",
     href: "/dashboard",
     cta: "Ke Dashboard",
     icon: HandCoinsIcon,

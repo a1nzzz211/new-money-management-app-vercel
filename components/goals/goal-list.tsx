@@ -122,7 +122,7 @@ export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
               </Button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {goals.map((goal) => (
                 <GoalCard
                   key={goal.id}

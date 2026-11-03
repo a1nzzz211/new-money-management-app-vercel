@@ -7,6 +7,7 @@ import {
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { checkBudgetAllocation } from "@/lib/budget-guard";
 import { bulanValid } from "@/lib/format";
 import type { BudgetMode } from "@/lib/types";
 import {
@@ -59,6 +60,26 @@ export async function createBudget(
   );
   if (!category.ok) return category;
 
+  // Retried requests already created the budget; return before the allocation
+  // guard counts the existing row a second time.
+  if (parsed.data.requestId) {
+    const { data: existing } = await supabase
+      .from("budgets")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("request_id", parsed.data.requestId)
+      .maybeSingle();
+    if (existing) return { ok: true };
+  }
+
+  const allocation = await checkBudgetAllocation(
+    supabase,
+    user.id,
+    month,
+    parsed.data,
+  );
+  if (!allocation.ok) return allocation;
+
   const { error } = await supabase.from("budgets").insert({
     user_id: user.id,
     category_id: category.category.id,
@@ -99,6 +120,31 @@ export async function updateBudget(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const { data: existing, error: existingError } = await supabase
+    .from("budgets")
+    .select("id, month")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (existingError) {
+    return { ok: false, error: "Gagal memuat anggaran" };
+  }
+
+  if (!existing) {
+    return { ok: false, error: "Anggaran tidak ditemukan" };
+  }
+
+  const month = (existing as { month: string }).month.slice(0, 7);
+  const allocation = await checkBudgetAllocation(
+    supabase,
+    user.id,
+    month,
+    parsed.data,
+    id,
+  );
+  if (!allocation.ok) return allocation;
 
   const { data, error } = await supabase
     .from("budgets")

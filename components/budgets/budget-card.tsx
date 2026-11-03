@@ -37,7 +37,7 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
   const percentMode = budget.limit_mode === "percent";
 
   return (
-    <Card className="shadow-xs">
+    <Card className="flex h-full flex-col shadow-xs">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -86,7 +86,7 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
             <p className="text-xs text-muted-foreground">Terpakai</p>
@@ -109,18 +109,20 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
           />
         </div>
 
-        {status.status === "over" ? (
-          <p className="text-xs font-medium text-red-600 dark:text-red-400">
-            Melebihi batas sebesar <Money value={spent - limit} />
-          </p>
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            Sisa anggaran{" "}
-            <span className="font-semibold text-foreground">
-              <Money value={remaining} />
-            </span>
-          </p>
-        )}
+        <div className="mt-auto">
+          {status.status === "over" ? (
+            <p className="text-xs font-medium text-red-600 dark:text-red-400">
+              Melebihi batas sebesar <Money value={spent - limit} />
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Sisa anggaran{" "}
+              <span className="font-semibold text-foreground">
+                <Money value={remaining} />
+              </span>
+            </p>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

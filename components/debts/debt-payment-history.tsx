@@ -44,7 +44,7 @@ export function DebtPaymentHistory({
         return;
       }
       setConfirmId(null);
-      toast.success("Pembayaran dibatalkan dan sisa hutang diperbarui");
+      toast.success("Pembayaran dibatalkan dan sisa hutang/tagihan diperbarui");
     });
   };
 
@@ -54,14 +54,14 @@ export function DebtPaymentHistory({
         <DialogHeader>
           <DialogTitle>Riwayat Pembayaran</DialogTitle>
           <DialogDescription>
-            {debt.counterparty} · sisa hutang{" "}
+            {debt.counterparty} · sisa hutang/tagihan{" "}
             <Money value={Number(debt.amount) - Number(debt.paid_amount)} />
           </DialogDescription>
         </DialogHeader>
 
         {rows.length === 0 ? (
           <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Belum ada pembayaran untuk hutang ini.
+            Belum ada pembayaran untuk hutang/tagihan ini.
           </div>
         ) : (
           <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto">
@@ -125,7 +125,7 @@ export function DebtPaymentHistory({
         )}
 
         <p className="text-[11px] text-muted-foreground">
-          Membatalkan pembayaran juga menghapus transaksi arus hutang terkait.
+          Membatalkan pembayaran juga menghapus transaksi arus hutang/tagihan terkait.
         </p>
       </DialogContent>
     </Dialog>

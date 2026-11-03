@@ -27,15 +27,18 @@ interface SavingsEntryDialogProps {
   onOpenChange: (open: boolean) => void;
   account: SavingsAccountBalance | null;
   flow: SavingsFlow;
+  netAvailable: number;
 }
 
 function EntryFormContent({
   account,
   flow,
+  netAvailable,
   onClose,
 }: {
   account: SavingsAccountBalance;
   flow: SavingsFlow;
+  netAvailable: number;
   onClose: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
@@ -49,7 +52,8 @@ function EntryFormContent({
   const max =
     flow === "withdrawal"
       ? roundForCurrency(fromBase(account.balance), currency)
-      : undefined;
+      : roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency);
+  const remainingAfterDeposit = Math.max(netAvailable - toBase(parsed), 0);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -61,6 +65,11 @@ function EntryFormContent({
 
     if (flow === "withdrawal" && toBase(parsed) > account.balance) {
       toast.error("Penarikan melebihi saldo rekening");
+      return;
+    }
+
+    if (flow === "deposit" && toBase(parsed) > netAvailable) {
+      toast.error("Setoran melebihi arus kas bersih bulan ini");
       return;
     }
 
@@ -105,6 +114,34 @@ function EntryFormContent({
         </p>
       </div>
 
+      {flow === "deposit" && (
+        <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">
+              Arus kas bersih tersedia
+            </span>
+            <span className="font-semibold tabular-nums text-foreground">
+              {format(Math.max(netAvailable, 0))}
+            </span>
+          </div>
+          {parsed > 0 && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">
+                Sisa setelah setoran
+              </span>
+              <span className="font-medium tabular-nums text-foreground">
+                {format(remainingAfterDeposit)}
+              </span>
+            </div>
+          )}
+          {netAvailable <= 0 && (
+            <p className="text-amber-600 dark:text-amber-400">
+              Belum ada arus kas bersih yang bisa disetor bulan ini.
+            </p>
+          )}
+        </div>
+      )}
+
       <div className="flex flex-col gap-1.5">
         <Label
           htmlFor="savings-entry-amount"
@@ -121,10 +158,15 @@ function EntryFormContent({
           required
           autoFocus
         />
-        {flow === "withdrawal" && (
+        {flow === "withdrawal" ? (
           <p className="text-xs text-muted-foreground">
             Maksimal {format(account.balance)}. Nominal otomatis disesuaikan
             dengan saldo.
+          </p>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Maksimal {format(Math.max(netAvailable, 0))}. Setoran tidak boleh
+            melebihi arus kas bersih bulan ini.
           </p>
         )}
         {parsed > 0 && currency !== "IDR" && (
@@ -178,7 +220,11 @@ function EntryFormContent({
         >
           Batal
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
+        <SubmitButton
+          pending={isPending}
+          pendingText="Menyimpan..."
+          disabled={flow === "deposit" && netAvailable <= 0}
+        >
           {flow === "deposit" ? "Simpan Setoran" : "Simpan Penarikan"}
         </SubmitButton>
       </DialogFooter>
@@ -191,6 +237,7 @@ export function SavingsEntryDialog({
   onOpenChange,
   account,
   flow,
+  netAvailable,
 }: SavingsEntryDialogProps) {
   if (!account) return null;
 
@@ -203,7 +250,7 @@ export function SavingsEntryDialog({
           </DialogTitle>
           <DialogDescription>
             {flow === "deposit"
-              ? "Catat dana yang Anda sisihkan ke rekening ini."
+              ? "Catat dana yang Anda sisihkan, dibatasi arus kas bersih bulan ini."
               : "Catat dana yang Anda ambil dari rekening ini."}
           </DialogDescription>
         </DialogHeader>
@@ -213,6 +260,7 @@ export function SavingsEntryDialog({
             key={`${account.id}-${flow}`}
             account={account}
             flow={flow}
+            netAvailable={netAvailable}
             onClose={() => onOpenChange(false)}
           />
         )}

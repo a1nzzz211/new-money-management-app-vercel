@@ -9,8 +9,8 @@ import { DebtList, type DebtTab } from "@/components/debts/debt-list";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Hutang",
-  description: "Catat dan pantau hutang yang harus Anda bayar.",
+  title: "Hutang/Tagihan",
+  description: "Catat dan pantau hutang/tagihan yang harus Anda bayar.",
 };
 
 const TABS: Array<{ value: DebtTab; label: string }> = [
@@ -51,11 +51,11 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Hutang
+          Hutang/Tagihan
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Catat hutang yang harus Anda bayar dan pantau jatuh temponya agar tidak
-          terlewat.
+          Catat hutang atau tagihan yang harus Anda bayar dan pantau jatuh
+          temponya agar tidak terlewat.
         </p>
       </div>
 

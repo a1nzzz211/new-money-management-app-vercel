@@ -211,6 +211,58 @@ export function effectiveBudgetLimit(
   return Number(budget.limit_amount ?? 0);
 }
 
+/**
+ * Cash left after income, expenses, debt payments, and savings movements.
+ * This is the same "Arus Kas Bersih" shown on `/transaksi`.
+ */
+export function netCashFlow(totals: {
+  income: number;
+  expense: number;
+  savings: number;
+  debtIn: number;
+  debtOut: number;
+}): number {
+  return (
+    totals.income +
+    totals.debtIn -
+    totals.expense -
+    totals.debtOut -
+    totals.savings
+  );
+}
+
+export interface BudgetAllocation {
+  incomeBase: number;
+  allocated: number;
+  remaining: number;
+  usedPct: number;
+}
+
+/**
+ * How much of the month's income is already assigned to budget limits.
+ * Pass `excludeBudgetId` while editing so the current budget can grow.
+ */
+export function budgetAllocation(
+  budgets: BudgetWithCategory[],
+  incomeBase: number,
+  excludeBudgetId?: string,
+): BudgetAllocation {
+  const allocated = budgets.reduce(
+    (sum, budget) =>
+      budget.id === excludeBudgetId
+        ? sum
+        : sum + effectiveBudgetLimit(budget, incomeBase),
+    0,
+  );
+
+  return {
+    incomeBase,
+    allocated,
+    remaining: incomeBase - allocated,
+    usedPct: incomeBase > 0 ? allocated / incomeBase : 0,
+  };
+}
+
 /** Resolve a per-budget override against the global profile mode. */
 export function effectiveBudgetMode(
   budget: Pick<BudgetWithCategory, "enforcement">,

@@ -22,20 +22,20 @@ interface DebtListProps {
 
 const EMPTY_CONFIG = {
   unpaid: {
-    title: "Belum ada hutang tercatat",
+    title: "Belum ada hutang/tagihan tercatat",
     description:
-      "Catat hutang yang harus Anda bayar agar jatuh temponya tidak terlewat.",
+      "Catat hutang/tagihan yang harus Anda bayar agar jatuh temponya tidak terlewat.",
     icon: HandCoinsIcon,
   },
   paid: {
-    title: "Belum ada hutang lunas",
-    description: "Hutang yang sudah Anda lunasi akan muncul di sini.",
+    title: "Belum ada hutang/tagihan lunas",
+    description: "Hutang/Tagihan yang sudah Anda lunasi akan muncul di sini.",
     icon: CheckCircle2Icon,
   },
   all: {
-    title: "Belum ada hutang tercatat",
+    title: "Belum ada hutang/tagihan tercatat",
     description:
-      "Catat hutang yang harus Anda bayar agar jatuh temponya tidak terlewat.",
+      "Catat hutang/tagihan yang harus Anda bayar agar jatuh temponya tidak terlewat.",
     icon: HandCoinsIcon,
   },
 } as const;
@@ -73,18 +73,18 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
 
       toast.success(
         isPaid
-          ? "Hutang ditandai belum lunas"
-          : "Hutang berhasil dilunasi",
+          ? "Hutang/Tagihan ditandai belum lunas"
+          : "Hutang/Tagihan berhasil dilunasi",
       );
     });
   };
 
   const countLabel =
     status === "paid"
-      ? "hutang lunas"
+      ? "hutang/tagihan lunas"
       : status === "unpaid"
-        ? "hutang aktif"
-        : "hutang tercatat";
+        ? "hutang/tagihan aktif"
+        : "hutang/tagihan tercatat";
 
   return (
     <>
@@ -104,7 +104,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
               <PlusIcon className="size-4" />
-              Tambah Hutang
+              Tambah Hutang/Tagihan
             </Button>
           </div>
         ) : (
@@ -122,11 +122,11 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
                 className="gap-1.5 self-start sm:self-auto"
               >
                 <PlusIcon className="size-4" />
-                Tambah Hutang
+                Tambah Hutang/Tagihan
               </Button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {debts.map((debt) => (
                 <DebtCard
                   key={debt.id}

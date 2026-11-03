@@ -68,8 +68,8 @@ export function DashboardShell({
             </Button>
           }
         />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div key={pathname} className="animate-page-content">
+        <main className="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
+          <div key={pathname} className="flex-1 animate-page-content">
             {children}
           </div>
           <SiteFooter className="mt-8 border-t-0" />

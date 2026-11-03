@@ -64,7 +64,7 @@ function PaymentFormContent({
     }
 
     if (toBase(parsed) > remaining) {
-      toast.error("Nominal pembayaran melebihi sisa hutang");
+      toast.error("Nominal pembayaran melebihi sisa hutang/tagihan");
       return;
     }
 
@@ -83,7 +83,7 @@ function PaymentFormContent({
       }
 
       requestId.reset();
-      toast.success("Pembayaran hutang berhasil dicatat");
+      toast.success("Pembayaran hutang/tagihan berhasil dicatat");
       onClose();
     });
   };
@@ -130,7 +130,7 @@ function PaymentFormContent({
         />
         <p className="text-xs text-muted-foreground">
           Maksimal {format(remaining)}. Nominal otomatis disesuaikan dengan sisa
-          hutang.
+          hutang/tagihan.
         </p>
         {parsed > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
@@ -143,6 +143,9 @@ function PaymentFormContent({
             {afterProgress}% terbayar
           </p>
         )}
+        <p className="text-xs text-muted-foreground">
+          Pembayaran otomatis masuk kategori Hutang/Tagihan.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -209,9 +212,9 @@ export function DebtPaymentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Bayar Hutang</DialogTitle>
+          <DialogTitle>Bayar Hutang/Tagihan</DialogTitle>
           <DialogDescription>
-            Catat pembayaran sebagian atau pelunasan hutang ini.
+            Catat pembayaran sebagian atau pelunasan hutang/tagihan ini.
           </DialogDescription>
         </DialogHeader>
 

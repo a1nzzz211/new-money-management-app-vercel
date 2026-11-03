@@ -59,7 +59,7 @@ const id = {
     "Hapus akun beserta seluruh data keuangan Anda secara permanen.",
   deleteStepOneTitle: "Hapus Akun?",
   deleteStepOneDesc:
-    "Seluruh data berikut akan dihapus permanen: profil, foto, kategori, transaksi, anggaran, target tabungan, setoran, dan hutang.",
+    "Seluruh data berikut akan dihapus permanen: profil, foto, kategori, transaksi, anggaran, target tabungan, setoran, dan hutang/tagihan.",
   deleteStepOneConfirm: "Lanjutkan",
   deleteStepTwoTitle: "Konfirmasi Akhir",
   deleteStepTwoDesc:

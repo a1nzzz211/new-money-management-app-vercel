@@ -40,7 +40,7 @@ export function DeleteDebtDialog({
         return;
       }
 
-      toast.success("Hutang berhasil dihapus");
+      toast.success("Hutang/Tagihan berhasil dihapus");
       onOpenChange(false);
     });
   };
@@ -52,9 +52,9 @@ export function DeleteDebtDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Hutang?</AlertDialogTitle>
+          <AlertDialogTitle>Hapus Hutang/Tagihan?</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus catatan hutang ini? Tindakan ini
+            Apakah Anda yakin ingin menghapus catatan hutang/tagihan ini? Tindakan ini
             tidak dapat dibatalkan.
           </AlertDialogDescription>
         </AlertDialogHeader>
@@ -88,7 +88,7 @@ export function DeleteDebtDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus Hutang
+            Hapus Hutang/Tagihan
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

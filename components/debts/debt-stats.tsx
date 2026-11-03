@@ -19,7 +19,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Total Hutang Aktif
+              Total Hutang/Tagihan Aktif
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
               <HandCoinsIcon className="size-3.5" />
@@ -29,7 +29,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
             <Money value={totals.activeAmount} />
           </p>
           <p className="text-[11px] text-muted-foreground">
-            {totals.activeCount} hutang belum lunas
+            {totals.activeCount} hutang/tagihan belum lunas
           </p>
         </CardContent>
       </Card>
@@ -45,7 +45,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {totals.dueSoonCount} hutang
+            {totals.dueSoonCount} hutang/tagihan
           </p>
           <p className="text-[11px] text-muted-foreground">
             Segera dibayar
@@ -76,7 +76,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
                 : "text-foreground"
             }`}
           >
-            {totals.overdueCount} hutang
+            {totals.overdueCount} hutang/tagihan
           </p>
           <p className="text-[11px] text-muted-foreground">
             Melewati jatuh tempo
@@ -88,7 +88,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Pemberi Hutang
+              Pemberi Hutang/Tagihan
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
               <UsersIcon className="size-3.5" />
@@ -98,7 +98,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
             {totals.counterpartyCount} orang
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Dengan hutang aktif
+            Dengan hutang/tagihan aktif
           </p>
         </CardContent>
       </Card>

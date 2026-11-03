@@ -108,12 +108,12 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [ ] **Apply `0003_profile_preferences.sql` to the linked Supabase project** before using the settings page or avatar upload.
 - [ ] Not included in this MVP: full app i18n, security/data sections, and account deletion (see 3.12.5). Multi-currency display was added separately in 2.11.
 
-### 2.9 Debt Tracking (`/hutang`) (2026-11-03)
+### 2.9 Hutang/Tagihan Tracking (`/hutang`) (2026-11-03)
 - [x] Migration `supabase/migrations/0004_debts.sql`: `debts` table, due-date/created indexes, `updated_at` trigger, `paid_at` consistency check, and idempotent per-user RLS.
 - [x] Types, Zod schemas, and server actions (`lib/actions/debts.ts`): create/update/delete, settle/reopen, all scoped by `user_id`.
 - [x] Data and analytics helpers: `listDebts`, `getClosestUnpaidDebt`, `daysUntilDue`, `debtHealth`, `debtDueLabel`, `getDebtTotals`.
 - [x] `/hutang` page with Jenis tabs (Belum Lunas / Lunas / Semua), stats cards, debt grid, add/edit/delete dialogs, and paid toggle; `loading.tsx` + `error.tsx`.
-- [x] Dashboard "Pengingat Hutang" widget showing the closest unpaid debt, with an empty state and `/hutang` link.
+- [x] Dashboard "Pengingat Hutang/Tagihan" widget showing the closest unpaid debt, with an empty state and `/hutang` link.
 - [x] "Hutang" added to `NAV_ITEMS`; README routes and migrations updated.
 - [ ] **Apply `0004_debts.sql` to the linked Supabase project** before using the page.
 
@@ -149,7 +149,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Module | Route | Status | Foundation present | Main blockers |
 |---|---|---|---|---|
 | Cross-cutting hardening | — | 🟢 Complete | P0.1–P0.6 implemented; `0002_hardening.sql` applied 2026-10-31 | None for app code |
-| Hutang | `/hutang` | 🟢 Built (2026-11-03), progressive payments 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005` | Apply `0004` + `0005` to the linked project |
+| Hutang/Tagihan | `/hutang` | 🟢 Built (2026-11-03), progressive payments + auto category 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005`/`0006` | Apply `0004` + `0005` + `0006` to the linked project |
 | Anggaran | `/anggaran` | 🟢 Built; percent + modes 2026-11-03 | Actions, UI, page, month picker, flexible/strict enforcement | Apply `0005` |
 | Tabungan | `/tabungan` | 🟢 Rebuilt 2026-11-03 as savings accounts | Bank/deposito/investment/cash accounts, deposit/withdraw, balances | Apply `0005` |
 | Target | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Target planner, funding into a savings account | Apply `0005` |
@@ -996,6 +996,30 @@ flowchart TD
 - [x] Amount typed as `1500000` renders as `1.500.000` in the input.
 - [x] `npm run lint` and `npm run build` exit `0`.
 - [ ] Migration applies cleanly; two-user RLS smoke passes for `savings_accounts`, `monthly_incomes`, and `debt_payments`.
+
+---
+
+### 3.14 Product Feedback Follow-up (2026-11-03) — Hutang/Tagihan, Budget Allocation, Savings Guard & UI Polish
+
+> **Migration**: `supabase/migrations/0006_hutang_tagihan.sql` — apply after `0005`.
+
+#### Completed in code
+
+- [x] **Hutang/Tagihan naming**: nav, page copy, dialogs, badges, dashboard reminder, onboarding, fitur/landing copy, exports, and validation now use "Hutang/Tagihan" while the route stays `/hutang`.
+- [x] **Default category "Hutang/Tagihan"**: `0006` renames the legacy "Pembayaran Hutang" (or "Tagihan" for older accounts), backfills every profile, and updates the signup trigger. The legacy category is merged when both exist.
+- [x] **Automatic debt-payment category**: `pay_debt()` assigns `Hutang/Tagihan` to payment transactions; historical payments are backfilled. The transaction dialog explains the behavior.
+- [x] **Savings deposit cap**: `/tabungan` deposits are limited by the month's "Arus Kas Bersih"; the dialog shows available cash and the remaining amount, and the server rejects over-deposits.
+- [x] **Budget allocation cap**: create/update budget actions reject totals above the month's income (fixed or percentage), while allowing existing over-allocation to be reduced. `/anggaran` shows income, allocated, and remaining allocation.
+- [x] **UI consistency**: dashboard footer sits at the bottom of short pages; goal, debt, budget, and savings cards use equal-height grid rows with bottom-aligned actions.
+- [x] **Budget/report focus**: landing, `/fitur`, dashboard copy, and a new "Lihat Laporan" CTA emphasize budgeting and reporting alongside expense tracking.
+- [x] **Redundancy cleanup**: consolidated the debt-payment default category, reused `netCashFlow()` for the transaction summary and savings guard, and aligned card layouts/empty states.
+
+#### Decisions
+
+- Deposits from Target contributions remain governed by the Target flow; the new cap applies to `/tabungan` deposits.
+- Existing budgets that already exceed income can be reduced but not increased.
+- When merging "Pembayaran Hutang"/"Tagihan" into "Hutang/Tagihan", a conflicting budget for the same month is dropped and the "Hutang/Tagihan" budget wins; transactions and income schedules are reassigned.
+- `/hutang` remains the route name to avoid breaking links; only user-facing labels changed.
 
 ---
 

@@ -9,6 +9,7 @@ import {
 } from "@/lib/data";
 import { budgetStatuses } from "@/lib/analytics";
 import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { BudgetStats } from "@/components/budgets/budget-stats";
 import { BudgetList } from "@/components/budgets/budget-list";
@@ -54,23 +55,25 @@ export default async function AnggaranPage({
             <span className="font-semibold text-foreground">
               {namaBulan(month)}
             </span>
-            . Dasar pemasukan:{" "}
+            . Total anggaran tidak dapat melebihi pemasukan bulan ini (
             <span className="font-semibold text-foreground">
-              {new Intl.NumberFormat("id-ID", {
-                style: "currency",
-                currency: "IDR",
-                maximumFractionDigits: 0,
-              }).format(income.base)}
+              <Money value={income.base} />
             </span>
-            .
+            ).
           </p>
+          {income.base <= 0 && (
+            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+              Belum ada pemasukan bulan ini. Catat pemasukan agar alokasi
+              anggaran dapat diperiksa.
+            </p>
+          )}
         </div>
         <MonthPicker />
       </div>
 
       <BudgetModeToggle mode={globalMode} />
 
-      <BudgetStats statuses={statuses} />
+      <BudgetStats statuses={statuses} incomeBase={income.base} />
 
       <BudgetList
         statuses={statuses}

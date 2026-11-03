@@ -22,10 +22,10 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/transaksi", label: "Transaksi", icon: ArrowLeftRightIcon },
   { href: "/pemasukan", label: "Pemasukan", icon: BanknoteIcon },
   { href: "/anggaran", label: "Anggaran", icon: TargetIcon },
-  { href: "/hutang", label: "Hutang", icon: HandCoinsIcon },
+  { href: "/hutang", label: "Hutang/Tagihan", icon: HandCoinsIcon },
   { href: "/tabungan", label: "Tabungan", icon: PiggyBankIcon },
   { href: "/goals", label: "Target", icon: TargetIcon },
-  { href: "/analisis", label: "Analisis", icon: BarChart3Icon },
+  { href: "/analisis", label: "Laporan", icon: BarChart3Icon },
   { href: "/histori", label: "Histori", icon: HistoryIcon },
   { href: "/kategori", label: "Kategori", icon: TagsIcon },
 ];

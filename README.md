@@ -1,14 +1,14 @@
 # Money Tracker
 
-A modern personal finance and expense tracking web application built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
+A modern personal finance, budgeting, and reporting web application built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
 
 ## Features
 
 - 🔐 **Supabase Authentication**: Seamless Google OAuth login and server-side session management.
-- 🎯 **Budget Management**: Set monthly spending limits per expense category, track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses.
-- 💸 **Debt Tracking**: Record who you owe, how much, and when it is due; mark debts as paid, filter by status, and keep the closest unpaid debt visible on the dashboard.
-- 🐷 **Savings & Targets**: Track bank/deposito/investment balances separately from financial targets, record contributions that also appear as savings transactions, and track progress with status tabs and monthly estimates.
-- 🧾 **Transaction History & Export**: Browse the full ledger with inclusive date-range filters, sort by date or amount, and export the filtered data to CSV or a styled XLSX workbook with summary sheets and native charts.
+- 🎯 **Budget Management**: Set monthly spending limits per expense category, keep total allocations within monthly income, track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses.
+- 💸 **Hutang/Tagihan Tracking**: Record who you owe, how much, and when it is due; payments are tagged to the default "Hutang/Tagihan" category, and the closest unpaid obligation stays visible on the dashboard.
+- 🐷 **Savings & Targets**: Track bank/deposito/investment balances separately from financial targets, record contributions that also appear as savings transactions, and keep deposits within the month's net cash flow.
+- 🧾 **Transaction History, Reports & Export**: Browse the full ledger with inclusive date-range filters, review 1/3/6/12-month reports, sort by date or amount, and export the filtered data to CSV or a styled XLSX workbook with summary sheets and native charts.
 - 🏷️ **Category Management**: Grouped expense, income, and savings categories with custom colors, transaction usage counts, protected defaults, and safe deletion that reassigns transactions to a fallback category.
 - 📊 **Financial Dashboard**:
   - Net balance, income, expense, and savings metrics.
@@ -17,6 +17,7 @@ A modern personal finance and expense tracking web application built with **Next
   - Monthly expense breakdown by category with visual progress bars.
   - Recent transactions list.
   - Quick widgets for budget limits, savings goal targets, and the closest unpaid debt.
+  - Report entry point for the analytics/reporting view.
 - 👤 **Profile & Settings**: Header profile menu with a logout confirmation, language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`. Account deletion is temporarily on hold.
 - 🛡️ **Robust Security**: Full Row-Level Security (RLS) policies on Supabase tables to ensure users only access their own data.
 - 📱 **Responsive Design**: Modern dashboard layout with desktop sidebar and mobile drawer navigation.
@@ -35,10 +36,10 @@ A modern personal finance and expense tracking web application built with **Next
 | `/transaksi` | Month-based ledger; records expense, income, savings, Target, and debt entries |
 | `/pemasukan` | Monthly income schedules with idempotent auto-posting |
 | `/anggaran` | Monthly budgets (nominal or % of income) with flexible/strict modes |
-| `/hutang` | Debts with progressive payments and due-date tracking |
+| `/hutang` | Hutang/tagihan with progressive payments and due-date tracking |
 | `/tabungan` | Savings accounts (bank, deposito, investment, cash) with deposits/withdrawals |
 | `/goals` | Financial goals; funding creates a savings deposit |
-| `/analisis` | 1/3/6/12-month analytics, category distribution, budget adherence |
+| `/analisis` | Reports: 1/3/6/12-month analytics, category distribution, budget adherence |
 | `/histori` | Date-range ledger with CSV/XLSX export |
 | `/kategori` | Category management with protected defaults; savings are managed from `/tabungan` |
 | `/pengaturan` | Profile, avatar, language, and theme preferences |
@@ -147,6 +148,7 @@ Before deploying, complete this checklist:
    - Profile settings: run `supabase/migrations/0003_profile_preferences.sql` (safe to re-run) before using `/pengaturan`; it adds `profiles.locale`/`theme`, the currency check, and the `avatars` bucket with per-user storage RLS.
    - Debt tracking: run `supabase/migrations/0004_debts.sql` (safe to re-run) before using `/hutang`; it adds the `debts` table, indexes, update trigger, and per-user RLS.
    - Product feedback batch: run `supabase/migrations/0005_product_feedback.sql` (safe to re-run) before using `/tabungan`, `/goals`, `/pemasukan`, percentage budgets, or debt payments. It adds savings accounts, monthly incomes, debt payments, the `debt` transaction flow, budget percent/mode columns, onboarding columns, idempotency keys, RLS, and backfills existing savings categories into accounts.
+   - Hutang/Tagihan follow-up: run `supabase/migrations/0006_hutang_tagihan.sql` (safe to re-run) after `0005` to seed the default "Hutang/Tagihan" category, consolidate the legacy "Pembayaran Hutang"/"Tagihan" categories, and tag debt-payment transactions automatically.
 5. **Export size limit**: Vercel caps Function request/response bodies at **4.5 MB**. CSV/XLSX exports build the whole file in memory, so very large date ranges can fail with `413 FUNCTION_PAYLOAD_TOO_LARGE`. Keep ranges reasonable or switch the export handlers to streaming if large exports are required.
 6. **Verify after deploy**:
    - Google sign-in, callback to `/auth/callback`, and logout.

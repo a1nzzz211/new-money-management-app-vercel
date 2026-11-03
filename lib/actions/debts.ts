@@ -24,7 +24,7 @@ export async function createDebt(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data hutang tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data hutang/tagihan tidak valid",
     };
   }
 
@@ -66,7 +66,7 @@ export async function updateDebt(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data hutang tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data hutang/tagihan tidak valid",
     };
   }
 
@@ -87,11 +87,11 @@ export async function updateDebt(
     .maybeSingle();
 
   if (existingError) {
-    return { ok: false, error: "Gagal memuat hutang" };
+    return { ok: false, error: "Gagal memuat hutang/tagihan" };
   }
 
   if (!existing) {
-    return { ok: false, error: "Hutang tidak ditemukan" };
+    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
   }
 
   const paid = Number(
@@ -102,7 +102,7 @@ export async function updateDebt(
     return {
       ok: false,
       error:
-        "Jumlah hutang tidak boleh lebih kecil dari total pembayaran yang sudah tercatat",
+        "Jumlah hutang/tagihan tidak boleh lebih kecil dari total pembayaran yang sudah tercatat",
     };
   }
 
@@ -139,11 +139,11 @@ export async function deleteDebt(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (existingError) {
-    return { ok: false, error: "Gagal memuat hutang" };
+    return { ok: false, error: "Gagal memuat hutang/tagihan" };
   }
 
   if (!existing) {
-    return { ok: false, error: "Hutang tidak ditemukan" };
+    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
   }
 
   const { count } = await supabase
@@ -156,7 +156,7 @@ export async function deleteDebt(id: string): Promise<ActionResult> {
     return {
       ok: false,
       error:
-        "Hutang sudah memiliki pembayaran. Batalkan pembayaran terlebih dahulu sebelum menghapus hutang.",
+        "Hutang/Tagihan sudah memiliki pembayaran. Batalkan pembayaran terlebih dahulu sebelum menghapus hutang/tagihan.",
     };
   }
 
@@ -261,11 +261,11 @@ export async function settleDebt(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: "Gagal memuat hutang" };
+    return { ok: false, error: "Gagal memuat hutang/tagihan" };
   }
 
   if (!debt) {
-    return { ok: false, error: "Hutang tidak ditemukan" };
+    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
   }
 
   const row = debt as {
@@ -333,7 +333,7 @@ export async function reopenDebt(id: string): Promise<ActionResult> {
   }
 
   if (!data) {
-    return { ok: false, error: "Hutang tidak ditemukan" };
+    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
   }
 
   revalidateFinance("debts");

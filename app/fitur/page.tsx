@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: "Fitur",
   description:
-    "Ringkasan fitur Money Tracker untuk mencatat transaksi, mengatur anggaran, memantau tabungan dan hutang, serta menganalisis arus kas.",
+    "Ringkasan fitur Money Tracker untuk mencatat transaksi, mengatur anggaran, memantau tabungan dan hutang/tagihan, serta mendapatkan laporan arus kas.",
 };
 
 const FEATURES = [
@@ -34,9 +34,9 @@ const FEATURES = [
     tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   },
   {
-    title: "Anggaran Bulanan",
+    title: "Anggaran & Alokasi",
     description:
-      "Tetapkan batas belanja per kategori setiap bulan. Status Aman, Mendekati Batas, dan Melebihi Batas membantu Anda mengambil keputusan sebelum anggaran terlewati.",
+      "Tentukan batas nominal atau persentase pemasukan per kategori. Total alokasi dijaga agar tidak melebihi pemasukan, dengan status Aman, Mendekati Batas, dan Melebihi Batas.",
     icon: TargetIcon,
     tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
   },
@@ -48,16 +48,16 @@ const FEATURES = [
     tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   },
   {
-    title: "Pengingat Hutang",
+    title: "Hutang/Tagihan",
     description:
-      "Catat kepada siapa Anda berhutang, jumlah, dan jatuh temponya. Hutang terdekat muncul di dashboard dan dapat ditandai lunas setelah dibayar.",
+      "Catat kepada siapa Anda memiliki hutang atau tagihan, jumlah, dan jatuh temponya. Pembayaran otomatis masuk kategori Hutang/Tagihan dan progresnya terlacak.",
     icon: HandCoinsIcon,
     tone: "bg-red-500/10 text-red-600 dark:text-red-400",
   },
   {
-    title: "Analisis & Histori",
+    title: "Laporan & Analisis",
     description:
-      "Lihat tren 1/3/6/12 bulan, distribusi pengeluaran per kategori, pengeluaran terbesar, dan ketaatan anggaran. Telusuri histori lengkap dan ekspor ke CSV atau XLSX.",
+      "Dapatkan laporan tren 1/3/6/12 bulan, distribusi pengeluaran, pengeluaran terbesar, dan ketaatan anggaran. Telusuri histori lengkap dan ekspor ke CSV atau XLSX.",
     icon: BarChart3Icon,
     tone: "bg-brand/10 text-brand",
   },
@@ -123,12 +123,13 @@ export default function FiturPage() {
             Fitur Money Tracker
           </div>
           <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-            Semua yang Anda butuhkan untuk memahami arus kas
+            Kelola anggaran, pantau arus kas, dan baca laporannya
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Mulai dari pencatatan harian hingga evaluasi bulanan. Setiap fitur
-            dirancang agar Anda bisa melihat kondisi keuangan dengan jelas dan
-            mengambil langkah berikutnya tanpa menebak-nebak.
+            Mulai dari pencatatan harian, alokasi anggaran, hingga laporan
+            bulanan. Setiap fitur dirancang agar Anda bisa melihat kondisi
+            keuangan dengan jelas dan mengambil langkah berikutnya tanpa
+            menebak-nebak.
           </p>
           <div className="flex flex-col gap-3 pt-1 sm:flex-row">
             <Link

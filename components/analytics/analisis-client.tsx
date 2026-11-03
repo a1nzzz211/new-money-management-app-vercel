@@ -63,10 +63,10 @@ export function AnalisisClient({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Analisis
+            Laporan &amp; Analisis
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ringkasan tren keuangan Anda dalam{" "}
+            Ringkasan tren dan laporan keuangan Anda dalam{" "}
             <span className="font-semibold text-foreground">
               {range} bulan terakhir
             </span>

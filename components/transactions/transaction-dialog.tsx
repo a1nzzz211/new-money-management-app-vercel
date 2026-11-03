@@ -107,7 +107,7 @@ const TABS: Array<{
   },
   {
     value: "debt",
-    label: "Hutang",
+    label: "Hutang/Tagihan",
     icon: HandCoinsIcon,
     activeClass: "text-amber-600 dark:text-amber-400",
   },
@@ -255,7 +255,7 @@ function TransactionFormContent({
                   isPending ||
                   (isEditing && (item.value === "debt" || item.value === "goals"))
                 }
-                className={`flex flex-col items-center justify-center gap-1 rounded-md py-1.5 transition-all sm:flex-row ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center leading-tight transition-all sm:flex-row ${
                   active
                     ? `bg-background shadow-xs font-semibold ${item.activeClass}`
                     : "text-muted-foreground hover:text-foreground"
@@ -744,11 +744,11 @@ function DebtPanel({
     event?.preventDefault();
 
     if (!counterparty.trim()) {
-      toast.error("Nama pemberi hutang wajib diisi");
+      toast.error("Nama pemberi hutang/tagihan wajib diisi");
       return;
     }
     if (parsedCreate <= 0) {
-      toast.error("Jumlah hutang harus lebih dari 0");
+      toast.error("Jumlah hutang/tagihan harus lebih dari 0");
       return;
     }
 
@@ -768,7 +768,7 @@ function DebtPanel({
       }
 
       requestId.reset();
-      toast.success("Hutang berhasil dicatat");
+      toast.success("Hutang/Tagihan berhasil dicatat");
       onClose();
       onSuccess?.();
     });
@@ -778,7 +778,7 @@ function DebtPanel({
     event?.preventDefault();
 
     if (!selectedDebt) {
-      toast.error("Pilih hutang yang akan dibayar");
+      toast.error("Pilih hutang/tagihan yang akan dibayar");
       return;
     }
     if (parsedPay <= 0) {
@@ -801,7 +801,7 @@ function DebtPanel({
       }
 
       requestId.reset();
-      toast.success("Pembayaran hutang berhasil dicatat");
+      toast.success("Pembayaran hutang/tagihan berhasil dicatat");
       onClose();
       onSuccess?.();
     });
@@ -820,7 +820,7 @@ function DebtPanel({
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          Catat Hutang
+          Catat Hutang/Tagihan
         </button>
         <button
           type="button"
@@ -832,7 +832,7 @@ function DebtPanel({
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          Bayar Hutang
+          Bayar Hutang/Tagihan
         </button>
       </div>
 
@@ -862,7 +862,7 @@ function DebtPanel({
               htmlFor="debt-amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              Jumlah Hutang ({currency})
+              Jumlah Hutang/Tagihan ({currency})
             </Label>
             <MoneyInput
               id="debt-amount"
@@ -946,7 +946,7 @@ function DebtPanel({
               type="button"
               onClick={() => handleCreate()}
             >
-              Simpan Hutang
+              Simpan Hutang/Tagihan
             </SubmitButton>
           </DialogFooter>
         </div>
@@ -977,7 +977,7 @@ function DebtPanel({
 
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs font-medium text-muted-foreground">
-              Pilih Hutang
+              Pilih Hutang/Tagihan
             </Label>
             <Select
               items={unpaid.map((debt) => ({
@@ -989,7 +989,7 @@ function DebtPanel({
               disabled={isPending || unpaid.length === 0}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Pilih hutang" />
+                <SelectValue placeholder="Pilih hutang/tagihan" />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false} side="bottom">
                 {unpaid.map((debt) => (
@@ -1006,7 +1006,7 @@ function DebtPanel({
             </Select>
             {unpaid.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Belum ada hutang yang belum lunas.
+                Belum ada hutang/tagihan yang belum lunas.
               </p>
             )}
           </div>
@@ -1033,7 +1033,7 @@ function DebtPanel({
             {selectedDebt && (
               <p className="text-xs text-muted-foreground">
                 Maksimal {format(remaining)}. Nominal otomatis disesuaikan
-                dengan sisa hutang.
+                dengan sisa hutang/tagihan.
               </p>
             )}
           </div>
@@ -1079,7 +1079,8 @@ function DebtPanel({
 
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <WalletIcon className="size-3.5" />
-        Pembayaran hutang dicatat sebagai arus hutang, bukan pengeluaran biasa.
+        Pembayaran otomatis masuk kategori Hutang/Tagihan dan dicatat sebagai
+        arus hutang/tagihan, bukan pengeluaran biasa.
       </p>
     </div>
   );
@@ -1112,7 +1113,7 @@ export function TransactionDialog({
           <DialogDescription>
             {isEditing
               ? "Perbarui rincian transaksi yang sudah dicatat."
-              : "Catat pengeluaran, pemasukan, tabungan, Target, atau hutang Anda."}
+              : "Catat pengeluaran, pemasukan, tabungan, Target, atau hutang/tagihan Anda."}
           </DialogDescription>
         </DialogHeader>
 

@@ -1,7 +1,7 @@
 export default function HutangLoading() {
   return (
     <div
-      aria-label="Memuat hutang"
+      aria-label="Memuat hutang/tagihan"
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="space-y-2">

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import {
   ArrowLeftRightIcon,
   ArrowRightIcon,
+  BarChart3Icon,
   CheckCircle2Icon,
   PiggyBankIcon,
   TargetIcon,
@@ -24,18 +25,25 @@ const HIGHLIGHTS = [
     tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   },
   {
-    title: "Atur batas belanja",
+    title: "Kelola anggaran",
     description:
-      "Tetapkan anggaran bulanan per kategori dan lihat sisa anggaran sebelum terlewati.",
+      "Alokasikan anggaran per kategori tanpa melebihi pemasukan, lalu pantau sisa alokasinya.",
     icon: TargetIcon,
     tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
   },
   {
     title: "Pantau progres",
     description:
-      "Ikuti target tabungan, hutang terdekat, dan tren arus kas dalam satu dashboard.",
+      "Ikuti target tabungan, hutang/tagihan terdekat, dan arus kas dalam satu dashboard.",
     icon: PiggyBankIcon,
     tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  },
+  {
+    title: "Dapatkan laporan",
+    description:
+      "Lihat tren, kategori terbesar, ketaatan anggaran, dan ekspor laporan kapan saja.",
+    icon: BarChart3Icon,
+    tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
   },
 ];
 
@@ -86,9 +94,9 @@ export default async function HomePage() {
           </h1>
 
           <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Money Tracker membantu Anda mencatat setiap pengeluaran, mengatur
-            anggaran bulanan terarah, memonitor tabungan impian, serta
-            menyajikan analisis visual keuangan dalam satu tempat.
+            Money Tracker membantu Anda mencatat arus kas, mengatur anggaran
+            tanpa melebihi pemasukan, memantau tabungan dan hutang/tagihan,
+            serta menyajikan laporan visual dalam satu tempat.
           </p>
 
           <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row">
@@ -125,7 +133,7 @@ export default async function HomePage() {
                 Sekilas Fitur
               </p>
               <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Fondasi yang membantu uang Anda tetap terarah
+                Kelola uang, bukan sekadar mencatat pengeluaran
               </h2>
             </div>
             <Link
@@ -137,7 +145,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {HIGHLIGHTS.map((item) => {
               const Icon = item.icon;
               return (

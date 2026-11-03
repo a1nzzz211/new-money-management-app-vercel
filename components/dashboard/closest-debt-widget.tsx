@@ -12,12 +12,12 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
   if (!debt) {
     return (
       <div className="flex min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-        <p>Belum ada hutang tercatat.</p>
+        <p>Belum ada hutang/tagihan tercatat.</p>
         <Link
           href="/hutang"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Catat hutang &rarr;
+          Catat hutang/tagihan &rarr;
         </Link>
       </div>
     );
@@ -59,7 +59,7 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
       </div>
 
       <div>
-        <p className="text-xs text-muted-foreground">Sisa hutang</p>
+        <p className="text-xs text-muted-foreground">Sisa hutang/tagihan</p>
         <p className="text-lg font-bold tabular-nums text-foreground">
           <Money value={debtRemaining(debt)} />
         </p>
@@ -81,7 +81,7 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
         href="/hutang"
         className="self-end text-xs font-medium text-primary hover:underline"
       >
-        Lihat semua hutang &rarr;
+        Lihat semua hutang/tagihan &rarr;
       </Link>
     </div>
   );

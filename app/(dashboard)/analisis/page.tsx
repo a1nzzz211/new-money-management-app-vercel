@@ -12,8 +12,9 @@ import { akhirBulan, awalBulan, bulanIni, rentangBulan } from "@/lib/format";
 import { AnalisisClient } from "@/components/analytics/analisis-client";
 
 export const metadata: Metadata = {
-  title: "Analisis",
-  description: "Lihat tren, distribusi kategori, dan kesehatan anggaran Anda.",
+  title: "Laporan & Analisis",
+  description:
+    "Lihat tren, distribusi kategori, kesehatan anggaran, dan laporan keuangan Anda.",
 };
 
 interface AnalisisPageProps {

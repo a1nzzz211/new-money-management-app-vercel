@@ -36,7 +36,13 @@ export function SavingsCard({
   const archived = account.is_archived;
 
   return (
-    <Card className={archived ? "shadow-xs opacity-70" : "shadow-xs"}>
+    <Card
+      className={
+        archived
+          ? "flex h-full flex-col shadow-xs opacity-70"
+          : "flex h-full flex-col shadow-xs"
+      }
+    >
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -103,7 +109,7 @@ export function SavingsCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3">
         <div>
           <p className="text-xs text-muted-foreground">Saldo saat ini</p>
           <p className="text-xl font-bold tabular-nums text-foreground">
@@ -123,7 +129,7 @@ export function SavingsCard({
           </p>
         )}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="mt-auto grid grid-cols-2 gap-2">
           <Button
             onClick={onDeposit}
             size="sm"

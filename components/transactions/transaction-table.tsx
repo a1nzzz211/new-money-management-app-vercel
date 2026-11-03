@@ -223,7 +223,9 @@ export function TransactionTable({
                             className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent text-[11px] gap-1 font-medium"
                           >
                             <HandCoinsIcon className="size-3" />
-                            {isDebtPayment ? "Bayar Hutang" : "Pinjaman"}
+                            {isDebtPayment
+                              ? "Bayar Hutang/Tagihan"
+                              : "Pinjaman"}
                           </Badge>
                         ) : (
                           <Badge

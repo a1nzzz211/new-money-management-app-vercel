@@ -60,12 +60,12 @@ function DebtFormContent({
     event.preventDefault();
 
     if (!counterparty.trim()) {
-      toast.error("Nama pemberi hutang wajib diisi");
+      toast.error("Nama pemberi hutang/tagihan wajib diisi");
       return;
     }
 
     if (parsedAmount <= 0) {
-      toast.error("Jumlah hutang harus lebih dari 0");
+      toast.error("Jumlah hutang/tagihan harus lebih dari 0");
       return;
     }
 
@@ -97,8 +97,8 @@ function DebtFormContent({
       requestId.reset();
       toast.success(
         isEditing
-          ? "Hutang berhasil diperbarui"
-          : "Hutang berhasil ditambahkan",
+          ? "Hutang/Tagihan berhasil diperbarui"
+          : "Hutang/Tagihan berhasil ditambahkan",
       );
       onClose();
     });
@@ -131,7 +131,7 @@ function DebtFormContent({
             htmlFor="debt-amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            Jumlah Hutang ({currency})
+            Jumlah Hutang/Tagihan ({currency})
           </Label>
           <MoneyInput
             id="debt-amount"
@@ -148,7 +148,7 @@ function DebtFormContent({
           {isEditing && Number(initialData?.paid_amount ?? 0) > 0 && (
             <p className="text-xs text-muted-foreground">
               Sudah dibayar {formatIdr(Number(initialData?.paid_amount ?? 0))}.
-              Jumlah hutang tidak boleh lebih kecil dari nilai ini.
+              Jumlah hutang/tagihan tidak boleh lebih kecil dari nilai ini.
             </p>
           )}
         </div>
@@ -221,7 +221,7 @@ function DebtFormContent({
           Batal
         </Button>
         <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Simpan Hutang"}
+          {isEditing ? "Simpan Perubahan" : "Simpan Hutang/Tagihan"}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -240,12 +240,12 @@ export function DebtDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Hutang" : "Tambah Hutang"}
+            {isEditing ? "Edit Hutang/Tagihan" : "Tambah Hutang/Tagihan"}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Perbarui detail hutang yang tercatat."
-              : "Catat hutang yang harus Anda bayar beserta jatuh temponya."}
+              ? "Perbarui detail hutang/tagihan yang tercatat."
+              : "Catat hutang/tagihan yang harus Anda bayar beserta jatuh temponya."}
           </DialogDescription>
         </DialogHeader>
 

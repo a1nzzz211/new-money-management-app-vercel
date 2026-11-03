@@ -1,8 +1,8 @@
 import type { createClient } from "@/lib/supabase/server";
-import { effectiveBudgetLimit } from "@/lib/analytics";
-import { getMonthIncomeBase } from "@/lib/data";
+import { budgetAllocation, effectiveBudgetLimit } from "@/lib/analytics";
+import { getMonthIncomeBase, listBudgetsForMonth } from "@/lib/data";
 import { akhirBulan, awalBulan, rupiah } from "@/lib/format";
-import type { BudgetMode } from "@/lib/types";
+import type { BudgetLimitMode, BudgetMode } from "@/lib/types";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -82,6 +82,70 @@ export async function checkBudgetLimit(
       error: `Anggaran ketat aktif. Sisa anggaran kategori ini ${rupiah(
         remaining,
       )}; transaksi ${rupiah(amount)} akan melebihi batas.`,
+    };
+  }
+
+  return { ok: true };
+}
+
+export interface BudgetAllocationInput {
+  limitMode: BudgetLimitMode;
+  limitAmount?: number | null;
+  limitPercent?: number | null;
+}
+
+/**
+ * Prevent the sum of every budget limit in a month from exceeding that
+ * month's income. Existing over-allocation (from older data) is allowed to be
+ * reduced, but never increased.
+ */
+export async function checkBudgetAllocation(
+  supabase: SupabaseClient,
+  userId: string,
+  month: string,
+  candidate: BudgetAllocationInput,
+  excludeBudgetId?: string,
+): Promise<BudgetGuardResult> {
+  const income = await getMonthIncomeBase(supabase, month);
+
+  if (candidate.limitMode === "percent" && income.base <= 0) {
+    return {
+      ok: false,
+      error:
+        "Atur pemasukan bulan ini terlebih dahulu sebelum memakai anggaran persentase",
+    };
+  }
+
+  // Without a recorded or planned income there is nothing to compare against.
+  if (income.base <= 0) return { ok: true };
+
+  const budgets = await listBudgetsForMonth(supabase, month);
+  const allocation = budgetAllocation(budgets, income.base, excludeBudgetId);
+  const candidateLimit = effectiveBudgetLimit(
+    {
+      limit_mode: candidate.limitMode,
+      limit_amount: candidate.limitAmount ?? null,
+      limit_percent: candidate.limitPercent ?? null,
+    },
+    income.base,
+  );
+  const currentBudget = excludeBudgetId
+    ? budgets.find((budget) => budget.id === excludeBudgetId)
+    : undefined;
+  const currentLimit = currentBudget
+    ? effectiveBudgetLimit(currentBudget, income.base)
+    : 0;
+
+  const exceeds = allocation.allocated + candidateLimit > income.base + 0.01;
+  const increases =
+    !currentBudget || candidateLimit > currentLimit + 0.01;
+
+  if (exceeds && increases) {
+    return {
+      ok: false,
+      error: `Total anggaran melebihi pemasukan bulan ini (${rupiah(
+        income.base,
+      )}). Sisa alokasi ${rupiah(Math.max(allocation.remaining, 0))}.`,
     };
   }
 
