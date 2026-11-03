@@ -8,11 +8,18 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { updatePreferences } from "@/lib/actions/profile";
+import {
+  CURRENCIES,
+  formatRate,
+  type Rates,
+} from "@/lib/currency";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { tanggal } from "@/lib/format";
 import {
   APP_LOCALES,
   THEME_MODES,
   type AppLocale,
+  type Currency,
   type ThemeMode,
 } from "@/lib/types";
 
@@ -22,15 +29,20 @@ const SELECT_CLASS =
 export function PreferencesForm({
   locale,
   theme,
+  currency,
+  rates,
 }: {
   locale: AppLocale;
   theme: ThemeMode;
+  currency: Currency;
+  rates: Rates;
 }) {
   const router = useRouter();
   const { setTheme } = useTheme();
   const t = getDictionary(locale);
   const [localeValue, setLocaleValue] = React.useState<AppLocale>(locale);
   const [themeValue, setThemeValue] = React.useState<ThemeMode>(theme);
+  const [currencyValue, setCurrencyValue] = React.useState<Currency>(currency);
   const [isPending, startTransition] = React.useTransition();
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -40,6 +52,7 @@ export function PreferencesForm({
       const result = await updatePreferences({
         locale: localeValue,
         theme: themeValue,
+        currency: currencyValue,
       });
 
       if (!result.ok) {
@@ -112,13 +125,39 @@ export function PreferencesForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs font-medium text-muted-foreground">
+        <Label
+          htmlFor="preference-currency"
+          className="text-xs font-medium text-muted-foreground"
+        >
           {t.currency}
         </Label>
-        <div className="rounded-lg border border-dashed bg-muted/30 px-3 py-2 text-sm">
-          {t.currencyValue}
-        </div>
-        <p className="text-xs text-muted-foreground">{t.currencyComingSoon}</p>
+        <select
+          id="preference-currency"
+          value={currencyValue}
+          onChange={(event) =>
+            setCurrencyValue(event.target.value as Currency)
+          }
+          disabled={isPending}
+          className={SELECT_CLASS}
+        >
+          {CURRENCIES.map((item) => (
+            <option
+              key={item.code}
+              value={item.code}
+              className="dark:bg-slate-900"
+            >
+              {localeValue === "en" ? item.labelEn : item.label} ({item.code})
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-muted-foreground">{t.currencyDesc}</p>
+        <p className="text-xs text-muted-foreground">
+          {currencyValue !== "IDR"
+            ? `${formatRate(currencyValue, rates, localeValue)} · `
+            : ""}
+          {rates.source === "fallback" ? t.rateFallback : t.rateInfo}{" "}
+          {tanggal(rates.asOf)}
+        </p>
       </div>
 
       <div>

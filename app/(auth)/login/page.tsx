@@ -7,9 +7,21 @@ export const metadata: Metadata = {
   title: "Masuk",
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
+  const params = await searchParams;
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-6">
+      {params.deleted === "1" ? (
+        <p className="w-full max-w-xs rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-center text-xs text-emerald-700 dark:text-emerald-400">
+          Akun dan seluruh data Anda telah dihapus.
+        </p>
+      ) : null}
+
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
           <WalletMinimalIcon className="size-6" />

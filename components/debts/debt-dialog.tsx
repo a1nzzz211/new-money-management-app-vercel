@@ -13,7 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createDebt, updateDebt } from "@/lib/actions/debts";
-import { hariIni, rupiah } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { roundForCurrency } from "@/lib/currency";
+import { hariIni } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2Icon } from "lucide-react";
@@ -30,13 +32,16 @@ interface FormContentProps {
 }
 
 function DebtFormContent({ initialData, onClose }: FormContentProps) {
+  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
 
   const [counterparty, setCounterparty] = React.useState(
     initialData?.counterparty ?? "",
   );
-  const [amount, setAmount] = React.useState(
-    initialData ? String(initialData.amount) : "",
+  const [amount, setAmount] = React.useState(() =>
+    initialData
+      ? String(roundForCurrency(fromBase(Number(initialData.amount)), currency))
+      : "",
   );
   const [dueDate, setDueDate] = React.useState(
     initialData?.due_date ?? hariIni(),
@@ -45,6 +50,7 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
   const [isPending, startTransition] = React.useTransition();
 
   const parsedAmount = parseFloat(amount);
+  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -67,7 +73,7 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
     startTransition(async () => {
       const payload = {
         counterparty: counterparty.trim(),
-        amount: parsedAmount,
+        amount: amountBase,
         dueDate,
         notes,
       };
@@ -119,11 +125,11 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
             htmlFor="debt-amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            Jumlah Hutang (Rp)
+            Jumlah Hutang ({currency})
           </Label>
           {!isNaN(parsedAmount) && parsedAmount > 0 && (
             <span className="text-xs font-semibold tabular-nums text-foreground">
-              {rupiah(parsedAmount)}
+              {format(amountBase)}
             </span>
           )}
         </div>
@@ -138,6 +144,11 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
           required
           disabled={isPending}
         />
+        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
+          <p className="text-xs text-muted-foreground">
+            Setara {formatIdr(amountBase)}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">

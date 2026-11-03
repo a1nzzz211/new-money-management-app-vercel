@@ -5,7 +5,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { rupiah, tanggalPendek } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggalPendek } from "@/lib/format";
 import type { BudgetAdherence, LargestTx } from "@/lib/analytics";
 import { CalendarIcon, PiggyBankIcon, TargetIcon, TrendingDownIcon } from "lucide-react";
 
@@ -47,7 +48,7 @@ export function SpendingBehaviorCard({
                 Pengeluaran Terbesar
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
-                {largest ? rupiah(largest.amount) : "Belum ada"}
+                {largest ? <Money value={largest.amount} /> : "Belum ada"}
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {largest
@@ -66,7 +67,7 @@ export function SpendingBehaviorCard({
                 Rata-rata Pengeluaran Harian
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
-                {rupiah(dailyAverage)}
+                <Money value={dailyAverage} />
               </p>
               <p className="text-xs text-muted-foreground">
                 Dihitung dari seluruh hari dalam periode

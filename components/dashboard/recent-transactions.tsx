@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { rupiah, tanggalPendek } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggalPendek } from "@/lib/format";
 import type { TransactionWithCategory } from "@/lib/data";
 import {
   ArrowDownLeftIcon,
@@ -83,7 +84,7 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
                 }`}
               >
                 {isIncome ? "+" : isSavings ? "" : "-"}
-                {rupiah(Number(tx.amount))}
+                <Money value={Number(tx.amount)} />
               </p>
             </div>
           </div>

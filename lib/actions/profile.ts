@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { requireUser } from "@/lib/actions/helpers";
 import { AVATAR_BUCKET, removeAvatarObject } from "@/lib/supabase/storage";
-import type { AppLocale, ThemeMode } from "@/lib/types";
+import type { AppLocale, Currency, ThemeMode } from "@/lib/types";
 import {
   AVATAR_MAX_BYTES,
   AVATAR_MIME_TYPES,
@@ -20,6 +20,7 @@ const PREFERENCE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 async function writePreferenceCookies(values: {
   locale?: AppLocale;
   theme?: ThemeMode;
+  currency?: Currency;
 }): Promise<void> {
   const store = await cookies();
 
@@ -33,6 +34,14 @@ async function writePreferenceCookies(values: {
 
   if (values.theme) {
     store.set("theme", values.theme, {
+      path: "/",
+      maxAge: PREFERENCE_COOKIE_MAX_AGE,
+      sameSite: "lax",
+    });
+  }
+
+  if (values.currency) {
+    store.set("currency", values.currency, {
       path: "/",
       maxAge: PREFERENCE_COOKIE_MAX_AGE,
       sameSite: "lax",
@@ -77,6 +86,7 @@ export async function updateProfile(values: {
 export async function updatePreferences(values: {
   locale: AppLocale;
   theme: ThemeMode;
+  currency: Currency;
 }): Promise<ActionResult> {
   const parsed = preferencesSchema.safeParse(values);
   if (!parsed.success) {
@@ -95,6 +105,7 @@ export async function updatePreferences(values: {
     .update({
       locale: parsed.data.locale,
       theme: parsed.data.theme,
+      currency: parsed.data.currency,
     })
     .eq("id", user.id)
     .select("id")
@@ -256,6 +267,118 @@ export async function uploadAvatar(
 
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+// Account deletion is temporarily on hold until the data-retention decision is
+// finalized. Keep the implementation commented for a future re-enable.
+/*
+type AdminClient = ReturnType<typeof createAdminClient>;
+
+// Best-effort cleanup of every stored avatar object for a user. Auth deletion
+// cascades database rows, but storage objects are not linked to auth.users.
+async function removeUserAvatarObjects(
+  admin: AdminClient,
+  userId: string,
+  storedValue: string | null,
+): Promise<void> {
+  try {
+    const paths = new Set<string>();
+
+    if (storedValue && !isRemoteAvatar(storedValue)) {
+      paths.add(storedValue);
+    }
+
+    const { data: files } = await admin.storage
+      .from(AVATAR_BUCKET)
+      .list(userId, { limit: 100 });
+
+    for (const file of files ?? []) {
+      paths.add(`${userId}/${file.name}`);
+    }
+
+    if (paths.size > 0) {
+      await admin.storage.from(AVATAR_BUCKET).remove([...paths]);
+    }
+  } catch {
+    // Storage cleanup must not block account deletion.
+  }
+}
+
+// Permanently delete the signed-in user's account and every related row.
+// The user must type their email, and the UI asks for confirmation twice.
+export async function deleteAccount(values: {
+  confirmation: string;
+}): Promise<ActionResult> {
+  const parsed = deleteAccountSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error:
+        parsed.error.issues[0]?.message ??
+        "Ketik email akun Anda untuk mengonfirmasi",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const expected = (user.email ?? "HAPUS").trim();
+  if (parsed.data.confirmation.toLowerCase() !== expected.toLowerCase()) {
+    return { ok: false, error: "Email konfirmasi tidak cocok" };
+  }
+
+  let admin: AdminClient;
+  try {
+    admin = createAdminClient();
+  } catch {
+    return {
+      ok: false,
+      error:
+        "Penghapusan akun belum dikonfigurasi di server. Hubungi administrator.",
+    };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("avatar_url")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  await removeUserAvatarObjects(
+    admin,
+    user.id,
+    (profile as { avatar_url: string | null } | null)?.avatar_url ?? null,
+  );
+
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) {
+    return {
+      ok: false,
+      error: error.message || "Gagal menghapus akun. Silakan coba lagi.",
+    };
+  }
+
+  try {
+    await supabase.auth.signOut();
+  } catch {
+    // The auth user is already deleted; stale cookies are handled by proxy.ts.
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/login?deleted=1");
+}
+*/
+
+/** Temporary guard while the account-deletion flow is on hold. */
+export async function deleteAccount(values?: {
+  confirmation: string;
+}): Promise<ActionResult> {
+  void values;
+  return {
+    ok: false,
+    error: "Fitur hapus akun sedang dinonaktifkan sementara.",
+  };
 }
 
 export async function removeAvatar(): Promise<ActionResult> {

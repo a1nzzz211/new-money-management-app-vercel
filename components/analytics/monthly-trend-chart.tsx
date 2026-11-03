@@ -11,12 +11,8 @@ import {
   Legend,
   CartesianGrid,
 } from "recharts";
-import {
-  namaBulanPendek,
-  rupiah,
-  rupiahShort,
-  tanggalPendek,
-} from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { namaBulanPendek, tanggalPendek } from "@/lib/format";
 import type { MonthTotals, TrendGranularity } from "@/lib/analytics";
 
 interface MonthlyTrendChartProps {
@@ -30,6 +26,7 @@ export function MonthlyTrendChart({
   range,
   granularity,
 }: MonthlyTrendChartProps) {
+  const { format, formatShort } = useCurrency();
   const isDaily = granularity === "day";
   const hasData =
     data.length > 0 &&
@@ -73,11 +70,11 @@ export function MonthlyTrendChart({
           <YAxis
             tickLine={false}
             axisLine={false}
-            tickFormatter={(value: number) => rupiahShort(value)}
+            tickFormatter={(value: number) => formatShort(value)}
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
-            formatter={(value: unknown) => [rupiah(Number(value)), ""]}
+            formatter={(value: unknown) => [format(Number(value)), ""]}
             contentStyle={{
               backgroundColor: "#ffffff",
               borderColor: "var(--border)",

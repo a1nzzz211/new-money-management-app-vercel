@@ -11,7 +11,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { requiredPerMonth } from "@/lib/analytics";
 import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus } from "@/lib/types";
-import { rupiah, tanggal } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggal } from "@/lib/format";
 import {
   ArchiveIcon,
   PencilIcon,
@@ -161,13 +162,13 @@ export function GoalCard({
           <div>
             <p className="text-xs text-muted-foreground">Terkumpul</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              {rupiah(saved)}
+              <Money value={saved} />
             </p>
           </div>
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Target</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              {rupiah(target)}
+              <Money value={target} />
             </p>
           </div>
         </div>
@@ -181,7 +182,13 @@ export function GoalCard({
           </div>
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
-              {isAchieved ? "Target tercapai" : `Sisa ${rupiah(remaining)}`}
+              {isAchieved ? (
+                "Target tercapai"
+              ) : (
+                <>
+                  Sisa <Money value={remaining} />
+                </>
+              )}
             </span>
             <span className="font-semibold text-foreground">{progress}%</span>
           </div>
@@ -208,7 +215,7 @@ export function GoalCard({
           <p className="text-xs text-muted-foreground">
             Estimasi sisihkan{" "}
             <span className="font-semibold text-foreground">
-              {rupiah(suggested)}
+              <Money value={suggested} />
             </span>{" "}
             per bulan.
           </p>

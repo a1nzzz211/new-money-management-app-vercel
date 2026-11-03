@@ -1,8 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Money } from "@/components/shared/money";
 import { debtDueLabel, debtHealth } from "@/lib/analytics";
-import { rupiah, tanggal } from "@/lib/format";
+import { tanggal } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 import {
   CheckIcon,
@@ -112,7 +113,7 @@ export function DebtCard({
           <div>
             <p className="text-xs text-muted-foreground">Jumlah Hutang</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              {rupiah(Number(debt.amount))}
+              <Money value={Number(debt.amount)} />
             </p>
           </div>
           <div className="text-right">

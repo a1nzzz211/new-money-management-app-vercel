@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CalendarIcon, MailIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { AvatarUploader } from "@/components/settings/avatar-uploader";
@@ -50,7 +51,10 @@ export default async function PengaturanPage() {
     );
   }
 
-  const avatarUrl = await resolveAvatarUrl(supabase, profile.avatar_url);
+  const [avatarUrl, rates] = await Promise.all([
+    resolveAvatarUrl(supabase, profile.avatar_url),
+    getRates(),
+  ]);
   const locale = profile.locale;
   const name = profile.display_name ?? t.guest;
   const memberSince = new Intl.DateTimeFormat(
@@ -110,7 +114,12 @@ export default async function PengaturanPage() {
             <CardDescription>{t.preferencesDesc}</CardDescription>
           </CardHeader>
           <CardContent>
-            <PreferencesForm locale={locale} theme={profile.theme} />
+            <PreferencesForm
+              locale={locale}
+              theme={profile.theme}
+              currency={profile.currency}
+              rates={rates}
+            />
           </CardContent>
         </Card>
       </div>

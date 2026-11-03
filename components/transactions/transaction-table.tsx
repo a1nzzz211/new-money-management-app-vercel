@@ -16,7 +16,8 @@ import { TransactionDialog } from "@/components/transactions/transaction-dialog"
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
 import type { Category } from "@/lib/types";
 import type { TransactionWithCategory } from "@/lib/data";
-import { rupiah, tanggal } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggal } from "@/lib/format";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -227,7 +228,7 @@ export function TransactionTable({
                           }`}
                         >
                           {isIncome ? "+" : isSavings ? "" : "-"}
-                          {rupiah(Number(tx.amount))}
+                          <Money value={Number(tx.amount)} />
                         </span>
                       </TableCell>
 

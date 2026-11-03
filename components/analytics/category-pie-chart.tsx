@@ -7,7 +7,7 @@ import {
   Cell,
   Tooltip,
 } from "recharts";
-import { rupiah } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
 import type { CategorySlice } from "@/lib/analytics";
 
 interface CategoryPieChartProps {
@@ -15,6 +15,8 @@ interface CategoryPieChartProps {
 }
 
 export function CategoryPieChart({ data }: CategoryPieChartProps) {
+  const { format } = useCurrency();
+
   if (!data || data.length === 0) {
     return (
       <div className="flex h-[260px] w-full items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
@@ -51,7 +53,7 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
                 const amount = Number(value);
                 const pct = total > 0 ? (amount / total) * 100 : 0;
                 return [
-                  `${rupiah(amount)} (${pct.toFixed(1)}%)`,
+                  `${format(amount)} (${pct.toFixed(1)}%)`,
                   String(name),
                 ];
               }}
@@ -90,7 +92,7 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
                   {pct.toFixed(1)}%
                 </span>
                 <span className="font-medium text-foreground">
-                  {rupiah(slice.total)}
+                  {format(slice.total)}
                 </span>
               </div>
             </li>

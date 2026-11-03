@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Money } from "@/components/shared/money";
 import { debtDueLabel, debtHealth } from "@/lib/analytics";
-import { rupiah, tanggal } from "@/lib/format";
+import { tanggal } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 
 interface ClosestDebtWidgetProps {
@@ -60,7 +61,7 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
       <div>
         <p className="text-xs text-muted-foreground">Jumlah hutang</p>
         <p className="text-lg font-bold tabular-nums text-foreground">
-          {rupiah(Number(debt.amount))}
+          <Money value={Number(debt.amount)} />
         </p>
       </div>
 

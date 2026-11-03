@@ -17,10 +17,11 @@ A modern personal finance and expense tracking web application built with **Next
   - Monthly expense breakdown by category with visual progress bars.
   - Recent transactions list.
   - Quick widgets for budget limits, savings goal targets, and the closest unpaid debt.
-- 👤 **Profile & Settings**: Header profile menu with language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`.
+- 👤 **Profile & Settings**: Header profile menu with a logout confirmation, language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`. Account deletion is temporarily on hold.
 - 🛡️ **Robust Security**: Full Row-Level Security (RLS) policies on Supabase tables to ensure users only access their own data.
 - 📱 **Responsive Design**: Modern dashboard layout with desktop sidebar and mobile drawer navigation.
-- 🇮🇩 **Localized**: Currency formatting in Indonesian Rupiah (`IDR`) and localized dates.
+- 🌍 **Multi-Currency Display**: Choose IDR, MYR, USD, EUR, JPY, or CNY in Settings; amounts are converted for display and input using server-resolved exchange rates while the database keeps IDR as the base currency.
+- 🇮🇩 **Localized**: Indonesian app copy and localized dates.
 
 ## Routes
 

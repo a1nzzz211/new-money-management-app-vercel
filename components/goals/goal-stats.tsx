@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import type { GoalWithProgress } from "@/lib/data";
 import { PiggyBankIcon, TargetIcon, TrendingUpIcon } from "lucide-react";
 
@@ -36,7 +36,7 @@ export function GoalStats({ goals }: GoalStatsProps) {
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-lg">
-            {rupiah(totalSaved)}
+            <Money value={totalSaved} />
           </p>
         </CardContent>
       </Card>
@@ -52,7 +52,7 @@ export function GoalStats({ goals }: GoalStatsProps) {
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {rupiah(activeTarget)}
+            <Money value={activeTarget} />
           </p>
         </CardContent>
       </Card>

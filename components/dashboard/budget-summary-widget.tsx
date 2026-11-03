@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import type { BudgetStatus } from "@/lib/analytics";
 
 interface BudgetSummaryWidgetProps {
@@ -55,10 +55,12 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
                       : ""
                   }
                 >
-                  {rupiah(item.spent)}
+                  <Money value={item.spent} />
                 </span>
                 <span>/</span>
-                <span>{rupiah(limit)}</span>
+                <span>
+                  <Money value={limit} />
+                </span>
               </div>
             </div>
 
@@ -71,7 +73,9 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
 
             {item.status === "over" && (
               <p className="text-[11px] text-red-600 font-medium">
-                Melebihi anggaran sebesar {rupiah(item.spent - limit)}
+                Melebihi anggaran sebesar{" "}
+                <Money value={item.spent - limit} />
+
               </p>
             )}
           </div>

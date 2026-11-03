@@ -1,4 +1,4 @@
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import type { CategorySlice } from "@/lib/analytics";
 
 interface CategoryBreakdownProps {
@@ -33,7 +33,7 @@ export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-medium text-foreground">
-                  {rupiah(cat.total)}
+                  <Money value={cat.total} />
                 </span>
                 <span className="text-xs text-muted-foreground w-9 text-right font-medium">
                   {pct}%

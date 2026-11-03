@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -38,7 +38,7 @@ export function TransactionStats({
               net >= 0 ? "text-foreground" : "text-red-600 dark:text-red-400"
             }`}
           >
-            {rupiah(net)}
+            <Money value={net} />
           </p>
         </CardContent>
       </Card>
@@ -55,7 +55,7 @@ export function TransactionStats({
             </div>
           </div>
           <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-            {rupiah(income)}
+            <Money value={income} />
           </p>
         </CardContent>
       </Card>
@@ -72,7 +72,7 @@ export function TransactionStats({
             </div>
           </div>
           <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-red-600 dark:text-red-400">
-            {rupiah(expense)}
+            <Money value={expense} />
           </p>
         </CardContent>
       </Card>
@@ -89,7 +89,7 @@ export function TransactionStats({
             </div>
           </div>
           <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-blue-600 dark:text-blue-400">
-            {rupiah(savings)}
+            <Money value={savings} />
           </p>
         </CardContent>
       </Card>

@@ -12,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteBudget } from "@/lib/actions/budgets";
 import type { BudgetWithCategory } from "@/lib/data";
-import { namaBulan, rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { namaBulan } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
@@ -62,7 +63,7 @@ export function DeleteBudgetDialog({
           <div className="flex justify-between font-medium text-foreground">
             <span>{budget.category?.name ?? "Kategori"}</span>
             <span className="font-semibold tabular-nums">
-              {rupiah(Number(budget.limit_amount))}
+              <Money value={Number(budget.limit_amount)} />
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">

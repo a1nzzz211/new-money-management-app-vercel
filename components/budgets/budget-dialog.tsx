@@ -15,7 +15,9 @@ import { Label } from "@/components/ui/label";
 import { createBudget, updateBudget } from "@/lib/actions/budgets";
 import type { BudgetWithCategory } from "@/lib/data";
 import type { Category } from "@/lib/types";
-import { namaBulan, rupiah } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { roundForCurrency } from "@/lib/currency";
+import { namaBulan } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2Icon } from "lucide-react";
 
@@ -43,6 +45,7 @@ function BudgetFormContent({
   initialData,
   onClose,
 }: FormContentProps) {
+  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
 
   const availableCategories = React.useMemo(() => {
@@ -54,12 +57,20 @@ function BudgetFormContent({
   const [categoryId, setCategoryId] = React.useState(
     initialData?.category_id ?? availableCategories[0]?.id ?? "",
   );
-  const [limitAmount, setLimitAmount] = React.useState(
-    initialData ? String(initialData.limit_amount) : "",
+  const [limitAmount, setLimitAmount] = React.useState(() =>
+    initialData
+      ? String(
+          roundForCurrency(
+            fromBase(Number(initialData.limit_amount)),
+            currency,
+          ),
+        )
+      : "",
   );
   const [isPending, startTransition] = React.useTransition();
 
   const parsedAmount = parseFloat(limitAmount);
+  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
   const monthLabel = namaBulan(
     isEditing && initialData ? initialData.month.slice(0, 7) : month,
   );
@@ -77,16 +88,18 @@ function BudgetFormContent({
       return;
     }
 
+    const baseAmount = toBase(parsedAmount);
+
     startTransition(async () => {
       const res =
         isEditing && initialData
           ? await updateBudget(initialData.id, {
-              limitAmount: parsedAmount,
+              limitAmount: baseAmount,
             })
           : await createBudget({
               categoryId,
               month,
-              limitAmount: parsedAmount,
+              limitAmount: baseAmount,
             });
 
       if (!res.ok) {
@@ -166,11 +179,11 @@ function BudgetFormContent({
             htmlFor="budget-limit"
             className="text-xs font-medium text-muted-foreground"
           >
-            Batas Anggaran (Rp)
+            Batas Anggaran ({currency})
           </Label>
           {!isNaN(parsedAmount) && parsedAmount > 0 && (
             <span className="text-xs font-semibold tabular-nums text-foreground">
-              {rupiah(parsedAmount)}
+              {format(amountBase)}
             </span>
           )}
         </div>
@@ -186,6 +199,11 @@ function BudgetFormContent({
           disabled={isPending}
           autoFocus={!isEditing}
         />
+        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
+          <p className="text-xs text-muted-foreground">
+            Setara {formatIdr(amountBase)}
+          </p>
+        )}
         {isEditing && (
           <p className="text-xs text-muted-foreground">
             Kategori dan periode tidak dapat diubah saat mengedit.

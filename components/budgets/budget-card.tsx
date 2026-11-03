@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import type { BudgetStatus } from "@/lib/analytics";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
@@ -89,13 +89,13 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
           <div>
             <p className="text-xs text-muted-foreground">Terpakai</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              {rupiah(spent)}
+              <Money value={spent} />
             </p>
           </div>
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Batas</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              {rupiah(limit)}
+              <Money value={limit} />
             </p>
           </div>
         </div>
@@ -109,13 +109,13 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
 
         {status.status === "over" ? (
           <p className="text-xs font-medium text-red-600 dark:text-red-400">
-            Melebihi batas sebesar {rupiah(spent - limit)}
+            Melebihi batas sebesar <Money value={spent - limit} />
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
             Sisa anggaran{" "}
             <span className="font-semibold text-foreground">
-              {rupiah(remaining)}
+              <Money value={remaining} />
             </span>
           </p>
         )}

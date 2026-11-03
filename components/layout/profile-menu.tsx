@@ -20,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { signOut } from "@/lib/auth/actions";
+import { LogoutConfirmDialog } from "@/components/layout/logout-confirm-dialog";
 import { updateLocale } from "@/lib/actions/profile";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { AppLocale, Profile } from "@/lib/types";
@@ -44,6 +44,7 @@ export function ProfileMenu({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
+  const [logoutOpen, setLogoutOpen] = React.useState(false);
 
   const locale: AppLocale = profile?.locale ?? "id";
   const t = getDictionary(locale);
@@ -64,13 +65,12 @@ export function ProfileMenu({
   };
 
   const handleLogout = () => {
-    startTransition(() => {
-      void signOut();
-    });
+    setLogoutOpen(true);
   };
 
   return (
-    <DropdownMenu>
+    <>
+      <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button
@@ -135,6 +135,13 @@ export function ProfileMenu({
           {t.logout}
         </DropdownMenuItem>
       </DropdownMenuContent>
-    </DropdownMenu>
+      </DropdownMenu>
+
+      <LogoutConfirmDialog
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        locale={locale}
+      />
+    </>
   );
 }

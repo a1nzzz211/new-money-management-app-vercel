@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { listAllTransactions } from "@/lib/data";
+import { getProfile, listAllTransactions } from "@/lib/data";
+import { getRates } from "@/lib/currency-server";
 import { hariIni } from "@/lib/format";
 import { parseExportRange, transactionsToCsv } from "@/lib/export";
 
@@ -38,7 +39,13 @@ export async function GET(request: Request) {
     );
   }
 
-  const csv = transactionsToCsv(rows);
+  const [profile, rates] = await Promise.all([
+    getProfile(supabase, user.id),
+    getRates(),
+  ]);
+  const currency = profile?.currency ?? "IDR";
+
+  const csv = transactionsToCsv(rows, { currency, rates });
   const filename = `transaksi-${hariIni()}.csv`;
 
   return new Response(csv, {

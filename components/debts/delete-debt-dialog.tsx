@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteDebt } from "@/lib/actions/debts";
-import { rupiah, tanggal } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggal } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
@@ -62,7 +63,7 @@ export function DeleteDebtDialog({
           <div className="flex justify-between gap-3 font-medium text-foreground">
             <span className="truncate">{debt.counterparty}</span>
             <span className="shrink-0 font-semibold tabular-nums">
-              {rupiah(Number(debt.amount))}
+              <Money value={Number(debt.amount)} />
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">

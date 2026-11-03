@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import type { BudgetStatus } from "@/lib/analytics";
 import {
   AlertTriangleIcon,
@@ -34,7 +34,7 @@ export function BudgetStats({ statuses }: BudgetStatsProps) {
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {rupiah(totalLimit)}
+            <Money value={totalLimit} />
           </p>
         </CardContent>
       </Card>
@@ -50,7 +50,7 @@ export function BudgetStats({ statuses }: BudgetStatsProps) {
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {rupiah(totalSpent)}
+            <Money value={totalSpent} />
           </p>
         </CardContent>
       </Card>
@@ -72,7 +72,7 @@ export function BudgetStats({ statuses }: BudgetStatsProps) {
                 : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
-            {rupiah(remaining)}
+            <Money value={remaining} />
           </p>
         </CardContent>
       </Card>

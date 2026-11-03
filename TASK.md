@@ -106,7 +106,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [x] Locale + theme cookies drive `<html lang>` and the default theme; next-themes applies changes instantly.
 - [x] Partial i18n for the profile menu and settings page only (typed `id`/`en` dictionaries). Full app translation remains deferred.
 - [ ] **Apply `0003_profile_preferences.sql` to the linked Supabase project** before using the settings page or avatar upload.
-- [ ] Not included in this MVP: multi-currency conversion, full app i18n, security/data sections, and account deletion (see 3.12.5).
+- [ ] Not included in this MVP: full app i18n, security/data sections, and account deletion (see 3.12.5). Multi-currency display was added separately in 2.11.
 
 ### 2.9 Debt Tracking (`/hutang`) (2026-11-03)
 - [x] Migration `supabase/migrations/0004_debts.sql`: `debts` table, due-date/created indexes, `updated_at` trigger, `paid_at` consistency check, and idempotent per-user RLS.
@@ -116,6 +116,17 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [x] Dashboard "Pengingat Hutang" widget showing the closest unpaid debt, with an empty state and `/hutang` link.
 - [x] "Hutang" added to `NAV_ITEMS`; README routes and migrations updated.
 - [ ] **Apply `0004_debts.sql` to the linked Supabase project** before using the page.
+
+### 2.10 Logout Confirmation (2026-11-03)
+- [x] Header "Keluar" opens a confirmation dialog before calling `signOut`.
+- [x] Login page keeps a confirmation message for the (currently disabled) delete-account redirect.
+
+### 2.11 Multi-Currency Display (2026-11-03)
+- [x] `lib/currency.ts`: currency metadata, cached server-side rates with fallback, conversion, and formatting helpers.
+- [x] `CurrencyProvider` + `<Money>`/`useCurrency()` convert every displayed amount without rewriting stored IDR values.
+- [x] Currency selector on `/pengaturan` (IDR/MYR/USD/EUR/JPY/CNY) with rate source and `asOf` date.
+- [x] Forms enter amounts in the selected currency and convert to IDR on submit; CSV/XLSX exports include currency, rate, and base IDR columns.
+- [ ] Account deletion remains on hold (see 3.12.5.6); no service-role key is required.
 
 ---
 
@@ -136,7 +147,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
-| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02) | Profile menu, name/avatar forms, locale/theme preferences; migration `0003` written | Apply `0003` to the project; multi-currency, full i18n, and delete account deferred |
+| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences | Apply `0003`/`0004` to the project; delete account on hold; full i18n deferred |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
@@ -743,7 +754,7 @@ flowchart TD
 
 > **Supersedes 3.12.1** for the header avatar, avatar menu, and `updateProfile` work. Do not implement both.
 
-> **Status 2026-11-02 — MVP shipped.** Implemented: migration `0003_profile_preferences.sql`, header profile menu (language, Pengaturan, Keluar), `/pengaturan` with display name, private avatar upload/removal, and locale/theme preferences, plus partial i18n for the menu/settings. **Deferred:** multi-currency engine (3.12.5.2), full app i18n (3.12.5.7), security/data sections, and account deletion (3.12.5.6). Apply `0003` before using the page.
+> **Status 2026-11-03 — MVP + multi-currency shipped.** Implemented: migration `0003_profile_preferences.sql`, header profile menu (language, Pengaturan, Keluar), logout confirmation, `/pengaturan` with display name, private avatar upload/removal, locale/theme preferences, and the multi-currency display engine (3.12.5.2), plus partial i18n for the menu/settings. **On hold:** account deletion (3.12.5.6). **Deferred:** full app i18n (3.12.5.7) and security/data sections. Apply `0003` before using the page.
 
 ---
 
@@ -788,16 +799,16 @@ flowchart TD
 - [x] Update `lib/types.ts` (`Profile.locale`, `theme`, `currency` union) and `lib/validation.ts` (`profileSchema`, `preferencesSchema`, `currencySchema`, `localeSchema`, `themeSchema`; `deleteAccountSchema` still deferred).
 - [x] Update all server actions to scope by `user_id` and revalidate `("/", "layout")` after profile changes.
 
-**3.12.5.2 Currency engine (`lib/currency.ts`)**
-- [ ] `CURRENCIES` metadata: code, label (`Rupiah`, `Ringgit Malaysia`, `Dolar AS`, `Euro`, `Yen Jepang`, `Yuan Tiongkok`), locale hint, decimals.
-- [ ] `getRates(base = "IDR")`: server-only fetch + `unstable_cache` + timeout + fallback snapshot + `asOf`.
-- [ ] Pure helpers: `toBase(amount, currency, rates)`, `fromBase(amountIdr, currency, rates)`, `formatMoney(amountIdr, { currency, locale, rates })`, `formatMoneyShort(...)` for charts.
-- [ ] Centralize rounding (2 decimals in IDR storage; `Intl` controls display decimals) and guard `rates <= 0`/`NaN`.
-- [ ] Resolve the currency context once per request in `app/(dashboard)/layout.tsx` and pass it through a `PreferencesProvider` client context; server components receive the resolved `currency`/`rates` explicitly.
-- [ ] Refactor `lib/format.ts`: keep `rupiah()` temporarily as an IDR-only wrapper for untouched call sites, then remove it when the conversion pass is complete.
-- [ ] Replace every hardcoded `rupiah()`/`Rp` usage in the dashboard, dialogs, tables, widgets, charts, analytics, and export code with the new helpers.
-- [ ] Forms: input in the selected currency, live preview showing both the entered amount and the IDR base value; convert to IDR on submit; validate the converted value; never double-convert when the currency changes mid-form.
-- [ ] Exports: include `Mata Uang`, `Nominal`, `Kurs ke IDR`, `Nominal (IDR)` in CSV/XLSX; add a rate/currency note to the XLSX summary sheet; keep the existing chunked export and 4.5 MB caveat.
+**3.12.5.2 Currency engine (`lib/currency.ts`)** — implemented 2026-11-03
+- [x] `CURRENCIES` metadata: code, label (`Rupiah`, `Ringgit Malaysia`, `Dolar AS`, `Euro`, `Yen Jepang`, `Yuan Tiongkok`), English label, and decimals.
+- [x] `getRates()`: server-only fetch from `open.er-api.com` with a 5s timeout, `unstable_cache` (6h), checked-in fallback snapshot, and `asOf`/`source`.
+- [x] Pure helpers: `toBase`, `fromBase`, `roundForCurrency`, `amountForInput`, `formatMoney`, `formatMoneyShort`, `formatRate`; invalid/zero rates fall back safely.
+- [x] `CurrencyProvider` in `app/(dashboard)/layout.tsx` resolves profile currency/locale + rates once per request; `useCurrency()` and `<Money>` cover client and server-rendered amounts.
+- [x] Replaced every `rupiah()`/`rupiahShort()` call site with `<Money>` or `useCurrency()` across dashboard, transactions, budgets, goals, debts, analytics, history, and charts.
+- [x] Forms (transaction, budget, goal, contribution, debt) enter amounts in the selected currency, show a live preview plus the IDR equivalent, and store the converted IDR base value.
+- [x] CSV/XLSX exports include `Mata Uang`, `Nominal`, `Kurs ke IDR`, and `Nominal (IDR)`; the XLSX summary sheet notes the display currency, rate, and rate date. Chunked export and the 4.5 MB caveat remain.
+- [x] Settings currency selector saves `profiles.currency` and a mirrored cookie; `router.refresh()` applies the new display currency immediately.
+- [ ] Tests for conversion round-trips, JPY/IDR decimals, and fallback behavior (optional Vitest gate remains).
 
 **3.12.5.3 Header profile menu/tooltip (`components/layout/profile-menu.tsx`)**
 - [x] Replace the static avatar wrapper in `topbar.tsx` with a real `<button>` trigger (Base UI `DropdownMenu`), keeping the initials fallback and `aria-label`. (Tooltip not added.)
@@ -805,13 +816,14 @@ flowchart TD
 - [x] **Language switcher**: "Bahasa Indonesia" / "English" with an active check; updates `profiles.locale` + cookie, then `router.refresh()`/layout revalidation so the UI and `html lang` change immediately. (Only the menu/settings copy is translated so far.)
 - [x] **Pengaturan** menu item linking to `/pengaturan`.
 - [x] **Keluar** item using the existing `signOut` server action; the separate "Keluar" button was removed so logout lives only in the menu.
+- [x] Logout now opens a confirmation modal (`components/layout/logout-confirm-dialog.tsx`) before calling `signOut`.
 - [ ] Hover/focus tooltip with the user name and an explicit 375 px manual pass. (Base UI provides arrow-key/Escape/focus-return behavior.)
 - [x] Keep the avatar in sync after name/avatar changes without a full reload (layout revalidation + `router.refresh()`).
 
 **3.12.5.4 Settings page (`/pengaturan`)**
 - [x] Page header + sections; `loading.tsx` skeleton and `error.tsx` retry state; responsive two-column layout on `lg`.
 - [x] **Profil**: display name (Zod: 1–80 chars, trimmed), email read-only, member-since date, avatar uploader.
-- [x] **Preferensi**: language (ID/EN), theme (Terang/Gelap/Sistem). Currency is shown read-only with a "segera hadir" note; conversion/rates are deferred to 3.12.5.2.
+- [x] **Preferensi**: language (ID/EN), theme (Terang/Gelap/Sistem), and currency (IDR/MYR/USD/EUR/JPY/CNY) with the active rate and its `asOf` date.
 - [ ] **Keamanan**: note the 7-day session policy (3.12.3), "Keluar dari semua perangkat" (`signOut({ scope: "global" })`).
 - [ ] **Data**: "Unduh data saya" (JSON of transactions/budgets/goals/contributions), link to `/histori` exports.
 - [ ] **Zona berbahaya**: delete account (see 3.12.5.6).
@@ -823,14 +835,12 @@ flowchart TD
 - [x] "Hapus foto" resets to the initials fallback.
 - [x] Resolve signed URLs server-side with a short TTL (1 hour). Signing happens once per dashboard layout render; per-request memoization is not needed yet.
 
-**3.12.5.6 Delete account (`components/settings/delete-account-dialog.tsx`, `lib/actions/profile.ts`)**
-- [ ] Confirmation dialog lists exactly what is deleted: profile, avatar, categories, transactions, budgets, savings goals, contributions. State that it cannot be undone.
-- [ ] Require the user to type their account email (or `HAPUS`) and tick an "Saya memahami" checkbox; disable the destructive button until valid.
-- [ ] Require a recent session (e.g. `last_sign_in_at` within 10 minutes) and force a fresh Google sign-in if older; OAuth users have no password to re-enter.
-- [ ] Server action: `requireUser()` → admin client → delete the avatar object(s) → `auth.admin.deleteUser(user.id)` → global sign-out → redirect to `/login?deleted=1`.
-- [ ] Confirm database cascades remove all app rows (`auth.users` FKs) and that the deleted session can no longer read data.
-- [ ] Never import the admin client from a client component; add a build/lint guard or `import "server-only"` marker.
-- [ ] Add `SUPABASE_SERVICE_ROLE_KEY` to `.env.example` with a "server-only" comment and to Vercel for Production/Preview; document rotation if exposed.
+**3.12.5.6 Delete account (`components/settings/delete-account-dialog.tsx`, `lib/actions/profile.ts`)** — ⏸ on hold (2026-11-03)
+- [x] Two-step confirmation UI exists (consequence summary, then typed email + acknowledgement) but is no longer rendered from `/pengaturan`.
+- [x] `deleteAccount` server implementation is commented out and replaced by a disabled stub; `DangerZone` is removed from the settings page.
+- [x] The admin client (`lib/supabase/admin.ts`) and `server-only` dependency are kept for a future re-enable; no service-role key is required while the feature is off.
+- [ ] Re-enable the UI + action and set `SUPABASE_SERVICE_ROLE_KEY` after the data-retention decision.
+- [ ] Recent-session check (`last_sign_in_at` within 10 minutes) remains deferred.
 
 **3.12.5.7 Language / i18n**
 - [x] `lib/i18n/dictionaries.ts` with typed `id`/`en` dictionaries; `getDictionary(locale)` for server components and client components. `useI18n()` context is not needed for the current scope.
@@ -861,9 +871,9 @@ flowchart TD
 
 - [ ] The header avatar opens an accessible menu containing the language switcher, **Pengaturan**, and **Keluar**; the old standalone logout button is gone.
 - [ ] Changing the language immediately updates the UI, `html lang`, dates, and persisted preference; reloading keeps it.
-- [ ] Changing the currency immediately converts every displayed amount (dashboard, transactions, budgets, goals, analytics, charts, dialogs, tables, exports) using server-resolved rates; no financial row is rewritten.
-- [ ] Switching currency back to IDR restores the exact original amounts.
-- [ ] Forms accept input in the selected currency, show the converted IDR equivalent, and store the correct base amount.
+- [x] Changing the currency immediately converts every displayed amount (dashboard, transactions, budgets, goals, analytics, charts, dialogs, tables, exports) using server-resolved rates; no financial row is rewritten.
+- [x] Switching currency back to IDR restores the exact original amounts.
+- [x] Forms accept input in the selected currency, show the converted IDR equivalent, and store the correct base amount.
 - [ ] Name, avatar, and preferences changes persist and refresh the header without a full page reload.
 - [ ] Avatar upload enforces type/size, replaces/deletes the old object, and falls back to initials on removal.
 - [ ] Delete account requires typed confirmation + recent session, removes the auth user and all app rows/avatar, signs out globally, and leaves no accessible data.

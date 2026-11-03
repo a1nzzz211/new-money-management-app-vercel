@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { rupiah, tanggalPendek } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggalPendek } from "@/lib/format";
 import type { GoalWithProgress } from "@/lib/data";
 
 interface GoalsSummaryWidgetProps {
@@ -54,7 +55,7 @@ export function GoalsSummaryWidget({ goals }: GoalsSummaryWidgetProps) {
 
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>
-                  {rupiah(saved)} dari {rupiah(target)}
+                  <Money value={saved} /> dari <Money value={target} />
                 </span>
                 {goal.deadline ? (
                   <span>Batas: {tanggalPendek(goal.deadline)}</span>

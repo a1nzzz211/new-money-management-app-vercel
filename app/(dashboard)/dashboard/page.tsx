@@ -16,7 +16,8 @@ import {
   momChange,
   type MonthTotals,
 } from "@/lib/analytics";
-import { bulanIni, namaBulan, rentangBulan, rupiah } from "@/lib/format";
+import { bulanIni, namaBulan, rentangBulan } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import { cn } from "@/lib/utils";
 import {
   Card,
@@ -152,7 +153,7 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight">
-              {rupiah(curTotals.net)}
+              <Money value={curTotals.net} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               {curTotals.net >= 0
@@ -174,7 +175,7 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
-              {rupiah(curTotals.income)}
+              <Money value={curTotals.income} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               {incomeTxCount} transaksi pemasukan
@@ -194,7 +195,7 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight text-foreground">
-              {rupiah(curTotals.expense)}
+              <Money value={curTotals.expense} />
             </div>
             <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
               {expenseMoM !== null ? (
@@ -237,7 +238,7 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
-              {rupiah(curTotals.savings)}
+              <Money value={curTotals.savings} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               Rasio tabungan:{" "}

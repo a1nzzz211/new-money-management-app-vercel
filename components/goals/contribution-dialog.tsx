@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { contributeToGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
-import { hariIni, rupiah } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { hariIni } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2Icon } from "lucide-react";
 
@@ -30,6 +31,7 @@ interface FormContentProps {
 }
 
 function ContributionFormContent({ goal, onClose }: FormContentProps) {
+  const { currency, format, formatIdr, toBase } = useCurrency();
   const [amount, setAmount] = React.useState("");
   const [contributedOn, setContributedOn] = React.useState(hariIni());
   const [isPending, startTransition] = React.useTransition();
@@ -39,7 +41,8 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
   const remaining = Math.max(target - saved, 0);
   const progress = target > 0 ? Math.min((saved / target) * 100, 100) : 0;
   const parsedAmount = parseFloat(amount);
-  const exceedsRemaining = !isNaN(parsedAmount) && parsedAmount > remaining;
+  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
+  const exceedsRemaining = amountBase > remaining;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -57,7 +60,7 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
     startTransition(async () => {
       const res = await contributeToGoal({
         goalId: goal.id,
-        amount: parsedAmount,
+        amount: amountBase,
         contributedOn,
       });
 
@@ -88,9 +91,9 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
         </div>
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span>
-            {rupiah(saved)} dari {rupiah(target)}
+            {format(saved)} dari {format(target)}
           </span>
-          <span>Sisa {rupiah(remaining)}</span>
+          <span>Sisa {format(remaining)}</span>
         </div>
       </div>
 
@@ -100,11 +103,11 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
             htmlFor="contribution-amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            Nominal Setoran (Rp)
+            Nominal Setoran ({currency})
           </Label>
           {!isNaN(parsedAmount) && parsedAmount > 0 && (
             <span className="text-xs font-semibold tabular-nums text-foreground">
-              {rupiah(parsedAmount)}
+              {format(amountBase)}
             </span>
           )}
         </div>
@@ -120,6 +123,11 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
           disabled={isPending}
           autoFocus
         />
+        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
+          <p className="text-xs text-muted-foreground">
+            Setara {formatIdr(amountBase)}
+          </p>
+        )}
         {exceedsRemaining && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
             Setoran melebihi sisa target. Target akan otomatis ditandai

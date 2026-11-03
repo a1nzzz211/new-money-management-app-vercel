@@ -2,7 +2,13 @@ import writeXlsxFile, { type Cell, type SheetData } from "write-excel-file/node"
 import { addCharts, type ChartSpec } from "chartsheet";
 import { byCategory, totalsByMonth } from "@/lib/analytics";
 import type { TransactionWithCategory } from "@/lib/data";
-import { TRANSACTION_TYPE_LABELS } from "@/lib/export";
+import { TRANSACTION_TYPE_LABELS, type ExportCurrencyOptions } from "@/lib/export";
+import {
+  CURRENCY_BY_CODE,
+  formatRate,
+  fromBase,
+  roundForCurrency,
+} from "@/lib/currency";
 import { namaBulan, tanggal } from "@/lib/format";
 
 const RUPIAH_FORMAT = '"Rp"#,##0';
@@ -28,23 +34,56 @@ function rupiahCell(value: number, bold = false): Cell {
   };
 }
 
+function numberCell(value: number, format = "#,##0.00", bold = false): Cell {
+  return {
+    value,
+    type: Number,
+    format,
+    align: "right",
+    fontWeight: bold ? "bold" : undefined,
+  };
+}
+
 export async function buildTransactionsXlsx(
   rows: TransactionWithCategory[],
+  { currency, rates }: ExportCurrencyOptions,
 ): Promise<Buffer> {
+  const displayFormat =
+    CURRENCY_BY_CODE[currency].decimals === 0 ? "#,##0" : "#,##0.00";
+  const idrPerUnit = currency === "IDR" ? 1 : rates.idrPerUnit[currency];
+
   // -------------------------------------------------------------------------
   // Transaksi sheet
   // -------------------------------------------------------------------------
   const transactionData: SheetData = [
-    ["Tanggal", "Jenis", "Kategori", "Nominal", "Catatan"].map(headerCell),
-    ...rows.map(
-      (tx): Cell[] => [
+    [
+      "Tanggal",
+      "Jenis",
+      "Kategori",
+      "Mata Uang",
+      "Nominal",
+      "Kurs ke IDR",
+      "Nominal (IDR)",
+      "Catatan",
+    ].map(headerCell),
+    ...rows.map((tx): Cell[] => {
+      const amountIdr = Number(tx.amount);
+      const amount = roundForCurrency(
+        fromBase(amountIdr, currency, rates),
+        currency,
+      );
+
+      return [
         tx.occurred_on,
         TRANSACTION_TYPE_LABELS[tx.type],
         tx.category?.name ?? "",
-        rupiahCell(Number(tx.amount)),
+        currency,
+        numberCell(amount, displayFormat),
+        numberCell(idrPerUnit),
+        rupiahCell(amountIdr),
         tx.description ?? "",
-      ],
-    ),
+      ];
+    }),
   ];
 
   // -------------------------------------------------------------------------
@@ -72,6 +111,18 @@ export async function buildTransactionsXlsx(
   summaryData.push([
     {
       value: `Periode: ${period}`,
+      fontStyle: "italic",
+      textColor: "#64748B",
+      columnSpan: 4,
+    },
+    null,
+    null,
+    null,
+  ]);
+
+  summaryData.push([
+    {
+      value: `Mata uang tampilan: ${currency} · ${formatRate(currency, rates)} · Kurs per ${tanggal(rates.asOf)}`,
       fontStyle: "italic",
       textColor: "#64748B",
       columnSpan: 4,
@@ -163,6 +214,9 @@ export async function buildTransactionsXlsx(
         { width: 14 },
         { width: 14 },
         { width: 22 },
+        { width: 12 },
+        { width: 18 },
+        { width: 14 },
         { width: 18 },
         { width: 45 },
       ],

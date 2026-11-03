@@ -10,7 +10,8 @@ import {
   Legend,
   CartesianGrid,
 } from "recharts";
-import { namaBulanPendek, rupiah, rupiahShort } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { namaBulanPendek } from "@/lib/format";
 import type { MonthTotals } from "@/lib/analytics";
 
 interface TrendChartProps {
@@ -18,6 +19,8 @@ interface TrendChartProps {
 }
 
 export function TrendChart({ data }: TrendChartProps) {
+  const { format, formatShort } = useCurrency();
+
   if (
     !data ||
     data.length === 0 ||
@@ -57,11 +60,11 @@ export function TrendChart({ data }: TrendChartProps) {
           <YAxis
             tickLine={false}
             axisLine={false}
-            tickFormatter={(v: number) => rupiahShort(v)}
+            tickFormatter={(v: number) => formatShort(v)}
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
-            formatter={(value: unknown) => [rupiah(Number(value)), ""]}
+            formatter={(value: unknown) => [format(Number(value)), ""]}
             contentStyle={{
               backgroundColor: "#ffffff",
               borderColor: "var(--border)",

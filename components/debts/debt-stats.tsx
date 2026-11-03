@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { Money } from "@/components/shared/money";
 import type { DebtTotals } from "@/lib/analytics";
-import { rupiah } from "@/lib/format";
 import {
   AlertTriangleIcon,
   CalendarClockIcon,
@@ -26,7 +26,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {rupiah(totals.activeAmount)}
+            <Money value={totals.activeAmount} />
           </p>
           <p className="text-[11px] text-muted-foreground">
             {totals.activeCount} hutang belum lunas

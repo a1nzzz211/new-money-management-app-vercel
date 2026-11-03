@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { listAllTransactions } from "@/lib/data";
+import { getProfile, listAllTransactions } from "@/lib/data";
+import { getRates } from "@/lib/currency-server";
 import { hariIni } from "@/lib/format";
 import { parseExportRange } from "@/lib/export";
 import { buildTransactionsXlsx } from "@/lib/export-xlsx";
@@ -41,7 +42,15 @@ export async function GET(request: Request) {
 
   let buffer: Buffer;
   try {
-    buffer = await buildTransactionsXlsx(rows);
+    const [profile, rates] = await Promise.all([
+      getProfile(supabase, user.id),
+      getRates(),
+    ]);
+
+    buffer = await buildTransactionsXlsx(rows, {
+      currency: profile?.currency ?? "IDR",
+      rates,
+    });
   } catch {
     return Response.json(
       { error: "Gagal membuat file XLSX, silakan coba lagi" },

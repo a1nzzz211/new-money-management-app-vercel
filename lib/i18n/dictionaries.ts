@@ -46,7 +46,34 @@ const id = {
   currencyValue: "Rupiah Indonesia (IDR)",
   currencyComingSoon:
     "Dukungan multi-mata uang segera hadir. Semua nominal saat ini disimpan dalam Rupiah.",
+  currencyDesc:
+    "Mata uang untuk menampilkan dan memasukkan nominal. Data tetap disimpan dalam Rupiah.",
+  rateInfo: "Kurs diperbarui",
+  rateFallback: "Kurs sementara, diperbarui",
   preferencesSaved: "Preferensi disimpan",
+  cancel: "Batal",
+  dangerZone: "Zona Berbahaya",
+  dangerZoneDesc: "Tindakan permanen yang memengaruhi akun Anda.",
+  deleteAccount: "Hapus Akun",
+  deleteAccountDesc:
+    "Hapus akun beserta seluruh data keuangan Anda secara permanen.",
+  deleteStepOneTitle: "Hapus Akun?",
+  deleteStepOneDesc:
+    "Seluruh data berikut akan dihapus permanen: profil, foto, kategori, transaksi, anggaran, target tabungan, setoran, dan hutang.",
+  deleteStepOneConfirm: "Lanjutkan",
+  deleteStepTwoTitle: "Konfirmasi Akhir",
+  deleteStepTwoDesc:
+    "Ketik email akun Anda untuk mengonfirmasi. Akun yang sudah dihapus tidak dapat dipulihkan.",
+  deleteConfirmLabel: "Email akun",
+  deleteConfirmPlaceholder: "nama@email.com",
+  deleteConfirmMismatch: "Email tidak cocok",
+  deleteAcknowledge: "Saya memahami bahwa tindakan ini permanen",
+  deleteFinalButton: "Hapus Akun Permanen",
+  deletePending: "Menghapus...",
+  logoutConfirmTitle: "Keluar dari akun?",
+  logoutConfirmDesc:
+    "Anda perlu masuk kembali dengan Google untuk mengakses data keuangan Anda.",
+  logoutConfirmButton: "Keluar",
 };
 
 export type Dictionary = { [K in keyof typeof id]: string };
@@ -92,7 +119,34 @@ const en: Dictionary = {
   currencyValue: "Indonesian Rupiah (IDR)",
   currencyComingSoon:
     "Multi-currency support is coming soon. Every amount is currently stored in Rupiah.",
+  currencyDesc:
+    "Currency used to display and enter amounts. Data is still stored in Rupiah.",
+  rateInfo: "Exchange rate updated",
+  rateFallback: "Temporary rate, updated",
   preferencesSaved: "Preferences saved",
+  cancel: "Cancel",
+  dangerZone: "Danger Zone",
+  dangerZoneDesc: "Permanent actions that affect your account.",
+  deleteAccount: "Delete Account",
+  deleteAccountDesc:
+    "Permanently delete your account and all of your financial data.",
+  deleteStepOneTitle: "Delete Account?",
+  deleteStepOneDesc:
+    "All of the following will be permanently deleted: profile, photo, categories, transactions, budgets, savings goals, contributions, and debts.",
+  deleteStepOneConfirm: "Continue",
+  deleteStepTwoTitle: "Final Confirmation",
+  deleteStepTwoDesc:
+    "Type your account email to confirm. A deleted account cannot be recovered.",
+  deleteConfirmLabel: "Account email",
+  deleteConfirmPlaceholder: "name@email.com",
+  deleteConfirmMismatch: "Email does not match",
+  deleteAcknowledge: "I understand this action is permanent",
+  deleteFinalButton: "Delete Account Permanently",
+  deletePending: "Deleting...",
+  logoutConfirmTitle: "Log out?",
+  logoutConfirmDesc:
+    "You will need to sign in again with Google to access your financial data.",
+  logoutConfirmButton: "Log out",
 };
 
 export const dictionaries: Record<AppLocale, Dictionary> = { id, en };

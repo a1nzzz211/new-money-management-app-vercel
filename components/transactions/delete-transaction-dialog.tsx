@@ -12,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteTransaction } from "@/lib/actions/transactions";
 import type { TransactionWithCategory } from "@/lib/data";
-import { rupiah, tanggal } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggal } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
@@ -69,7 +70,7 @@ export function DeleteTransactionDialog({
                 "Transaksi"}
             </span>
             <span className="tabular-nums font-semibold">
-              {rupiah(Number(transaction.amount))}
+              <Money value={Number(transaction.amount)} />
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">

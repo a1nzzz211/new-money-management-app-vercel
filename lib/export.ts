@@ -1,14 +1,28 @@
 import type { TransactionWithCategory } from "@/lib/data";
-import type { TransactionType } from "@/lib/types";
+import type { Currency, TransactionType } from "@/lib/types";
+import {
+  CURRENCY_BY_CODE,
+  fromBase,
+  roundForCurrency,
+  type Rates,
+} from "@/lib/currency";
 import { tanggalValid } from "@/lib/format";
 
 export const CSV_HEADERS = [
   "Tanggal",
   "Jenis",
   "Kategori",
+  "Mata Uang",
   "Nominal",
+  "Kurs ke IDR",
+  "Nominal (IDR)",
   "Catatan",
 ] as const;
+
+export interface ExportCurrencyOptions {
+  currency: Currency;
+  rates: Rates;
+}
 
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   income: "Pemasukan",
@@ -66,16 +80,30 @@ export function escapeCsvCell(value: string): string {
 }
 
 /** Build a UTF-8 (BOM-prefixed) CSV document for the given transactions. */
-export function transactionsToCsv(rows: TransactionWithCategory[]): string {
+export function transactionsToCsv(
+  rows: TransactionWithCategory[],
+  { currency, rates }: ExportCurrencyOptions,
+): string {
   const lines: string[] = [CSV_HEADERS.join(",")];
+  const idrPerUnit = currency === "IDR" ? 1 : rates.idrPerUnit[currency];
+  const decimals = CURRENCY_BY_CODE[currency].decimals;
 
   for (const tx of rows) {
+    const amountIdr = Number(tx.amount);
+    const amount = roundForCurrency(
+      fromBase(amountIdr, currency, rates),
+      currency,
+    );
+
     lines.push(
       [
         tx.occurred_on,
         TRANSACTION_TYPE_LABELS[tx.type],
         tx.category?.name ?? "",
-        String(tx.amount),
+        currency,
+        amount.toFixed(decimals),
+        String(idrPerUnit),
+        amountIdr.toFixed(2),
         tx.description ?? "",
       ]
         .map(escapeCsvCell)

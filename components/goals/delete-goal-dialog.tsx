@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
@@ -63,12 +63,12 @@ export function DeleteGoalDialog({
           <div className="flex justify-between font-medium text-foreground">
             <span>{goal.name}</span>
             <span className="font-semibold tabular-nums">
-              {rupiah(Number(goal.saved))}
+              <Money value={Number(goal.saved)} />
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">
             <span>Dana terkumpul</span>
-            <span>Target {rupiah(Number(goal.target_amount))}</span>
+            <span>Target <Money value={Number(goal.target_amount)} /></span>
           </div>
         </div>
 

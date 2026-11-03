@@ -144,8 +144,17 @@ export type ProfileFormValues = z.infer<typeof profileSchema>;
 export const preferencesSchema = z.object({
   locale: localeSchema,
   theme: themeSchema,
+  currency: currencySchema,
 });
 export type PreferencesFormValues = z.infer<typeof preferencesSchema>;
+
+export const deleteAccountSchema = z.object({
+  confirmation: z
+    .string()
+    .trim()
+    .min(1, "Ketik email akun Anda untuk mengonfirmasi"),
+});
+export type DeleteAccountFormValues = z.infer<typeof deleteAccountSchema>;
 
 /** Shape returned by every server action. */
 export type ActionResult = { ok: true } | { ok: false; error: string };

@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { rupiah } from "@/lib/format";
+import { Money } from "@/components/shared/money";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -33,7 +33,7 @@ export function AnalyticsStats({
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-lg">
-            {rupiah(income)}
+            <Money value={income} />
           </p>
         </CardContent>
       </Card>
@@ -49,7 +49,7 @@ export function AnalyticsStats({
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {rupiah(expense)}
+            <Money value={expense} />
           </p>
         </CardContent>
       </Card>
@@ -65,7 +65,7 @@ export function AnalyticsStats({
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-blue-600 dark:text-blue-400 sm:text-lg">
-            {rupiah(savings)}
+            <Money value={savings} />
           </p>
         </CardContent>
       </Card>
@@ -87,7 +87,7 @@ export function AnalyticsStats({
                 : "text-foreground"
             }`}
           >
-            {rupiah(net)}
+            <Money value={net} />
           </p>
         </CardContent>
       </Card>

@@ -12,7 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { TransactionWithCategory } from "@/lib/data";
-import { rupiah, tanggal } from "@/lib/format";
+import { Money } from "@/components/shared/money";
+import { tanggal } from "@/lib/format";
 import {
   ArrowDownLeftIcon,
   ArrowDownIcon,
@@ -236,7 +237,7 @@ export function HistoryTable({
                         }`}
                       >
                         {isIncome ? "+" : isSavings ? "" : "-"}
-                        {rupiah(Number(tx.amount))}
+                        <Money value={Number(tx.amount)} />
                       </span>
                     </TableCell>
                   </TableRow>

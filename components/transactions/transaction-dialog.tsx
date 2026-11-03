@@ -18,7 +18,9 @@ import {
 } from "@/lib/actions/transactions";
 import type { Category, TransactionType } from "@/lib/types";
 import type { TransactionWithCategory } from "@/lib/data";
-import { hariIni, rupiah } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { roundForCurrency } from "@/lib/currency";
+import { hariIni } from "@/lib/format";
 import { toast } from "sonner";
 import {
   Loader2Icon,
@@ -48,6 +50,7 @@ function TransactionFormContent({
   onClose,
   onSuccess,
 }: FormContentProps) {
+  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
 
   const [type, setType] = React.useState<TransactionType>(
@@ -61,8 +64,15 @@ function TransactionFormContent({
   }, [initialData, categories]);
 
   const [categoryId, setCategoryId] = React.useState<string>(initialCategoryId);
-  const [amount, setAmount] = React.useState<string>(
-    initialData ? String(initialData.amount) : "",
+  const [amount, setAmount] = React.useState<string>(() =>
+    initialData
+      ? String(
+          roundForCurrency(
+            fromBase(Number(initialData.amount)),
+            currency,
+          ),
+        )
+      : "",
   );
   const [occurredOn, setOccurredOn] = React.useState<string>(
     initialData?.occurred_on ?? hariIni(),
@@ -109,7 +119,7 @@ function TransactionFormContent({
       const payload = {
         type,
         categoryId,
-        amount: numericAmount,
+        amount: toBase(numericAmount),
         occurredOn,
         description: description.trim(),
       };
@@ -135,6 +145,7 @@ function TransactionFormContent({
   };
 
   const parsedAmount = parseFloat(amount);
+  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
@@ -190,11 +201,11 @@ function TransactionFormContent({
             htmlFor="amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            Nominal (Rp)
+            Nominal ({currency})
           </Label>
           {!isNaN(parsedAmount) && parsedAmount > 0 && (
             <span className="text-xs font-semibold tabular-nums text-foreground">
-              {rupiah(parsedAmount)}
+              {format(amountBase)}
             </span>
           )}
         </div>
@@ -210,6 +221,11 @@ function TransactionFormContent({
           disabled={isPending}
           autoFocus={!isEditing}
         />
+        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
+          <p className="text-xs text-muted-foreground">
+            Setara {formatIdr(amountBase)}
+          </p>
+        )}
       </div>
 
       {/* Category */}

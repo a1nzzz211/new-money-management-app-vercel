@@ -15,7 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createGoal, updateGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
-import { rupiah } from "@/lib/format";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { roundForCurrency } from "@/lib/currency";
 import { toast } from "sonner";
 import { Loader2Icon } from "lucide-react";
 
@@ -31,16 +32,25 @@ interface FormContentProps {
 }
 
 function GoalFormContent({ initialData, onClose }: FormContentProps) {
+  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
 
   const [name, setName] = React.useState(initialData?.name ?? "");
-  const [targetAmount, setTargetAmount] = React.useState(
-    initialData ? String(initialData.target_amount) : "",
+  const [targetAmount, setTargetAmount] = React.useState(() =>
+    initialData
+      ? String(
+          roundForCurrency(
+            fromBase(Number(initialData.target_amount)),
+            currency,
+          ),
+        )
+      : "",
   );
   const [deadline, setDeadline] = React.useState(initialData?.deadline ?? "");
   const [isPending, startTransition] = React.useTransition();
 
   const parsedTarget = parseFloat(targetAmount);
+  const targetBase = isNaN(parsedTarget) ? 0 : toBase(parsedTarget);
   const deadlinePast =
     Boolean(deadline) &&
     isBefore(parseISO(deadline), startOfDay(new Date()));
@@ -61,7 +71,7 @@ function GoalFormContent({ initialData, onClose }: FormContentProps) {
     startTransition(async () => {
       const payload = {
         name: name.trim(),
-        targetAmount: parsedTarget,
+        targetAmount: targetBase,
         deadline: deadline || "",
       };
 
@@ -112,11 +122,11 @@ function GoalFormContent({ initialData, onClose }: FormContentProps) {
             htmlFor="goal-target"
             className="text-xs font-medium text-muted-foreground"
           >
-            Target Nominal (Rp)
+            Target Nominal ({currency})
           </Label>
           {!isNaN(parsedTarget) && parsedTarget > 0 && (
             <span className="text-xs font-semibold tabular-nums text-foreground">
-              {rupiah(parsedTarget)}
+              {format(targetBase)}
             </span>
           )}
         </div>
@@ -131,6 +141,11 @@ function GoalFormContent({ initialData, onClose }: FormContentProps) {
           required
           disabled={isPending}
         />
+        {!isNaN(parsedTarget) && parsedTarget > 0 && currency !== "IDR" && (
+          <p className="text-xs text-muted-foreground">
+            Setara {formatIdr(targetBase)}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-1.5">
