@@ -1,14 +1,17 @@
+// Watermark: © 2026 a1nzzz211 — https://github.com/a1nzzz211
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { signInWithGoogle } from "@/lib/auth/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { cn } from "@/lib/utils";
 import {
   ArrowLeftRightIcon,
   BarChart3Icon,
   CheckCircle2Icon,
+  GlobeIcon,
+  HandCoinsIcon,
   PiggyBankIcon,
   TargetIcon,
   WalletMinimalIcon,
@@ -66,23 +69,18 @@ export default async function HomePage() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-            <form
-              action={async () => {
-                "use server";
-                await signInWithGoogle();
-              }}
-            >
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full sm:w-auto gap-2 px-8"
-              >
-                <GoogleIcon />
-                Mulai dengan Google
-              </Button>
-            </form>
             <Link
               href="/login"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "w-full gap-2 px-8 sm:w-auto",
+              )}
+            >
+              <GoogleIcon />
+              Mulai dengan Google
+            </Link>
+            <Link
+              href="#fitur"
               className={cn(
                 buttonVariants({ variant: "outline", size: "lg" }),
                 "w-full sm:w-auto",
@@ -93,68 +91,121 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Feature Grid */}
-        <div className="mx-auto mt-20 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4 text-left">
-          <Card className="shadow-xs border-muted">
-            <CardContent className="flex flex-col gap-2 pt-6">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                <ArrowLeftRightIcon className="size-5" />
-              </div>
-              <h3 className="font-semibold text-foreground">Catat Transaksi</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Catat pemasukan dan pengeluaran harian lengkap dengan kategori
-                dan catatan.
-              </p>
-            </CardContent>
-          </Card>
+        {/* Feature Overview */}
+        <section
+          id="fitur"
+          className="mx-auto mt-20 w-full max-w-5xl scroll-mt-24 text-left"
+        >
+          <div className="mx-auto mb-8 flex max-w-2xl flex-col items-center gap-2 text-center">
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+              Fitur Aplikasi
+            </span>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Satu tempat untuk seluruh keuangan Anda
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Dari pencatatan harian hingga evaluasi bulanan, fitur berikut
+              membantu Anda memahami dan mengarahkan arus kas dengan lebih
+              terukur.
+            </p>
+          </div>
 
-          <Card className="shadow-xs border-muted">
-            <CardContent className="flex flex-col gap-2 pt-6">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                <TargetIcon className="size-5" />
-              </div>
-              <h3 className="font-semibold text-foreground">Batas Anggaran</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Atur batasan belanja bulanan per kategori agar pengeluaran tetap
-                terkontrol.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Card className="shadow-xs border-muted">
+              <CardContent className="flex flex-col gap-2 pt-6">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <ArrowLeftRightIcon className="size-5" />
+                </div>
+                <h3 className="font-semibold text-foreground">
+                  Catat Transaksi
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Catat pemasukan, pengeluaran, dan tabungan dengan kategori,
+                  catatan, filter bulan/jenis, serta pencarian cepat.
+                </p>
+              </CardContent>
+            </Card>
 
-          <Card className="shadow-xs border-muted">
-            <CardContent className="flex flex-col gap-2 pt-6">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                <PiggyBankIcon className="size-5" />
-              </div>
-              <h3 className="font-semibold text-foreground">Target Tabungan</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Tetapkan target dana darurat atau liburan, dan pantau progres
-                setoran tabungan.
-              </p>
-            </CardContent>
-          </Card>
+            <Card className="shadow-xs border-muted">
+              <CardContent className="flex flex-col gap-2 pt-6">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                  <TargetIcon className="size-5" />
+                </div>
+                <h3 className="font-semibold text-foreground">
+                  Anggaran Bulanan
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Tetapkan batas per kategori, lihat sisa anggaran, dan dapatkan
+                  status Aman, Mendekati Batas, atau Melebihi Batas secara
+                  real-time.
+                </p>
+              </CardContent>
+            </Card>
 
-          <Card className="shadow-xs border-muted">
-            <CardContent className="flex flex-col gap-2 pt-6">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                <BarChart3Icon className="size-5" />
-              </div>
-              <h3 className="font-semibold text-foreground">Analisis Visual</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Visualisasi tren arus kas 6 bulan dan komposisi pengeluaran
-                terbesar Anda.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+            <Card className="shadow-xs border-muted">
+              <CardContent className="flex flex-col gap-2 pt-6">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <PiggyBankIcon className="size-5" />
+                </div>
+                <h3 className="font-semibold text-foreground">
+                  Target Tabungan
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Buat target dengan tenggat, catat setoran, dan pantau progres,
+                  sisa target, serta estimasi sisihan per bulan.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-xs border-muted">
+              <CardContent className="flex flex-col gap-2 pt-6">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-red-500/10 text-red-600 dark:text-red-400">
+                  <HandCoinsIcon className="size-5" />
+                </div>
+                <h3 className="font-semibold text-foreground">
+                  Pengingat Hutang
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Catat kepada siapa Anda berhutang, jumlah, dan jatuh temponya.
+                  Hutang terdekat tampil di dashboard dan bisa ditandai lunas.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-xs border-muted">
+              <CardContent className="flex flex-col gap-2 pt-6">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <BarChart3Icon className="size-5" />
+                </div>
+                <h3 className="font-semibold text-foreground">
+                  Analisis & Histori
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Lihat tren 1/3/6/12 bulan, distribusi kategori, ketaatan
+                  anggaran, lalu telusuri histori dan ekspor ke CSV atau XLSX.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-xs border-muted">
+              <CardContent className="flex flex-col gap-2 pt-6">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <GlobeIcon className="size-5" />
+                </div>
+                <h3 className="font-semibold text-foreground">
+                  Preferensi & Multi-Currency
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Atur bahasa, tema, foto profil, dan tampilan nominal dalam IDR,
+                  MYR, USD, EUR, JPY, atau CNY tanpa mengubah data asli.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t py-6 text-center text-xs text-muted-foreground">
-        <p>
-          &copy; {new Date().getFullYear()} Money Tracker. Hak Cipta Dilindungi.
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

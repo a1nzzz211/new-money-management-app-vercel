@@ -4,6 +4,7 @@ import * as React from "react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Topbar } from "@/components/layout/topbar";
 import {
   Sheet,
@@ -71,6 +72,7 @@ export function DashboardShell({
           <div key={pathname} className="animate-page-content">
             {children}
           </div>
+          <SiteFooter className="mt-8 border-t-0" />
         </main>
       </div>
     </div>

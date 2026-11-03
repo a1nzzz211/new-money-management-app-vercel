@@ -1,8 +1,14 @@
+// Watermark: © 2026 a1nzzz211 — https://github.com/a1nzzz211
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import {
+  SITE_NAME,
+  SITE_OWNER_URL,
+  SITE_OWNER_USERNAME,
+} from "@/lib/site";
 import type { AppLocale, ThemeMode } from "@/lib/types";
 import "./globals.css";
 
@@ -18,11 +24,14 @@ const robotoMono = Roboto_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Money Tracker",
-    template: "%s | Money Tracker",
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
   },
   description:
     "Lacak pengeluaran, atur anggaran, dan capai target tabungan Anda.",
+  authors: [{ name: SITE_OWNER_USERNAME, url: SITE_OWNER_URL }],
+  creator: SITE_OWNER_USERNAME,
+  publisher: SITE_OWNER_USERNAME,
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
