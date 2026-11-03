@@ -3,6 +3,7 @@ import { Money } from "@/components/shared/money";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  HandCoinsIcon,
   PiggyBankIcon,
   WalletMinimalIcon,
 } from "lucide-react";
@@ -11,6 +12,7 @@ interface AnalyticsStatsProps {
   income: number;
   expense: number;
   savings: number;
+  debtOut: number;
   net: number;
 }
 
@@ -18,10 +20,11 @@ export function AnalyticsStats({
   income,
   expense,
   savings,
+  debtOut,
   net,
 }: AnalyticsStatsProps) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
@@ -66,6 +69,22 @@ export function AnalyticsStats({
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-blue-600 dark:text-blue-400 sm:text-lg">
             <Money value={savings} />
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="col-span-2 shadow-xs sm:col-span-1">
+        <CardContent className="p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-muted-foreground">
+              Pembayaran Hutang/Tagihan
+            </span>
+            <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <HandCoinsIcon className="size-3.5" />
+            </div>
+          </div>
+          <p className="mt-1.5 text-base font-bold tabular-nums text-amber-600 dark:text-amber-400 sm:text-lg">
+            <Money value={debtOut} />
           </p>
         </CardContent>
       </Card>

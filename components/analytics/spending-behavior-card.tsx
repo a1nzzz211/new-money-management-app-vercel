@@ -122,6 +122,11 @@ export function SpendingBehaviorCard({
                     : `${adherence.budgetCount} kategori dalam batas`
                   : "Atur anggaran untuk melihat ketaatan"}
               </p>
+              {hasBudgets && (
+                <p className="text-[11px] text-muted-foreground">
+                  Termasuk pembayaran hutang/tagihan.
+                </p>
+              )}
             </div>
           </div>
         </div>

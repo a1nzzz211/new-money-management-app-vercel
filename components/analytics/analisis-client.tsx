@@ -104,6 +104,7 @@ export function AnalisisClient({
             income={snapshot.totals.income}
             expense={snapshot.totals.expense}
             savings={snapshot.totals.savings}
+            debtOut={snapshot.totals.debtOut}
             net={snapshot.totals.net}
           />
 

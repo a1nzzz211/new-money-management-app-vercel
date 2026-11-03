@@ -1064,6 +1064,41 @@ flowchart TD
 
 ---
 
+### 3.16 Hutang/Tagihan Atomic Actions (2026-11-04)
+
+> **Migration**: `supabase/migrations/0007_atomic_debt_actions.sql` — apply after `0006`.
+
+- [x] **Atomic reopen**: `reopen_debt(p_debt_id)` deletes all payments and their linked transactions, then resets `paid_amount`, `status`, and `paid_at` in one database transaction.
+- [x] **Atomic delete**: `delete_debt(p_debt_id)` blocks debts that still have payments, then removes the source transaction and the debt in one database transaction.
+- [x] **Server actions**: `reopenDebt()` and `deleteDebt()` now call the RPCs directly instead of orchestrating multiple requests.
+- [x] **Types and docs**: added the RPC signatures to `lib/types.ts` and updated migration order in `README.md`.
+
+#### Decisions
+
+- Reopening keeps the original loan-proceeds transaction; only payments and their transactions are undone.
+- Deleting a debt that already has payments remains blocked; the user must undo payments first.
+- The database RPCs are the source of truth, so a partial network failure cannot leave mixed state.
+
+#### Remaining follow-ups
+
+- `/histori`: out-of-range page numbers are not clamped like `/transaksi`.
+- `/goals`: `getGoalTotals()` / `getGoalUnlinkedContributions()` are not paginated past the 1,000-row Supabase cap.
+- `/pemasukan`: the manual "Posting Bulan Ini" button always reports success and does not show which schedules are still pending.
+
+---
+
+### 3.17 Analytics Debt-Flow Visibility (2026-11-04)
+
+- [x] Added a dedicated **Pembayaran Hutang/Tagihan** KPI to `/analisis` so debt payments are visible separately from ordinary expenses.
+- [x] The **Ketaatan Anggaran** insight now explicitly notes that it includes debt payments.
+- [x] Kept ordinary expense metrics—category pie chart, largest expense, and daily average—expense-only, matching the app's separate `debt` ledger type.
+
+#### Decision
+
+Debt payments count toward the Hutang/Tagihan budget, but they are not reclassified as expenses. Analytics shows them as their own cash-flow line instead of inflating expense charts.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:
