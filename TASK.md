@@ -128,6 +128,14 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [x] Forms enter amounts in the selected currency and convert to IDR on submit; CSV/XLSX exports include currency, rate, and base IDR columns.
 - [ ] Account deletion remains on hold (see 3.12.5.6); no service-role key is required.
 
+### 2.12 Public Feature Page, Branding & ToS (2026-11-03)
+- [x] Public `/fitur` page with detailed feature overview, how-it-works steps, development notice, and login CTA.
+- [x] Landing CTA "Pelajari Lebih Lanjut" now opens `/fitur`; "Mulai dengan Google" routes to `/login`.
+- [x] App logo (`public/app-logo.jpg`) used in the landing header/hero, login, and dashboard sidebar; `app/icon.png` + `app/apple-icon.png` generated for the browser icon.
+- [x] Theme tokens aligned with the logo palette: near-black `#171717`, white, and red `#ff2c33` via `--brand`.
+- [x] `/login` requires a ToS acknowledgement checkbox; the "Syarat & Ketentuan" link opens a modal explaining that the app is still in development and should be used with caution.
+- [x] Shared `SiteFooter` shows the copyright and `@a1nzzz211` watermark on landing, login, dashboard, and `/fitur`.
+
 ---
 
 ## 3. Remaining Tasks & Action Plan (⏳)

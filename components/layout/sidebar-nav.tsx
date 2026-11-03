@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/components/nav";
 import { LinkProgress } from "@/components/layout/link-progress";
-import { WalletMinimalIcon } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -13,9 +13,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className="flex flex-col gap-1">
       <div className="mb-4 flex items-center gap-2 px-2">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <WalletMinimalIcon className="size-5" />
-        </div>
+        <BrandLogo className="size-8" />
         <span className="text-sm font-semibold">Money Tracker</span>
       </div>
 

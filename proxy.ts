@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // `/api` is public at the proxy level so route handlers can return their own
 // JSON 401 instead of an HTML redirect to /login.
-const PUBLIC_PATHS = ["/login", "/auth", "/", "/api"];
+const PUBLIC_PATHS = ["/login", "/auth", "/fitur", "/", "/api"];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });

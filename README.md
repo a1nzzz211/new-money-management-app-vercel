@@ -28,7 +28,8 @@ A modern personal finance and expense tracking web application built with **Next
 | Route | Description |
 | --- | --- |
 | `/` | Public landing page (redirects signed-in users to `/dashboard`) |
-| `/login` | Google OAuth sign-in |
+| `/fitur` | Public feature overview |
+| `/login` | Google OAuth sign-in with terms acknowledgement |
 | `/auth/callback` | Supabase OAuth callback |
 | `/dashboard` | Overview metrics, trend chart, budget/goal widgets |
 | `/transaksi` | Month-based transaction ledger with filters and CRUD |
