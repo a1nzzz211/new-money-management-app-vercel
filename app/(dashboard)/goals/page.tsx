@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { listGoalsWithProgress, listSavingsAccounts } from "@/lib/data";
+import {
+  ensureMonthlyIncomePosted,
+  getTransactionTotals,
+  listGoalsWithProgress,
+  listSavingsAccounts,
+} from "@/lib/data";
+import { netCashFlow } from "@/lib/analytics";
+import { bulanIni } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { GoalStats } from "@/components/goals/goal-stats";
 import { GoalList } from "@/components/goals/goal-list";
@@ -36,11 +43,17 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   const status = resolveStatus(params.status);
 
   const supabase = await createClient();
-  const [goals, savingsAccounts] = await Promise.all([
+
+  // Target deposits share the same cash-flow cap as savings deposits.
+  await ensureMonthlyIncomePosted(supabase, bulanIni());
+
+  const [goals, savingsAccounts, monthTotals] = await Promise.all([
     listGoalsWithProgress(supabase),
     listSavingsAccounts(supabase),
+    getTransactionTotals(supabase, { month: bulanIni() }),
   ]);
   const filteredGoals = goals.filter((goal) => goal.status === status);
+  const netAvailable = netCashFlow(monthTotals);
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,6 +116,7 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
         goals={filteredGoals}
         status={status}
         savingsAccounts={savingsAccounts}
+        netAvailable={netAvailable}
       />
     </div>
   );

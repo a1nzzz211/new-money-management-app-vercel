@@ -1025,6 +1025,45 @@ flowchart TD
 
 ---
 
+### 3.15 Priority Logic Fixes — Transaksi & Budgeting (2026-11-03, updated 2026-11-04)
+
+> **Status**: implemented in code; recurring-income correction and auto-posting consistency updated 2026-11-04.
+
+#### Fixed
+
+- [x] **Debt payments count toward the Hutang/Tagihan budget**
+  - `budgetStatuses()` and `budgetAdherence()` now treat `debt_flow = 'payment'` transactions as budget consumption.
+  - `checkBudgetLimit()` includes debt payments when calculating category spending.
+  - Debt payments are still excluded from income/expense analytics and are **not blocked** by strict budget enforcement, because paying a debt is an obligation.
+- [x] **Savings deposit cap applies to every app path**
+  - New shared helper `lib/savings-guard.ts` centralizes the month's net cash-flow check.
+  - Enforced for `/tabungan` deposits, `/transaksi` savings deposits (create + edit), and Target contributions from `/transaksi`/`/goals`.
+  - `/transaksi` now shows the available net cash flow and caps the deposit input the same way `/tabungan` does.
+- [x] **Recurring income transactions are protected**
+  - `/transaksi` badges them as **Pemasukan Rutin** and keeps a **Jadwal** link to `/pemasukan`.
+  - Date and type are locked in the edit dialog; amount, category, and description can still be corrected for the current month.
+  - Deleting a recurring income transaction remains blocked, preventing the auto-poster from recreating it.
+- [x] **Monthly auto-posting is consistent across transaction-reading pages**
+  - `/dashboard`, `/pemasukan`, `/transaksi`, `/analisis`, `/tabungan`, `/goals`, and `/histori` materialize due recurring income before calculating totals, reports, or deposit limits.
+
+#### Decisions
+
+- Debt payments affect budget usage but are not rejected by strict budget rules; they remain a separate ledger type.
+- The savings cap is based on the selected month's **Arus Kas Bersih** (income + debt proceeds − expenses − debt payments − net savings).
+- Schedule edits in `/pemasukan` apply to future postings. Current-month corrections are done by editing the posted transaction's amount/category/description in `/transaksi`.
+- Per-month skipping/deleting of a recurring income transaction is still not supported; ending or deleting the schedule is the workaround.
+
+#### Remaining follow-ups (not in this fix)
+
+- `/transaksi` summary cards still follow the active filter; consider a clearer label or a separate unfiltered summary.
+- Fixed budgets can still be created when income is zero, despite the 100% allocation rule.
+- `/analisis` budget adherence uses actual income only, while `/anggaran` uses actual + unposted planned income.
+- Editing a savings transaction from an archived account can show a blank category option.
+- Debt proceeds (`Pinjaman`) still have no category; only debt payments are tagged Hutang/Tagihan.
+- `listMonthTransactions()` has no 1,000-row pagination, so extremely large months can truncate `/anggaran` and dashboard totals.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

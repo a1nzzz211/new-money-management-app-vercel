@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { getTransactionTotals, listSavingsAccounts } from "@/lib/data";
+import {
+  ensureMonthlyIncomePosted,
+  getTransactionTotals,
+  listSavingsAccounts,
+} from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
@@ -27,6 +31,11 @@ export default async function TabunganPage({
   const archivedView = params.arsip === "1";
 
   const supabase = await createClient();
+
+  // Deposits are capped by this month's cash flow, so post recurring income
+  // before calculating the available amount.
+  await ensureMonthlyIncomePosted(supabase, bulanIni());
+
   const [accounts, totals] = await Promise.all([
     listSavingsAccounts(supabase, { includeArchived: true }),
     getTransactionTotals(supabase, { month: bulanIni() }),

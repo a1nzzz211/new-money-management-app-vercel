@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { listTransactions } from "@/lib/data";
-import { tanggalValid } from "@/lib/format";
+import { ensureMonthlyIncomePosted, listTransactions } from "@/lib/data";
+import { bulanIni, tanggalValid } from "@/lib/format";
 import { DateRangeFilter } from "@/components/history/date-range-filter";
 import { ExportCsvButton } from "@/components/history/export-csv-button";
 import { ExportXlsxButton } from "@/components/history/export-xlsx-button";
@@ -39,6 +39,10 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
   const dir = params.dir === "asc" ? "asc" : "desc";
 
   const supabase = await createClient();
+
+  // The ledger and exports should include this month's due recurring income.
+  await ensureMonthlyIncomePosted(supabase, bulanIni());
+
   const { rows, count } = await listTransactions(supabase, {
     from,
     to,

@@ -59,6 +59,7 @@ interface TransactionDialogProps {
   debts?: Debt[];
   goals?: GoalWithProgress[];
   savingsAccounts?: SavingsAccountBalance[];
+  netAvailable?: number;
   initialData?: TransactionWithCategory | null;
   onSuccess?: () => void;
 }
@@ -68,6 +69,7 @@ interface FormContentProps {
   debts: Debt[];
   goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
+  netAvailable: number;
   initialData?: TransactionWithCategory | null;
   onClose: () => void;
   onSuccess?: () => void;
@@ -118,12 +120,14 @@ function TransactionFormContent({
   debts,
   goals,
   savingsAccounts,
+  netAvailable,
   initialData,
   onClose,
   onSuccess,
 }: FormContentProps) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
+  const isRecurringIncome = Boolean(initialData?.recurring_income_id);
   const [tab, setTab] = React.useState<RecordTab>(
     initialData?.type ?? "expense",
   );
@@ -172,6 +176,11 @@ function TransactionFormContent({
       ? savingsAccounts.find((account) => account.category_id === categoryId)
       : undefined;
 
+  const isEditingSavingsDeposit =
+    isEditing &&
+    initialData?.type === "savings" &&
+    (initialData.savings_flow ?? "deposit") === "deposit";
+
   const parsedAmount = parseMoneyInput(amount);
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -200,6 +209,16 @@ function TransactionFormContent({
       toBase(parsedAmount) > selectedAccount.balance
     ) {
       toast.error("Penarikan melebihi saldo rekening tabungan");
+      return;
+    }
+
+    if (
+      tab === "savings" &&
+      savingsFlow === "deposit" &&
+      !isEditing &&
+      toBase(parsedAmount) > netAvailable
+    ) {
+      toast.error("Setoran melebihi arus kas bersih bulan ini");
       return;
     }
 
@@ -253,6 +272,7 @@ function TransactionFormContent({
                 onClick={() => handleTypeChange(item.value)}
                 disabled={
                   isPending ||
+                  isRecurringIncome ||
                   (isEditing && (item.value === "debt" || item.value === "goals"))
                 }
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center leading-tight transition-all sm:flex-row ${
@@ -267,6 +287,13 @@ function TransactionFormContent({
             );
           })}
         </div>
+        {isRecurringIncome && (
+          <p className="rounded-lg border bg-muted/30 p-2.5 text-xs text-muted-foreground">
+            Pemasukan rutin: tanggal dan jenis dikunci. Anda dapat mengoreksi
+            nominal, kategori, atau catatan di sini. Jadwal untuk bulan
+            berikutnya dikelola di halaman Pemasukan.
+          </p>
+        )}
       </div>
 
       {isDebtTab ? (
@@ -279,6 +306,7 @@ function TransactionFormContent({
         <GoalPanel
           goals={goals}
           savingsAccounts={savingsAccounts}
+          netAvailable={netAvailable}
           onClose={onClose}
           onSuccess={onSuccess}
         />
@@ -296,14 +324,14 @@ function TransactionFormContent({
               value={amount}
               onValueChange={setAmount}
               max={
-                tab === "savings" &&
-                savingsFlow === "withdrawal" &&
-                selectedAccount
+                tab === "savings" && savingsFlow === "withdrawal" && selectedAccount
                   ? roundForCurrency(
                       fromBase(selectedAccount.balance),
                       currency,
                     )
-                  : undefined
+                  : tab === "savings" && savingsFlow === "deposit" && !isEditing
+                    ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
+                    : undefined
               }
               required
               disabled={isPending}
@@ -321,6 +349,21 @@ function TransactionFormContent({
                   Saldo tersedia: {format(selectedAccount.balance)}
                 </p>
               )}
+            {tab === "savings" && savingsFlow === "deposit" && (
+              <p
+                className={
+                  netAvailable > 0 || isEditingSavingsDeposit
+                    ? "text-xs text-muted-foreground"
+                    : "text-xs text-amber-600 dark:text-amber-400"
+                }
+              >
+                {isEditingSavingsDeposit
+                  ? "Perubahan setoran diperiksa terhadap arus kas bersih bulan ini."
+                  : netAvailable > 0
+                    ? `Arus kas bersih bulan ini: ${format(netAvailable)}. Setoran tidak boleh melebihi jumlah ini.`
+                    : "Arus kas bersih bulan ini belum tersedia untuk disetor."}
+              </p>
+            )}
           </div>
 
           {tab === "savings" && (
@@ -393,7 +436,7 @@ function TransactionFormContent({
                 value={occurredOn}
                 onChange={(e) => setOccurredOn(e.target.value)}
                 required
-                disabled={isPending}
+                disabled={isPending || isRecurringIncome}
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -437,15 +480,17 @@ function TransactionFormContent({
 function GoalPanel({
   goals,
   savingsAccounts,
+  netAvailable,
   onClose,
   onSuccess,
 }: {
   goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
+  netAvailable: number;
   onClose: () => void;
   onSuccess?: () => void;
 }) {
-  const { currency, format, formatIdr, toBase } = useCurrency();
+  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const activeGoals = React.useMemo(
     () => goals.filter((goal) => goal.status === "active"),
     [goals],
@@ -490,6 +535,11 @@ function GoalPanel({
 
     if (!contributedOn) {
       toast.error("Pilih tanggal setoran");
+      return;
+    }
+
+    if (amountBase > netAvailable) {
+      toast.error("Setoran melebihi arus kas bersih bulan ini");
       return;
     }
 
@@ -626,6 +676,7 @@ function GoalPanel({
           id="goal-contribution-amount"
           value={amount}
           onValueChange={setAmount}
+          max={roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)}
           disabled={isPending || !account}
           required
           autoFocus
@@ -635,6 +686,17 @@ function GoalPanel({
             Setara {formatIdr(amountBase)}
           </p>
         )}
+        <p
+          className={
+            netAvailable > 0
+              ? "text-xs text-muted-foreground"
+              : "text-xs text-amber-600 dark:text-amber-400"
+          }
+        >
+          {netAvailable > 0
+            ? `Arus kas bersih bulan ini: ${format(netAvailable)}. Setoran tidak boleh melebihi jumlah ini.`
+            : "Arus kas bersih bulan ini belum tersedia untuk disetor."}
+        </p>
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
             Setoran melebihi sisa target. Target akan otomatis ditandai tercapai.
@@ -1093,6 +1155,7 @@ export function TransactionDialog({
   debts = [],
   goals = [],
   savingsAccounts = [],
+  netAvailable = 0,
   initialData,
   onSuccess,
 }: TransactionDialogProps) {
@@ -1124,6 +1187,7 @@ export function TransactionDialog({
             debts={debts}
             goals={goals}
             savingsAccounts={savingsAccounts}
+            netAvailable={netAvailable}
             initialData={initialData}
             onClose={() => onOpenChange(false)}
             onSuccess={onSuccess}

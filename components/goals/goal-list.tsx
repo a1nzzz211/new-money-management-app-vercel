@@ -21,6 +21,7 @@ interface GoalListProps {
   goals: GoalWithProgress[];
   status: GoalStatus;
   savingsAccounts: SavingsAccountBalance[];
+  netAvailable: number;
 }
 
 const EMPTY_CONFIG = {
@@ -43,7 +44,12 @@ const EMPTY_CONFIG = {
   },
 } as const;
 
-export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
+export function GoalList({
+  goals,
+  status,
+  savingsAccounts,
+  netAvailable,
+}: GoalListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingGoal, setEditingGoal] =
     React.useState<GoalWithProgress | null>(null);
@@ -153,6 +159,7 @@ export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
         }}
         goal={contributingGoal}
         savingsAccounts={savingsAccounts}
+        netAvailable={netAvailable}
       />
 
       <DeleteGoalDialog

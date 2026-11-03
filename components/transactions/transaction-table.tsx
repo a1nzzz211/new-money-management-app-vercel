@@ -38,6 +38,7 @@ interface TransactionTableProps {
   debts: Debt[];
   goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
+  netAvailable: number;
   totalCount: number;
   currentPage: number;
   pageSize: number;
@@ -49,6 +50,7 @@ export function TransactionTable({
   debts,
   goals,
   savingsAccounts,
+  netAvailable,
   totalCount,
   currentPage,
   pageSize,
@@ -155,7 +157,7 @@ export function TransactionTable({
                   <TableHead className="w-[150px] text-right text-xs">
                     Nominal
                   </TableHead>
-                  <TableHead className="w-[100px] text-right text-xs">
+                  <TableHead className="w-[120px] text-right text-xs">
                     Aksi
                   </TableHead>
                 </TableRow>
@@ -168,6 +170,8 @@ export function TransactionTable({
                   const isSavingsWithdrawal =
                     isSavings && tx.savings_flow === "withdrawal";
                   const isDebtPayment = isDebt && tx.debt_flow === "payment";
+                  const isRecurringIncome =
+                    isIncome && Boolean(tx.recurring_income_id);
 
                   return (
                     <TableRow key={tx.id} className="hover:bg-muted/30">
@@ -207,7 +211,7 @@ export function TransactionTable({
                             className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-transparent text-[11px] gap-1 font-medium"
                           >
                             <ArrowDownLeftIcon className="size-3" />
-                            Pemasukan
+                            {isRecurringIncome ? "Pemasukan Rutin" : "Pemasukan"}
                           </Badge>
                         ) : isSavings ? (
                           <Badge
@@ -269,6 +273,26 @@ export function TransactionTable({
                           >
                             Kelola
                           </Link>
+                        ) : isRecurringIncome ? (
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={() => openEdit(tx)}
+                              title="Koreksi Transaksi"
+                              className="text-muted-foreground hover:text-foreground"
+                            >
+                              <PencilIcon className="size-3.5" />
+                              <span className="sr-only">Koreksi</span>
+                            </Button>
+                            <Link
+                              href="/pemasukan"
+                              title="Kelola jadwal di Pemasukan"
+                              className="text-xs font-medium text-primary hover:underline"
+                            >
+                              Jadwal
+                            </Link>
+                          </div>
                         ) : (
                           <div className="flex items-center justify-end gap-1">
                             <Button
@@ -342,6 +366,7 @@ export function TransactionTable({
         debts={debts}
         goals={goals}
         savingsAccounts={savingsAccounts}
+        netAvailable={netAvailable}
         initialData={editingTx}
       />
 

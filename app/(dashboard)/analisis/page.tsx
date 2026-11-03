@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { listBudgetsBetween, listTransactionsSince } from "@/lib/data";
+import {
+  ensureMonthlyIncomePosted,
+  listBudgetsBetween,
+  listTransactionsSince,
+} from "@/lib/data";
 import {
   ANALYTICS_RANGES,
   buildAnalyticsSnapshot,
@@ -37,6 +41,10 @@ export default async function AnalisisPage({
   const fromMonth = widestMonths[0];
 
   const supabase = await createClient();
+
+  // Keep reports aligned with the recurring income that is already due.
+  await ensureMonthlyIncomePosted(supabase, currentMonth);
+
   const [transactions, budgets] = await Promise.all([
     listTransactionsSince(
       supabase,

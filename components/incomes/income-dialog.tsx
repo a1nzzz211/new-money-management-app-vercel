@@ -142,6 +142,13 @@ function IncomeFormContent({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
+      {isEditing && (
+        <p className="rounded-lg border bg-muted/30 p-2.5 text-xs text-muted-foreground">
+          Perubahan jadwal berlaku untuk posting berikutnya. Untuk mengoreksi
+          transaksi bulan ini, edit nominalnya di halaman Transaksi.
+        </p>
+      )}
+
       <div className="flex flex-col gap-1.5">
         <Label
           htmlFor="income-name"

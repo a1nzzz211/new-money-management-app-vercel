@@ -26,6 +26,7 @@ import { contributeToGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
 import type { SavingsAccountBalance } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
@@ -35,18 +36,21 @@ interface ContributionDialogProps {
   onOpenChange: (open: boolean) => void;
   goal: GoalWithProgress | null;
   savingsAccounts: SavingsAccountBalance[];
+  netAvailable: number;
 }
 
 function ContributionFormContent({
   goal,
   savingsAccounts,
+  netAvailable,
   onClose,
 }: {
   goal: GoalWithProgress;
   savingsAccounts: SavingsAccountBalance[];
+  netAvailable: number;
   onClose: () => void;
 }) {
-  const { currency, format, formatIdr, toBase } = useCurrency();
+  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const [amount, setAmount] = React.useState("");
   const [contributedOn, setContributedOn] = React.useState(hariIni());
   const [accountId, setAccountId] = React.useState(
@@ -80,6 +84,11 @@ function ContributionFormContent({
 
     if (!accountId) {
       toast.error("Pilih rekening tabungan tujuan");
+      return;
+    }
+
+    if (amountBase > netAvailable) {
+      toast.error("Setoran melebihi arus kas bersih bulan ini");
       return;
     }
 
@@ -137,6 +146,7 @@ function ContributionFormContent({
           id="contribution-amount"
           value={amount}
           onValueChange={setAmount}
+          max={roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)}
           required
           disabled={isPending}
           autoFocus
@@ -146,6 +156,17 @@ function ContributionFormContent({
             Setara {formatIdr(amountBase)}
           </p>
         )}
+        <p
+          className={
+            netAvailable > 0
+              ? "text-xs text-muted-foreground"
+              : "text-xs text-amber-600 dark:text-amber-400"
+          }
+        >
+          {netAvailable > 0
+            ? `Arus kas bersih bulan ini: ${format(netAvailable)}. Setoran tidak boleh melebihi jumlah ini.`
+            : "Arus kas bersih bulan ini belum tersedia untuk disetor."}
+        </p>
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
             Setoran melebihi sisa target. Target akan otomatis ditandai tercapai.
@@ -236,6 +257,7 @@ export function ContributionDialog({
   onOpenChange,
   goal,
   savingsAccounts,
+  netAvailable,
 }: ContributionDialogProps) {
   if (!goal) return null;
 
@@ -255,6 +277,7 @@ export function ContributionDialog({
             key={goal.id}
             goal={goal}
             savingsAccounts={savingsAccounts}
+            netAvailable={netAvailable}
             onClose={() => onOpenChange(false)}
           />
         )}

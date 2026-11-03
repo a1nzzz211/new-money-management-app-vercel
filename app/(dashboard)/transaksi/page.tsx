@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import {
+  ensureMonthlyIncomePosted,
   getTransactionTotals,
   listDebts,
   listGoalsWithProgress,
@@ -8,7 +9,8 @@ import {
   listTransactions,
   listCategories,
 } from "@/lib/data";
-import { bulanValid } from "@/lib/format";
+import { netCashFlow } from "@/lib/analytics";
+import { bulanIni, bulanValid } from "@/lib/format";
 import { TransactionStats } from "@/components/transactions/transaction-stats";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionTable } from "@/components/transactions/transaction-table";
@@ -52,20 +54,34 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
 
   const supabase = await createClient();
 
-  // Fetch categories, the visible page, and full-range totals in parallel.
-  const [categories, pageResult, totals, debts, savingsAccounts, goals] =
-    await Promise.all([
-      listCategories(supabase),
-      listTransactions(supabase, {
-        ...filters,
-        page: requestedPage - 1,
-        pageSize: PAGE_SIZE,
-      }),
-      getTransactionTotals(supabase, filters),
-      listDebts(supabase),
-      listSavingsAccounts(supabase),
-      listGoalsWithProgress(supabase),
-    ]);
+  // Make sure this month's auto-posted income is present before totals and
+  // cash-flow checks are calculated.
+  await ensureMonthlyIncomePosted(supabase, bulanIni());
+
+  // Fetch categories, the visible page, full-range totals, and the current
+  // month's cash flow for the savings/goal deposit cap.
+  const [
+    categories,
+    pageResult,
+    totals,
+    debts,
+    savingsAccounts,
+    goals,
+    monthTotals,
+  ] = await Promise.all([
+    listCategories(supabase),
+    listTransactions(supabase, {
+      ...filters,
+      page: requestedPage - 1,
+      pageSize: PAGE_SIZE,
+    }),
+    getTransactionTotals(supabase, filters),
+    listDebts(supabase),
+    listSavingsAccounts(supabase),
+    listGoalsWithProgress(supabase),
+    getTransactionTotals(supabase, { month: bulanIni() }),
+  ]);
+  const netAvailable = netCashFlow(monthTotals);
 
   // If the requested page is past the end (e.g. after deleting rows), land on
   // the last valid page instead of showing a misleading empty state.
@@ -115,6 +131,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
         debts={debts}
         goals={goals}
         savingsAccounts={savingsAccounts}
+        netAvailable={netAvailable}
         totalCount={totalCount}
         currentPage={page}
         pageSize={PAGE_SIZE}
