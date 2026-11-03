@@ -55,12 +55,21 @@ export default async function AnggaranPage({
             <span className="font-semibold text-foreground">
               {namaBulan(month)}
             </span>
-            . Total anggaran tidak dapat melebihi pemasukan bulan ini (
+            . Total anggaran tidak dapat melebihi dasar pemasukan bulan ini (
             <span className="font-semibold text-foreground">
               <Money value={income.base} />
             </span>
             ).
           </p>
+          {income.base > income.actual && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Termasuk{" "}
+              <span className="font-medium text-foreground">
+                <Money value={income.base - income.actual} />
+              </span>{" "}
+              pemasukan terjadwal yang belum tercatat.
+            </p>
+          )}
           {income.base <= 0 && (
             <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
               Belum ada pemasukan bulan ini. Catat pemasukan agar alokasi

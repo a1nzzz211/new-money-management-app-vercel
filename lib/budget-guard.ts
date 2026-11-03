@@ -54,7 +54,16 @@ export async function checkBudgetLimit(
 
   const income = await getMonthIncomeBase(supabase, month);
   const limit = effectiveBudgetLimit(budgetRow, income.base);
-  if (limit <= 0) return { ok: true };
+
+  if (limit <= 0) {
+    return {
+      ok: false,
+      error:
+        budgetRow.limit_mode === "percent"
+          ? "Anggaran persentase belum dapat dihitung karena pemasukan bulan ini belum ada. Catat pemasukan atau ubah anggaran ke nominal."
+          : "Batas anggaran kategori ini belum diatur.",
+    };
+  }
 
   let query = supabase
     .from("transactions")

@@ -1010,6 +1010,8 @@ flowchart TD
 - [x] **Automatic debt-payment category**: `pay_debt()` assigns `Hutang/Tagihan` to payment transactions; historical payments are backfilled. The transaction dialog explains the behavior.
 - [x] **Savings deposit cap**: `/tabungan` deposits are limited by the month's "Arus Kas Bersih"; the dialog shows available cash and the remaining amount, and the server rejects over-deposits.
 - [x] **Budget allocation cap**: create/update budget actions reject totals above the month's income (fixed or percentage), while allowing existing over-allocation to be reduced. `/anggaran` shows income, allocated, and remaining allocation.
+- [x] **Budget income-base fix**: `getMonthIncomeBase()` now adds planned income that has not posted yet instead of dropping the plan as soon as any actual income exists. A small freelance entry no longer shrinks scheduled salary budgets.
+- [x] **Zero-limit budget fix**: percentage budgets without an income base are marked "Belum Dapat Dihitung" instead of "Aman"; their spending no longer makes the remaining amount negative or silently bypasses strict-mode enforcement.
 - [x] **UI consistency**: dashboard footer sits at the bottom of short pages; goal, debt, budget, and savings cards use equal-height grid rows with bottom-aligned actions.
 - [x] **Budget/report focus**: landing, `/fitur`, dashboard copy, and a new "Lihat Laporan" CTA emphasize budgeting and reporting alongside expense tracking.
 - [x] **Redundancy cleanup**: consolidated the debt-payment default category, reused `netCashFlow()` for the transaction summary and savings guard, and aligned card layouts/empty states.

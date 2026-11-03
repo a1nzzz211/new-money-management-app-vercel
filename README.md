@@ -5,7 +5,7 @@ A modern personal finance, budgeting, and reporting web application built with *
 ## Features
 
 - 🔐 **Supabase Authentication**: Seamless Google OAuth login and server-side session management.
-- 🎯 **Budget Management**: Set monthly spending limits per expense category, keep total allocations within monthly income, track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses.
+- 🎯 **Budget Management**: Set monthly spending limits per expense category, keep total allocations within monthly income (including planned income that has not posted yet), track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses.
 - 💸 **Hutang/Tagihan Tracking**: Record who you owe, how much, and when it is due; payments are tagged to the default "Hutang/Tagihan" category, and the closest unpaid obligation stays visible on the dashboard.
 - 🐷 **Savings & Targets**: Track bank/deposito/investment balances separately from financial targets, record contributions that also appear as savings transactions, and keep deposits within the month's net cash flow.
 - 🧾 **Transaction History, Reports & Export**: Browse the full ledger with inclusive date-range filters, review 1/3/6/12-month reports, sort by date or amount, and export the filtered data to CSV or a styled XLSX workbook with summary sheets and native charts.

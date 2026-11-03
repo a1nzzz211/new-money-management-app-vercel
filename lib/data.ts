@@ -470,6 +470,14 @@ export async function listMonthlyIncomes(
   return (data as MonthlyIncome[]) ?? [];
 }
 
+/** True when a monthly income schedule applies to the given month start. */
+function incomeCoversMonth(income: MonthlyIncome, monthStart: string): boolean {
+  return (
+    income.start_month <= monthStart &&
+    (!income.end_month || income.end_month >= monthStart)
+  );
+}
+
 /** Total planned income for a month key (`yyyy-MM`). */
 export async function getPlannedIncomeTotal(
   client: Client,
@@ -478,29 +486,51 @@ export async function getPlannedIncomeTotal(
   const incomes = await listMonthlyIncomes(client, { activeOnly: true });
   const monthStart = `${month}-01`;
   return incomes
-    .filter(
-      (income) =>
-        income.start_month <= monthStart &&
-        (!income.end_month || income.end_month >= monthStart),
-    )
+    .filter((income) => incomeCoversMonth(income, monthStart))
     .reduce((sum, income) => sum + Number(income.amount), 0);
 }
 
 /**
- * Income base used by percentage budgets:
- * actual income transactions first, then planned monthly income as a fallback
- * before the recurring income has been posted for the month.
+ * Income base used by percentage budgets and the allocation cap.
+ *
+ * Adds planned income that has not been posted yet. This prevents a small
+ * actual income entry from hiding a scheduled salary that lands later in the
+ * month. Once a recurring schedule posts, its transaction is counted in
+ * `actual` and excluded from the outstanding planned amount.
  */
 export async function getMonthIncomeBase(
   client: Client,
   month: string,
 ): Promise<{ actual: number; planned: number; base: number }> {
-  const txs = await listMonthTransactions(client, month);
-  const actual = txs
-    .filter((tx) => tx.type === "income")
-    .reduce((sum, tx) => sum + Number(tx.amount), 0);
-  const planned = await getPlannedIncomeTotal(client, month);
-  return { actual, planned, base: actual > 0 ? actual : planned };
+  const [txs, incomes] = await Promise.all([
+    listMonthTransactions(client, month),
+    listMonthlyIncomes(client, { activeOnly: true }),
+  ]);
+
+  const incomeTxs = txs.filter((tx) => tx.type === "income");
+  const actual = incomeTxs.reduce(
+    (sum, tx) => sum + Number(tx.amount),
+    0,
+  );
+  const monthStart = `${month}-01`;
+  const plannedIncomes = incomes.filter((income) =>
+    incomeCoversMonth(income, monthStart),
+  );
+  const planned = plannedIncomes.reduce(
+    (sum, income) => sum + Number(income.amount),
+    0,
+  );
+
+  const postedRecurringIds = new Set(
+    incomeTxs
+      .map((tx) => tx.recurring_income_id)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const outstandingPlanned = plannedIncomes
+    .filter((income) => !postedRecurringIds.has(income.id))
+    .reduce((sum, income) => sum + Number(income.amount), 0);
+
+  return { actual, planned, base: actual + outstandingPlanned };
 }
 
 /** Idempotently create this month's recurring income transactions. */

@@ -31,7 +31,9 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
             ? "bg-red-500"
             : item.status === "warning"
               ? "bg-amber-500"
-              : "bg-emerald-500";
+              : item.status === "unavailable"
+                ? "bg-muted-foreground"
+                : "bg-emerald-500";
 
         return (
           <div key={item.budget.id} className="flex flex-col gap-1.5">
@@ -57,10 +59,16 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
                 >
                   <Money value={item.spent} />
                 </span>
-                <span>/</span>
-                <span>
-                  <Money value={limit} />
-                </span>
+                {item.limitAvailable ? (
+                  <>
+                    <span>/</span>
+                    <span>
+                      <Money value={limit} />
+                    </span>
+                  </>
+                ) : (
+                  <span>· belum ada batas</span>
+                )}
               </div>
             </div>
 
@@ -75,7 +83,12 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
               <p className="text-[11px] text-red-600 font-medium">
                 Melebihi anggaran sebesar{" "}
                 <Money value={item.spent - limit} />
+              </p>
+            )}
 
+            {item.status === "unavailable" && (
+              <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                Pemasukan bulan ini belum ada; batas belum dapat dihitung.
               </p>
             )}
           </div>

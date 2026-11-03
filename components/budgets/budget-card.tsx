@@ -27,13 +27,18 @@ const HEALTH_CONFIG = {
     badge: "bg-red-500/10 text-red-600 dark:text-red-400",
     bar: "bg-red-500",
   },
+  unavailable: {
+    label: "Belum Dapat Dihitung",
+    badge: "bg-muted text-muted-foreground",
+    bar: "bg-muted-foreground",
+  },
 } as const;
 
 export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
-  const { budget, spent, remaining, usedPct, limit } = status;
+  const { budget, spent, remaining, usedPct, limit, limitAvailable } = status;
   const config = HEALTH_CONFIG[status.status];
   const usedPctDisplay = Math.round(usedPct * 100);
-  const barWidth = Math.min(usedPctDisplay, 100);
+  const barWidth = limitAvailable ? Math.min(usedPctDisplay, 100) : 0;
   const percentMode = budget.limit_mode === "percent";
 
   return (
@@ -49,7 +54,9 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
               {budget.category?.name ?? "Kategori"}
             </p>
             <p className="text-xs text-muted-foreground">
-              {usedPctDisplay}% terpakai
+              {limitAvailable
+                ? `${usedPctDisplay}% terpakai`
+                : "Batas belum tersedia"}
               {percentMode ? ` · ${budget.limit_percent}% pemasukan` : ""}
               {status.enforcement === "strict" ? " · Ketat" : " · Fleksibel"}
             </p>
@@ -97,7 +104,13 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
           <div className="text-right">
             <p className="text-xs text-muted-foreground">Batas</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              <Money value={limit} />
+              {limitAvailable ? (
+                <Money value={limit} />
+              ) : (
+                <span className="text-sm font-semibold text-muted-foreground">
+                  Belum ada
+                </span>
+              )}
             </p>
           </div>
         </div>
@@ -110,7 +123,12 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
         </div>
 
         <div className="mt-auto">
-          {status.status === "over" ? (
+          {status.status === "unavailable" ? (
+            <p className="text-xs text-amber-600 dark:text-amber-400">
+              Pemasukan bulan ini belum ada; batas persentase belum dapat
+              dihitung.
+            </p>
+          ) : status.status === "over" ? (
             <p className="text-xs font-medium text-red-600 dark:text-red-400">
               Melebihi batas sebesar <Money value={spent - limit} />
             </p>

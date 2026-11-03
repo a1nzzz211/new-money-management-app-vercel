@@ -185,12 +185,14 @@ export function daysInRange(fromMonth: string, toMonth: string): number {
   return differenceInCalendarDays(end, start) + 1;
 }
 
-export type BudgetHealth = "safe" | "warning" | "over";
+export type BudgetHealth = "safe" | "warning" | "over" | "unavailable";
 
 export interface BudgetStatus {
   budget: BudgetWithCategory;
   /** Effective limit after applying fixed/percent mode. */
   limit: number;
+  /** False when a percentage budget has no income base to calculate from. */
+  limitAvailable: boolean;
   spent: number;
   remaining: number;
   usedPct: number; // 0..n (can exceed 1)
@@ -287,19 +289,23 @@ export function budgetStatuses(
   return budgets.map((b) => {
     const spent = spentByCat[b.category_id] ?? 0;
     const limit = effectiveBudgetLimit(b, incomeBase);
-    const usedPct = limit > 0 ? spent / limit : 0;
-    const over = limit > 0 && spent > limit;
-    const status: BudgetHealth = over
-      ? "over"
-      : usedPct >= 0.8
-        ? "warning"
-        : "safe";
+    const limitAvailable = limit > 0;
+    const usedPct = limitAvailable ? spent / limit : 0;
+    const over = limitAvailable && spent > limit;
+    const status: BudgetHealth = !limitAvailable
+      ? "unavailable"
+      : over
+        ? "over"
+        : usedPct >= 0.8
+          ? "warning"
+          : "safe";
 
     return {
       budget: b,
       limit,
+      limitAvailable,
       spent,
-      remaining: limit - spent,
+      remaining: limitAvailable ? limit - spent : 0,
       usedPct,
       over,
       status,
@@ -337,18 +343,25 @@ export function budgetAdherence(
   let totalLimit = 0;
   let totalSpent = 0;
   let overCount = 0;
+  let budgetCount = 0;
 
   for (const b of budgets) {
     const monthKey = b.month.slice(0, 7);
     const limit = effectiveBudgetLimit(b, incomeByMonth[monthKey] ?? 0);
+
+    // A percentage budget without income has no computable limit. Counting its
+    // spending would inflate adherence against limits that do not exist.
+    if (limit <= 0) continue;
+
     const spent = spentByMonthCategory[`${monthKey}|${b.category_id}`] ?? 0;
+    budgetCount += 1;
     totalLimit += limit;
     totalSpent += spent;
-    if (limit > 0 && spent > limit) overCount += 1;
+    if (spent > limit) overCount += 1;
   }
 
   return {
-    budgetCount: budgets.length,
+    budgetCount,
     totalLimit,
     totalSpent,
     remaining: totalLimit - totalSpent,

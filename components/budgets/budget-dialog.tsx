@@ -237,7 +237,9 @@ function BudgetFormContent({
 
       <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground">Pemasukan bulan ini</span>
+          <span className="text-muted-foreground">
+            Dasar pemasukan bulan ini
+          </span>
           <span className="font-medium tabular-nums text-foreground">
             {format(incomeBase)}
           </span>
