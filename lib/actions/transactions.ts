@@ -7,7 +7,9 @@ import {
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
 import { checkBudgetLimit } from "@/lib/budget-guard";
+import { checkSavingsDeposit } from "@/lib/savings-guard";
 import type { createClient } from "@/lib/supabase/server";
+import type { DebtFlow, SavingsFlow, TransactionType } from "@/lib/types";
 import {
   transactionSchema,
   type ActionResult,
@@ -114,6 +116,18 @@ export async function createTransaction(
   );
   if (!category.ok) return category;
 
+  // A retried request must be treated as success before the budget/cash-flow
+  // guards, because the first request has already changed those totals.
+  if (parsed.data.requestId) {
+    const { data: existing } = await supabase
+      .from("transactions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("request_id", parsed.data.requestId)
+      .maybeSingle();
+    if (existing) return { ok: true };
+  }
+
   if (parsed.data.type === "expense") {
     const guard = await checkBudgetLimit(
       supabase,
@@ -125,17 +139,23 @@ export async function createTransaction(
     if (!guard.ok) return guard;
   }
 
-  if (
-    parsed.data.type === "savings" &&
-    parsed.data.savingsFlow === "withdrawal"
-  ) {
-    const guard = await assertWithdrawalAvailable(
-      supabase,
-      user.id,
-      category.category.id,
-      parsed.data.amount,
-    );
-    if (!guard.ok) return guard;
+  if (parsed.data.type === "savings") {
+    if (parsed.data.savingsFlow === "withdrawal") {
+      const guard = await assertWithdrawalAvailable(
+        supabase,
+        user.id,
+        category.category.id,
+        parsed.data.amount,
+      );
+      if (!guard.ok) return guard;
+    } else {
+      const guard = await checkSavingsDeposit(
+        supabase,
+        parsed.data.occurredOn,
+        parsed.data.amount,
+      );
+      if (!guard.ok) return guard;
+    }
   }
 
   const { error } = await supabase.from("transactions").insert({
@@ -188,13 +208,47 @@ export async function updateTransaction(
 
   const { data: existing } = await supabase
     .from("transactions")
-    .select("id, amount, savings_flow, category_id")
+    .select(
+      "id, type, amount, savings_flow, debt_flow, occurred_on, category_id, recurring_income_id",
+    )
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (!existing) {
     return { ok: false, error: "Transaksi tidak ditemukan" };
+  }
+
+  const row = existing as {
+    id: string;
+    type: TransactionType;
+    amount: number;
+    savings_flow: SavingsFlow | null;
+    debt_flow: DebtFlow | null;
+    occurred_on: string;
+    category_id: string | null;
+    recurring_income_id: string | null;
+  };
+
+  if (row.recurring_income_id) {
+    if (
+      parsed.data.type !== "income" ||
+      parsed.data.occurredOn !== row.occurred_on
+    ) {
+      return {
+        ok: false,
+        error:
+          "Tanggal dan jenis pemasukan rutin tidak dapat diubah. Koreksi nominal, kategori, atau catatan di sini; ubah jadwal di halaman Pemasukan.",
+      };
+    }
+  }
+
+  if (row.type === "debt") {
+    return {
+      ok: false,
+      error:
+        "Transaksi hutang/tagihan dikelola dari halaman Hutang/Tagihan agar sisa hutang tetap akurat.",
+    };
   }
 
   if (parsed.data.type === "expense") {
@@ -209,29 +263,36 @@ export async function updateTransaction(
     if (!guard.ok) return guard;
   }
 
-  if (
-    parsed.data.type === "savings" &&
-    parsed.data.savingsFlow === "withdrawal"
-  ) {
-    const row = existing as {
-      id: string;
-      amount: number;
-      savings_flow: string | null;
-      category_id: string | null;
-    };
-    const guard = await assertWithdrawalAvailable(
-      supabase,
-      user.id,
-      category.category.id,
-      parsed.data.amount,
-      {
-        id: row.id,
-        amount: Number(row.amount),
-        savingsFlow: row.savings_flow,
-        categoryId: row.category_id,
-      },
-    );
-    if (!guard.ok) return guard;
+  if (parsed.data.type === "savings") {
+    if (parsed.data.savingsFlow === "withdrawal") {
+      const guard = await assertWithdrawalAvailable(
+        supabase,
+        user.id,
+        category.category.id,
+        parsed.data.amount,
+        {
+          id: row.id,
+          amount: Number(row.amount),
+          savingsFlow: row.savings_flow,
+          categoryId: row.category_id,
+        },
+      );
+      if (!guard.ok) return guard;
+    } else {
+      const guard = await checkSavingsDeposit(
+        supabase,
+        parsed.data.occurredOn,
+        parsed.data.amount,
+        {
+          type: row.type,
+          amount: Number(row.amount),
+          savingsFlow: row.savings_flow,
+          debtFlow: row.debt_flow,
+          occurredOn: row.occurred_on,
+        },
+      );
+      if (!guard.ok) return guard;
+    }
   }
 
   const { error } = await supabase
@@ -264,16 +325,29 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
-  // Debt flows must be removed from the debt page so the debt balance stays
-  // consistent with the ledger.
+  // Debt flows live on the debt page, and recurring income rows are recreated
+  // by the monthly posting job. Both must be managed from their source page.
   const { data: existing } = await supabase
     .from("transactions")
-    .select("type")
+    .select("type, recurring_income_id")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if ((existing as { type?: string } | null)?.type === "debt") {
+  const row =
+    existing as
+      | { type?: string; recurring_income_id?: string | null }
+      | null;
+
+  if (row?.recurring_income_id) {
+    return {
+      ok: false,
+      error:
+        "Pemasukan rutin dikelola dari halaman Pemasukan agar tidak diposting ulang otomatis.",
+    };
+  }
+
+  if (row?.type === "debt") {
     return {
       ok: false,
       error:

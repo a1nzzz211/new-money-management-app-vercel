@@ -69,7 +69,7 @@ export async function checkBudgetLimit(
     .from("transactions")
     .select("amount")
     .eq("user_id", userId)
-    .eq("type", "expense")
+    .or("type.eq.expense,and(type.eq.debt,debt_flow.eq.payment)")
     .eq("category_id", categoryId)
     .gte("occurred_on", awalBulan(month))
     .lte("occurred_on", akhirBulan(month));

@@ -5,6 +5,7 @@ import {
   requireUser,
   revalidateFinance,
 } from "@/lib/actions/helpers";
+import { checkSavingsDeposit } from "@/lib/savings-guard";
 import type { GoalStatus } from "@/lib/types";
 import {
   GOAL_STATUSES,
@@ -158,6 +159,25 @@ export async function contributeToGoal(
       error: "Setoran hanya dapat dilakukan pada Target yang masih aktif",
     };
   }
+
+  // A retried request must be treated as success before the cash-flow guard,
+  // because the first contribution has already reduced available cash.
+  if (parsed.data.requestId) {
+    const { data: existing } = await supabase
+      .from("goal_contributions")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("request_id", parsed.data.requestId)
+      .maybeSingle();
+    if (existing) return { ok: true };
+  }
+
+  const depositGuard = await checkSavingsDeposit(
+    supabase,
+    parsed.data.contributedOn,
+    parsed.data.amount,
+  );
+  if (!depositGuard.ok) return depositGuard;
 
   const { error } = await supabase.rpc("contribute_to_goal", {
     p_goal_id: parsed.data.goalId,

@@ -273,6 +273,20 @@ export function effectiveBudgetMode(
   return budget.enforcement ?? globalMode;
 }
 
+/**
+ * Transactions that consume a category budget. Debt payments are tracked in
+ * the Hutang/Tagihan budget, but they stay a separate ledger type so they do
+ * not distort income/expense analytics.
+ */
+function consumesBudget(
+  tx: Pick<TransactionWithCategory, "type" | "debt_flow">,
+): boolean {
+  return (
+    tx.type === "expense" ||
+    (tx.type === "debt" && tx.debt_flow === "payment")
+  );
+}
+
 /** Compute spent/remaining per budget against a month's transactions. */
 export function budgetStatuses(
   budgets: BudgetWithCategory[],
@@ -282,7 +296,7 @@ export function budgetStatuses(
 ): BudgetStatus[] {
   const spentByCat: Record<string, number> = {};
   for (const t of monthTxs) {
-    if (t.type !== "expense" || !t.category_id) continue;
+    if (!consumesBudget(t) || !t.category_id) continue;
     spentByCat[t.category_id] =
       (spentByCat[t.category_id] ?? 0) + Number(t.amount);
   }
@@ -334,7 +348,7 @@ export function budgetAdherence(
 ): BudgetAdherence {
   const spentByMonthCategory: Record<string, number> = {};
   for (const t of txs) {
-    if (t.type !== "expense" || !t.category_id) continue;
+    if (!consumesBudget(t) || !t.category_id) continue;
     const key = `${t.occurred_on.slice(0, 7)}|${t.category_id}`;
     spentByMonthCategory[key] =
       (spentByMonthCategory[key] ?? 0) + Number(t.amount);

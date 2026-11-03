@@ -76,6 +76,10 @@ export default async function AnggaranPage({
               anggaran dapat diperiksa.
             </p>
           )}
+          <p className="mt-1 text-xs text-muted-foreground">
+            Pembayaran hutang/tagihan dihitung dalam pemakaian anggaran kategori
+            Hutang/Tagihan.
+          </p>
         </div>
         <MonthPicker />
       </div>
