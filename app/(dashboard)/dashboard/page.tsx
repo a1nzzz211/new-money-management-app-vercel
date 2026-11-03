@@ -376,7 +376,7 @@ export default async function DashboardPage() {
           <Card className="shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
-                <CardTitle className="text-sm font-semibold">Goals</CardTitle>
+                <CardTitle className="text-sm font-semibold">Target</CardTitle>
                 <CardDescription className="text-xs">
                   Progres target finansial Anda
                 </CardDescription>

@@ -152,7 +152,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Hutang | `/hutang` | 🟢 Built (2026-11-03), progressive payments 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005` | Apply `0004` + `0005` to the linked project |
 | Anggaran | `/anggaran` | 🟢 Built; percent + modes 2026-11-03 | Actions, UI, page, month picker, flexible/strict enforcement | Apply `0005` |
 | Tabungan | `/tabungan` | 🟢 Rebuilt 2026-11-03 as savings accounts | Bank/deposito/investment/cash accounts, deposit/withdraw, balances | Apply `0005` |
-| Goals | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Goals planner, funding into a savings account | Apply `0005` |
+| Target | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Target planner, funding into a savings account | Apply `0005` |
 | Pemasukan | `/pemasukan` | 🟢 Built 2026-11-03 | Monthly income schedules + idempotent posting | Apply `0005` |
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
@@ -934,12 +934,12 @@ flowchart TD
 
 ---
 
-### 3.13 Product Feedback Batch (2026-11-03) — Savings/Goals, Income, Budgets, Debts & UX
+### 3.13 Product Feedback Batch (2026-11-03) — Savings/Target, Income, Budgets, Debts & UX
 
 > **Status**: implemented in code 2026-11-03; **migration pending application** to the linked Supabase project. **Migration**: `supabase/migrations/0005_product_feedback.sql` — apply before manual UI testing.
 >
 > **Decisions agreed with the user**
-> - `/goals` is labelled **Goals**; `/tabungan` is savings accounts.
+> - `/goals` is labelled **Target**; `/tabungan` is savings accounts.
 > - Debt gets a 4th **Hutang** tab in the transaction recorder. A debt may optionally record loan proceeds as cash-in. Debt flows use a dedicated `debt` transaction type so they never inflate income, expense, budget, or savings-rate metrics.
 > - Budget enforcement is hybrid: a global **Fleksibel/Ketat** default on `/anggaran` plus an optional per-budget override. Default is **Fleksibel**.
 > - Savings supports **deposit and withdrawal**; withdrawals cannot exceed the account balance.
@@ -952,11 +952,12 @@ flowchart TD
 - [x] `SubmitButton` + `useSubmitGuard` for double-submit protection.
 - [x] Shared `CategorySelect` and Base UI `Select` adoption.
 
-#### FB-1 Savings vs Goals
+#### FB-1 Savings vs Target
 
 - [x] `/tabungan` lists savings accounts (bank, deposito, investment, cash, other) with balances, deposit/withdraw, archive.
 - [x] Each savings account owns exactly one `kind = 'savings'` category so `/transaksi` stays in sync.
 - [x] `/goals` hosts the existing goals feature; funding a goal creates a savings deposit into a chosen account and never an expense.
+- [x] `/transaksi` has a **Target** tab that contributes directly to an existing target and uses the target's linked savings account/category.
 - [x] `/kategori` shows savings categories as read-only with a link to `/tabungan`.
 
 #### FB-2 Monthly income + budgets

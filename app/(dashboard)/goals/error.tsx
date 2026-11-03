@@ -16,10 +16,10 @@ export default function GoalsError({
       </div>
       <div className="space-y-1">
         <p className="text-sm font-medium text-foreground">
-          Gagal memuat Goals
+          Gagal memuat Target
         </p>
         <p className="max-w-sm text-xs text-muted-foreground">
-          Terjadi kesalahan saat mengambil data Goals. Silakan coba lagi.
+          Terjadi kesalahan saat mengambil data Target. Silakan coba lagi.
         </p>
       </div>
       <Button type="button" size="sm" onClick={reset} className="mt-2">

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
@@ -83,7 +83,7 @@ function GoalFormContent({
     event.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Nama Goals wajib diisi");
+      toast.error("Nama Target wajib diisi");
       return;
     }
 
@@ -114,8 +114,8 @@ function GoalFormContent({
       requestId.reset();
       toast.success(
         isEditing
-          ? "Goals berhasil diperbarui"
-          : "Goals berhasil dibuat",
+          ? "Target berhasil diperbarui"
+          : "Target berhasil dibuat",
       );
       onClose();
     });
@@ -128,7 +128,7 @@ function GoalFormContent({
           htmlFor="goal-name"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nama Goals
+          Nama Target
         </Label>
         <Input
           id="goal-name"
@@ -183,7 +183,7 @@ function GoalFormContent({
 
       {deadlinePast && (
         <p className="text-xs text-amber-600 dark:text-amber-400">
-          Batas waktu sudah lewat. Goals tetap dapat disimpan, tetapi akan
+          Batas waktu sudah lewat. Target tetap dapat disimpan, tetapi akan
           ditandai sebagai terlewat.
         </p>
       )}
@@ -198,7 +198,7 @@ function GoalFormContent({
             <Link href="/tabungan" className="font-medium text-primary hover:underline">
               Buat rekening dulu
             </Link>{" "}
-            agar setoran Goals tercatat ke tabungan.
+            agar setoran Target tercatat ke tabungan.
           </div>
         ) : (
           <Select
@@ -234,7 +234,7 @@ function GoalFormContent({
           Batal
         </Button>
         <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Buat Goals"}
+          {isEditing ? "Simpan Perubahan" : "Buat Target"}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -254,12 +254,12 @@ export function GoalDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Goals" : "Buat Goals"}
+            {isEditing ? "Edit Target" : "Buat Target"}
           </DialogTitle>
           <DialogDescription>
             {isEditing
               ? "Perbarui nama, nominal target, rekening, atau batas waktu."
-              : "Rencanakan target finansial. Goals tidak dihitung sebagai pengeluaran sampai Anda menyetor dana."}
+              : "Rencanakan target finansial. Target tidak dihitung sebagai pengeluaran sampai Anda menyetor dana."}
           </DialogDescription>
         </DialogHeader>
 

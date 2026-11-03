@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -25,20 +25,20 @@ interface GoalListProps {
 
 const EMPTY_CONFIG = {
   active: {
-    title: "Belum ada Goals aktif",
+    title: "Belum ada Target aktif",
     description:
-      "Buat Goals tabungan pertama Anda dan mulai sisihkan dana secara rutin.",
+      "Buat Target tabungan pertama Anda dan mulai sisihkan dana secara rutin.",
     icon: TargetIcon,
   },
   achieved: {
-    title: "Belum ada Goals tercapai",
+    title: "Belum ada Target tercapai",
     description:
-      "Goals yang berhasil mencapai nominal akan muncul di sini.",
+      "Target yang berhasil mencapai nominal akan muncul di sini.",
     icon: TrophyIcon,
   },
   archived: {
-    title: "Belum ada Goals diarsipkan",
-    description: "Goals yang Anda arsipkan akan muncul di sini.",
+    title: "Belum ada Target diarsipkan",
+    description: "Target yang Anda arsipkan akan muncul di sini.",
     icon: ArchiveIcon,
   },
 } as const;
@@ -100,7 +100,7 @@ export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
               <PlusIcon className="size-4" />
-              Buat Goals
+              Buat Target
             </Button>
           </div>
         ) : (
@@ -110,7 +110,7 @@ export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
                 <span className="font-semibold text-foreground">
                   {goals.length}
                 </span>{" "}
-                Goals {status === "active" ? "aktif" : status === "achieved" ? "tercapai" : "diarsipkan"}
+                Target {status === "active" ? "aktif" : status === "achieved" ? "tercapai" : "diarsipkan"}
               </p>
               <Button
                 onClick={openAdd}
@@ -118,7 +118,7 @@ export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
                 className="gap-1.5 self-start sm:self-auto"
               >
                 <PlusIcon className="size-4" />
-                Buat Goals
+                Buat Target
               </Button>
             </div>
 

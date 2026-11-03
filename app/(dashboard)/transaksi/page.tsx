@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   getTransactionTotals,
   listDebts,
+  listGoalsWithProgress,
   listSavingsAccounts,
   listTransactions,
   listCategories,
@@ -52,7 +53,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
   const supabase = await createClient();
 
   // Fetch categories, the visible page, and full-range totals in parallel.
-  const [categories, pageResult, totals, debts, savingsAccounts] =
+  const [categories, pageResult, totals, debts, savingsAccounts, goals] =
     await Promise.all([
       listCategories(supabase),
       listTransactions(supabase, {
@@ -63,6 +64,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       getTransactionTotals(supabase, filters),
       listDebts(supabase),
       listSavingsAccounts(supabase),
+      listGoalsWithProgress(supabase),
     ]);
 
   // If the requested page is past the end (e.g. after deleting rows), land on
@@ -111,6 +113,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
         transactions={transactions}
         categories={formCategories}
         debts={debts}
+        goals={goals}
         savingsAccounts={savingsAccounts}
         totalCount={totalCount}
         currentPage={page}

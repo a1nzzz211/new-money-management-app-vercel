@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { PiggyBankIcon } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Goals",
+  title: "Target",
   description: "Rencanakan target finansial dan catat setoran Anda.",
 };
 
@@ -47,7 +47,7 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Goals
+            Target
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Rencanakan target finansial dan catat setoran ke rekening tabungan.

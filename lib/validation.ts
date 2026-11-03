@@ -164,7 +164,7 @@ export const goalSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, "Nama Goals wajib diisi")
+    .min(1, "Nama Target wajib diisi")
     .max(80, "Maksimal 80 karakter"),
   targetAmount: positiveAmount,
   deadline: isoDate.optional().or(z.literal("")),
@@ -213,7 +213,7 @@ export const debtPaymentSchema = z.object({
 export type DebtPaymentFormValues = z.infer<typeof debtPaymentSchema>;
 
 export const contributionSchema = z.object({
-  goalId: z.string().uuid({ message: "Pilih Goals" }),
+  goalId: z.string().uuid({ message: "Pilih Target" }),
   amount: positiveAmount,
   contributedOn: isoDate,
   savingsAccountId: z.string().uuid().optional().or(z.literal("")),

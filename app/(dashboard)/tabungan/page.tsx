@@ -50,7 +50,7 @@ export default async function TabunganPage({
           className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
         >
           <TargetIcon className="size-4" />
-          Lihat Goals
+          Lihat Target
         </Link>
       </div>
 

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import * as React from "react";
 import {
@@ -39,7 +39,7 @@ export function DeleteGoalDialog({
         return;
       }
 
-      toast.success("Goals berhasil dihapus");
+      toast.success("Target berhasil dihapus");
       onOpenChange(false);
     });
   };
@@ -51,9 +51,9 @@ export function DeleteGoalDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Goals?</AlertDialogTitle>
+          <AlertDialogTitle>Hapus Target?</AlertDialogTitle>
           <AlertDialogDescription>
-            Riwayat setoran pada Goals ini akan dihapus, tetapi transaksi
+            Riwayat setoran pada Target ini akan dihapus, tetapi transaksi
             tabungan yang sudah tercatat di halaman Transaksi tetap tersimpan.
             Tindakan ini tidak dapat dibatalkan.
           </AlertDialogDescription>
@@ -88,7 +88,7 @@ export function DeleteGoalDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus Goals
+            Hapus Target
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

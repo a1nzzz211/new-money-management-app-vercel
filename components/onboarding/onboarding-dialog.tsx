@@ -33,7 +33,7 @@ const STEPS = [
   {
     title: "Selamat datang di Money Tracker",
     description:
-      "Kelola pemasukan, pengeluaran, tabungan, Goals, dan hutang dalam satu tempat. Panduan singkat ini menunjukkan urutan yang disarankan.",
+      "Kelola pemasukan, pengeluaran, tabungan, Target, dan hutang dalam satu tempat. Panduan singkat ini menunjukkan urutan yang disarankan.",
     href: null,
     cta: null,
     icon: SparklesIcon,
@@ -55,11 +55,11 @@ const STEPS = [
     icon: LandmarkIcon,
   },
   {
-    title: "3. Tentukan Goals",
+    title: "3. Tentukan Target",
     description:
-      "Goals adalah rencana. Goals tidak dihitung sebagai pengeluaran sampai Anda benar-benar menyetor dana ke rekening tabungan.",
+      "Target adalah rencana. Target tidak dihitung sebagai pengeluaran sampai Anda benar-benar menyetor dana ke rekening tabungan.",
     href: "/goals",
-    cta: "Buka Goals",
+    cta: "Buka Target",
     icon: TargetIcon,
   },
   {
@@ -81,7 +81,7 @@ const STEPS = [
   {
     title: "6. Pantau lewat Dashboard",
     description:
-      "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Goals, dan hutang terdekat. Anda bisa membuka panduan ini lagi dari menu profil.",
+      "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Target, dan hutang terdekat. Anda bisa membuka panduan ini lagi dari menu profil.",
     href: "/dashboard",
     cta: "Ke Dashboard",
     icon: HandCoinsIcon,

@@ -26,7 +26,7 @@ export async function createGoal(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data Goals tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data Target tidak valid",
     };
   }
 
@@ -62,7 +62,7 @@ export async function updateGoal(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data Goals tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data Target tidak valid",
     };
   }
 
@@ -88,7 +88,7 @@ export async function updateGoal(
   }
 
   if (!data) {
-    return { ok: false, error: "Goals tidak ditemukan" };
+    return { ok: false, error: "Target tidak ditemukan" };
   }
 
   revalidateFinance("goals");
@@ -114,7 +114,7 @@ export async function deleteGoal(id: string): Promise<ActionResult> {
   }
 
   if (!data) {
-    return { ok: false, error: "Goals tidak ditemukan" };
+    return { ok: false, error: "Target tidak ditemukan" };
   }
 
   revalidateFinance("goals");
@@ -139,23 +139,23 @@ export async function contributeToGoal(
 
   const { data: goal, error: goalError } = await supabase
     .from("savings_goals")
-    .select("id, status")
+    .select("id, status, savings_account_id")
     .eq("id", parsed.data.goalId)
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (goalError) {
-    return { ok: false, error: "Gagal memverifikasi Goals" };
+    return { ok: false, error: "Gagal memverifikasi Target" };
   }
 
   if (!goal) {
-    return { ok: false, error: "Goals tidak ditemukan" };
+    return { ok: false, error: "Target tidak ditemukan" };
   }
 
   if ((goal as { status: GoalStatus }).status !== "active") {
     return {
       ok: false,
-      error: "Setoran hanya dapat dilakukan pada Goals yang masih aktif",
+      error: "Setoran hanya dapat dilakukan pada Target yang masih aktif",
     };
   }
 
@@ -174,6 +174,18 @@ export async function contributeToGoal(
     return { ok: false, error: error.message || "Gagal mencatat setoran" };
   }
 
+  // If the target had no funding account yet, remember the one used so future
+  // contributions (and the /transaksi Target tab) keep the same category.
+  const goalRow = goal as { savings_account_id: string | null };
+  const accountId = normalizeId(parsed.data.savingsAccountId);
+  if (!goalRow.savings_account_id && accountId) {
+    await supabase
+      .from("savings_goals")
+      .update({ savings_account_id: accountId })
+      .eq("id", parsed.data.goalId)
+      .eq("user_id", user.id);
+  }
+
   revalidateFinance("goals");
 
   return { ok: true };
@@ -190,7 +202,7 @@ export async function updateGoalStatus(
   status: GoalStatus,
 ): Promise<ActionResult> {
   if (!GOAL_STATUSES.includes(status)) {
-    return { ok: false, error: "Status Goals tidak valid" };
+    return { ok: false, error: "Status Target tidak valid" };
   }
 
   const auth = await requireUser();
@@ -205,11 +217,11 @@ export async function updateGoalStatus(
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: "Gagal memuat status Goals" };
+    return { ok: false, error: "Gagal memuat status Target" };
   }
 
   if (!data) {
-    return { ok: false, error: "Goals tidak ditemukan" };
+    return { ok: false, error: "Target tidak ditemukan" };
   }
 
   const current = (data as { status: GoalStatus }).status;
@@ -223,8 +235,8 @@ export async function updateGoalStatus(
       ok: false,
       error:
         current === "achieved"
-          ? "Goals yang sudah tercapai tidak dapat diaktifkan kembali"
-          : "Perubahan status Goals tidak diizinkan",
+          ? "Target yang sudah tercapai tidak dapat diaktifkan kembali"
+          : "Perubahan status Target tidak diizinkan",
     };
   }
 

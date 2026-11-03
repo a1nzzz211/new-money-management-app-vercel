@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { Money } from "@/components/shared/money";
 import { tanggalPendek } from "@/lib/format";
 import type { GoalWithProgress } from "@/lib/data";
@@ -11,12 +11,12 @@ export function GoalsSummaryWidget({ goals }: GoalsSummaryWidgetProps) {
   if (!goals || goals.length === 0) {
     return (
       <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
-        <p>Belum ada Goals aktif.</p>
+        <p>Belum ada Target aktif.</p>
         <Link
           href="/goals"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Buat Goals &rarr;
+          Buat Target &rarr;
         </Link>
       </div>
     );
@@ -74,7 +74,7 @@ export function GoalsSummaryWidget({ goals }: GoalsSummaryWidgetProps) {
           href="/goals"
           className="text-xs font-medium text-primary hover:underline self-end pt-1"
         >
-          Lihat semua Goals ({goals.length}) &rarr;
+          Lihat semua Target ({goals.length}) &rarr;
         </Link>
       )}
     </div>

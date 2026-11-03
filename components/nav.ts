@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/anggaran", label: "Anggaran", icon: TargetIcon },
   { href: "/hutang", label: "Hutang", icon: HandCoinsIcon },
   { href: "/tabungan", label: "Tabungan", icon: PiggyBankIcon },
-  { href: "/goals", label: "Goals", icon: TargetIcon },
+  { href: "/goals", label: "Target", icon: TargetIcon },
   { href: "/analisis", label: "Analisis", icon: BarChart3Icon },
   { href: "/histori", label: "Histori", icon: HistoryIcon },
   { href: "/kategori", label: "Kategori", icon: TagsIcon },

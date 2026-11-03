@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { TransactionDialog } from "@/components/transactions/transaction-dialog";
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
 import type { Category, Debt, SavingsAccountBalance } from "@/lib/types";
-import type { TransactionWithCategory } from "@/lib/data";
+import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
 import { tanggal } from "@/lib/format";
 import {
@@ -36,6 +36,7 @@ interface TransactionTableProps {
   transactions: TransactionWithCategory[];
   categories: Category[];
   debts: Debt[];
+  goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
   totalCount: number;
   currentPage: number;
@@ -46,6 +47,7 @@ export function TransactionTable({
   transactions,
   categories,
   debts,
+  goals,
   savingsAccounts,
   totalCount,
   currentPage,
@@ -336,6 +338,7 @@ export function TransactionTable({
         onOpenChange={setDialogOpen}
         categories={categories}
         debts={debts}
+        goals={goals}
         savingsAccounts={savingsAccounts}
         initialData={editingTx}
       />

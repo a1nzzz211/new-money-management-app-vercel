@@ -1,7 +1,8 @@
-﻿"use client";
+"use client";
 import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   DialogContent,
   DialogDescription,
@@ -27,6 +28,7 @@ import {
   updateTransaction,
 } from "@/lib/actions/transactions";
 import { createDebt, payDebt } from "@/lib/actions/debts";
+import { contributeToGoal } from "@/lib/actions/goals";
 import type {
   Category,
   Debt,
@@ -34,11 +36,11 @@ import type {
   SavingsFlow,
   TransactionType,
 } from "@/lib/types";
-import type { TransactionWithCategory } from "@/lib/data";
+import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { debtRemaining, debtPaidPct } from "@/lib/analytics";
-import { hariIni } from "@/lib/format";
+import { hariIni, tanggalPendek } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
 import {
@@ -46,6 +48,7 @@ import {
   ArrowUpRightIcon,
   HandCoinsIcon,
   PiggyBankIcon,
+  TargetIcon,
   WalletIcon,
 } from "lucide-react";
 
@@ -54,6 +57,7 @@ interface TransactionDialogProps {
   onOpenChange: (open: boolean) => void;
   categories: Category[];
   debts?: Debt[];
+  goals?: GoalWithProgress[];
   savingsAccounts?: SavingsAccountBalance[];
   initialData?: TransactionWithCategory | null;
   onSuccess?: () => void;
@@ -62,13 +66,14 @@ interface TransactionDialogProps {
 interface FormContentProps {
   categories: Category[];
   debts: Debt[];
+  goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
   initialData?: TransactionWithCategory | null;
   onClose: () => void;
   onSuccess?: () => void;
 }
 
-type RecordTab = TransactionType;
+type RecordTab = TransactionType | "goals";
 
 const TABS: Array<{
   value: RecordTab;
@@ -95,6 +100,12 @@ const TABS: Array<{
     activeClass: "text-blue-600 dark:text-blue-400",
   },
   {
+    value: "goals",
+    label: "Target",
+    icon: TargetIcon,
+    activeClass: "text-violet-600 dark:text-violet-400",
+  },
+  {
     value: "debt",
     label: "Hutang",
     icon: HandCoinsIcon,
@@ -105,6 +116,7 @@ const TABS: Array<{
 function TransactionFormContent({
   categories,
   debts,
+  goals,
   savingsAccounts,
   initialData,
   onClose,
@@ -143,10 +155,11 @@ function TransactionFormContent({
   const requestId = useRequestId();
 
   const isDebtTab = tab === "debt" && !isEditing;
+  const isGoalTab = tab === "goals" && !isEditing;
 
   const handleTypeChange = (next: RecordTab) => {
     setTab(next);
-    if (next === "debt") return;
+    if (next === "debt" || next === "goals") return;
 
     const available = categories.filter((c) => c.kind === next);
     if (!available.some((c) => c.id === categoryId)) {
@@ -163,7 +176,7 @@ function TransactionFormContent({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (isDebtTab) return;
+    if (isDebtTab || isGoalTab) return;
 
     if (parsedAmount <= 0) {
       toast.error("Nominal harus lebih dari 0");
@@ -229,7 +242,7 @@ function TransactionFormContent({
         <Label className="text-xs font-medium text-muted-foreground">
           Jenis Pencatatan
         </Label>
-        <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1 text-[11px] font-medium">
+        <div className="grid grid-cols-5 gap-1 rounded-lg bg-muted p-1 text-[10px] font-medium sm:text-[11px]">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.value;
@@ -238,7 +251,10 @@ function TransactionFormContent({
                 key={item.value}
                 type="button"
                 onClick={() => handleTypeChange(item.value)}
-                disabled={isPending || (isEditing && item.value === "debt")}
+                disabled={
+                  isPending ||
+                  (isEditing && (item.value === "debt" || item.value === "goals"))
+                }
                 className={`flex flex-col items-center justify-center gap-1 rounded-md py-1.5 transition-all sm:flex-row ${
                   active
                     ? `bg-background shadow-xs font-semibold ${item.activeClass}`
@@ -256,6 +272,13 @@ function TransactionFormContent({
       {isDebtTab ? (
         <DebtPanel
           debts={debts}
+          onClose={onClose}
+          onSuccess={onSuccess}
+        />
+      ) : isGoalTab ? (
+        <GoalPanel
+          goals={goals}
+          savingsAccounts={savingsAccounts}
           onClose={onClose}
           onSuccess={onSuccess}
         />
@@ -408,6 +431,278 @@ function TransactionFormContent({
         </>
       )}
     </form>
+  );
+}
+
+function GoalPanel({
+  goals,
+  savingsAccounts,
+  onClose,
+  onSuccess,
+}: {
+  goals: GoalWithProgress[];
+  savingsAccounts: SavingsAccountBalance[];
+  onClose: () => void;
+  onSuccess?: () => void;
+}) {
+  const { currency, format, formatIdr, toBase } = useCurrency();
+  const activeGoals = React.useMemo(
+    () => goals.filter((goal) => goal.status === "active"),
+    [goals],
+  );
+
+  const [goalId, setGoalId] = React.useState(activeGoals[0]?.id ?? "");
+  const [amount, setAmount] = React.useState("");
+  const [contributedOn, setContributedOn] = React.useState(hariIni());
+  const { isPending, run } = useSubmitGuard();
+  const requestId = useRequestId();
+
+  const goal = activeGoals.find((item) => item.id === goalId);
+  const account = goal
+    ? (savingsAccounts.find(
+        (item) => item.id === goal.savings_account_id,
+      ) ?? savingsAccounts[0])
+    : undefined;
+
+  const target = goal ? Number(goal.target_amount) : 0;
+  const saved = goal ? Number(goal.saved) : 0;
+  const remaining = Math.max(target - saved, 0);
+  const progress =
+    target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
+  const parsedAmount = parseMoneyInput(amount);
+  const amountBase = toBase(parsedAmount);
+
+  const handleContribute = () => {
+    if (!goal) {
+      toast.error("Pilih Target terlebih dahulu");
+      return;
+    }
+
+    if (!account) {
+      toast.error("Buat rekening tabungan terlebih dahulu");
+      return;
+    }
+
+    if (parsedAmount <= 0) {
+      toast.error("Nominal setoran harus lebih dari 0");
+      return;
+    }
+
+    if (!contributedOn) {
+      toast.error("Pilih tanggal setoran");
+      return;
+    }
+
+    run(async () => {
+      const res = await contributeToGoal({
+        goalId: goal.id,
+        amount: amountBase,
+        contributedOn,
+        savingsAccountId: account.id,
+        requestId: requestId.get(),
+      });
+
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+
+      requestId.reset();
+      toast.success(`Setoran untuk ${goal.name} berhasil dicatat`);
+      onClose();
+      onSuccess?.();
+    });
+  };
+
+  if (activeGoals.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center">
+        <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <TargetIcon className="size-5" />
+        </div>
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-foreground">
+            Belum ada Target aktif
+          </p>
+          <p className="max-w-sm text-xs text-muted-foreground">
+            Buat Target terlebih dahulu, lalu setor dananya langsung dari sini.
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          render={<Link href="/goals" />}
+          className="gap-1.5"
+        >
+          <TargetIcon className="size-4" />
+          Buat Target
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <Label className="text-xs font-medium text-muted-foreground">
+          Pilih Target
+        </Label>
+        <Select
+          items={activeGoals.map((item) => ({
+            value: item.id,
+            label: item.name,
+          }))}
+          value={goalId || null}
+          onValueChange={(next) => setGoalId((next as string) ?? "")}
+          disabled={isPending}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Pilih Target" />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} side="bottom">
+            {activeGoals.map((item) => {
+              const itemTarget = Number(item.target_amount);
+              const itemPct =
+                itemTarget > 0
+                  ? Math.min(
+                      Math.round((Number(item.saved) / itemTarget) * 100),
+                      100,
+                    )
+                  : 0;
+              return (
+                <SelectItem key={item.id} value={item.id}>
+                  <span className="flex w-full items-center justify-between gap-3">
+                    <span className="truncate">{item.name}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {itemPct}%
+                    </span>
+                  </span>
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {goal && (
+        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="truncate font-medium text-foreground">
+              {goal.name}
+            </span>
+            <span className="shrink-0 font-semibold text-violet-600 dark:text-violet-400">
+              {progress}% tercapai
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-violet-500 transition-all"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>
+              {format(saved)} dari {format(target)}
+            </span>
+            <span>Sisa {format(remaining)}</span>
+          </div>
+          {goal.deadline && (
+            <p className="text-[11px] text-muted-foreground">
+              Batas waktu {tanggalPendek(goal.deadline)}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1.5">
+        <Label
+          htmlFor="goal-contribution-amount"
+          className="text-xs font-medium text-muted-foreground"
+        >
+          Nominal Setoran ({currency})
+        </Label>
+        <MoneyInput
+          id="goal-contribution-amount"
+          value={amount}
+          onValueChange={setAmount}
+          disabled={isPending || !account}
+          required
+          autoFocus
+        />
+        {parsedAmount > 0 && currency !== "IDR" && (
+          <p className="text-xs text-muted-foreground">
+            Setara {formatIdr(amountBase)}
+          </p>
+        )}
+        {amountBase > remaining && remaining > 0 && (
+          <p className="text-xs text-amber-600 dark:text-amber-400">
+            Setoran melebihi sisa target. Target akan otomatis ditandai tercapai.
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label
+          htmlFor="goal-contribution-date"
+          className="text-xs font-medium text-muted-foreground"
+        >
+          Tanggal Setoran
+        </Label>
+        <Input
+          id="goal-contribution-date"
+          type="date"
+          value={contributedOn}
+          onChange={(event) => setContributedOn(event.target.value)}
+          disabled={isPending}
+          required
+        />
+      </div>
+
+      <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+        <p className="font-medium text-foreground">
+          Kategori tabungan otomatis
+        </p>
+        {account ? (
+          <p className="mt-0.5 text-muted-foreground">
+            Setoran dicatat sebagai transaksi tabungan pada rekening{" "}
+            <span className="font-medium text-foreground">{account.name}</span>.
+            Kategori mengikuti rekening Target ini.
+          </p>
+        ) : (
+          <p className="mt-0.5 text-muted-foreground">
+            Belum ada rekening tabungan.{" "}
+            <Link
+              href="/tabungan"
+              className="font-medium text-primary hover:underline"
+            >
+              Buat rekening dulu
+            </Link>{" "}
+            agar setoran Target tercatat.
+          </p>
+        )}
+      </div>
+
+      <DialogFooter className="mt-2">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isPending}
+          onClick={onClose}
+        >
+          Batal
+        </Button>
+        <SubmitButton
+          pending={isPending}
+          pendingText="Menyimpan..."
+          type="button"
+          disabled={!goal || !account || parsedAmount <= 0}
+          onClick={handleContribute}
+        >
+          Simpan Setoran Target
+        </SubmitButton>
+      </DialogFooter>
+    </div>
   );
 }
 
@@ -795,6 +1090,7 @@ export function TransactionDialog({
   onOpenChange,
   categories,
   debts = [],
+  goals = [],
   savingsAccounts = [],
   initialData,
   onSuccess,
@@ -816,7 +1112,7 @@ export function TransactionDialog({
           <DialogDescription>
             {isEditing
               ? "Perbarui rincian transaksi yang sudah dicatat."
-              : "Catat pengeluaran, pemasukan, tabungan, atau hutang Anda."}
+              : "Catat pengeluaran, pemasukan, tabungan, Target, atau hutang Anda."}
           </DialogDescription>
         </DialogHeader>
 
@@ -825,6 +1121,7 @@ export function TransactionDialog({
             key={initialData?.id ?? "new-transaction"}
             categories={categories}
             debts={debts}
+            goals={goals}
             savingsAccounts={savingsAccounts}
             initialData={initialData}
             onClose={() => onOpenChange(false)}

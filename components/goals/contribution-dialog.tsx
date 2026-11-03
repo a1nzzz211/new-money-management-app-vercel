@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
@@ -98,7 +98,7 @@ function ContributionFormContent({
       }
 
       requestId.reset();
-      toast.success("Setoran Goals berhasil dicatat");
+      toast.success("Setoran Target berhasil dicatat");
       onClose();
     });
   };
@@ -148,7 +148,7 @@ function ContributionFormContent({
         )}
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            Setoran melebihi sisa target. Goals akan otomatis ditandai tercapai.
+            Setoran melebihi sisa target. Target akan otomatis ditandai tercapai.
           </p>
         )}
       </div>
@@ -243,7 +243,7 @@ export function ContributionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Tambah Setoran Goals</DialogTitle>
+          <DialogTitle>Tambah Setoran Target</DialogTitle>
           <DialogDescription>
             Catat setoran baru untuk {goal.name}. Setoran akan masuk ke rekening
             tabungan pilihan Anda.

@@ -7,7 +7,7 @@ A modern personal finance and expense tracking web application built with **Next
 - 🔐 **Supabase Authentication**: Seamless Google OAuth login and server-side session management.
 - 🎯 **Budget Management**: Set monthly spending limits per expense category, track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses.
 - 💸 **Debt Tracking**: Record who you owe, how much, and when it is due; mark debts as paid, filter by status, and keep the closest unpaid debt visible on the dashboard.
-- 🐷 **Savings Goals**: Create financial targets with optional deadlines, record contributions that also appear as savings transactions, and track progress with status tabs and monthly estimates.
+- 🐷 **Savings & Targets**: Track bank/deposito/investment balances separately from financial targets, record contributions that also appear as savings transactions, and track progress with status tabs and monthly estimates.
 - 🧾 **Transaction History & Export**: Browse the full ledger with inclusive date-range filters, sort by date or amount, and export the filtered data to CSV or a styled XLSX workbook with summary sheets and native charts.
 - 🏷️ **Category Management**: Grouped expense, income, and savings categories with custom colors, transaction usage counts, protected defaults, and safe deletion that reassigns transactions to a fallback category.
 - 📊 **Financial Dashboard**:
@@ -32,7 +32,7 @@ A modern personal finance and expense tracking web application built with **Next
 | `/login` | Google OAuth sign-in with terms acknowledgement |
 | `/auth/callback` | Supabase OAuth callback |
 | `/dashboard` | Overview metrics, trend chart, income/savings/goal widgets |
-| `/transaksi` | Month-based ledger; records expense, income, savings, and debt entries |
+| `/transaksi` | Month-based ledger; records expense, income, savings, Target, and debt entries |
 | `/pemasukan` | Monthly income schedules with idempotent auto-posting |
 | `/anggaran` | Monthly budgets (nominal or % of income) with flexible/strict modes |
 | `/hutang` | Debts with progressive payments and due-date tracking |

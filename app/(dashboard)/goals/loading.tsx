@@ -1,7 +1,7 @@
 export default function GoalsLoading() {
   return (
     <div
-      aria-label="Memuat Goals"
+      aria-label="Memuat Target"
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="space-y-2">

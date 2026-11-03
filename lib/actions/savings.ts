@@ -205,7 +205,7 @@ export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
   if ((goalCount ?? 0) > 0) {
     return {
       ok: false,
-      error: "Rekening sudah dipakai untuk setoran Goals dan tidak dapat dihapus.",
+      error: "Rekening sudah dipakai untuk setoran Target dan tidak dapat dihapus.",
     };
   }
 

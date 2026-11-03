@@ -32,7 +32,7 @@ const ITEMS = [
     label: "Buat rekening tabungan",
     href: "/tabungan",
   },
-  { key: "goal" as const, label: "Tentukan Goals", href: "/goals" },
+  { key: "goal" as const, label: "Tentukan Target", href: "/goals" },
   { key: "budget" as const, label: "Atur anggaran", href: "/anggaran" },
   {
     key: "transaction" as const,
