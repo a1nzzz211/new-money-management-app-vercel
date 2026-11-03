@@ -1,6 +1,10 @@
 "use server";
 
-import { requireUser, revalidateFinance } from "@/lib/actions/helpers";
+import {
+  isDuplicateRequestError,
+  requireUser,
+  revalidateFinance,
+} from "@/lib/actions/helpers";
 import type { GoalStatus } from "@/lib/types";
 import {
   GOAL_STATUSES,
@@ -11,6 +15,10 @@ import {
   type GoalFormValues,
 } from "@/lib/validation";
 
+function normalizeId(value: string | undefined): string | null {
+  return value?.trim() ? value : null;
+}
+
 export async function createGoal(
   values: GoalFormValues,
 ): Promise<ActionResult> {
@@ -18,7 +26,7 @@ export async function createGoal(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data target tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data Goals tidak valid",
     };
   }
 
@@ -31,10 +39,13 @@ export async function createGoal(
     name: parsed.data.name,
     target_amount: parsed.data.targetAmount,
     deadline: parsed.data.deadline?.trim() ? parsed.data.deadline : null,
+    savings_account_id: normalizeId(parsed.data.savingsAccountId),
     status: "active",
+    request_id: parsed.data.requestId ?? null,
   });
 
   if (error) {
+    if (isDuplicateRequestError(error)) return { ok: true };
     return { ok: false, error: error.message };
   }
 
@@ -51,7 +62,7 @@ export async function updateGoal(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data target tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data Goals tidak valid",
     };
   }
 
@@ -65,6 +76,7 @@ export async function updateGoal(
       name: parsed.data.name,
       target_amount: parsed.data.targetAmount,
       deadline: parsed.data.deadline?.trim() ? parsed.data.deadline : null,
+      savings_account_id: normalizeId(parsed.data.savingsAccountId),
     })
     .eq("id", id)
     .eq("user_id", user.id)
@@ -76,7 +88,7 @@ export async function updateGoal(
   }
 
   if (!data) {
-    return { ok: false, error: "Target tabungan tidak ditemukan" };
+    return { ok: false, error: "Goals tidak ditemukan" };
   }
 
   revalidateFinance("goals");
@@ -102,7 +114,7 @@ export async function deleteGoal(id: string): Promise<ActionResult> {
   }
 
   if (!data) {
-    return { ok: false, error: "Target tabungan tidak ditemukan" };
+    return { ok: false, error: "Goals tidak ditemukan" };
   }
 
   revalidateFinance("goals");
@@ -133,17 +145,17 @@ export async function contributeToGoal(
     .maybeSingle();
 
   if (goalError) {
-    return { ok: false, error: "Gagal memverifikasi target tabungan" };
+    return { ok: false, error: "Gagal memverifikasi Goals" };
   }
 
   if (!goal) {
-    return { ok: false, error: "Target tabungan tidak ditemukan" };
+    return { ok: false, error: "Goals tidak ditemukan" };
   }
 
   if ((goal as { status: GoalStatus }).status !== "active") {
     return {
       ok: false,
-      error: "Setoran hanya dapat dilakukan pada target yang masih aktif",
+      error: "Setoran hanya dapat dilakukan pada Goals yang masih aktif",
     };
   }
 
@@ -151,9 +163,14 @@ export async function contributeToGoal(
     p_goal_id: parsed.data.goalId,
     p_amount: parsed.data.amount,
     p_contributed_on: parsed.data.contributedOn,
+    p_account_id: normalizeId(parsed.data.savingsAccountId),
+    p_request_id: parsed.data.requestId ?? null,
   });
 
   if (error) {
+    if (error.code === "23505" && error.message.includes("request")) {
+      return { ok: true };
+    }
     return { ok: false, error: error.message || "Gagal mencatat setoran" };
   }
 
@@ -173,7 +190,7 @@ export async function updateGoalStatus(
   status: GoalStatus,
 ): Promise<ActionResult> {
   if (!GOAL_STATUSES.includes(status)) {
-    return { ok: false, error: "Status target tidak valid" };
+    return { ok: false, error: "Status Goals tidak valid" };
   }
 
   const auth = await requireUser();
@@ -188,11 +205,11 @@ export async function updateGoalStatus(
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: "Gagal memuat status target" };
+    return { ok: false, error: "Gagal memuat status Goals" };
   }
 
   if (!data) {
-    return { ok: false, error: "Target tabungan tidak ditemukan" };
+    return { ok: false, error: "Goals tidak ditemukan" };
   }
 
   const current = (data as { status: GoalStatus }).status;
@@ -206,8 +223,8 @@ export async function updateGoalStatus(
       ok: false,
       error:
         current === "achieved"
-          ? "Target yang sudah tercapai tidak dapat diaktifkan kembali"
-          : "Perubahan status target tidak diizinkan",
+          ? "Goals yang sudah tercapai tidak dapat diaktifkan kembali"
+          : "Perubahan status Goals tidak diizinkan",
     };
   }
 

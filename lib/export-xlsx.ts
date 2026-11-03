@@ -2,7 +2,10 @@ import writeXlsxFile, { type Cell, type SheetData } from "write-excel-file/node"
 import { addCharts, type ChartSpec } from "chartsheet";
 import { byCategory, totalsByMonth } from "@/lib/analytics";
 import type { TransactionWithCategory } from "@/lib/data";
-import { TRANSACTION_TYPE_LABELS, type ExportCurrencyOptions } from "@/lib/export";
+import {
+  transactionTypeLabel,
+  type ExportCurrencyOptions,
+} from "@/lib/export";
 import {
   CURRENCY_BY_CODE,
   formatRate,
@@ -75,7 +78,7 @@ export async function buildTransactionsXlsx(
 
       return [
         tx.occurred_on,
-        TRANSACTION_TYPE_LABELS[tx.type],
+        transactionTypeLabel(tx),
         tx.category?.name ?? "",
         currency,
         numberCell(amount, displayFormat),
@@ -134,16 +137,32 @@ export async function buildTransactionsXlsx(
 
   summaryData.push([]);
 
-  const totals = { income: 0, expense: 0, savings: 0 };
+  const totals = {
+    income: 0,
+    expense: 0,
+    savings: 0,
+    debtIn: 0,
+    debtOut: 0,
+  };
   for (const tx of rows) {
-    totals[tx.type] += Number(tx.amount);
+    const value = Number(tx.amount);
+    if (tx.type === "income") totals.income += value;
+    else if (tx.type === "expense") totals.expense += value;
+    else if (tx.type === "savings") {
+      totals.savings += tx.savings_flow === "withdrawal" ? -value : value;
+    } else if (tx.type === "debt") {
+      if (tx.debt_flow === "payment") totals.debtOut += value;
+      else totals.debtIn += value;
+    }
   }
-  const net = totals.income - totals.expense - totals.savings;
+  const net = totals.income + totals.debtIn - totals.expense - totals.debtOut - totals.savings;
 
   const cashFlow: Array<[string, number]> = [
     ["Pemasukan", totals.income],
     ["Pengeluaran", totals.expense],
-    ["Tabungan", totals.savings],
+    ["Tabungan (Net)", totals.savings],
+    ["Penerimaan Pinjaman", totals.debtIn],
+    ["Pembayaran Hutang", totals.debtOut],
     ["Arus Kas Bersih", net],
   ];
 

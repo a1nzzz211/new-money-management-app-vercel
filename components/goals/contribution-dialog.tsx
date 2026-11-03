@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
+import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
+import Link from "next/link";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -12,42 +13,62 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
+import { SubmitButton } from "@/components/ui/submit-button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { contributeToGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
+import type { SavingsAccountBalance } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { hariIni } from "@/lib/format";
+import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
-import { Loader2Icon } from "lucide-react";
 
 interface ContributionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   goal: GoalWithProgress | null;
+  savingsAccounts: SavingsAccountBalance[];
 }
 
-interface FormContentProps {
+function ContributionFormContent({
+  goal,
+  savingsAccounts,
+  onClose,
+}: {
   goal: GoalWithProgress;
+  savingsAccounts: SavingsAccountBalance[];
   onClose: () => void;
-}
-
-function ContributionFormContent({ goal, onClose }: FormContentProps) {
+}) {
   const { currency, format, formatIdr, toBase } = useCurrency();
   const [amount, setAmount] = React.useState("");
   const [contributedOn, setContributedOn] = React.useState(hariIni());
-  const [isPending, startTransition] = React.useTransition();
+  const [accountId, setAccountId] = React.useState(
+    goal.savings_account_id &&
+      savingsAccounts.some((account) => account.id === goal.savings_account_id)
+      ? goal.savings_account_id
+      : (savingsAccounts[0]?.id ?? ""),
+  );
+  const { isPending, run } = useSubmitGuard();
+  const requestId = useRequestId();
 
   const target = Number(goal.target_amount);
   const saved = Number(goal.saved);
   const remaining = Math.max(target - saved, 0);
   const progress = target > 0 ? Math.min((saved / target) * 100, 100) : 0;
-  const parsedAmount = parseFloat(amount);
-  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
-  const exceedsRemaining = amountBase > remaining;
+  const parsedAmount = parseMoneyInput(amount);
+  const amountBase = toBase(parsedAmount);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    if (parsedAmount <= 0) {
       toast.error("Nominal setoran harus lebih dari 0");
       return;
     }
@@ -57,11 +78,18 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
       return;
     }
 
-    startTransition(async () => {
+    if (!accountId) {
+      toast.error("Pilih rekening tabungan tujuan");
+      return;
+    }
+
+    run(async () => {
       const res = await contributeToGoal({
         goalId: goal.id,
         amount: amountBase,
         contributedOn,
+        savingsAccountId: accountId,
+        requestId: requestId.get(),
       });
 
       if (!res.ok) {
@@ -69,7 +97,8 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
         return;
       }
 
-      toast.success("Setoran berhasil dicatat");
+      requestId.reset();
+      toast.success("Setoran Goals berhasil dicatat");
       onClose();
     });
   };
@@ -98,59 +127,87 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
-          <Label
-            htmlFor="contribution-amount"
-            className="text-xs font-medium text-muted-foreground"
-          >
-            Nominal Setoran ({currency})
-          </Label>
-          {!isNaN(parsedAmount) && parsedAmount > 0 && (
-            <span className="text-xs font-semibold tabular-nums text-foreground">
-              {format(amountBase)}
-            </span>
-          )}
-        </div>
-        <Input
+        <Label
+          htmlFor="contribution-amount"
+          className="text-xs font-medium text-muted-foreground"
+        >
+          Nominal Setoran ({currency})
+        </Label>
+        <MoneyInput
           id="contribution-amount"
-          type="number"
-          min="1"
-          step="any"
-          placeholder="0"
           value={amount}
-          onChange={(event) => setAmount(event.target.value)}
+          onValueChange={setAmount}
           required
           disabled={isPending}
           autoFocus
         />
-        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
+        {parsedAmount > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
             Setara {formatIdr(amountBase)}
           </p>
         )}
-        {exceedsRemaining && (
+        {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            Setoran melebihi sisa target. Target akan otomatis ditandai
-            tercapai.
+            Setoran melebihi sisa target. Goals akan otomatis ditandai tercapai.
           </p>
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label
-          htmlFor="contribution-date"
-          className="text-xs font-medium text-muted-foreground"
-        >
-          Tanggal Setoran
-        </Label>
-        <Input
-          id="contribution-date"
-          type="date"
-          value={contributedOn}
-          onChange={(event) => setContributedOn(event.target.value)}
-          required
-          disabled={isPending}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label
+            htmlFor="contribution-date"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Tanggal Setoran
+          </Label>
+          <Input
+            id="contribution-date"
+            type="date"
+            value={contributedOn}
+            onChange={(event) => setContributedOn(event.target.value)}
+            required
+            disabled={isPending}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label className="text-xs font-medium text-muted-foreground">
+            Rekening Tujuan
+          </Label>
+          {savingsAccounts.length === 0 ? (
+            <div className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+              <Link
+                href="/tabungan"
+                className="font-medium text-primary hover:underline"
+              >
+                Buat rekening tabungan
+              </Link>{" "}
+              terlebih dahulu.
+            </div>
+          ) : (
+            <Select
+              items={savingsAccounts.map((account) => ({
+                value: account.id,
+                label: account.name,
+              }))}
+              value={accountId || null}
+              onValueChange={(next) => setAccountId((next as string) ?? "")}
+              disabled={isPending}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Pilih rekening" />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false} side="bottom">
+                {savingsAccounts.map((account) => (
+                  <SelectItem key={account.id} value={account.id}>
+                    {account.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
       </div>
 
       <DialogFooter className="mt-2">
@@ -162,10 +219,13 @@ function ContributionFormContent({ goal, onClose }: FormContentProps) {
         >
           Batal
         </Button>
-        <Button type="submit" disabled={isPending}>
-          {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
+        <SubmitButton
+          pending={isPending}
+          pendingText="Menyimpan..."
+          disabled={savingsAccounts.length === 0}
+        >
           Simpan Setoran
-        </Button>
+        </SubmitButton>
       </DialogFooter>
     </form>
   );
@@ -175,6 +235,7 @@ export function ContributionDialog({
   open,
   onOpenChange,
   goal,
+  savingsAccounts,
 }: ContributionDialogProps) {
   if (!goal) return null;
 
@@ -182,9 +243,10 @@ export function ContributionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Tambah Setoran</DialogTitle>
+          <DialogTitle>Tambah Setoran Goals</DialogTitle>
           <DialogDescription>
-            Catat setoran baru untuk target {goal.name}.
+            Catat setoran baru untuk {goal.name}. Setoran akan masuk ke rekening
+            tabungan pilihan Anda.
           </DialogDescription>
         </DialogHeader>
 
@@ -192,6 +254,7 @@ export function ContributionDialog({
           <ContributionFormContent
             key={goal.id}
             goal={goal}
+            savingsAccounts={savingsAccounts}
             onClose={() => onOpenChange(false)}
           />
         )}

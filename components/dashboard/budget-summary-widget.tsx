@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { Money } from "@/components/shared/money";
 import type { BudgetStatus } from "@/lib/analytics";
 
@@ -25,7 +25,7 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
     <div className="flex flex-col gap-3.5">
       {budgets.slice(0, 3).map((item) => {
         const pct = Math.round(item.usedPct * 100);
-        const limit = Number(item.budget.limit_amount);
+        const limit = item.limit;
         const barColor =
           item.status === "over"
             ? "bg-red-500"

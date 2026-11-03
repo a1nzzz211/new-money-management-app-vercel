@@ -22,6 +22,7 @@ import {
   ArrowUpRightIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  HandCoinsIcon,
   HistoryIcon,
   PiggyBankIcon,
 } from "lucide-react";
@@ -171,6 +172,10 @@ export function HistoryTable({
               {transactions.map((tx) => {
                 const isIncome = tx.type === "income";
                 const isSavings = tx.type === "savings";
+                const isDebt = tx.type === "debt";
+                const isSavingsWithdrawal =
+                  isSavings && tx.savings_flow === "withdrawal";
+                const isDebtPayment = isDebt && tx.debt_flow === "payment";
 
                 return (
                   <TableRow key={tx.id} className="hover:bg-muted/30">
@@ -193,7 +198,15 @@ export function HistoryTable({
                           className="gap-1 border-transparent bg-blue-500/10 text-[11px] font-medium text-blue-600 dark:text-blue-400"
                         >
                           <PiggyBankIcon className="size-3" />
-                          Tabungan
+                          {isSavingsWithdrawal ? "Penarikan" : "Setoran"}
+                        </Badge>
+                      ) : isDebt ? (
+                        <Badge
+                          variant="secondary"
+                          className="gap-1 border-transparent bg-amber-500/10 text-[11px] font-medium text-amber-600 dark:text-amber-400"
+                        >
+                          <HandCoinsIcon className="size-3" />
+                          {isDebtPayment ? "Bayar Hutang" : "Pinjaman"}
                         </Badge>
                       ) : (
                         <Badge
@@ -233,10 +246,16 @@ export function HistoryTable({
                             ? "text-emerald-600 dark:text-emerald-400"
                             : isSavings
                               ? "text-blue-600 dark:text-blue-400"
-                              : "text-foreground"
+                              : isDebt
+                                ? "text-amber-600 dark:text-amber-400"
+                                : "text-foreground"
                         }`}
                       >
-                        {isIncome ? "+" : isSavings ? "" : "-"}
+                        {isIncome ||
+                        isSavingsWithdrawal ||
+                        (isDebt && !isDebtPayment)
+                          ? "+"
+                          : "-"}
                         <Money value={Number(tx.amount)} />
                       </span>
                     </TableCell>

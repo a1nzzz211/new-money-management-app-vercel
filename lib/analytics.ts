@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, endOfMonth, parseISO } from "date-fns";
 import type { MonthlySummaryRow, TransactionWithCategory } from "@/lib/data";
 import type { BudgetWithCategory } from "@/lib/data";
-import type { Debt } from "@/lib/types";
+import type { BudgetMode, Debt } from "@/lib/types";
 import {
   awalBulan,
   hariDalamBulan,
@@ -13,7 +13,7 @@ export const ANALYTICS_RANGES = [1, 3, 6, 12] as const;
 export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number];
 export const DEFAULT_ANALYTICS_RANGE: AnalyticsRange = 6;
 
-/** Normalize an `range` URL param, falling back to the default range. */
+/** Normalize a `range` URL param, falling back to the default range. */
 export function parseAnalyticsRange(
   value: string | null | undefined,
 ): AnalyticsRange {
@@ -27,8 +27,12 @@ export interface MonthTotals {
   month: string; // yyyy-MM
   income: number;
   expense: number;
-  savings: number;
-  net: number; // income - expense - savings
+  savings: number; // net: deposits - withdrawals
+  savingsIn: number;
+  savingsOut: number;
+  debtIn: number;
+  debtOut: number;
+  net: number; // cash flow
   savingsRate: number; // savings / income (0 when income === 0)
   netMargin: number; // net / income (0 when income === 0)
 }
@@ -39,6 +43,10 @@ export function emptyMonthTotals(month: string): MonthTotals {
     income: 0,
     expense: 0,
     savings: 0,
+    savingsIn: 0,
+    savingsOut: 0,
+    debtIn: 0,
+    debtOut: 0,
     net: 0,
     savingsRate: 0,
     netMargin: 0,
@@ -50,11 +58,30 @@ function finalizeTotals(
   acc: Record<string, MonthTotals>,
 ): Record<string, MonthTotals> {
   for (const m of Object.values(acc)) {
-    m.net = m.income - m.expense - m.savings;
+    m.savings = m.savingsIn - m.savingsOut;
+    m.net = m.income + m.debtIn - m.expense - m.debtOut - m.savings;
     m.savingsRate = m.income > 0 ? m.savings / m.income : 0;
     m.netMargin = m.income > 0 ? m.net / m.income : 0;
   }
   return acc;
+}
+
+function accumulateTransaction(
+  m: MonthTotals,
+  tx: Pick<TransactionWithCategory, "type" | "amount" | "savings_flow" | "debt_flow">,
+): void {
+  const value = Number(tx.amount);
+  if (tx.type === "income") {
+    m.income += value;
+  } else if (tx.type === "expense") {
+    m.expense += value;
+  } else if (tx.type === "savings") {
+    if (tx.savings_flow === "withdrawal") m.savingsOut += value;
+    else m.savingsIn += value;
+  } else if (tx.type === "debt") {
+    if (tx.debt_flow === "payment") m.debtOut += value;
+    else m.debtIn += value;
+  }
 }
 
 /** Aggregate raw transactions into per-month totals. */
@@ -65,9 +92,7 @@ export function totalsByMonth(
   for (const t of txs) {
     const key = t.occurred_on.slice(0, 7);
     const m = (acc[key] ??= emptyMonthTotals(key));
-    if (t.type === "income") m.income += Number(t.amount);
-    else if (t.type === "expense") m.expense += Number(t.amount);
-    else m.savings += Number(t.amount);
+    accumulateTransaction(m, t);
   }
   return finalizeTotals(acc);
 }
@@ -80,9 +105,7 @@ export function totalsByDay(
   for (const t of txs) {
     const key = t.occurred_on.slice(0, 10);
     const m = (acc[key] ??= emptyMonthTotals(key));
-    if (t.type === "income") m.income += Number(t.amount);
-    else if (t.type === "expense") m.expense += Number(t.amount);
-    else m.savings += Number(t.amount);
+    accumulateTransaction(m, t);
   }
   return finalizeTotals(acc);
 }
@@ -95,9 +118,18 @@ export function totalsFromSummary(
   for (const r of rows) {
     const key = r.month.slice(0, 7);
     const m = (acc[key] ??= emptyMonthTotals(key));
-    if (r.type === "income") m.income += Number(r.total);
-    else if (r.type === "expense") m.expense += Number(r.total);
-    else m.savings += Number(r.total);
+    const value = Number(r.total);
+    if (r.type === "income") {
+      m.income += value;
+    } else if (r.type === "expense") {
+      m.expense += value;
+    } else if (r.type === "savings") {
+      if (r.savings_flow === "withdrawal") m.savingsOut += value;
+      else m.savingsIn += value;
+    } else if (r.type === "debt") {
+      if (r.debt_flow === "payment") m.debtOut += value;
+      else m.debtIn += value;
+    }
   }
   return finalizeTotals(acc);
 }
@@ -157,17 +189,42 @@ export type BudgetHealth = "safe" | "warning" | "over";
 
 export interface BudgetStatus {
   budget: BudgetWithCategory;
+  /** Effective limit after applying fixed/percent mode. */
+  limit: number;
   spent: number;
   remaining: number;
   usedPct: number; // 0..n (can exceed 1)
   over: boolean;
   status: BudgetHealth;
+  /** Effective enforcement: budget override or profile default. */
+  enforcement: BudgetMode;
+}
+
+/** Effective nominal limit for a budget, given the month's income base. */
+export function effectiveBudgetLimit(
+  budget: Pick<BudgetWithCategory, "limit_mode" | "limit_amount" | "limit_percent">,
+  incomeBase: number,
+): number {
+  if (budget.limit_mode === "percent") {
+    return (Number(budget.limit_percent ?? 0) / 100) * incomeBase;
+  }
+  return Number(budget.limit_amount ?? 0);
+}
+
+/** Resolve a per-budget override against the global profile mode. */
+export function effectiveBudgetMode(
+  budget: Pick<BudgetWithCategory, "enforcement">,
+  globalMode: BudgetMode,
+): BudgetMode {
+  return budget.enforcement ?? globalMode;
 }
 
 /** Compute spent/remaining per budget against a month's transactions. */
 export function budgetStatuses(
   budgets: BudgetWithCategory[],
   monthTxs: TransactionWithCategory[],
+  incomeBase = 0,
+  globalMode: BudgetMode = "flexible",
 ): BudgetStatus[] {
   const spentByCat: Record<string, number> = {};
   for (const t of monthTxs) {
@@ -177,9 +234,9 @@ export function budgetStatuses(
   }
   return budgets.map((b) => {
     const spent = spentByCat[b.category_id] ?? 0;
-    const limit = Number(b.limit_amount);
+    const limit = effectiveBudgetLimit(b, incomeBase);
     const usedPct = limit > 0 ? spent / limit : 0;
-    const over = spent > limit;
+    const over = limit > 0 && spent > limit;
     const status: BudgetHealth = over
       ? "over"
       : usedPct >= 0.8
@@ -188,11 +245,13 @@ export function budgetStatuses(
 
     return {
       budget: b,
+      limit,
       spent,
       remaining: limit - spent,
       usedPct,
       over,
       status,
+      enforcement: effectiveBudgetMode(b, globalMode),
     };
   });
 }
@@ -213,6 +272,7 @@ export interface BudgetAdherence {
 export function budgetAdherence(
   budgets: BudgetWithCategory[],
   txs: TransactionWithCategory[],
+  incomeByMonth: Record<string, number> = {},
 ): BudgetAdherence {
   const spentByMonthCategory: Record<string, number> = {};
   for (const t of txs) {
@@ -227,12 +287,12 @@ export function budgetAdherence(
   let overCount = 0;
 
   for (const b of budgets) {
-    const limit = Number(b.limit_amount);
     const monthKey = b.month.slice(0, 7);
+    const limit = effectiveBudgetLimit(b, incomeByMonth[monthKey] ?? 0);
     const spent = spentByMonthCategory[`${monthKey}|${b.category_id}`] ?? 0;
     totalLimit += limit;
     totalSpent += spent;
-    if (spent > limit) overCount += 1;
+    if (limit > 0 && spent > limit) overCount += 1;
   }
 
   return {
@@ -278,6 +338,8 @@ export interface AnalyticsTotals {
   income: number;
   expense: number;
   savings: number;
+  debtIn: number;
+  debtOut: number;
   net: number;
 }
 
@@ -332,10 +394,26 @@ export function buildAnalyticsSnapshot(
       income: acc.income + month.income,
       expense: acc.expense + month.expense,
       savings: acc.savings + month.savings,
+      debtIn: acc.debtIn + month.debtIn,
+      debtOut: acc.debtOut + month.debtOut,
       net: acc.net + month.net,
     }),
-    { income: 0, expense: 0, savings: 0, net: 0 },
+    {
+      income: 0,
+      expense: 0,
+      savings: 0,
+      debtIn: 0,
+      debtOut: 0,
+      net: 0,
+    },
   );
+
+  const incomeByMonth: Record<string, number> = {};
+  for (const t of transactions) {
+    if (t.type !== "income") continue;
+    const key = t.occurred_on.slice(0, 7);
+    incomeByMonth[key] = (incomeByMonth[key] ?? 0) + Number(t.amount);
+  }
 
   const days = daysInRange(fromMonth, currentMonth);
 
@@ -348,7 +426,7 @@ export function buildAnalyticsSnapshot(
     days,
     dailyAverage: dailyAverage(totals.expense, days),
     largest: largestExpense(transactions),
-    adherence: budgetAdherence(budgets, transactions),
+    adherence: budgetAdherence(budgets, transactions, incomeByMonth),
     categories: byCategory(transactions),
     hasTransactions: transactions.length > 0,
   };
@@ -402,14 +480,29 @@ export function debtDueLabel(
   return `Jatuh tempo dalam ${days} hari`;
 }
 
+/** Remaining principal on a debt. */
+export function debtRemaining(debt: Pick<Debt, "amount" | "paid_amount">): number {
+  return Math.max(Number(debt.amount) - Number(debt.paid_amount), 0);
+}
+
+/** Paid fraction from 0 to 1. */
+export function debtPaidPct(
+  debt: Pick<Debt, "amount" | "paid_amount">,
+): number {
+  const amount = Number(debt.amount);
+  if (amount <= 0) return 0;
+  return Math.min(Math.max(Number(debt.paid_amount) / amount, 0), 1);
+}
+
 export interface DebtTotals {
-  activeAmount: number;
+  activeAmount: number; // remaining principal
   activeCount: number;
   dueSoonCount: number; // unpaid, due in 0..7 days
   overdueCount: number;
   counterpartyCount: number; // unique unpaid counterparties
   paidCount: number;
   allCount: number;
+  paidAmount: number;
 }
 
 /** Aggregate the debt list into the stats-card shape. */
@@ -425,18 +518,21 @@ export function getDebtTotals(
     counterpartyCount: 0,
     paidCount: 0,
     allCount: debts.length,
+    paidAmount: 0,
   };
 
   const counterparties = new Set<string>();
 
   for (const debt of debts) {
+    totals.paidAmount += Number(debt.paid_amount);
+
     if (debt.status === "paid") {
       totals.paidCount += 1;
       continue;
     }
 
     totals.activeCount += 1;
-    totals.activeAmount += Number(debt.amount);
+    totals.activeAmount += debtRemaining(debt);
     counterparties.add(debt.counterparty.trim().toLowerCase());
 
     const health = debtHealth(debt, today);

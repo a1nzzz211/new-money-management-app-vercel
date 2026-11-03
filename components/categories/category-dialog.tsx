@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
+import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -14,15 +14,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createCategory, updateCategory } from "@/lib/actions/categories";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   CATEGORY_KIND_DESCRIPTIONS,
   CATEGORY_KIND_LABELS,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
 import type { Category, CategoryKind } from "@/lib/types";
 import { CATEGORY_COLORS } from "@/lib/validation";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { Loader2Icon } from "lucide-react";
 
 interface CategoryDialogProps {
   open: boolean;
@@ -52,7 +60,8 @@ function CategoryFormContent({
   const [color, setColor] = React.useState(
     initialData?.color ?? CATEGORY_COLORS[0],
   );
-  const [isPending, startTransition] = React.useTransition();
+  const { isPending, run } = useSubmitGuard();
+  const requestId = useRequestId();
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -63,8 +72,18 @@ function CategoryFormContent({
       return;
     }
 
-    startTransition(async () => {
-      const payload = { name: trimmedName, kind, color };
+    if (!isEditing && kind === "savings") {
+      toast.error("Kategori tabungan dibuat dari halaman Tabungan");
+      return;
+    }
+
+    run(async () => {
+      const payload = {
+        name: trimmedName,
+        kind,
+        color,
+        requestId: requestId.get(),
+      };
       const res =
         isEditing && initialData
           ? await updateCategory(initialData.id, payload)
@@ -75,6 +94,7 @@ function CategoryFormContent({
         return;
       }
 
+      requestId.reset();
       toast.success(
         isEditing
           ? "Kategori berhasil diperbarui"
@@ -83,6 +103,10 @@ function CategoryFormContent({
       onClose();
     });
   };
+
+  const kindOptions = CATEGORY_KIND_ORDER.filter(
+    (option) => option !== "savings" || option === kind,
+  );
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
@@ -118,19 +142,26 @@ function CategoryFormContent({
         >
           Jenis
         </Label>
-        <select
-          id="category-kind"
+        <Select
+          items={kindOptions.map((option) => ({
+            value: option,
+            label: CATEGORY_KIND_LABELS[option],
+          }))}
           value={kind}
-          onChange={(event) => setKind(event.target.value as CategoryKind)}
+          onValueChange={(next) => setKind((next as CategoryKind) ?? "expense")}
           disabled={isPending || isEditing}
-          className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30"
         >
-          {CATEGORY_KIND_ORDER.map((option) => (
-            <option key={option} value={option} className="dark:bg-slate-900">
-              {CATEGORY_KIND_LABELS[option]}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="category-kind" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} side="bottom">
+            {kindOptions.map((option) => (
+              <SelectItem key={option} value={option}>
+                {CATEGORY_KIND_LABELS[option]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-xs text-muted-foreground">
           {isEditing
             ? "Jenis kategori tidak dapat diubah saat mengedit."
@@ -185,10 +216,9 @@ function CategoryFormContent({
         >
           Batal
         </Button>
-        <Button type="submit" disabled={isPending}>
-          {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
+        <SubmitButton pending={isPending} pendingText="Menyimpan...">
           {isEditing ? "Simpan Perubahan" : "Simpan Kategori"}
-        </Button>
+        </SubmitButton>
       </DialogFooter>
     </form>
   );

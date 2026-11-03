@@ -7,6 +7,13 @@ import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { updatePreferences } from "@/lib/actions/profile";
 import {
   CURRENCIES,
@@ -22,9 +29,6 @@ import {
   type Currency,
   type ThemeMode,
 } from "@/lib/types";
-
-const SELECT_CLASS =
-  "flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30";
 
 export function PreferencesForm({
   locale,
@@ -75,21 +79,26 @@ export function PreferencesForm({
         >
           {t.language}
         </Label>
-        <select
-          id="preference-locale"
+        <Select
+          items={APP_LOCALES.map((value) => ({
+            value,
+            label: value === "id" ? t.indonesian : t.english,
+          }))}
           value={localeValue}
-          onChange={(event) =>
-            setLocaleValue(event.target.value as AppLocale)
-          }
+          onValueChange={(next) => setLocaleValue((next as AppLocale) ?? "id")}
           disabled={isPending}
-          className={SELECT_CLASS}
         >
-          {APP_LOCALES.map((value) => (
-            <option key={value} value={value} className="dark:bg-slate-900">
-              {value === "id" ? t.indonesian : t.english}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="preference-locale" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} side="bottom">
+            {APP_LOCALES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {value === "id" ? t.indonesian : t.english}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-xs text-muted-foreground">{t.languageDesc}</p>
       </div>
 
@@ -100,27 +109,39 @@ export function PreferencesForm({
         >
           {t.theme}
         </Label>
-        <select
-          id="preference-theme"
-          value={themeValue}
-          onChange={(event) => {
-            const next = event.target.value as ThemeMode;
-            setThemeValue(next);
-            setTheme(next);
-          }}
-          disabled={isPending}
-          className={SELECT_CLASS}
-        >
-          {THEME_MODES.map((value) => (
-            <option key={value} value={value} className="dark:bg-slate-900">
-              {value === "system"
+        <Select
+          items={THEME_MODES.map((value) => ({
+            value,
+            label:
+              value === "system"
                 ? t.themeSystem
                 : value === "light"
                   ? t.themeLight
-                  : t.themeDark}
-            </option>
-          ))}
-        </select>
+                  : t.themeDark,
+          }))}
+          value={themeValue}
+          onValueChange={(next) => {
+            const value = (next as ThemeMode) ?? "system";
+            setThemeValue(value);
+            setTheme(value);
+          }}
+          disabled={isPending}
+        >
+          <SelectTrigger id="preference-theme" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} side="bottom">
+            {THEME_MODES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {value === "system"
+                  ? t.themeSystem
+                  : value === "light"
+                    ? t.themeLight
+                    : t.themeDark}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-xs text-muted-foreground">{t.themeDesc}</p>
       </div>
 
@@ -131,25 +152,28 @@ export function PreferencesForm({
         >
           {t.currency}
         </Label>
-        <select
-          id="preference-currency"
+        <Select
+          items={CURRENCIES.map((item) => ({
+            value: item.code,
+            label: `${localeValue === "en" ? item.labelEn : item.label} (${item.code})`,
+          }))}
           value={currencyValue}
-          onChange={(event) =>
-            setCurrencyValue(event.target.value as Currency)
+          onValueChange={(next) =>
+            setCurrencyValue((next as Currency) ?? "IDR")
           }
           disabled={isPending}
-          className={SELECT_CLASS}
         >
-          {CURRENCIES.map((item) => (
-            <option
-              key={item.code}
-              value={item.code}
-              className="dark:bg-slate-900"
-            >
-              {localeValue === "en" ? item.labelEn : item.label} ({item.code})
-            </option>
-          ))}
-        </select>
+          <SelectTrigger id="preference-currency" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} side="bottom">
+            {CURRENCIES.map((item) => (
+              <SelectItem key={item.code} value={item.code}>
+                {localeValue === "en" ? item.labelEn : item.label} ({item.code})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <p className="text-xs text-muted-foreground">{t.currencyDesc}</p>
         <p className="text-xs text-muted-foreground">
           {currencyValue !== "IDR"

@@ -24,8 +24,9 @@ export default async function KategoriPage() {
           Kategori
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Kelola kategori pemasukan, pengeluaran, dan tabungan. Kategori default
-          tidak dapat dihapus atau diganti namanya.
+          Kelola kategori pemasukan dan pengeluaran. Kategori tabungan dibuat
+          otomatis dari rekening di halaman Tabungan. Kategori default tidak
+          dapat dihapus atau diganti namanya.
         </p>
       </div>
 

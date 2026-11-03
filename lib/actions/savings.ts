@@ -1,0 +1,269 @@
+"use server";
+
+import {
+  isDuplicateRequestError,
+  requireUser,
+  revalidateFinance,
+} from "@/lib/actions/helpers";
+import {
+  savingsAccountSchema,
+  savingsEntrySchema,
+  type ActionResult,
+  type SavingsAccountFormValues,
+  type SavingsEntryFormValues,
+} from "@/lib/validation";
+
+function normalizeNotes(notes: string | undefined): string | null {
+  return notes?.trim() ? notes.trim() : null;
+}
+
+export async function createSavingsAccount(
+  values: SavingsAccountFormValues,
+): Promise<ActionResult> {
+  const parsed = savingsAccountSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Data rekening tidak valid",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
+
+  const { error } = await supabase.rpc("create_savings_account", {
+    p_name: parsed.data.name,
+    p_account_type: parsed.data.accountType,
+    p_opening_balance: parsed.data.openingBalance,
+    p_color: parsed.data.color,
+    p_request_id: parsed.data.requestId ?? null,
+  });
+
+  if (error) {
+    if (isDuplicateRequestError(error)) return { ok: true };
+    if (error.code === "23505") {
+      return {
+        ok: false,
+        error: "Rekening atau kategori dengan nama tersebut sudah ada",
+      };
+    }
+    return { ok: false, error: error.message };
+  }
+
+  revalidateFinance("savings");
+  revalidateFinance("categories");
+
+  return { ok: true };
+}
+
+export async function updateSavingsAccount(
+  id: string,
+  values: SavingsAccountFormValues,
+): Promise<ActionResult> {
+  const parsed = savingsAccountSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Data rekening tidak valid",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data: existing, error: existingError } = await supabase
+    .from("savings_accounts")
+    .select("id, category_id")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (existingError) {
+    return { ok: false, error: "Gagal memuat rekening" };
+  }
+
+  if (!existing) {
+    return { ok: false, error: "Rekening tabungan tidak ditemukan" };
+  }
+
+  const categoryId = (existing as { category_id: string }).category_id;
+
+  const { error: categoryError } = await supabase
+    .from("categories")
+    .update({ name: parsed.data.name, color: parsed.data.color })
+    .eq("id", categoryId)
+    .eq("user_id", user.id);
+
+  if (categoryError) {
+    if (categoryError.code === "23505") {
+      return {
+        ok: false,
+        error: "Kategori tabungan dengan nama tersebut sudah ada",
+      };
+    }
+    return { ok: false, error: categoryError.message };
+  }
+
+  const { error } = await supabase
+    .from("savings_accounts")
+    .update({
+      name: parsed.data.name,
+      account_type: parsed.data.accountType,
+      opening_balance: parsed.data.openingBalance,
+      color: parsed.data.color,
+      notes: normalizeNotes(parsed.data.notes),
+    })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidateFinance("savings");
+
+  return { ok: true };
+}
+
+export async function setSavingsAccountArchived(
+  id: string,
+  archived: boolean,
+): Promise<ActionResult> {
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data, error } = await supabase
+    .from("savings_accounts")
+    .update({ is_archived: archived })
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  if (!data) {
+    return { ok: false, error: "Rekening tabungan tidak ditemukan" };
+  }
+
+  revalidateFinance("savings");
+
+  return { ok: true };
+}
+
+export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data: existing, error: existingError } = await supabase
+    .from("savings_accounts")
+    .select("id, category_id")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (existingError) {
+    return { ok: false, error: "Gagal memuat rekening" };
+  }
+
+  if (!existing) {
+    return { ok: false, error: "Rekening tabungan tidak ditemukan" };
+  }
+
+  const categoryId = (existing as { category_id: string }).category_id;
+
+  const { count, error: usageError } = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("category_id", categoryId);
+
+  if (usageError) {
+    return { ok: false, error: "Gagal memeriksa pemakaian rekening" };
+  }
+
+  if ((count ?? 0) > 0) {
+    return {
+      ok: false,
+      error:
+        "Rekening sudah memiliki transaksi. Arsipkan rekening agar riwayat tetap tersimpan.",
+    };
+  }
+
+  const { count: goalCount } = await supabase
+    .from("goal_contributions")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("savings_account_id", id);
+
+  if ((goalCount ?? 0) > 0) {
+    return {
+      ok: false,
+      error: "Rekening sudah dipakai untuk setoran Goals dan tidak dapat dihapus.",
+    };
+  }
+
+  const { error: deleteAccountError } = await supabase
+    .from("savings_accounts")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (deleteAccountError) {
+    return { ok: false, error: deleteAccountError.message };
+  }
+
+  const { error: deleteCategoryError } = await supabase
+    .from("categories")
+    .delete()
+    .eq("id", categoryId)
+    .eq("user_id", user.id);
+
+  if (deleteCategoryError) {
+    return { ok: false, error: deleteCategoryError.message };
+  }
+
+  revalidateFinance("savings", "categories");
+
+  return { ok: true };
+}
+
+export async function recordSavingsEntry(
+  values: SavingsEntryFormValues,
+): Promise<ActionResult> {
+  const parsed = savingsEntrySchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Data transaksi tidak valid",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase } = auth;
+
+  const { error } = await supabase.rpc("record_savings_entry", {
+    p_account_id: parsed.data.accountId,
+    p_amount: parsed.data.amount,
+    p_flow: parsed.data.flow,
+    p_occurred_on: parsed.data.occurredOn,
+    p_description: parsed.data.description?.trim() || null,
+    p_request_id: parsed.data.requestId ?? null,
+  });
+
+  if (error) {
+    if (isDuplicateRequestError(error)) return { ok: true };
+    return { ok: false, error: error.message };
+  }
+
+  revalidateFinance("savings", "transactions");
+
+  return { ok: true };
+}

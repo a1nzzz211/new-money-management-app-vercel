@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
+import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -12,14 +12,24 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { CategorySelect } from "@/components/shared/category-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { createBudget, updateBudget } from "@/lib/actions/budgets";
 import type { BudgetWithCategory } from "@/lib/data";
-import type { Category } from "@/lib/types";
+import type { BudgetLimitMode, BudgetMode, Category } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { namaBulan } from "@/lib/format";
+import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
-import { Loader2Icon } from "lucide-react";
 
 interface BudgetDialogProps {
   open: boolean;
@@ -27,24 +37,25 @@ interface BudgetDialogProps {
   month: string;
   categories: Category[];
   existingBudgets: BudgetWithCategory[];
+  incomeBase: number;
   initialData?: BudgetWithCategory | null;
-}
-
-interface FormContentProps {
-  month: string;
-  categories: Category[];
-  existingBudgets: BudgetWithCategory[];
-  initialData?: BudgetWithCategory | null;
-  onClose: () => void;
 }
 
 function BudgetFormContent({
   month,
   categories,
   existingBudgets,
+  incomeBase,
   initialData,
   onClose,
-}: FormContentProps) {
+}: {
+  month: string;
+  categories: Category[];
+  existingBudgets: BudgetWithCategory[];
+  incomeBase: number;
+  initialData?: BudgetWithCategory | null;
+  onClose: () => void;
+}) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
 
@@ -57,8 +68,11 @@ function BudgetFormContent({
   const [categoryId, setCategoryId] = React.useState(
     initialData?.category_id ?? availableCategories[0]?.id ?? "",
   );
+  const [limitMode, setLimitMode] = React.useState<BudgetLimitMode>(
+    initialData?.limit_mode ?? "fixed",
+  );
   const [limitAmount, setLimitAmount] = React.useState(() =>
-    initialData
+    initialData?.limit_amount
       ? String(
           roundForCurrency(
             fromBase(Number(initialData.limit_amount)),
@@ -67,10 +81,21 @@ function BudgetFormContent({
         )
       : "",
   );
-  const [isPending, startTransition] = React.useTransition();
+  const [limitPercent, setLimitPercent] = React.useState(
+    initialData?.limit_percent ? String(initialData.limit_percent) : "",
+  );
+  const [enforcement, setEnforcement] = React.useState<"inherit" | BudgetMode>(
+    initialData?.enforcement ?? "inherit",
+  );
+  const { isPending, run } = useSubmitGuard();
+  const requestId = useRequestId();
 
-  const parsedAmount = parseFloat(limitAmount);
-  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
+  const parsedAmount = parseMoneyInput(limitAmount);
+  const parsedPercent = Number(limitPercent);
+  const percentNominal =
+    incomeBase > 0 && parsedPercent > 0
+      ? (incomeBase * parsedPercent) / 100
+      : 0;
   const monthLabel = namaBulan(
     isEditing && initialData ? initialData.month.slice(0, 7) : month,
   );
@@ -83,23 +108,42 @@ function BudgetFormContent({
       return;
     }
 
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    if (limitMode === "fixed" && parsedAmount <= 0) {
       toast.error("Nominal anggaran harus lebih dari 0");
       return;
     }
 
-    const baseAmount = toBase(parsedAmount);
+    if (limitMode === "percent") {
+      if (parsedPercent <= 0 || parsedPercent > 100) {
+        toast.error("Persentase harus antara 1 dan 100");
+        return;
+      }
+      if (incomeBase <= 0) {
+        toast.error(
+          "Atur pemasukan bulan ini terlebih dahulu sebelum memakai anggaran persentase",
+        );
+        return;
+      }
+    }
 
-    startTransition(async () => {
+    run(async () => {
+      const payload = {
+        limitMode,
+        limitAmount:
+          limitMode === "fixed" ? toBase(parsedAmount) : undefined,
+        limitPercent: limitMode === "percent" ? parsedPercent : undefined,
+        enforcement:
+          enforcement === "inherit" ? null : (enforcement as BudgetMode),
+        requestId: requestId.get(),
+      };
+
       const res =
         isEditing && initialData
-          ? await updateBudget(initialData.id, {
-              limitAmount: baseAmount,
-            })
+          ? await updateBudget(initialData.id, payload)
           : await createBudget({
               categoryId,
               month,
-              limitAmount: baseAmount,
+              ...payload,
             });
 
       if (!res.ok) {
@@ -107,6 +151,7 @@ function BudgetFormContent({
         return;
       }
 
+      requestId.reset();
       toast.success(
         isEditing
           ? "Anggaran berhasil diperbarui"
@@ -119,10 +164,7 @@ function BudgetFormContent({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
       <div className="flex flex-col gap-1.5">
-        <Label
-          htmlFor="budget-category"
-          className="text-xs font-medium text-muted-foreground"
-        >
+        <Label className="text-xs font-medium text-muted-foreground">
           Kategori Pengeluaran
         </Label>
         {isEditing ? (
@@ -130,8 +172,7 @@ function BudgetFormContent({
             <span
               className="size-2.5 shrink-0 rounded-full"
               style={{
-                backgroundColor:
-                  initialData?.category?.color ?? "#3b82f6",
+                backgroundColor: initialData?.category?.color ?? "#3b82f6",
               }}
             />
             <span className="text-sm font-medium text-foreground">
@@ -143,73 +184,146 @@ function BudgetFormContent({
             Semua kategori pengeluaran sudah memiliki anggaran bulan ini.
           </p>
         ) : (
-          <select
-            id="budget-category"
+          <CategorySelect
+            categories={availableCategories}
             value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
+            onValueChange={setCategoryId}
+            kind="expense"
             disabled={isPending}
-            required
-            className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 dark:bg-input/30"
-          >
-            {availableCategories.map((category) => (
-              <option
-                key={category.id}
-                value={category.id}
-                className="dark:bg-slate-900"
-              >
-                {category.name}
-              </option>
-            ))}
-          </select>
+            manageHref="/kategori"
+          />
         )}
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
+        <span className="text-xs text-muted-foreground">Periode</span>
+        <span className="text-sm font-medium text-foreground">{monthLabel}</span>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Periode
+          Tipe Batas
         </Label>
-        <p className="rounded-lg border bg-muted/30 px-2.5 py-2 text-sm font-medium text-foreground">
-          {monthLabel}
-        </p>
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
+          <button
+            type="button"
+            onClick={() => setLimitMode("fixed")}
+            disabled={isPending}
+            className={`rounded-md py-1.5 transition-all ${
+              limitMode === "fixed"
+                ? "bg-background font-semibold text-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Nominal
+          </button>
+          <button
+            type="button"
+            onClick={() => setLimitMode("percent")}
+            disabled={isPending}
+            className={`rounded-md py-1.5 transition-all ${
+              limitMode === "percent"
+                ? "bg-background font-semibold text-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            % dari Pemasukan
+          </button>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
+      {limitMode === "fixed" ? (
+        <div className="flex flex-col gap-1.5">
           <Label
             htmlFor="budget-limit"
             className="text-xs font-medium text-muted-foreground"
           >
             Batas Anggaran ({currency})
           </Label>
-          {!isNaN(parsedAmount) && parsedAmount > 0 && (
-            <span className="text-xs font-semibold tabular-nums text-foreground">
-              {format(amountBase)}
-            </span>
+          <MoneyInput
+            id="budget-limit"
+            value={limitAmount}
+            onValueChange={setLimitAmount}
+            required
+            disabled={isPending}
+            autoFocus={!isEditing}
+          />
+          {parsedAmount > 0 && currency !== "IDR" && (
+            <p className="text-xs text-muted-foreground">
+              Setara {formatIdr(toBase(parsedAmount))}
+            </p>
           )}
         </div>
-        <Input
-          id="budget-limit"
-          type="number"
-          min="1"
-          step="any"
-          placeholder="0"
-          value={limitAmount}
-          onChange={(event) => setLimitAmount(event.target.value)}
-          required
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <Label
+            htmlFor="budget-percent"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Persentase dari Pemasukan
+          </Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id="budget-percent"
+              type="number"
+              min={1}
+              max={100}
+              step="any"
+              value={limitPercent}
+              onChange={(event) => setLimitPercent(event.target.value)}
+              disabled={isPending}
+              className="text-right tabular-nums"
+            />
+            <span className="text-sm font-medium text-muted-foreground">%</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Pemasukan bulan ini {format(incomeBase)}. Batas otomatis{" "}
+            <span className="font-semibold text-foreground">
+              {format(percentNominal)}
+            </span>
+            .
+          </p>
+          {incomeBase <= 0 && (
+            <p className="text-xs text-amber-600 dark:text-amber-400">
+              Belum ada pemasukan bulan ini. Tambahkan di halaman Pemasukan
+              terlebih dahulu.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-1.5">
+        <Label className="text-xs font-medium text-muted-foreground">
+          Penegakan Anggaran
+        </Label>
+        <Select
+          items={[
+            { value: "inherit", label: "Ikuti pengaturan global" },
+            { value: "flexible", label: "Fleksibel (boleh melebihi)" },
+            { value: "strict", label: "Ketat (batasi transaksi)" },
+          ]}
+          value={enforcement}
+          onValueChange={(next) =>
+            setEnforcement((next as "inherit" | BudgetMode) ?? "inherit")
+          }
           disabled={isPending}
-          autoFocus={!isEditing}
-        />
-        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
-          <p className="text-xs text-muted-foreground">
-            Setara {formatIdr(amountBase)}
-          </p>
-        )}
-        {isEditing && (
-          <p className="text-xs text-muted-foreground">
-            Kategori dan periode tidak dapat diubah saat mengedit.
-          </p>
-        )}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} side="bottom">
+            <SelectItem value="inherit">Ikuti pengaturan global</SelectItem>
+            <SelectItem value="flexible">Fleksibel (boleh melebihi)</SelectItem>
+            <SelectItem value="strict">Ketat (batasi transaksi)</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
+
+      {isEditing && (
+        <p className="text-xs text-muted-foreground">
+          Kategori dan periode tidak dapat diubah saat mengedit.
+        </p>
+      )}
 
       <DialogFooter className="mt-2">
         <Button
@@ -220,15 +334,13 @@ function BudgetFormContent({
         >
           Batal
         </Button>
-        <Button
-          type="submit"
-          disabled={
-            isPending || (!isEditing && availableCategories.length === 0)
-          }
+        <SubmitButton
+          pending={isPending}
+          pendingText="Menyimpan..."
+          disabled={!isEditing && availableCategories.length === 0}
         >
-          {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
           {isEditing ? "Simpan Perubahan" : "Simpan Anggaran"}
-        </Button>
+        </SubmitButton>
       </DialogFooter>
     </form>
   );
@@ -240,6 +352,7 @@ export function BudgetDialog({
   month,
   categories,
   existingBudgets,
+  incomeBase,
   initialData,
 }: BudgetDialogProps) {
   const isEditing = Boolean(initialData);
@@ -253,8 +366,8 @@ export function BudgetDialog({
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Perbarui batas anggaran untuk kategori ini."
-              : "Tentukan batas pengeluaran untuk satu kategori pada bulan ini."}
+              ? "Perbarui batas atau mode penegakan anggaran kategori ini."
+              : "Tentukan batas pengeluaran nominal atau persentase dari pemasukan."}
           </DialogDescription>
         </DialogHeader>
 
@@ -264,6 +377,7 @@ export function BudgetDialog({
             month={month}
             categories={categories}
             existingBudgets={existingBudgets}
+            incomeBase={incomeBase}
             initialData={initialData}
             onClose={() => onOpenChange(false)}
           />

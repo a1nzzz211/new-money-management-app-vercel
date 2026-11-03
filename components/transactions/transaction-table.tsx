@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import {
   Table,
@@ -14,13 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TransactionDialog } from "@/components/transactions/transaction-dialog";
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
-import type { Category } from "@/lib/types";
+import type { Category, Debt, SavingsAccountBalance } from "@/lib/types";
 import type { TransactionWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
 import { tanggal } from "@/lib/format";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  HandCoinsIcon,
   PiggyBankIcon,
   PencilIcon,
   Trash2Icon,
@@ -33,6 +35,8 @@ import {
 interface TransactionTableProps {
   transactions: TransactionWithCategory[];
   categories: Category[];
+  debts: Debt[];
+  savingsAccounts: SavingsAccountBalance[];
   totalCount: number;
   currentPage: number;
   pageSize: number;
@@ -41,6 +45,8 @@ interface TransactionTableProps {
 export function TransactionTable({
   transactions,
   categories,
+  debts,
+  savingsAccounts,
   totalCount,
   currentPage,
   pageSize,
@@ -156,6 +162,10 @@ export function TransactionTable({
                 {transactions.map((tx) => {
                   const isIncome = tx.type === "income";
                   const isSavings = tx.type === "savings";
+                  const isDebt = tx.type === "debt";
+                  const isSavingsWithdrawal =
+                    isSavings && tx.savings_flow === "withdrawal";
+                  const isDebtPayment = isDebt && tx.debt_flow === "payment";
 
                   return (
                     <TableRow key={tx.id} className="hover:bg-muted/30">
@@ -203,7 +213,15 @@ export function TransactionTable({
                             className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-transparent text-[11px] gap-1 font-medium"
                           >
                             <PiggyBankIcon className="size-3" />
-                            Tabungan
+                            {isSavingsWithdrawal ? "Penarikan" : "Setoran"}
+                          </Badge>
+                        ) : isDebt ? (
+                          <Badge
+                            variant="secondary"
+                            className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent text-[11px] gap-1 font-medium"
+                          >
+                            <HandCoinsIcon className="size-3" />
+                            {isDebtPayment ? "Bayar Hutang" : "Pinjaman"}
                           </Badge>
                         ) : (
                           <Badge
@@ -224,38 +242,53 @@ export function TransactionTable({
                               ? "text-emerald-600 dark:text-emerald-400"
                               : isSavings
                                 ? "text-blue-600 dark:text-blue-400"
-                                : "text-foreground"
+                                : isDebt
+                                  ? "text-amber-600 dark:text-amber-400"
+                                  : "text-foreground"
                           }`}
                         >
-                          {isIncome ? "+" : isSavings ? "" : "-"}
+                          {isIncome ||
+                          isSavingsWithdrawal ||
+                          (isDebt && !isDebtPayment)
+                            ? "+"
+                            : "-"}
                           <Money value={Number(tx.amount)} />
                         </span>
                       </TableCell>
 
                       {/* Actions */}
                       <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => openEdit(tx)}
-                            title="Edit Transaksi"
-                            className="text-muted-foreground hover:text-foreground"
+                        {isDebt ? (
+                          <Link
+                            href="/hutang"
+                            className="text-xs font-medium text-primary hover:underline"
                           >
-                            <PencilIcon className="size-3.5" />
-                            <span className="sr-only">Edit</span>
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => openDelete(tx)}
-                            title="Hapus Transaksi"
-                            className="text-muted-foreground hover:text-destructive"
-                          >
-                            <Trash2Icon className="size-3.5" />
-                            <span className="sr-only">Hapus</span>
-                          </Button>
-                        </div>
+                            Kelola
+                          </Link>
+                        ) : (
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={() => openEdit(tx)}
+                              title="Edit Transaksi"
+                              className="text-muted-foreground hover:text-foreground"
+                            >
+                              <PencilIcon className="size-3.5" />
+                              <span className="sr-only">Edit</span>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon-xs"
+                              onClick={() => openDelete(tx)}
+                              title="Hapus Transaksi"
+                              className="text-muted-foreground hover:text-destructive"
+                            >
+                              <Trash2Icon className="size-3.5" />
+                              <span className="sr-only">Hapus</span>
+                            </Button>
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
@@ -302,6 +335,8 @@ export function TransactionTable({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         categories={categories}
+        debts={debts}
+        savingsAccounts={savingsAccounts}
         initialData={editingTx}
       />
 

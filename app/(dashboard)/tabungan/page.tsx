@@ -1,97 +1,99 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { listGoalsWithProgress } from "@/lib/data";
+import { getTransactionTotals, listSavingsAccounts } from "@/lib/data";
+import { bulanIni } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
-import { GoalStats } from "@/components/goals/goal-stats";
-import { GoalList } from "@/components/goals/goal-list";
-import { GOAL_STATUSES } from "@/lib/validation";
-import type { GoalStatus } from "@/lib/types";
+import { SavingsStats } from "@/components/savings/savings-stats";
+import { SavingsList } from "@/components/savings/savings-list";
 import { cn } from "@/lib/utils";
+import { TargetIcon } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Tabungan",
-  description: "Kelola target tabungan dan catat setoran Anda.",
+  description: "Kelola rekening bank, deposito, dan investasi Anda.",
 };
 
-const TABS: Array<{ value: GoalStatus; label: string }> = [
-  { value: "active", label: "Aktif" },
-  { value: "achieved", label: "Tercapai" },
-  { value: "archived", label: "Diarsipkan" },
-];
-
 interface TabunganPageProps {
-  searchParams: Promise<{ status?: string }>;
-}
-
-function resolveStatus(value?: string): GoalStatus {
-  return GOAL_STATUSES.includes(value as GoalStatus)
-    ? (value as GoalStatus)
-    : "active";
+  searchParams: Promise<{ arsip?: string }>;
 }
 
 export default async function TabunganPage({
   searchParams,
 }: TabunganPageProps) {
   const params = await searchParams;
-  const status = resolveStatus(params.status);
+  const archivedView = params.arsip === "1";
 
   const supabase = await createClient();
-  const goals = await listGoalsWithProgress(supabase);
-  const filteredGoals = goals.filter((goal) => goal.status === status);
+  const [accounts, totals] = await Promise.all([
+    listSavingsAccounts(supabase, { includeArchived: true }),
+    getTransactionTotals(supabase, { month: bulanIni() }),
+  ]);
+
+  const activeAccounts = accounts.filter((account) => !account.is_archived);
+  const archivedAccounts = accounts.filter((account) => account.is_archived);
+  const visibleAccounts = archivedView ? archivedAccounts : activeAccounts;
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Tabungan
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Buat target finansial, catat setoran, dan pantau progres tabungan
-          Anda.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Tabungan
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pantau saldo tabungan bank, deposito, dan investasi Anda.
+          </p>
+        </div>
+        <Link
+          href="/goals"
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
+        >
+          <TargetIcon className="size-4" />
+          Lihat Goals
+        </Link>
       </div>
 
-      <GoalStats goals={goals} />
+      <SavingsStats
+        accounts={activeAccounts}
+        monthIn={totals.savingsIn}
+        monthOut={totals.savingsOut}
+      />
 
       <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1">
-        {TABS.map((tab) => {
-          const count = goals.filter((goal) => goal.status === tab.value).length;
-          const isActive = status === tab.value;
-
-          return (
-            <Link
-              key={tab.value}
-              href={
-                tab.value === "active"
-                  ? "/tabungan"
-                  : `/tabungan?status=${tab.value}`
-              }
-              className={cn(
-                buttonVariants({
-                  variant: isActive ? "secondary" : "ghost",
-                  size: "sm",
-                }),
-                "gap-1.5",
-              )}
-            >
-              {tab.label}
-              <span
-                className={cn(
-                  "rounded-full px-1.5 text-[10px] font-semibold tabular-nums",
-                  isActive
-                    ? "bg-foreground/10 text-foreground"
-                    : "bg-muted text-muted-foreground",
-                )}
-              >
-                {count}
-              </span>
-            </Link>
-          );
-        })}
+        <Link
+          href="/tabungan"
+          className={cn(
+            buttonVariants({
+              variant: archivedView ? "ghost" : "secondary",
+              size: "sm",
+            }),
+            "gap-1.5",
+          )}
+        >
+          Aktif
+          <span className="rounded-full bg-foreground/10 px-1.5 text-[10px] font-semibold tabular-nums">
+            {activeAccounts.length}
+          </span>
+        </Link>
+        <Link
+          href="/tabungan?arsip=1"
+          className={cn(
+            buttonVariants({
+              variant: archivedView ? "secondary" : "ghost",
+              size: "sm",
+            }),
+            "gap-1.5",
+          )}
+        >
+          Diarsipkan
+          <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold tabular-nums">
+            {archivedAccounts.length}
+          </span>
+        </Link>
       </div>
 
-      <GoalList goals={filteredGoals} status={status} />
+      <SavingsList accounts={visibleAccounts} archivedView={archivedView} />
     </div>
   );
 }

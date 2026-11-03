@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import type { User } from "@supabase/supabase-js";
+import type { PostgrestError, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { CategoryKind } from "@/lib/types";
 
@@ -70,12 +70,27 @@ export async function verifyCategoryKind(
   return { ok: true, category };
 }
 
+/**
+ * True when an insert hit a `request_id` unique index. Callers treat this as a
+ * successful idempotent retry instead of surfacing a duplicate error.
+ */
+export function isDuplicateRequestError(
+  error: PostgrestError | null,
+): boolean {
+  if (!error) return false;
+  return (
+    error.code === "23505" && error.message.toLowerCase().includes("request")
+  );
+}
+
 export type FinanceScope =
   | "transactions"
   | "budgets"
   | "goals"
   | "categories"
-  | "debts";
+  | "debts"
+  | "savings"
+  | "incomes";
 
 const REVALIDATE_PATHS: Record<FinanceScope, string[]> = {
   transactions: [
@@ -87,9 +102,12 @@ const REVALIDATE_PATHS: Record<FinanceScope, string[]> = {
     // Usage counts and "unlinked contribution" badges depend on transactions.
     "/kategori",
     "/tabungan",
+    "/goals",
+    "/hutang",
+    "/pemasukan",
   ],
   budgets: ["/anggaran", "/dashboard", "/analisis"],
-  goals: ["/tabungan", "/dashboard", "/analisis", "/transaksi", "/kategori"],
+  goals: ["/goals", "/tabungan", "/dashboard", "/analisis", "/transaksi", "/kategori"],
   categories: [
     "/kategori",
     "/transaksi",
@@ -97,8 +115,28 @@ const REVALIDATE_PATHS: Record<FinanceScope, string[]> = {
     "/analisis",
     "/dashboard",
     "/histori",
+    "/tabungan",
+    "/goals",
+    "/pemasukan",
   ],
-  debts: ["/hutang", "/dashboard"],
+  debts: ["/hutang", "/dashboard", "/transaksi", "/analisis", "/histori"],
+  savings: [
+    "/tabungan",
+    "/transaksi",
+    "/dashboard",
+    "/analisis",
+    "/histori",
+    "/kategori",
+    "/goals",
+  ],
+  incomes: [
+    "/pemasukan",
+    "/transaksi",
+    "/dashboard",
+    "/anggaran",
+    "/analisis",
+    "/histori",
+  ],
 };
 
 /** Revalidate every route affected by a finance mutation. */

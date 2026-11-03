@@ -3,8 +3,12 @@ import type {
   Budget,
   Category,
   Debt,
+  DebtPayment,
   DebtStatus,
+  MonthlyIncome,
   Profile,
+  SavingsAccountBalance,
+  SavingsFlow,
   SavingsGoal,
   Transaction,
   TransactionType,
@@ -228,24 +232,40 @@ export interface TransactionTotals {
   income: number;
   expense: number;
   savings: number;
+  savingsIn: number;
+  savingsOut: number;
+  debtIn: number;
+  debtOut: number;
+}
+
+export function emptyTransactionTotals(): TransactionTotals {
+  return {
+    income: 0,
+    expense: 0,
+    savings: 0,
+    savingsIn: 0,
+    savingsOut: 0,
+    debtIn: 0,
+    debtOut: 0,
+  };
 }
 
 /**
- * Sum income, expense, and savings for the *entire* filtered result set.
- * Uses lean `type, amount` rows in 1,000-row chunks so paginated tables can
- * still show correct summary stats.
+ * Sum income, expense, savings, and debt flows for the *entire* filtered result
+ * set. Uses lean rows in 1,000-row chunks so paginated tables can still show
+ * correct summary stats.
  */
 export async function getTransactionTotals(
   client: Client,
   filters: Omit<TxFilters, "page" | "pageSize" | "sort" | "dir"> = {},
 ): Promise<TransactionTotals> {
   const CHUNK = 1000;
-  const totals: TransactionTotals = { income: 0, expense: 0, savings: 0 };
+  const totals = emptyTransactionTotals();
 
   for (let offset = 0; ; offset += CHUNK) {
     let query = client
       .from("transactions")
-      .select("type, amount")
+      .select("type, amount, savings_flow, debt_flow")
       .order("occurred_on", { ascending: true })
       .order("id", { ascending: true });
 
@@ -267,13 +287,34 @@ export async function getTransactionTotals(
     if (error) throw new Error(error.message);
 
     const page =
-      (data as unknown as Array<{ type: TransactionType; amount: number }>) ??
-      [];
+      (data as unknown as Array<{
+        type: TransactionType;
+        amount: number;
+        savings_flow: SavingsFlow | null;
+        debt_flow: string | null;
+      }>) ?? [];
+
     for (const row of page) {
       const value = Number(row.amount);
-      if (row.type === "income") totals.income += value;
-      else if (row.type === "expense") totals.expense += value;
-      else if (row.type === "savings") totals.savings += value;
+      if (row.type === "income") {
+        totals.income += value;
+      } else if (row.type === "expense") {
+        totals.expense += value;
+      } else if (row.type === "savings") {
+        if (row.savings_flow === "withdrawal") {
+          totals.savingsOut += value;
+          totals.savings -= value;
+        } else {
+          totals.savingsIn += value;
+          totals.savings += value;
+        }
+      } else if (row.type === "debt") {
+        if (row.debt_flow === "payment") {
+          totals.debtOut += value;
+        } else {
+          totals.debtIn += value;
+        }
+      }
     }
     if (page.length < CHUNK) break;
   }
@@ -348,6 +389,8 @@ export async function listTransactionsSince(
 export interface MonthlySummaryRow {
   month: string;
   type: TransactionType;
+  savings_flow: SavingsFlow | null;
+  debt_flow: string | null;
   total: number;
   count: number;
 }
@@ -361,7 +404,7 @@ export async function getMonthlySummary(
   const since = awalBulan(rentangBulan(bulanIni(), Math.max(1, months))[0]);
   const { data } = await client
     .from("monthly_summary")
-    .select("month, type, total, count")
+    .select("month, type, savings_flow, debt_flow, total, count")
     .gte("month", since)
     .order("month", { ascending: true });
   return normalizeSummary(data);
@@ -373,6 +416,8 @@ function normalizeSummary(
   return (data ?? []).map((r) => ({
     month: String(r.month).slice(0, 10),
     type: r.type as TransactionType,
+    savings_flow: (r.savings_flow as SavingsFlow | null) ?? null,
+    debt_flow: (r.debt_flow as string | null) ?? null,
     total: Number(r.total ?? 0),
     count: Number(r.count ?? 0),
   }));
@@ -410,7 +455,68 @@ export async function listBudgetsBetween(
 }
 
 // ---------------------------------------------------------------------------
-// Savings goals
+// Monthly incomes
+// ---------------------------------------------------------------------------
+export async function listMonthlyIncomes(
+  client: Client,
+  options: { activeOnly?: boolean } = {},
+): Promise<MonthlyIncome[]> {
+  let query = client
+    .from("monthly_incomes")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (options.activeOnly) query = query.eq("is_active", true);
+  const { data } = await query;
+  return (data as MonthlyIncome[]) ?? [];
+}
+
+/** Total planned income for a month key (`yyyy-MM`). */
+export async function getPlannedIncomeTotal(
+  client: Client,
+  month: string,
+): Promise<number> {
+  const incomes = await listMonthlyIncomes(client, { activeOnly: true });
+  const monthStart = `${month}-01`;
+  return incomes
+    .filter(
+      (income) =>
+        income.start_month <= monthStart &&
+        (!income.end_month || income.end_month >= monthStart),
+    )
+    .reduce((sum, income) => sum + Number(income.amount), 0);
+}
+
+/**
+ * Income base used by percentage budgets:
+ * actual income transactions first, then planned monthly income as a fallback
+ * before the recurring income has been posted for the month.
+ */
+export async function getMonthIncomeBase(
+  client: Client,
+  month: string,
+): Promise<{ actual: number; planned: number; base: number }> {
+  const txs = await listMonthTransactions(client, month);
+  const actual = txs
+    .filter((tx) => tx.type === "income")
+    .reduce((sum, tx) => sum + Number(tx.amount), 0);
+  const planned = await getPlannedIncomeTotal(client, month);
+  return { actual, planned, base: actual > 0 ? actual : planned };
+}
+
+/** Idempotently create this month's recurring income transactions. */
+export async function ensureMonthlyIncomePosted(
+  client: Client,
+  month: string,
+): Promise<number> {
+  const { data, error } = await client.rpc("materialize_monthly_incomes", {
+    p_month: `${month}-01`,
+  });
+  if (error) return 0;
+  return Number(data ?? 0);
+}
+
+// ---------------------------------------------------------------------------
+// Savings goals (Goals)
 // ---------------------------------------------------------------------------
 export async function listGoals(client: Client): Promise<SavingsGoal[]> {
   const { data } = await client
@@ -476,6 +582,22 @@ export async function listGoalsWithProgress(
 }
 
 // ---------------------------------------------------------------------------
+// Savings accounts
+// ---------------------------------------------------------------------------
+export async function listSavingsAccounts(
+  client: Client,
+  options: { includeArchived?: boolean } = {},
+): Promise<SavingsAccountBalance[]> {
+  let query = client
+    .from("savings_account_balances")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (!options.includeArchived) query = query.eq("is_archived", false);
+  const { data } = await query;
+  return (data as unknown as SavingsAccountBalance[]) ?? [];
+}
+
+// ---------------------------------------------------------------------------
 // Debts
 // ---------------------------------------------------------------------------
 export interface DebtFilters {
@@ -517,4 +639,18 @@ export async function getClosestUnpaidDebt(
     .maybeSingle();
 
   return (data as Debt) ?? null;
+}
+
+export async function listDebtPayments(
+  client: Client,
+  debtId?: string,
+): Promise<DebtPayment[]> {
+  let query = client
+    .from("debt_payments")
+    .select("*")
+    .order("paid_on", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (debtId) query = query.eq("debt_id", debtId);
+  const { data } = await query;
+  return (data as DebtPayment[]) ?? [];
 }

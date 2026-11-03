@@ -1,4 +1,4 @@
-import {
+﻿import {
   differenceInCalendarDays,
   differenceInCalendarMonths,
   isBefore,
@@ -127,7 +127,7 @@ export function GoalCard({
             variant="ghost"
             size="icon-xs"
             onClick={onEdit}
-            title="Edit Target"
+            title="Edit Goals"
             className="text-muted-foreground hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
@@ -148,7 +148,7 @@ export function GoalCard({
             variant="ghost"
             size="icon-xs"
             onClick={onDelete}
-            title="Hapus Target"
+            title="Hapus Goals"
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2Icon className="size-3.5" />

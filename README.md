@@ -31,14 +31,16 @@ A modern personal finance and expense tracking web application built with **Next
 | `/fitur` | Public feature overview |
 | `/login` | Google OAuth sign-in with terms acknowledgement |
 | `/auth/callback` | Supabase OAuth callback |
-| `/dashboard` | Overview metrics, trend chart, budget/goal widgets |
-| `/transaksi` | Month-based transaction ledger with filters and CRUD |
-| `/anggaran` | Monthly budgets per expense category |
-| `/hutang` | Debt tracking with due dates and paid/unpaid tabs |
-| `/tabungan` | Savings goals, contributions, status tabs |
+| `/dashboard` | Overview metrics, trend chart, income/savings/goal widgets |
+| `/transaksi` | Month-based ledger; records expense, income, savings, and debt entries |
+| `/pemasukan` | Monthly income schedules with idempotent auto-posting |
+| `/anggaran` | Monthly budgets (nominal or % of income) with flexible/strict modes |
+| `/hutang` | Debts with progressive payments and due-date tracking |
+| `/tabungan` | Savings accounts (bank, deposito, investment, cash) with deposits/withdrawals |
+| `/goals` | Financial goals; funding creates a savings deposit |
 | `/analisis` | 1/3/6/12-month analytics, category distribution, budget adherence |
 | `/histori` | Date-range ledger with CSV/XLSX export |
-| `/kategori` | Category management with protected defaults |
+| `/kategori` | Category management with protected defaults; savings are managed from `/tabungan` |
 | `/pengaturan` | Profile, avatar, language, and theme preferences |
 | `/api/export`, `/api/export/xlsx` | Authenticated CSV/XLSX downloads (`401` when signed out) |
 
@@ -144,6 +146,7 @@ Before deploying, complete this checklist:
    - Existing project: run `supabase/migrations/0002_hardening.sql` (safe to re-run). Applied to the production project on 2026-10-31.
    - Profile settings: run `supabase/migrations/0003_profile_preferences.sql` (safe to re-run) before using `/pengaturan`; it adds `profiles.locale`/`theme`, the currency check, and the `avatars` bucket with per-user storage RLS.
    - Debt tracking: run `supabase/migrations/0004_debts.sql` (safe to re-run) before using `/hutang`; it adds the `debts` table, indexes, update trigger, and per-user RLS.
+   - Product feedback batch: run `supabase/migrations/0005_product_feedback.sql` (safe to re-run) before using `/tabungan`, `/goals`, `/pemasukan`, percentage budgets, or debt payments. It adds savings accounts, monthly incomes, debt payments, the `debt` transaction flow, budget percent/mode columns, onboarding columns, idempotency keys, RLS, and backfills existing savings categories into accounts.
 5. **Export size limit**: Vercel caps Function request/response bodies at **4.5 MB**. CSV/XLSX exports build the whole file in memory, so very large date ranges can fail with `413 FUNCTION_PAYLOAD_TOO_LARGE`. Keep ranges reasonable or switch the export handlers to streaming if large exports are required.
 6. **Verify after deploy**:
    - Google sign-in, callback to `/auth/callback`, and logout.

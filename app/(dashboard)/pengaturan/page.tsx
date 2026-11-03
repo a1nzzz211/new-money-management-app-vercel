@@ -9,6 +9,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { AvatarUploader } from "@/components/settings/avatar-uploader";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
+import { GuideCard } from "@/components/settings/guide-card";
 import {
   Card,
   CardContent,
@@ -70,6 +71,8 @@ export default async function PengaturanPage() {
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{t.settingsDesc}</p>
       </div>
+
+      <GuideCard />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

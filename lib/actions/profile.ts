@@ -381,8 +381,7 @@ export async function deleteAccount(values?: {
   };
 }
 
-export async function removeAvatar(): Promise<ActionResult> {
-  const auth = await requireUser();
+export async function removeAvatar(): Promise<ActionResult> {  const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
@@ -411,5 +410,73 @@ export async function removeAvatar(): Promise<ActionResult> {
   );
 
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Mark the first-login guide as finished. */
+export async function completeOnboarding(): Promise<ActionResult> {
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ onboarding_completed_at: new Date().toISOString() })
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, error: "Gagal menyimpan status panduan" };
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+/** Re-open the guide from the profile menu or settings. */
+export async function reopenOnboarding(): Promise<ActionResult> {
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({
+      onboarding_completed_at: null,
+      getting_started_dismissed_at: null,
+    })
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, error: "Gagal membuka panduan" };
+  }
+
+  revalidatePath("/", "layout");
+  revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+/** Hide the dashboard getting-started checklist. */
+export async function dismissGettingStarted(): Promise<ActionResult> {
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ getting_started_dismissed_at: new Date().toISOString() })
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, error: "Gagal menyimpan checklist" };
+  }
+
+  revalidatePath("/dashboard");
   return { ok: true };
 }

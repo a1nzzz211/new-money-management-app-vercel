@@ -5,6 +5,13 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { addMonths, parseISO, format } from "date-fns";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { bulanIni, namaBulan, rentangBulan } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -66,18 +73,25 @@ export function MonthPicker({ className }: MonthPickerProps) {
         <ChevronLeftIcon />
       </Button>
 
-      <select
-        aria-label="Pilih bulan"
+      <Select
+        items={options.map((month) => ({
+          value: month,
+          label: namaBulan(month),
+        }))}
         value={selectedMonth}
-        onChange={(event) => setMonth(event.target.value)}
-        className="flex h-8 min-w-[150px] rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+        onValueChange={(next) => setMonth((next as string) ?? selectedMonth)}
       >
-        {options.map((month) => (
-          <option key={month} value={month} className="dark:bg-slate-900">
-            {namaBulan(month)}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger size="default" className="min-w-[150px]" aria-label="Pilih bulan">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false} side="bottom">
+          {options.map((month) => (
+            <SelectItem key={month} value={month}>
+              {namaBulan(month)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
 
       <Button
         type="button"

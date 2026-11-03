@@ -14,7 +14,7 @@ interface BudgetStatsProps {
 
 export function BudgetStats({ statuses }: BudgetStatsProps) {
   const totalLimit = statuses.reduce(
-    (sum, item) => sum + Number(item.budget.limit_amount),
+    (sum, item) => sum + item.limit,
     0,
   );
   const totalSpent = statuses.reduce((sum, item) => sum + item.spent, 0);

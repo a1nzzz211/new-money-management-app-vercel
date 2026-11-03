@@ -5,15 +5,18 @@ import { Button } from "@/components/ui/button";
 import { DebtCard } from "@/components/debts/debt-card";
 import { DebtDialog } from "@/components/debts/debt-dialog";
 import { DeleteDebtDialog } from "@/components/debts/delete-debt-dialog";
+import { DebtPaymentDialog } from "@/components/debts/debt-payment-dialog";
+import { DebtPaymentHistory } from "@/components/debts/debt-payment-history";
 import { reopenDebt, settleDebt } from "@/lib/actions/debts";
 import { toast } from "sonner";
-import type { Debt } from "@/lib/types";
+import type { Debt, DebtPayment } from "@/lib/types";
 import { CheckCircle2Icon, HandCoinsIcon, PlusIcon } from "lucide-react";
 
 export type DebtTab = "unpaid" | "paid" | "all";
 
 interface DebtListProps {
   debts: Debt[];
+  payments: DebtPayment[];
   status: DebtTab;
 }
 
@@ -37,10 +40,12 @@ const EMPTY_CONFIG = {
   },
 } as const;
 
-export function DebtList({ debts, status }: DebtListProps) {
+export function DebtList({ debts, payments, status }: DebtListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingDebt, setEditingDebt] = React.useState<Debt | null>(null);
   const [deletingDebt, setDeletingDebt] = React.useState<Debt | null>(null);
+  const [payingDebt, setPayingDebt] = React.useState<Debt | null>(null);
+  const [historyDebt, setHistoryDebt] = React.useState<Debt | null>(null);
   const [isStatusPending, startStatusTransition] = React.useTransition();
 
   const emptyConfig = EMPTY_CONFIG[status];
@@ -67,7 +72,9 @@ export function DebtList({ debts, status }: DebtListProps) {
       }
 
       toast.success(
-        isPaid ? "Hutang ditandai belum lunas" : "Hutang ditandai lunas",
+        isPaid
+          ? "Hutang ditandai belum lunas"
+          : "Hutang berhasil dilunasi",
       );
     });
   };
@@ -128,6 +135,8 @@ export function DebtList({ debts, status }: DebtListProps) {
                   onEdit={() => openEdit(debt)}
                   onDelete={() => setDeletingDebt(debt)}
                   onToggleStatus={() => handleToggleStatus(debt)}
+                  onPay={() => setPayingDebt(debt)}
+                  onHistory={() => setHistoryDebt(debt)}
                 />
               ))}
             </div>
@@ -139,6 +148,23 @@ export function DebtList({ debts, status }: DebtListProps) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialData={editingDebt}
+      />
+
+      <DebtPaymentDialog
+        open={Boolean(payingDebt)}
+        onOpenChange={(open) => {
+          if (!open) setPayingDebt(null);
+        }}
+        debt={payingDebt}
+      />
+
+      <DebtPaymentHistory
+        open={Boolean(historyDebt)}
+        onOpenChange={(open) => {
+          if (!open) setHistoryDebt(null);
+        }}
+        debt={historyDebt}
+        payments={payments}
       />
 
       <DeleteDebtDialog

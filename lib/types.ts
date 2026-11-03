@@ -1,7 +1,17 @@
-export type TransactionType = "income" | "expense" | "savings";
+export type TransactionType = "income" | "expense" | "savings" | "debt";
 export type CategoryKind = "income" | "expense" | "savings";
 export type GoalStatus = "active" | "achieved" | "archived";
 export type DebtStatus = "unpaid" | "paid";
+export type SavingsFlow = "deposit" | "withdrawal";
+export type DebtFlow = "proceeds" | "payment";
+export type SavingsAccountType =
+  | "bank"
+  | "deposito"
+  | "investment"
+  | "cash"
+  | "other";
+export type BudgetMode = "flexible" | "strict";
+export type BudgetLimitMode = "fixed" | "percent";
 
 export const CURRENCY_CODES = ["IDR", "MYR", "USD", "EUR", "JPY", "CNY"] as const;
 export type Currency = (typeof CURRENCY_CODES)[number];
@@ -20,6 +30,9 @@ export type Profile = {
   currency: Currency;
   locale: AppLocale;
   theme: ThemeMode;
+  budget_mode: BudgetMode;
+  onboarding_completed_at: string | null;
+  getting_started_dismissed_at: string | null;
   created_at: string;
 };
 
@@ -42,6 +55,9 @@ export type Transaction = {
   amount: number;
   description: string | null;
   occurred_on: string; // ISO date (YYYY-MM-DD)
+  savings_flow: SavingsFlow | null;
+  debt_flow: DebtFlow | null;
+  recurring_income_id: string | null;
   created_at: string;
   // join
   category?: Category | null;
@@ -52,7 +68,10 @@ export type Budget = {
   user_id: string;
   category_id: string;
   month: string; // ISO date, first of month (YYYY-MM-01)
-  limit_amount: number;
+  limit_mode: BudgetLimitMode;
+  limit_amount: number | null;
+  limit_percent: number | null;
+  enforcement: BudgetMode | null;
   created_at: string;
   category?: Category | null;
 };
@@ -64,6 +83,7 @@ export type SavingsGoal = {
   target_amount: number;
   deadline: string | null;
   status: GoalStatus;
+  savings_account_id: string | null;
   created_at: string;
 };
 
@@ -72,9 +92,45 @@ export type GoalContribution = {
   user_id: string;
   goal_id: string;
   transaction_id: string | null;
+  savings_account_id: string | null;
   amount: number;
   contributed_on: string;
   created_at: string;
+};
+
+export type SavingsAccount = {
+  id: string;
+  user_id: string;
+  category_id: string;
+  name: string;
+  account_type: SavingsAccountType;
+  opening_balance: number;
+  color: string;
+  notes: string | null;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SavingsAccountBalance = SavingsAccount & {
+  balance: number;
+  last_movement_on: string | null;
+};
+
+export type MonthlyIncome = {
+  id: string;
+  user_id: string;
+  name: string;
+  amount: number;
+  category_id: string | null;
+  day_of_month: number;
+  start_month: string; // YYYY-MM-01
+  end_month: string | null;
+  is_active: boolean;
+  auto_post: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type Debt = {
@@ -82,12 +138,25 @@ export type Debt = {
   user_id: string;
   counterparty: string;
   amount: number;
+  paid_amount: number;
   due_date: string; // ISO date (YYYY-MM-DD)
   notes: string | null;
   status: DebtStatus;
+  source_transaction_id: string | null;
   paid_at: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type DebtPayment = {
+  id: string;
+  user_id: string;
+  debt_id: string;
+  amount: number;
+  paid_on: string;
+  notes: string | null;
+  transaction_id: string | null;
+  created_at: string;
 };
 
 // Minimal Supabase Database generic shape used by createServerClient<Database>.
@@ -130,10 +199,28 @@ export interface Database {
         Update: Partial<GoalContribution>;
         Relationships: [];
       };
+      savings_accounts: {
+        Row: SavingsAccount;
+        Insert: Partial<SavingsAccount>;
+        Update: Partial<SavingsAccount>;
+        Relationships: [];
+      };
+      monthly_incomes: {
+        Row: MonthlyIncome;
+        Insert: Partial<MonthlyIncome>;
+        Update: Partial<MonthlyIncome>;
+        Relationships: [];
+      };
       debts: {
         Row: Debt;
         Insert: Partial<Debt>;
         Update: Partial<Debt>;
+        Relationships: [];
+      };
+      debt_payments: {
+        Row: DebtPayment;
+        Insert: Partial<DebtPayment>;
+        Update: Partial<DebtPayment>;
         Relationships: [];
       };
     };
@@ -143,16 +230,78 @@ export interface Database {
           user_id: string;
           month: string;
           type: TransactionType;
+          savings_flow: SavingsFlow | null;
+          debt_flow: DebtFlow | null;
           total: number;
           count: number;
         };
         Relationships: [];
       };
+      savings_account_balances: {
+        Row: SavingsAccountBalance;
+        Relationships: [];
+      };
     };
     Functions: {
       contribute_to_goal: {
-        Args: { p_goal_id: string; p_amount: number; p_contributed_on: string };
+        Args: {
+          p_goal_id: string;
+          p_amount: number;
+          p_contributed_on: string;
+          p_account_id?: string | null;
+          p_request_id?: string | null;
+        };
         Returns: string;
+      };
+      create_savings_account: {
+        Args: {
+          p_name: string;
+          p_account_type: string;
+          p_opening_balance: number;
+          p_color: string;
+          p_request_id?: string | null;
+        };
+        Returns: string;
+      };
+      record_savings_entry: {
+        Args: {
+          p_account_id: string;
+          p_amount: number;
+          p_flow: string;
+          p_occurred_on: string;
+          p_description?: string | null;
+          p_request_id?: string | null;
+        };
+        Returns: string;
+      };
+      record_debt: {
+        Args: {
+          p_counterparty: string;
+          p_amount: number;
+          p_due_date: string;
+          p_notes: string;
+          p_cash_in: boolean;
+          p_request_id?: string | null;
+        };
+        Returns: string;
+      };
+      pay_debt: {
+        Args: {
+          p_debt_id: string;
+          p_amount: number;
+          p_paid_on: string;
+          p_notes?: string | null;
+          p_request_id?: string | null;
+        };
+        Returns: string;
+      };
+      delete_debt_payment: {
+        Args: { p_payment_id: string };
+        Returns: boolean;
+      };
+      materialize_monthly_incomes: {
+        Args: { p_month: string };
+        Returns: number;
       };
     };
     Enums: Record<string, never>;

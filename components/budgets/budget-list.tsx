@@ -14,12 +14,14 @@ interface BudgetListProps {
   statuses: BudgetStatus[];
   categories: Category[];
   month: string;
+  incomeBase: number;
 }
 
 export function BudgetList({
   statuses,
   categories,
   month,
+  incomeBase,
 }: BudgetListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingBudget, setEditingBudget] =
@@ -103,6 +105,7 @@ export function BudgetList({
         month={month}
         categories={categories}
         existingBudgets={existingBudgets}
+        incomeBase={incomeBase}
         initialData={editingBudget}
       />
 

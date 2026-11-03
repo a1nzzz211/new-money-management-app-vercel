@@ -1,8 +1,8 @@
-"use client";
+﻿"use client";
+import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -12,13 +12,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { createDebt, updateDebt } from "@/lib/actions/debts";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
+import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import type { Debt } from "@/lib/types";
 import { toast } from "sonner";
-import { Loader2Icon } from "lucide-react";
 
 interface DebtDialogProps {
   open: boolean;
@@ -26,13 +28,14 @@ interface DebtDialogProps {
   initialData?: Debt | null;
 }
 
-interface FormContentProps {
+function DebtFormContent({
+  initialData,
+  onClose,
+}: {
   initialData?: Debt | null;
   onClose: () => void;
-}
-
-function DebtFormContent({ initialData, onClose }: FormContentProps) {
-  const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+}) {
+  const { currency, formatIdr, toBase, fromBase } = useCurrency();
   const isEditing = Boolean(initialData);
 
   const [counterparty, setCounterparty] = React.useState(
@@ -47,10 +50,11 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
     initialData?.due_date ?? hariIni(),
   );
   const [notes, setNotes] = React.useState(initialData?.notes ?? "");
-  const [isPending, startTransition] = React.useTransition();
+  const [cashIn, setCashIn] = React.useState(false);
+  const { isPending, run } = useSubmitGuard();
+  const requestId = useRequestId();
 
-  const parsedAmount = parseFloat(amount);
-  const amountBase = isNaN(parsedAmount) ? 0 : toBase(parsedAmount);
+  const parsedAmount = parseMoneyInput(amount);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -60,7 +64,7 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
       return;
     }
 
-    if (isNaN(parsedAmount) || parsedAmount <= 0) {
+    if (parsedAmount <= 0) {
       toast.error("Jumlah hutang harus lebih dari 0");
       return;
     }
@@ -70,12 +74,14 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
       return;
     }
 
-    startTransition(async () => {
+    run(async () => {
       const payload = {
         counterparty: counterparty.trim(),
-        amount: amountBase,
+        amount: toBase(parsedAmount),
         dueDate,
         notes,
+        cashIn,
+        requestId: requestId.get(),
       };
 
       const res =
@@ -88,6 +94,7 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
         return;
       }
 
+      requestId.reset();
       toast.success(
         isEditing
           ? "Hutang berhasil diperbarui"
@@ -108,7 +115,6 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
         </Label>
         <Input
           id="debt-counterparty"
-          type="text"
           maxLength={120}
           placeholder="mis. Andi, Bank BRI, Teman Kantor"
           value={counterparty}
@@ -119,54 +125,72 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
           <Label
             htmlFor="debt-amount"
             className="text-xs font-medium text-muted-foreground"
           >
             Jumlah Hutang ({currency})
           </Label>
-          {!isNaN(parsedAmount) && parsedAmount > 0 && (
-            <span className="text-xs font-semibold tabular-nums text-foreground">
-              {format(amountBase)}
-            </span>
+          <MoneyInput
+            id="debt-amount"
+            value={amount}
+            onValueChange={setAmount}
+            required
+            disabled={isPending}
+          />
+          {parsedAmount > 0 && currency !== "IDR" && (
+            <p className="text-xs text-muted-foreground">
+              Setara {formatIdr(toBase(parsedAmount))}
+            </p>
+          )}
+          {isEditing && Number(initialData?.paid_amount ?? 0) > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Sudah dibayar {formatIdr(Number(initialData?.paid_amount ?? 0))}.
+              Jumlah hutang tidak boleh lebih kecil dari nilai ini.
+            </p>
           )}
         </div>
-        <Input
-          id="debt-amount"
-          type="number"
-          min="1"
-          step="any"
-          placeholder="0"
-          value={amount}
-          onChange={(event) => setAmount(event.target.value)}
-          required
-          disabled={isPending}
-        />
-        {!isNaN(parsedAmount) && parsedAmount > 0 && currency !== "IDR" && (
-          <p className="text-xs text-muted-foreground">
-            Setara {formatIdr(amountBase)}
-          </p>
-        )}
+
+        <div className="flex flex-col gap-1.5">
+          <Label
+            htmlFor="debt-due-date"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Jatuh Tempo
+          </Label>
+          <Input
+            id="debt-due-date"
+            type="date"
+            value={dueDate}
+            onChange={(event) => setDueDate(event.target.value)}
+            required
+            disabled={isPending}
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label
-          htmlFor="debt-due-date"
-          className="text-xs font-medium text-muted-foreground"
-        >
-          Jatuh Tempo
-        </Label>
-        <Input
-          id="debt-due-date"
-          type="date"
-          value={dueDate}
-          onChange={(event) => setDueDate(event.target.value)}
-          required
-          disabled={isPending}
-        />
-      </div>
+      {!isEditing && (
+        <label className="flex items-start gap-2 rounded-lg border bg-muted/30 p-3 text-xs">
+          <input
+            type="checkbox"
+            checked={cashIn}
+            onChange={(event) => setCashIn(event.target.checked)}
+            disabled={isPending}
+            className="mt-0.5 size-3.5 accent-amber-600"
+          />
+          <span>
+            <span className="font-medium text-foreground">
+              Dana pinjaman masuk ke kas
+            </span>
+            <span className="mt-0.5 block text-muted-foreground">
+              Aktifkan jika uang pinjaman benar-benar masuk ke rekening Anda.
+              Pinjaman bukan pemasukan dan tidak memengaruhi anggaran.
+            </span>
+          </span>
+        </label>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label
@@ -196,10 +220,9 @@ function DebtFormContent({ initialData, onClose }: FormContentProps) {
         >
           Batal
         </Button>
-        <Button type="submit" disabled={isPending}>
-          {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
+        <SubmitButton pending={isPending} pendingText="Menyimpan...">
           {isEditing ? "Simpan Perubahan" : "Simpan Hutang"}
-        </Button>
+        </SubmitButton>
       </DialogFooter>
     </form>
   );

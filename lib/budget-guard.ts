@@ -1,0 +1,89 @@
+import type { createClient } from "@/lib/supabase/server";
+import { effectiveBudgetLimit } from "@/lib/analytics";
+import { getMonthIncomeBase } from "@/lib/data";
+import { akhirBulan, awalBulan, rupiah } from "@/lib/format";
+import type { BudgetMode } from "@/lib/types";
+
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+export type BudgetGuardResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
+/**
+ * Enforce strict budgets before an expense is written.
+ * Only categories that already have a budget are constrained. A per-budget
+ * override wins over the global profile mode.
+ */
+export async function checkBudgetLimit(
+  supabase: SupabaseClient,
+  userId: string,
+  categoryId: string,
+  month: string,
+  amount: number,
+  excludeTransactionId?: string,
+): Promise<BudgetGuardResult> {
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("budget_mode")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const globalMode = ((profile as { budget_mode?: BudgetMode } | null)
+    ?.budget_mode ?? "flexible") as BudgetMode;
+
+  const { data: budget } = await supabase
+    .from("budgets")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("category_id", categoryId)
+    .eq("month", `${month}-01`)
+    .maybeSingle();
+
+  if (!budget) return { ok: true };
+
+  const budgetRow = budget as {
+    limit_mode: "fixed" | "percent";
+    limit_amount: number | null;
+    limit_percent: number | null;
+    enforcement: BudgetMode | null;
+    category_id: string;
+  };
+  const mode = budgetRow.enforcement ?? globalMode;
+  if (mode !== "strict") return { ok: true };
+
+  const income = await getMonthIncomeBase(supabase, month);
+  const limit = effectiveBudgetLimit(budgetRow, income.base);
+  if (limit <= 0) return { ok: true };
+
+  let query = supabase
+    .from("transactions")
+    .select("amount")
+    .eq("user_id", userId)
+    .eq("type", "expense")
+    .eq("category_id", categoryId)
+    .gte("occurred_on", awalBulan(month))
+    .lte("occurred_on", akhirBulan(month));
+
+  if (excludeTransactionId) {
+    query = query.neq("id", excludeTransactionId);
+  }
+
+  const { data: spentRows } = await query;
+  const spent = ((spentRows as Array<{ amount: number }> | null) ?? []).reduce(
+    (sum, row) => sum + Number(row.amount),
+    0,
+  );
+
+  if (spent + amount > limit) {
+    const remaining = Math.max(limit - spent, 0);
+    return {
+      ok: false,
+      error: `Anggaran ketat aktif. Sisa anggaran kategori ini ${rupiah(
+        remaining,
+      )}; transaksi ${rupiah(amount)} akan melebihi batas.`,
+    };
+  }
+
+  return { ok: true };
+}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import {
   getTransactionTotals,
+  listDebts,
+  listSavingsAccounts,
   listTransactions,
   listCategories,
 } from "@/lib/data";
@@ -9,6 +11,7 @@ import { bulanValid } from "@/lib/format";
 import { TransactionStats } from "@/components/transactions/transaction-stats";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionTable } from "@/components/transactions/transaction-table";
+import { TRANSACTION_FILTER_TYPES } from "@/lib/validation";
 import type { TransactionType } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -31,7 +34,7 @@ interface TransaksiPageProps {
 export default async function TransaksiPage({ searchParams }: TransaksiPageProps) {
   const params = await searchParams;
 
-  const validTypes: TransactionType[] = ["income", "expense", "savings"];
+  const validTypes: TransactionType[] = [...TRANSACTION_FILTER_TYPES];
   const typeFilter = validTypes.includes(params.type as TransactionType)
     ? (params.type as TransactionType)
     : undefined;
@@ -49,15 +52,18 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
   const supabase = await createClient();
 
   // Fetch categories, the visible page, and full-range totals in parallel.
-  const [categories, pageResult, totals] = await Promise.all([
-    listCategories(supabase),
-    listTransactions(supabase, {
-      ...filters,
-      page: requestedPage - 1,
-      pageSize: PAGE_SIZE,
-    }),
-    getTransactionTotals(supabase, filters),
-  ]);
+  const [categories, pageResult, totals, debts, savingsAccounts] =
+    await Promise.all([
+      listCategories(supabase),
+      listTransactions(supabase, {
+        ...filters,
+        page: requestedPage - 1,
+        pageSize: PAGE_SIZE,
+      }),
+      getTransactionTotals(supabase, filters),
+      listDebts(supabase),
+      listSavingsAccounts(supabase),
+    ]);
 
   // If the requested page is past the end (e.g. after deleting rows), land on
   // the last valid page instead of showing a misleading empty state.
@@ -71,6 +77,16 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       { ...filters, page: page - 1, pageSize: PAGE_SIZE },
     ));
   }
+
+  // Archived savings accounts stay readable in history but must not accept new
+  // transactions, so hide their categories from the recording form.
+  const activeSavingsCategoryIds = new Set(
+    savingsAccounts.map((account) => account.category_id),
+  );
+  const formCategories = categories.filter(
+    (category) =>
+      category.kind !== "savings" || activeSavingsCategoryIds.has(category.id),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -93,7 +109,9 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       {/* Transaction Table and Actions */}
       <TransactionTable
         transactions={transactions}
-        categories={categories}
+        categories={formCategories}
+        debts={debts}
+        savingsAccounts={savingsAccounts}
         totalCount={totalCount}
         currentPage={page}
         pageSize={PAGE_SIZE}

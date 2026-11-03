@@ -1,18 +1,98 @@
 "use server";
 
 import {
+  isDuplicateRequestError,
   requireUser,
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { checkBudgetLimit } from "@/lib/budget-guard";
+import type { createClient } from "@/lib/supabase/server";
 import {
   transactionSchema,
   type ActionResult,
   type TransactionFormValues,
 } from "@/lib/validation";
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Current balance for the savings account that owns a category. */
+async function savingsBalanceForCategory(
+  supabase: Supabase,
+  userId: string,
+  categoryId: string,
+): Promise<number | null> {
+  const { data: account } = await supabase
+    .from("savings_accounts")
+    .select("opening_balance")
+    .eq("user_id", userId)
+    .eq("category_id", categoryId)
+    .maybeSingle();
+
+  if (!account) return null;
+
+  const { data: rows } = await supabase
+    .from("transactions")
+    .select("amount, savings_flow")
+    .eq("user_id", userId)
+    .eq("category_id", categoryId)
+    .eq("type", "savings");
+
+  const movement = (
+    (rows as Array<{ amount: number; savings_flow: string | null }> | null) ??
+    []
+  ).reduce(
+    (sum, row) =>
+      sum +
+      (row.savings_flow === "withdrawal"
+        ? -Number(row.amount)
+        : Number(row.amount)),
+    0,
+  );
+
+  return Number(
+    (account as { opening_balance: number }).opening_balance,
+  ) + movement;
+}
+
+async function assertWithdrawalAvailable(
+  supabase: Supabase,
+  userId: string,
+  categoryId: string,
+  amount: number,
+  exclude?: { id: string; amount: number; savingsFlow: string | null; categoryId: string | null },
+): Promise<ActionResult> {
+  const balance = await savingsBalanceForCategory(supabase, userId, categoryId);
+  if (balance === null) {
+    return {
+      ok: false,
+      error:
+        "Rekening tabungan untuk kategori ini tidak ditemukan. Buat rekening di halaman Tabungan.",
+    };
+  }
+
+  let available = balance;
+
+  if (exclude && exclude.categoryId === categoryId) {
+    // Undo the existing transaction's effect before checking the new amount.
+    available +=
+      exclude.savingsFlow === "withdrawal"
+        ? Number(exclude.amount)
+        : -Number(exclude.amount);
+  }
+
+  if (amount > available) {
+    return {
+      ok: false,
+      error: "Nominal penarikan melebihi saldo rekening tabungan",
+    };
+  }
+
+  return { ok: true };
+}
+
 export async function createTransaction(
-  values: TransactionFormValues
+  values: TransactionFormValues,
 ): Promise<ActionResult> {
   const parsed = transactionSchema.safeParse(values);
   if (!parsed.success) {
@@ -34,6 +114,30 @@ export async function createTransaction(
   );
   if (!category.ok) return category;
 
+  if (parsed.data.type === "expense") {
+    const guard = await checkBudgetLimit(
+      supabase,
+      user.id,
+      category.category.id,
+      parsed.data.occurredOn.slice(0, 7),
+      parsed.data.amount,
+    );
+    if (!guard.ok) return guard;
+  }
+
+  if (
+    parsed.data.type === "savings" &&
+    parsed.data.savingsFlow === "withdrawal"
+  ) {
+    const guard = await assertWithdrawalAvailable(
+      supabase,
+      user.id,
+      category.category.id,
+      parsed.data.amount,
+    );
+    if (!guard.ok) return guard;
+  }
+
   const { error } = await supabase.from("transactions").insert({
     user_id: user.id,
     type: parsed.data.type,
@@ -41,9 +145,15 @@ export async function createTransaction(
     amount: parsed.data.amount,
     description: parsed.data.description?.trim() || null,
     occurred_on: parsed.data.occurredOn,
+    savings_flow:
+      parsed.data.type === "savings"
+        ? (parsed.data.savingsFlow ?? "deposit")
+        : null,
+    request_id: parsed.data.requestId ?? null,
   });
 
   if (error) {
+    if (isDuplicateRequestError(error)) return { ok: true };
     return { ok: false, error: error.message };
   }
 
@@ -54,7 +164,7 @@ export async function createTransaction(
 
 export async function updateTransaction(
   id: string,
-  values: TransactionFormValues
+  values: TransactionFormValues,
 ): Promise<ActionResult> {
   const parsed = transactionSchema.safeParse(values);
   if (!parsed.success) {
@@ -76,6 +186,54 @@ export async function updateTransaction(
   );
   if (!category.ok) return category;
 
+  const { data: existing } = await supabase
+    .from("transactions")
+    .select("id, amount, savings_flow, category_id")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!existing) {
+    return { ok: false, error: "Transaksi tidak ditemukan" };
+  }
+
+  if (parsed.data.type === "expense") {
+    const guard = await checkBudgetLimit(
+      supabase,
+      user.id,
+      category.category.id,
+      parsed.data.occurredOn.slice(0, 7),
+      parsed.data.amount,
+      id,
+    );
+    if (!guard.ok) return guard;
+  }
+
+  if (
+    parsed.data.type === "savings" &&
+    parsed.data.savingsFlow === "withdrawal"
+  ) {
+    const row = existing as {
+      id: string;
+      amount: number;
+      savings_flow: string | null;
+      category_id: string | null;
+    };
+    const guard = await assertWithdrawalAvailable(
+      supabase,
+      user.id,
+      category.category.id,
+      parsed.data.amount,
+      {
+        id: row.id,
+        amount: Number(row.amount),
+        savingsFlow: row.savings_flow,
+        categoryId: row.category_id,
+      },
+    );
+    if (!guard.ok) return guard;
+  }
+
   const { error } = await supabase
     .from("transactions")
     .update({
@@ -84,6 +242,10 @@ export async function updateTransaction(
       amount: parsed.data.amount,
       description: parsed.data.description?.trim() || null,
       occurred_on: parsed.data.occurredOn,
+      savings_flow:
+        parsed.data.type === "savings"
+          ? (parsed.data.savingsFlow ?? "deposit")
+          : null,
     })
     .eq("id", id)
     .eq("user_id", user.id);
@@ -101,6 +263,23 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  // Debt flows must be removed from the debt page so the debt balance stays
+  // consistent with the ledger.
+  const { data: existing } = await supabase
+    .from("transactions")
+    .select("type")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if ((existing as { type?: string } | null)?.type === "debt") {
+    return {
+      ok: false,
+      error:
+        "Transaksi hutang dikelola dari halaman Hutang agar sisa hutang tetap akurat.",
+    };
+  }
 
   const { error } = await supabase
     .from("transactions")

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
+  BookOpenIcon,
   CheckIcon,
   LogOutIcon,
   SettingsIcon,
@@ -122,6 +123,10 @@ export function ProfileMenu({
 
         <DropdownMenuSeparator />
 
+        <DropdownMenuItem render={<Link href="/dashboard?panduan=1" />}>
+          <BookOpenIcon />
+          Panduan
+        </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/pengaturan" />}>
           <SettingsIcon />
           {t.settings}

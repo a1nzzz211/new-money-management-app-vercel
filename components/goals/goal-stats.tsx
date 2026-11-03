@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+﻿import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
 import type { GoalWithProgress } from "@/lib/data";
 import { PiggyBankIcon, TargetIcon, TrendingUpIcon } from "lucide-react";
@@ -45,7 +45,7 @@ export function GoalStats({ goals }: GoalStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Target Aktif
+              Target Goals
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
               <TargetIcon className="size-3.5" />

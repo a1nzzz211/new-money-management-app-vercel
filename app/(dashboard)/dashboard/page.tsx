@@ -6,7 +6,12 @@ import {
   getMonthlySummary,
   listBudgetsForMonth,
   listGoalsWithProgress,
+  listSavingsAccounts,
   getClosestUnpaidDebt,
+  getMonthIncomeBase,
+  getProfile,
+  listMonthlyIncomes,
+  ensureMonthlyIncomePosted,
 } from "@/lib/data";
 import {
   totalsByMonth,
@@ -14,6 +19,7 @@ import {
   byCategory,
   budgetStatuses,
   momChange,
+  emptyMonthTotals,
   type MonthTotals,
 } from "@/lib/analytics";
 import { bulanIni, namaBulan, rentangBulan } from "@/lib/format";
@@ -32,7 +38,9 @@ import { CategoryBreakdown } from "@/components/dashboard/category-breakdown";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { BudgetSummaryWidget } from "@/components/dashboard/budget-summary-widget";
 import { GoalsSummaryWidget } from "@/components/dashboard/goals-summary-widget";
+import { SavingsSummaryWidget } from "@/components/dashboard/savings-summary-widget";
 import { ClosestDebtWidget } from "@/components/dashboard/closest-debt-widget";
+import { GettingStartedCard } from "@/components/dashboard/getting-started-card";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -48,6 +56,9 @@ export default async function DashboardPage() {
   const currentMonth = bulanIni();
   const prevMonth = rentangBulan(currentMonth, 2)[0];
 
+  // Idempotent monthly posting; safe to run on every dashboard visit.
+  await ensureMonthlyIncomePosted(supabase, currentMonth);
+
   const [
     currentMonthTxs,
     prevMonthTxs,
@@ -55,7 +66,11 @@ export default async function DashboardPage() {
     summaryRows,
     budgets,
     goals,
+    savingsAccounts,
     closestDebt,
+    incomeBase,
+    profile,
+    monthlyIncomes,
   ] = await Promise.all([
     listMonthTransactions(supabase, currentMonth),
     listMonthTransactions(supabase, prevMonth),
@@ -63,48 +78,35 @@ export default async function DashboardPage() {
     getMonthlySummary(supabase, 6),
     listBudgetsForMonth(supabase, currentMonth),
     listGoalsWithProgress(supabase),
+    listSavingsAccounts(supabase),
     getClosestUnpaidDebt(supabase),
+    getMonthIncomeBase(supabase, currentMonth),
+    getProfile(supabase),
+    listMonthlyIncomes(supabase),
   ]);
 
   // Aggregations
-  const curTotals = totalsByMonth(currentMonthTxs)[currentMonth] ?? {
-    month: currentMonth,
-    income: 0,
-    expense: 0,
-    savings: 0,
-    net: 0,
-    savingsRate: 0,
-    netMargin: 0,
-  };
+  const curTotals =
+    totalsByMonth(currentMonthTxs)[currentMonth] ??
+    emptyMonthTotals(currentMonth);
 
-  const prevTotals = totalsByMonth(prevMonthTxs)[prevMonth] ?? {
-    month: prevMonth,
-    income: 0,
-    expense: 0,
-    savings: 0,
-    net: 0,
-    savingsRate: 0,
-    netMargin: 0,
-  };
+  const prevTotals =
+    totalsByMonth(prevMonthTxs)[prevMonth] ?? emptyMonthTotals(prevMonth);
 
   const expenseMoM = momChange(curTotals.expense, prevTotals.expense);
   const categories = byCategory(currentMonthTxs);
-  const budgetList = budgetStatuses(budgets, currentMonthTxs);
+  const budgetList = budgetStatuses(
+    budgets,
+    currentMonthTxs,
+    incomeBase.base,
+    profile?.budget_mode ?? "flexible",
+  );
 
   // 6-month trend data
   const summaryMap = totalsFromSummary(summaryRows);
   const last6Months = rentangBulan(currentMonth, 6);
   const trendData: MonthTotals[] = last6Months.map(
-    (m) =>
-      summaryMap[m] ?? {
-        month: m,
-        income: 0,
-        expense: 0,
-        savings: 0,
-        net: 0,
-        savingsRate: 0,
-        netMargin: 0,
-      },
+    (m) => summaryMap[m] ?? emptyMonthTotals(m),
   );
 
   const incomeTxCount = currentMonthTxs.filter(
@@ -250,6 +252,16 @@ export default async function DashboardPage() {
         </Card>
       </div>
 
+      {!profile?.getting_started_dismissed_at && (
+        <GettingStartedCard
+          hasIncome={monthlyIncomes.length > 0 || curTotals.income > 0}
+          hasAccount={savingsAccounts.length > 0}
+          hasGoal={goals.length > 0}
+          hasBudget={budgets.length > 0}
+          hasTransaction={currentMonthTxs.length > 0 || recentTxs.length > 0}
+        />
+      )}
+
       {/* Row 2: Trend Chart + Category Breakdown */}
       <div className="grid gap-6 lg:grid-cols-7">
         {/* Trend Chart (4 cols on lg) */}
@@ -364,11 +376,32 @@ export default async function DashboardPage() {
           <Card className="shadow-xs">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
+                <CardTitle className="text-sm font-semibold">Goals</CardTitle>
+                <CardDescription className="text-xs">
+                  Progres target finansial Anda
+                </CardDescription>
+              </div>
+              <Link
+                href="/goals"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Kelola
+              </Link>
+            </CardHeader>
+            <CardContent>
+              <GoalsSummaryWidget goals={goals} />
+            </CardContent>
+          </Card>
+
+          {/* Savings Widget */}
+          <Card className="shadow-xs">
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div>
                 <CardTitle className="text-sm font-semibold">
-                  Target Tabungan
+                  Saldo Tabungan
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Progres tabungan Anda
+                  Bank, deposito, dan investasi
                 </CardDescription>
               </div>
               <Link
@@ -379,7 +412,7 @@ export default async function DashboardPage() {
               </Link>
             </CardHeader>
             <CardContent>
-              <GoalsSummaryWidget goals={goals} />
+              <SavingsSummaryWidget accounts={savingsAccounts} />
             </CardContent>
           </Card>
         </div>

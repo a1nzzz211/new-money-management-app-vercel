@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import {
@@ -46,7 +46,7 @@ export function DeleteBudgetDialog({
   };
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={(next) => { if (!next && isPending) return; onOpenChange(next); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
@@ -63,7 +63,11 @@ export function DeleteBudgetDialog({
           <div className="flex justify-between font-medium text-foreground">
             <span>{budget.category?.name ?? "Kategori"}</span>
             <span className="font-semibold tabular-nums">
-              <Money value={Number(budget.limit_amount)} />
+              {budget.limit_mode === "percent" ? (
+                `${budget.limit_percent}% dari pemasukan`
+              ) : (
+                <Money value={Number(budget.limit_amount)} />
+              )}
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">

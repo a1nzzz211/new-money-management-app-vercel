@@ -28,7 +28,22 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   income: "Pemasukan",
   expense: "Pengeluaran",
   savings: "Tabungan",
+  debt: "Hutang",
 };
+
+export function transactionTypeLabel(tx: {
+  type: TransactionType;
+  savings_flow?: string | null;
+  debt_flow?: string | null;
+}): string {
+  if (tx.type === "savings") {
+    return tx.savings_flow === "withdrawal" ? "Penarikan Tabungan" : "Setoran Tabungan";
+  }
+  if (tx.type === "debt") {
+    return tx.debt_flow === "payment" ? "Pembayaran Hutang" : "Penerimaan Pinjaman";
+  }
+  return TRANSACTION_TYPE_LABELS[tx.type];
+}
 
 export type ExportRange = { from?: string; to?: string };
 
@@ -98,7 +113,7 @@ export function transactionsToCsv(
     lines.push(
       [
         tx.occurred_on,
-        TRANSACTION_TYPE_LABELS[tx.type],
+        transactionTypeLabel(tx),
         tx.category?.name ?? "",
         currency,
         amount.toFixed(decimals),

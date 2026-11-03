@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { listDebts } from "@/lib/data";
+import { listDebts, listDebtPayments } from "@/lib/data";
 import { getDebtTotals } from "@/lib/analytics";
 import { buttonVariants } from "@/components/ui/button";
 import { DebtStats } from "@/components/debts/debt-stats";
@@ -32,7 +32,10 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
   const status = resolveStatus(params.status);
 
   const supabase = await createClient();
-  const debts = await listDebts(supabase);
+  const [debts, payments] = await Promise.all([
+    listDebts(supabase),
+    listDebtPayments(supabase),
+  ]);
   const totals = getDebtTotals(debts);
 
   const filteredDebts =
@@ -94,7 +97,7 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
         })}
       </div>
 
-      <DebtList debts={filteredDebts} status={status} />
+      <DebtList debts={filteredDebts} payments={payments} status={status} />
     </div>
   );
 }

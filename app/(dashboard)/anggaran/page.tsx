@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import {
+  getMonthIncomeBase,
+  getProfile,
   listBudgetsForMonth,
   listCategories,
   listMonthTransactions,
@@ -10,6 +12,7 @@ import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { BudgetStats } from "@/components/budgets/budget-stats";
 import { BudgetList } from "@/components/budgets/budget-list";
+import { BudgetModeToggle } from "@/components/budgets/budget-mode-toggle";
 
 export const metadata: Metadata = {
   title: "Anggaran",
@@ -28,13 +31,16 @@ export default async function AnggaranPage({
 
   const supabase = await createClient();
 
-  const [budgets, monthTxs, categories] = await Promise.all([
+  const [budgets, monthTxs, categories, profile, income] = await Promise.all([
     listBudgetsForMonth(supabase, month),
     listMonthTransactions(supabase, month),
     listCategories(supabase, "expense"),
+    getProfile(supabase),
+    getMonthIncomeBase(supabase, month),
   ]);
 
-  const statuses = budgetStatuses(budgets, monthTxs);
+  const globalMode = profile?.budget_mode ?? "flexible";
+  const statuses = budgetStatuses(budgets, monthTxs, income.base, globalMode);
 
   return (
     <div className="flex flex-col gap-6">
@@ -48,11 +54,21 @@ export default async function AnggaranPage({
             <span className="font-semibold text-foreground">
               {namaBulan(month)}
             </span>
+            . Dasar pemasukan:{" "}
+            <span className="font-semibold text-foreground">
+              {new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                maximumFractionDigits: 0,
+              }).format(income.base)}
+            </span>
             .
           </p>
         </div>
         <MonthPicker />
       </div>
+
+      <BudgetModeToggle mode={globalMode} />
 
       <BudgetStats statuses={statuses} />
 
@@ -60,6 +76,7 @@ export default async function AnggaranPage({
         statuses={statuses}
         categories={categories}
         month={month}
+        incomeBase={income.base}
       />
     </div>
   );

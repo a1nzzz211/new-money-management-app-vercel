@@ -149,9 +149,11 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Module | Route | Status | Foundation present | Main blockers |
 |---|---|---|---|---|
 | Cross-cutting hardening | — | 🟢 Complete | P0.1–P0.6 implemented; `0002_hardening.sql` applied 2026-10-31 | None for app code |
-| Hutang | `/hutang` | 🟢 Built (2026-11-03) | Actions, UI, page, tabs, dashboard reminder; migration `0004` written | Apply `0004_debts.sql` to the linked project before use |
-| Anggaran | `/anggaran` | 🟢 Built | Actions, UI, page, month picker, revalidation | None |
-| Tabungan | `/tabungan` | 🟢 Built | Actions, contribution UI, status tabs, page | None |
+| Hutang | `/hutang` | 🟢 Built (2026-11-03), progressive payments 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005` | Apply `0004` + `0005` to the linked project |
+| Anggaran | `/anggaran` | 🟢 Built; percent + modes 2026-11-03 | Actions, UI, page, month picker, flexible/strict enforcement | Apply `0005` |
+| Tabungan | `/tabungan` | 🟢 Rebuilt 2026-11-03 as savings accounts | Bank/deposito/investment/cash accounts, deposit/withdraw, balances | Apply `0005` |
+| Goals | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Goals planner, funding into a savings account | Apply `0005` |
+| Pemasukan | `/pemasukan` | 🟢 Built 2026-11-03 | Monthly income schedules + idempotent posting | Apply `0005` |
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
@@ -929,6 +931,70 @@ flowchart TD
 - Email/push notifications for rate or budget alerts.
 - 2FA/password settings for OAuth-only accounts (revisit with Supabase MFA).
 - Full URL-prefixed i18n routing (`/[locale]`) unless SEO requirements change.
+
+---
+
+### 3.13 Product Feedback Batch (2026-11-03) — Savings/Goals, Income, Budgets, Debts & UX
+
+> **Status**: implemented in code 2026-11-03; **migration pending application** to the linked Supabase project. **Migration**: `supabase/migrations/0005_product_feedback.sql` — apply before manual UI testing.
+>
+> **Decisions agreed with the user**
+> - `/goals` is labelled **Goals**; `/tabungan` is savings accounts.
+> - Debt gets a 4th **Hutang** tab in the transaction recorder. A debt may optionally record loan proceeds as cash-in. Debt flows use a dedicated `debt` transaction type so they never inflate income, expense, budget, or savings-rate metrics.
+> - Budget enforcement is hybrid: a global **Fleksibel/Ketat** default on `/anggaran` plus an optional per-budget override. Default is **Fleksibel**.
+> - Savings supports **deposit and withdrawal**; withdrawals cannot exceed the account balance.
+
+#### FB-0 Foundations
+
+- [x] `0005_product_feedback.sql`: `savings_accounts`, `monthly_incomes`, `debt_payments`, `transactions.savings_flow`, `transactions.type = 'debt'` + `debt_flow`, `budgets.limit_mode/limit_percent/enforcement`, `debts.paid_amount/source_transaction_id`, onboarding columns, `request_id` idempotency keys, RLS, backfill.
+- [x] Types, Zod schemas, data helpers, analytics helpers.
+- [x] `MoneyInput` with thousand separators and currency-aware decimals.
+- [x] `SubmitButton` + `useSubmitGuard` for double-submit protection.
+- [x] Shared `CategorySelect` and Base UI `Select` adoption.
+
+#### FB-1 Savings vs Goals
+
+- [x] `/tabungan` lists savings accounts (bank, deposito, investment, cash, other) with balances, deposit/withdraw, archive.
+- [x] Each savings account owns exactly one `kind = 'savings'` category so `/transaksi` stays in sync.
+- [x] `/goals` hosts the existing goals feature; funding a goal creates a savings deposit into a chosen account and never an expense.
+- [x] `/kategori` shows savings categories as read-only with a link to `/tabungan`.
+
+#### FB-2 Monthly income + budgets
+
+- [x] `/pemasukan`: CRUD monthly income, category, day of month, start/end month, auto-post toggle.
+- [x] Idempotent monthly posting via `materialize_monthly_incomes`; one income transaction per income per month.
+- [x] Budget limit supports **nominal** or **% of income**; percentage budgets recalculate from the month income base.
+- [x] `/anggaran` Fleksibel/Ketat toggle plus optional per-budget override.
+- [x] Strict mode rejects over-budget expense transactions server-side; flexible mode allows with a warning.
+
+#### FB-3 Debts
+
+- [x] `debt_payments` + `debts.paid_amount`; progress bar and remaining amount.
+- [x] Payment input capped at the remaining amount; server rejects overpayment.
+- [x] Undo payment removes the linked transaction and restores the balance.
+- [x] 4th **Hutang** tab in the transaction dialog: catat hutang (optional cash-in) and bayar hutang.
+- [x] Debt flows are excluded from income/expense/budget/savings metrics but included in net cash flow.
+
+#### FB-4 Cross-cutting UX
+
+- [x] `request_id` idempotency on every create action and RPC.
+- [x] Dialogs and row actions disabled while a mutation is in flight; dialog cannot close while saving.
+- [x] All amount fields use `MoneyInput`; no separate nominal preview for IDR.
+- [x] Replace native selects with Base UI `Select` in filters, forms, settings, and month picker.
+- [x] First-login onboarding guide + dashboard getting-started checklist; reopen from the profile menu and `/pengaturan`.
+- [x] Update `README.md` routes and this checklist.
+
+#### Acceptance
+
+- [x] Savings balance = opening + deposits − withdrawals; withdrawal above balance is blocked.
+- [x] Goal funding appears as a savings transaction, not an expense.
+- [x] Income 6jt + budget 25% = 1.5jt; changing income recalculates the limit.
+- [x] Strict budget blocks overage; flexible budget allows it.
+- [x] 10jt debt + 1jt payment shows 10% paid / 90% remaining; overpayment is clamped and rejected server-side.
+- [x] Double-clicking save creates exactly one row.
+- [x] Amount typed as `1500000` renders as `1.500.000` in the input.
+- [x] `npm run lint` and `npm run build` exit `0`.
+- [ ] Migration applies cleanly; two-user RLS smoke passes for `savings_accounts`, `monthly_incomes`, and `debt_payments`.
 
 ---
 

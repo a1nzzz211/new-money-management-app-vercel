@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CategoryDialog } from "@/components/categories/category-dialog";
@@ -79,7 +80,9 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                   {CATEGORY_KIND_LABELS[kind]}
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  {CATEGORY_KIND_DESCRIPTIONS[kind]}
+                  {kind === "savings"
+                    ? "Kategori tabungan dibuat otomatis dari rekening di halaman Tabungan."
+                    : CATEGORY_KIND_DESCRIPTIONS[kind]}
                 </p>
               </div>
               <Badge variant="secondary" className="shrink-0 text-[11px]">
@@ -100,13 +103,17 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                     Tambahkan kategori agar pencatatan lebih rapi.
                   </p>
                   <Button
-                    onClick={() => openAdd(kind)}
+                    onClick={() => {
+                      if (kind === "savings") return;
+                      openAdd(kind);
+                    }}
                     size="sm"
                     variant="outline"
+                    disabled={kind === "savings"}
                     className="mt-1 gap-1.5"
                   >
                     <PlusIcon className="size-4" />
-                    Tambah Kategori
+                    {kind === "savings" ? "Kelola di Tabungan" : "Tambah Kategori"}
                   </Button>
                 </div>
               ) : (
@@ -146,31 +153,42 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                         </div>
 
                         <div className="flex shrink-0 items-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => openEdit(category)}
-                            title="Edit Kategori"
-                            className="text-muted-foreground hover:text-foreground"
-                          >
-                            <PencilIcon className="size-3.5" />
-                            <span className="sr-only">Edit</span>
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            onClick={() => setDeletingCategory(category)}
-                            disabled={category.is_default}
-                            title={
-                              category.is_default
-                                ? "Kategori default tidak dapat dihapus"
-                                : "Hapus Kategori"
-                            }
-                            className="text-muted-foreground hover:text-destructive"
-                          >
-                            <Trash2Icon className="size-3.5" />
-                            <span className="sr-only">Hapus</span>
-                          </Button>
+                          {kind === "savings" ? (
+                            <Link
+                              href="/tabungan"
+                              className="text-xs font-medium text-primary hover:underline"
+                            >
+                              Kelola
+                            </Link>
+                          ) : (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                onClick={() => openEdit(category)}
+                                title="Edit Kategori"
+                                className="text-muted-foreground hover:text-foreground"
+                              >
+                                <PencilIcon className="size-3.5" />
+                                <span className="sr-only">Edit</span>
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                onClick={() => setDeletingCategory(category)}
+                                disabled={category.is_default}
+                                title={
+                                  category.is_default
+                                    ? "Kategori default tidak dapat dihapus"
+                                    : "Hapus Kategori"
+                                }
+                                className="text-muted-foreground hover:text-destructive"
+                              >
+                                <Trash2Icon className="size-3.5" />
+                                <span className="sr-only">Hapus</span>
+                              </Button>
+                            </>
+                          )}
                         </div>
                       </li>
                     );

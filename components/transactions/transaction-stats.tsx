@@ -1,28 +1,27 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import type { TransactionTotals } from "@/lib/data";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  HandCoinsIcon,
   PiggyBankIcon,
   WalletIcon,
 } from "lucide-react";
-
-interface TransactionStatsProps {
-  income: number;
-  expense: number;
-  savings: number;
-}
 
 export function TransactionStats({
   income,
   expense,
   savings,
-}: TransactionStatsProps) {
-  const net = income - expense - savings;
+  savingsIn,
+  savingsOut,
+  debtIn,
+  debtOut,
+}: TransactionTotals) {
+  const net = income + debtIn - expense - debtOut - savings;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {/* Saldo Bersih */}
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
@@ -34,7 +33,7 @@ export function TransactionStats({
             </div>
           </div>
           <p
-            className={`mt-1.5 text-base sm:text-lg font-bold tabular-nums ${
+            className={`mt-1.5 text-base font-bold tabular-nums sm:text-lg ${
               net >= 0 ? "text-foreground" : "text-red-600 dark:text-red-400"
             }`}
           >
@@ -43,7 +42,6 @@ export function TransactionStats({
         </CardContent>
       </Card>
 
-      {/* Pemasukan */}
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
@@ -54,13 +52,12 @@ export function TransactionStats({
               <ArrowDownLeftIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-lg">
             <Money value={income} />
           </p>
         </CardContent>
       </Card>
 
-      {/* Pengeluaran */}
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
@@ -71,25 +68,46 @@ export function TransactionStats({
               <ArrowUpRightIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-red-600 dark:text-red-400">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-red-600 dark:text-red-400 sm:text-lg">
             <Money value={expense} />
           </p>
         </CardContent>
       </Card>
 
-      {/* Tabungan */}
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Tabungan
+              Tabungan (Net)
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <PiggyBankIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base sm:text-lg font-bold tabular-nums text-blue-600 dark:text-blue-400">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-blue-600 dark:text-blue-400 sm:text-lg">
             <Money value={savings} />
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            <Money value={savingsIn} /> setor · <Money value={savingsOut} /> tarik
+          </p>
+        </CardContent>
+      </Card>
+
+      <Card className="col-span-2 shadow-xs lg:col-span-1">
+        <CardContent className="p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-muted-foreground">
+              Arus Hutang
+            </span>
+            <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <HandCoinsIcon className="size-3.5" />
+            </div>
+          </div>
+          <p className="mt-1.5 text-base font-bold tabular-nums text-amber-600 dark:text-amber-400 sm:text-lg">
+            <Money value={debtIn - debtOut} />
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            <Money value={debtIn} /> masuk · <Money value={debtOut} /> bayar
           </p>
         </CardContent>
       </Card>

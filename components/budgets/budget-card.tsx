@@ -30,11 +30,11 @@ const HEALTH_CONFIG = {
 } as const;
 
 export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
-  const { budget, spent, remaining, usedPct } = status;
+  const { budget, spent, remaining, usedPct, limit } = status;
   const config = HEALTH_CONFIG[status.status];
-  const limit = Number(budget.limit_amount);
   const usedPctDisplay = Math.round(usedPct * 100);
   const barWidth = Math.min(usedPctDisplay, 100);
+  const percentMode = budget.limit_mode === "percent";
 
   return (
     <Card className="shadow-xs">
@@ -50,6 +50,8 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
             </p>
             <p className="text-xs text-muted-foreground">
               {usedPctDisplay}% terpakai
+              {percentMode ? ` · ${budget.limit_percent}% pemasukan` : ""}
+              {status.enforcement === "strict" ? " · Ketat" : " · Fleksibel"}
             </p>
           </div>
         </div>

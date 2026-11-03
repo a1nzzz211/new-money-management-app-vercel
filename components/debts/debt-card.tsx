@@ -2,14 +2,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
-import { debtDueLabel, debtHealth } from "@/lib/analytics";
+import {
+  debtDueLabel,
+  debtHealth,
+  debtPaidPct,
+  debtRemaining,
+} from "@/lib/analytics";
 import { tanggal } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 import {
   CheckIcon,
+  HistoryIcon,
   PencilIcon,
   RotateCcwIcon,
   Trash2Icon,
+  WalletIcon,
 } from "lucide-react";
 
 interface DebtCardProps {
@@ -18,6 +25,8 @@ interface DebtCardProps {
   onEdit: () => void;
   onDelete: () => void;
   onToggleStatus: () => void;
+  onPay: () => void;
+  onHistory: () => void;
 }
 
 const HEALTH_CONFIG = {
@@ -45,12 +54,16 @@ export function DebtCard({
   onEdit,
   onDelete,
   onToggleStatus,
+  onPay,
+  onHistory,
 }: DebtCardProps) {
   const health = debtHealth(debt);
   const config = HEALTH_CONFIG[health];
   const isPaid = debt.status === "paid";
   const badgeLabel = health === "dueSoon" ? debtDueLabel(debt) : config.label;
   const countdown = debtDueLabel(debt);
+  const remaining = debtRemaining(debt);
+  const progress = Math.round(debtPaidPct(debt) * 100);
 
   return (
     <Card className="shadow-xs">
@@ -81,9 +94,19 @@ export function DebtCard({
           <Button
             variant="ghost"
             size="icon-xs"
+            onClick={onHistory}
+            title="Riwayat Pembayaran"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <HistoryIcon className="size-3.5" />
+            <span className="sr-only">Riwayat</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
             onClick={onToggleStatus}
             disabled={isStatusPending}
-            title={isPaid ? "Buka Kembali" : "Tandai Lunas"}
+            title={isPaid ? "Buka Kembali" : "Lunasi"}
             className="text-muted-foreground hover:text-foreground"
           >
             {isPaid ? (
@@ -91,9 +114,7 @@ export function DebtCard({
             ) : (
               <CheckIcon className="size-3.5" />
             )}
-            <span className="sr-only">
-              {isPaid ? "Buka Kembali" : "Tandai Lunas"}
-            </span>
+            <span className="sr-only">{isPaid ? "Buka Kembali" : "Lunasi"}</span>
           </Button>
           <Button
             variant="ghost"
@@ -108,19 +129,36 @@ export function DebtCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">Jumlah Hutang</p>
+            <p className="text-xs text-muted-foreground">Sisa Hutang</p>
             <p className="text-base font-bold tabular-nums text-foreground">
-              <Money value={Number(debt.amount)} />
+              <Money value={remaining} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Jatuh Tempo</p>
+            <p className="text-xs text-muted-foreground">Total Hutang</p>
             <p className="text-sm font-semibold text-foreground">
-              {tanggal(debt.due_date)}
+              <Money value={Number(debt.amount)} />
             </p>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className={`h-full rounded-full transition-all ${
+                isPaid ? "bg-emerald-500" : "bg-amber-500"
+              }`}
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>
+              Terbayar <Money value={Number(debt.paid_amount)} />
+            </span>
+            <span className="font-semibold text-foreground">{progress}%</span>
           </div>
         </div>
 
@@ -138,7 +176,7 @@ export function DebtCard({
           {countdown}
           {isPaid && debt.paid_at
             ? ` · ${tanggal(debt.paid_at.slice(0, 10))}`
-            : ""}
+            : ` · Jatuh tempo ${tanggal(debt.due_date)}`}
         </p>
 
         {debt.notes && (
@@ -147,25 +185,35 @@ export function DebtCard({
           </p>
         )}
 
-        <Button
-          onClick={onToggleStatus}
-          disabled={isStatusPending}
-          size="sm"
-          variant={isPaid ? "outline" : "secondary"}
-          className="mt-1 w-full gap-1.5"
-        >
-          {isPaid ? (
-            <>
-              <RotateCcwIcon className="size-4" />
-              Buka Kembali
-            </>
-          ) : (
-            <>
+        {isPaid ? (
+          <Button
+            onClick={onToggleStatus}
+            disabled={isStatusPending}
+            size="sm"
+            variant="outline"
+            className="mt-1 w-full gap-1.5"
+          >
+            <RotateCcwIcon className="size-4" />
+            Buka Kembali
+          </Button>
+        ) : (
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <Button onClick={onPay} size="sm" className="gap-1.5">
+              <WalletIcon className="size-4" />
+              Bayar
+            </Button>
+            <Button
+              onClick={onToggleStatus}
+              disabled={isStatusPending}
+              size="sm"
+              variant="secondary"
+              className="gap-1.5"
+            >
               <CheckIcon className="size-4" />
-              Tandai Lunas
-            </>
-          )}
-        </Button>
+              Lunasi
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

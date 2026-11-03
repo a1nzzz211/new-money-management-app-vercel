@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Money } from "@/components/shared/money";
-import { debtDueLabel, debtHealth } from "@/lib/analytics";
+import { debtDueLabel, debtHealth, debtPaidPct, debtRemaining } from "@/lib/analytics";
 import { tanggal } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 
@@ -59,8 +59,18 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
       </div>
 
       <div>
-        <p className="text-xs text-muted-foreground">Jumlah hutang</p>
+        <p className="text-xs text-muted-foreground">Sisa hutang</p>
         <p className="text-lg font-bold tabular-nums text-foreground">
+          <Money value={debtRemaining(debt)} />
+        </p>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div
+            className="h-full rounded-full bg-amber-500"
+            style={{ width: `${Math.round(debtPaidPct(debt) * 100)}%` }}
+          />
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">
+          {Math.round(debtPaidPct(debt) * 100)}% terbayar dari{" "}
           <Money value={Number(debt.amount)} />
         </p>
       </div>

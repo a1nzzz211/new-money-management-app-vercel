@@ -30,6 +30,14 @@ export async function createCategory(
     };
   }
 
+  if (parsed.data.kind === "savings") {
+    return {
+      ok: false,
+      error:
+        "Kategori tabungan dibuat otomatis dari rekening di halaman Tabungan.",
+    };
+  }
+
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
@@ -40,9 +48,13 @@ export async function createCategory(
     kind: parsed.data.kind,
     color: parsed.data.color,
     is_default: false,
+    request_id: parsed.data.requestId ?? null,
   });
 
   if (error) {
+    if (error.code === "23505" && error.message.includes("request")) {
+      return { ok: true };
+    }
     if (error.code === "23505") {
       return { ok: false, error: DUPLICATE_ERROR };
     }
@@ -88,6 +100,14 @@ export async function updateCategory(
   const existing = data as ExistingCategory;
   const kindChanged = existing.kind !== parsed.data.kind;
   const nameChanged = existing.name !== parsed.data.name;
+
+  if (existing.kind === "savings" || parsed.data.kind === "savings") {
+    return {
+      ok: false,
+      error:
+        "Kategori tabungan dikelola melalui rekening di halaman Tabungan.",
+    };
+  }
 
   if (existing.is_default && nameChanged) {
     return {
@@ -166,6 +186,14 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   }
 
   const category = data as ExistingCategory;
+
+  if (category.kind === "savings") {
+    return {
+      ok: false,
+      error:
+        "Kategori tabungan tidak dapat dihapus di sini. Hapus atau arsipkan rekening di halaman Tabungan.",
+    };
+  }
 
   if (category.is_default) {
     return {

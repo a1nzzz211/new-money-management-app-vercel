@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { ContributionDialog } from "@/components/goals/contribution-dialog";
 import { DeleteGoalDialog } from "@/components/goals/delete-goal-dialog";
 import { updateGoalStatus } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
-import type { GoalStatus } from "@/lib/types";
+import type { GoalStatus, SavingsAccountBalance } from "@/lib/types";
 import { toast } from "sonner";
 import {
   ArchiveIcon,
@@ -20,29 +20,30 @@ import {
 interface GoalListProps {
   goals: GoalWithProgress[];
   status: GoalStatus;
+  savingsAccounts: SavingsAccountBalance[];
 }
 
 const EMPTY_CONFIG = {
   active: {
-    title: "Belum ada target aktif",
+    title: "Belum ada Goals aktif",
     description:
-      "Buat target tabungan pertama Anda dan mulai sisihkan dana secara rutin.",
+      "Buat Goals tabungan pertama Anda dan mulai sisihkan dana secara rutin.",
     icon: TargetIcon,
   },
   achieved: {
-    title: "Belum ada target tercapai",
+    title: "Belum ada Goals tercapai",
     description:
-      "Target yang berhasil mencapai nominal akan muncul di sini.",
+      "Goals yang berhasil mencapai nominal akan muncul di sini.",
     icon: TrophyIcon,
   },
   archived: {
-    title: "Belum ada target diarsipkan",
-    description: "Target yang Anda arsipkan akan muncul di sini.",
+    title: "Belum ada Goals diarsipkan",
+    description: "Goals yang Anda arsipkan akan muncul di sini.",
     icon: ArchiveIcon,
   },
 } as const;
 
-export function GoalList({ goals, status }: GoalListProps) {
+export function GoalList({ goals, status, savingsAccounts }: GoalListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingGoal, setEditingGoal] =
     React.useState<GoalWithProgress | null>(null);
@@ -99,7 +100,7 @@ export function GoalList({ goals, status }: GoalListProps) {
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
               <PlusIcon className="size-4" />
-              Buat Target
+              Buat Goals
             </Button>
           </div>
         ) : (
@@ -109,7 +110,7 @@ export function GoalList({ goals, status }: GoalListProps) {
                 <span className="font-semibold text-foreground">
                   {goals.length}
                 </span>{" "}
-                target {status === "active" ? "aktif" : status === "achieved" ? "tercapai" : "diarsipkan"}
+                Goals {status === "active" ? "aktif" : status === "achieved" ? "tercapai" : "diarsipkan"}
               </p>
               <Button
                 onClick={openAdd}
@@ -117,7 +118,7 @@ export function GoalList({ goals, status }: GoalListProps) {
                 className="gap-1.5 self-start sm:self-auto"
               >
                 <PlusIcon className="size-4" />
-                Buat Target
+                Buat Goals
               </Button>
             </div>
 
@@ -142,6 +143,7 @@ export function GoalList({ goals, status }: GoalListProps) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialData={editingGoal}
+        savingsAccounts={savingsAccounts}
       />
 
       <ContributionDialog
@@ -150,6 +152,7 @@ export function GoalList({ goals, status }: GoalListProps) {
           if (!open) setContributingGoal(null);
         }}
         goal={contributingGoal}
+        savingsAccounts={savingsAccounts}
       />
 
       <DeleteGoalDialog

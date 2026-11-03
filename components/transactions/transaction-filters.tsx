@@ -4,6 +4,14 @@ import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { CategorySelect } from "@/components/shared/category-select";
 import type { Category } from "@/lib/types";
 import { rentangBulan, namaBulan, bulanIni, bulanValid } from "@/lib/format";
 import { SearchIcon, XIcon } from "lucide-react";
@@ -11,6 +19,16 @@ import { SearchIcon, XIcon } from "lucide-react";
 interface TransactionFiltersProps {
   categories: Category[];
 }
+
+const ALL = "__all__";
+
+const TYPE_OPTIONS = [
+  { value: ALL, label: "Semua Jenis" },
+  { value: "expense", label: "Pengeluaran" },
+  { value: "income", label: "Pemasukan" },
+  { value: "savings", label: "Tabungan" },
+  { value: "debt", label: "Hutang" },
+];
 
 export function TransactionFilters({ categories }: TransactionFiltersProps) {
   const router = useRouter();
@@ -65,19 +83,21 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
     if (selected && !options.includes(selected)) {
       options.unshift(selected);
     }
-    return options;
+    return [
+      { value: ALL, label: "Semua Periode" },
+      ...options.map((month) => ({ value: month, label: namaBulan(month) })),
+    ];
   }, [currentMonth]);
 
-  // Filter category dropdown based on currentType if selected
+  // Filter category dropdown based on currentType if selected.
   const availableCategories = React.useMemo(() => {
-    if (!currentType) return categories;
+    if (!currentType || currentType === "debt") return categories;
     return categories.filter((c) => c.kind === currentType);
   }, [categories, currentType]);
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 shadow-xs">
       <div className="flex flex-wrap items-center gap-2">
-        {/* Search */}
         <form
           key={currentSearch}
           onSubmit={handleSearchSubmit}
@@ -93,71 +113,65 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
           />
         </form>
 
-        {/* Month Filter */}
-        <div className="min-w-[130px]">
-          <select
-            value={bulanValid(currentMonth) ?? ""}
-            onChange={(e) => updateFilters({ month: e.target.value || null })}
-            className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-          >
-            <option value="" className="dark:bg-slate-900">
-              Semua Periode
-            </option>
-            {monthOptions.map((m) => (
-              <option key={m} value={m} className="dark:bg-slate-900">
-                {namaBulan(m)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Type Filter */}
-        <div className="min-w-[120px]">
-          <select
-            value={currentType}
-            onChange={(e) => {
-              const newType = e.target.value || null;
-              // Reset category if it doesn't match new type
-              updateFilters({ type: newType, categoryId: null });
-            }}
-            className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-          >
-            <option value="" className="dark:bg-slate-900">
-              Semua Jenis
-            </option>
-            <option value="expense" className="dark:bg-slate-900">
-              Pengeluaran
-            </option>
-            <option value="income" className="dark:bg-slate-900">
-              Pemasukan
-            </option>
-            <option value="savings" className="dark:bg-slate-900">
-              Tabungan
-            </option>
-          </select>
-        </div>
-
-        {/* Category Filter */}
-        <div className="min-w-[140px]">
-          <select
-            value={currentCategory}
-            onChange={(e) =>
-              updateFilters({ categoryId: e.target.value || null })
+        <div className="min-w-[150px]">
+          <Select
+            items={monthOptions}
+            value={bulanValid(currentMonth) ?? ALL}
+            onValueChange={(next) =>
+              updateFilters({
+                month: next === ALL ? null : (next as string),
+              })
             }
-            className="flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
           >
-            <option value="" className="dark:bg-slate-900">
-              Semua Kategori
-            </option>
-            {availableCategories.map((cat) => (
-              <option key={cat.id} value={cat.id} className="dark:bg-slate-900">
-                {cat.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger size="sm" className="w-full text-xs">
+              <SelectValue placeholder="Semua Periode" />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false} side="bottom">
+              {monthOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
-        {/* Clear Filters Button */}
+        <div className="min-w-[140px]">
+          <Select
+            items={TYPE_OPTIONS}
+            value={currentType || ALL}
+            onValueChange={(next) => {
+              const value = next === ALL ? null : (next as string);
+              updateFilters({ type: value, categoryId: null });
+            }}
+          >
+            <SelectTrigger size="sm" className="w-full text-xs">
+              <SelectValue placeholder="Semua Jenis" />
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false} side="bottom">
+              {TYPE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="min-w-[160px]">
+          <CategorySelect
+            categories={availableCategories}
+            value={currentCategory}
+            onValueChange={(value) =>
+              updateFilters({ categoryId: value || null })
+            }
+            allowAll
+            allLabel="Semua Kategori"
+            placeholder="Semua Kategori"
+            manageHref={null}
+          />
+        </div>
+
         {hasActiveFilters && (
           <Button
             type="button"

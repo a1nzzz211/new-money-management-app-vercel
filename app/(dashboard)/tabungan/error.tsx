@@ -16,10 +16,10 @@ export default function TabunganError({
       </div>
       <div className="space-y-1">
         <p className="text-sm font-medium text-foreground">
-          Gagal memuat target tabungan
+          Gagal memuat rekening tabungan
         </p>
         <p className="max-w-sm text-xs text-muted-foreground">
-          Terjadi kesalahan saat mengambil data target. Silakan coba lagi.
+          Terjadi kesalahan saat mengambil data tabungan. Silakan coba lagi.
         </p>
       </div>
       <Button type="button" size="sm" onClick={reset} className="mt-2">
