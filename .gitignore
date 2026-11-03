@@ -44,5 +44,8 @@ next-env.d.ts
 # local AI assistant configuration
 AGENTS.md
 CLAUDE.md
-.opencode/
+.opencode/*
+!.opencode/skills/
+.opencode/skills/*
+!.opencode/skills/**
 .claude/
