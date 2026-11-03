@@ -33,17 +33,57 @@ Then:
 
 ## Commit messages
 
-Use concise Conventional Commit style:
+Use Conventional Commits with an explicit scope:
 
 ```text
-feat: add multi-currency display
-fix: reject cross-user category references
-docs: record production deployment
-chore: add project agent skills
-refactor: split currency server helpers
+type(scope): short description
+
+Optional body: explain WHY the change was made,
+not just what changed. Wrap lines at about 72 characters.
+
+Optional footer: BREAKING CHANGE: ..., Closes #123
 ```
 
-Keep the subject imperative and under ~72 characters. Put details in the body only when needed.
+### Rules
+
+- `type` is one of: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`,
+  `perf`, `build`, `ci`, `revert`.
+- `scope` names the affected area. Use repo scopes such as `dashboard`,
+  `transaksi`, `anggaran`, `hutang`, `tabungan`, `analisis`, `histori`,
+  `kategori`, `pengaturan`, `auth`, `currency`, `db`, `deps`, or `skills`.
+- Subject is imperative, lowercase after the colon, has no trailing period,
+  and stays within ~72 characters including `type(scope):`.
+- Separate subject and body with one blank line.
+- The body is optional but should explain the reason, tradeoff, or impact
+  when the change is not obvious. Wrap body lines at ~72 characters.
+- The footer is optional. Use it for `BREAKING CHANGE: ...`,
+  `Closes #123`, `Fixes #123`, or `Refs: ...`.
+- One logical change per commit. Do not mix unrelated refactors or docs.
+- No emojis, no AI-style filler, and no restating the diff line by line.
+
+### Examples
+
+```text
+feat(hutang): add debt tracking and dashboard reminder
+
+Debts had no dedicated place, so due dates were easy to miss.
+The dashboard now shows the closest unpaid debt.
+
+Closes #42
+```
+
+```text
+fix(currency): keep stored amounts in IDR when switching currency
+
+Display conversion was leaking into form values and could double-convert.
+Forms now convert once on submit and persist the IDR base amount.
+```
+
+```text
+refactor(skills): split version-control rules from project context
+
+Keeps each skill focused so agents load only the guidance they need.
+```
 
 ## Push workflow
 
