@@ -299,6 +299,14 @@ export interface Database {
         Args: { p_payment_id: string };
         Returns: boolean;
       };
+      delete_debt: {
+        Args: { p_debt_id: string };
+        Returns: boolean;
+      };
+      reopen_debt: {
+        Args: { p_debt_id: string };
+        Returns: boolean;
+      };
       materialize_monthly_incomes: {
         Args: { p_month: string };
         Returns: number;

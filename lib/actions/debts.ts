@@ -129,54 +129,9 @@ export async function updateDebt(
 export async function deleteDebt(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
-  const { supabase, user } = auth;
+  const { supabase } = auth;
 
-  const { data: existing, error: existingError } = await supabase
-    .from("debts")
-    .select("id, source_transaction_id")
-    .eq("id", id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (existingError) {
-    return { ok: false, error: "Gagal memuat hutang/tagihan" };
-  }
-
-  if (!existing) {
-    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
-  }
-
-  const { count } = await supabase
-    .from("debt_payments")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id)
-    .eq("debt_id", id);
-
-  if ((count ?? 0) > 0) {
-    return {
-      ok: false,
-      error:
-        "Hutang/Tagihan sudah memiliki pembayaran. Batalkan pembayaran terlebih dahulu sebelum menghapus hutang/tagihan.",
-    };
-  }
-
-  const sourceTransactionId = (
-    existing as { source_transaction_id: string | null }
-  ).source_transaction_id;
-
-  if (sourceTransactionId) {
-    await supabase
-      .from("transactions")
-      .delete()
-      .eq("id", sourceTransactionId)
-      .eq("user_id", user.id);
-  }
-
-  const { error } = await supabase
-    .from("debts")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
+  const { error } = await supabase.rpc("delete_debt", { p_debt_id: id });
 
   if (error) {
     return { ok: false, error: error.message };
@@ -295,45 +250,16 @@ export async function settleDebt(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Reopen a settled debt by undoing all recorded payments. */
+/** Reopen a settled debt by undoing all recorded payments atomically. */
 export async function reopenDebt(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
-  const { supabase, user } = auth;
+  const { supabase } = auth;
 
-  const { data: payments, error } = await supabase
-    .from("debt_payments")
-    .select("id")
-    .eq("debt_id", id)
-    .eq("user_id", user.id);
+  const { error } = await supabase.rpc("reopen_debt", { p_debt_id: id });
 
   if (error) {
-    return { ok: false, error: "Gagal memuat pembayaran" };
-  }
-
-  for (const payment of (payments as Array<{ id: string }> | null) ?? []) {
-    const { error: deleteError } = await supabase.rpc("delete_debt_payment", {
-      p_payment_id: payment.id,
-    });
-    if (deleteError) {
-      return { ok: false, error: deleteError.message };
-    }
-  }
-
-  const { data, error: updateError } = await supabase
-    .from("debts")
-    .update({ status: "unpaid", paid_amount: 0, paid_at: null })
-    .eq("id", id)
-    .eq("user_id", user.id)
-    .select("id")
-    .maybeSingle();
-
-  if (updateError) {
-    return { ok: false, error: updateError.message };
-  }
-
-  if (!data) {
-    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
+    return { ok: false, error: error.message };
   }
 
   revalidateFinance("debts");
