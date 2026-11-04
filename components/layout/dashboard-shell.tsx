@@ -34,7 +34,7 @@ export function DashboardShell({
   return (
     <div className="flex min-h-screen w-full bg-muted/20">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 flex-col border-r bg-card px-4 py-6 shrink-0">
+      <aside className="hidden md:flex w-64 flex-col border-r bg-card px-4 py-6 shrink-0" data-tour="nav-sidebar">
         <SidebarNav />
       </aside>
 
@@ -63,6 +63,7 @@ export function DashboardShell({
               className="md:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka navigasi"
+              data-tour="nav-mobile"
             >
               <MenuIcon className="size-5" />
             </Button>

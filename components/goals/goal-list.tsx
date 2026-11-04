@@ -104,7 +104,7 @@ export function GoalList({
                 {emptyConfig.description}
               </p>
             </div>
-            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
+            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="goals-add">
               <PlusIcon className="size-4" />
               Buat Target
             </Button>
@@ -122,6 +122,7 @@ export function GoalList({
                 onClick={openAdd}
                 size="sm"
                 className="gap-1.5 self-start sm:self-auto"
+                data-tour="goals-add"
               >
                 <PlusIcon className="size-4" />
                 Buat Target

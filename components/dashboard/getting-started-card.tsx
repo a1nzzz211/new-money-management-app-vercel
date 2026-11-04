@@ -125,7 +125,8 @@ export function GettingStartedCard({
           );
         })}
         <p className="pt-1 text-[11px] text-muted-foreground">
-          Panduan lengkap bisa dibuka lagi dari menu profil → Panduan.
+          Panduan lengkap bisa dibuka lagi dari menu profil → Panduan atau ikon
+          buku di kanan atas.
         </p>
       </CardContent>
     </Card>

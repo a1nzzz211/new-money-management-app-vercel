@@ -65,17 +65,19 @@ export default async function PengaturanPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div data-tour="pengaturan-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {t.settingsTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">{t.settingsDesc}</p>
       </div>
 
-      <GuideCard />
+      <div data-tour="pengaturan-guide">
+        <GuideCard />
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card data-tour="pengaturan-profile">
           <CardHeader>
             <CardTitle>{t.profile}</CardTitle>
             <CardDescription>{t.profileDesc}</CardDescription>
@@ -111,7 +113,7 @@ export default async function PengaturanPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card data-tour="pengaturan-preferences">
           <CardHeader>
             <CardTitle>{t.preferences}</CardTitle>
             <CardDescription>{t.preferencesDesc}</CardDescription>

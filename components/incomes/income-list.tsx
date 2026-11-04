@@ -83,7 +83,7 @@ export function IncomeList({
                 bisa dipakai sebagai dasar anggaran persentase.
               </p>
             </div>
-            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
+            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="pemasukan-add">
               <PlusIcon className="size-4" />
               Tambah Pemasukan
             </Button>
@@ -104,6 +104,7 @@ export function IncomeList({
                   variant="outline"
                   disabled={isPosting}
                   className="gap-1.5"
+                  data-tour="pemasukan-post"
                 >
                   {isPosting ? (
                     <Loader2Icon className="size-4 animate-spin" />
@@ -112,7 +113,7 @@ export function IncomeList({
                   )}
                   Posting Bulan Ini
                 </Button>
-                <Button onClick={openAdd} size="sm" className="gap-1.5">
+                <Button onClick={openAdd} size="sm" className="gap-1.5" data-tour="pemasukan-add">
                   <PlusIcon className="size-4" />
                   Tambah
                 </Button>

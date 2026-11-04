@@ -120,6 +120,7 @@ export function TransactionTable({
             onClick={openAdd}
             size="sm"
             className="gap-1.5 self-start sm:self-auto"
+            data-tour="transaksi-add"
           >
             <PlusIcon className="size-4" />
             Catat Transaksi
@@ -128,7 +129,7 @@ export function TransactionTable({
 
         {/* Transaction Table / Cards */}
         {transactions.length === 0 ? (
-          <div className="flex min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-8 text-center bg-card/50">
+          <div className="flex min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-8 text-center bg-card/50" data-tour="transaksi-table">
             <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <ReceiptIcon className="size-6" />
             </div>
@@ -147,7 +148,7 @@ export function TransactionTable({
             </Button>
           </div>
         ) : (
-          <div className="rounded-xl border bg-card shadow-xs overflow-hidden">
+          <div className="rounded-xl border bg-card shadow-xs overflow-hidden" data-tour="transaksi-table">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40">
@@ -267,7 +268,7 @@ export function TransactionTable({
                       </TableCell>
 
                       {/* Actions */}
-                      <TableCell className="text-right">
+                      <TableCell className="text-right" data-tour="transaksi-row-actions">
                         {isDebt ? (
                           <Link
                             href="/hutang"
@@ -330,7 +331,7 @@ export function TransactionTable({
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t pt-3">
+          <div className="flex items-center justify-between border-t pt-3" data-tour="transaksi-pagination">
             <p className="text-xs text-muted-foreground">
               Halaman {currentPage} dari {totalPages}
             </p>

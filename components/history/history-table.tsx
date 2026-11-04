@@ -270,7 +270,7 @@ export function HistoryTable({
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between border-t pt-3">
+        <div className="flex items-center justify-between border-t pt-3" data-tour="histori-pagination">
           <p className="text-xs text-muted-foreground">
             Halaman {currentPage} dari {totalPages}
           </p>

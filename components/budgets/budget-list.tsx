@@ -61,7 +61,7 @@ export function BudgetList({
                 lebih terkontrol.
               </p>
             </div>
-            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
+            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="anggaran-add">
               <PlusIcon className="size-4" />
               Tambah Anggaran
             </Button>
@@ -79,6 +79,7 @@ export function BudgetList({
                 onClick={openAdd}
                 size="sm"
                 className="gap-1.5 self-start sm:self-auto"
+                data-tour="anggaran-add"
               >
                 <PlusIcon className="size-4" />
                 Tambah Anggaran

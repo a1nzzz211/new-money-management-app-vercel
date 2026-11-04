@@ -1,4 +1,5 @@
 import { ProfileMenu } from "@/components/layout/profile-menu";
+import { GuideHelpButton } from "@/components/onboarding/guide-help-button";
 import type { Profile } from "@/lib/types";
 
 export function Topbar({
@@ -13,7 +14,8 @@ export function Topbar({
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b px-4 lg:px-6 bg-card/60 backdrop-blur">
       <div className="flex items-center gap-2">{leftElement}</div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" data-tour="nav-profile">
+        <GuideHelpButton />
         <ProfileMenu profile={profile} avatarUrl={avatarUrl} />
       </div>
     </header>

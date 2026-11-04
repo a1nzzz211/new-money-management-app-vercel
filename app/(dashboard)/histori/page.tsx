@@ -69,7 +69,7 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start" data-tour="histori-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Histori
@@ -79,22 +79,26 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-tour="histori-export">
           <ExportCsvButton from={from} to={to} disabled={count === 0} />
           <ExportXlsxButton from={from} to={to} disabled={count === 0} />
         </div>
       </div>
 
-      <DateRangeFilter from={from ?? ""} to={to ?? ""} />
+      <div data-tour="histori-filter">
+        <DateRangeFilter from={from ?? ""} to={to ?? ""} />
+      </div>
 
-      <HistoryTable
-        transactions={rows}
-        totalCount={count}
-        currentPage={page}
-        pageSize={PAGE_SIZE}
-        sort={sort}
-        dir={dir}
-      />
+      <div data-tour="histori-table">
+        <HistoryTable
+          transactions={rows}
+          totalCount={count}
+          currentPage={page}
+          pageSize={PAGE_SIZE}
+          sort={sort}
+          dir={dir}
+        />
+      </div>
     </div>
   );
 }

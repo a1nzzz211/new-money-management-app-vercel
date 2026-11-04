@@ -19,7 +19,7 @@ export default async function KategoriPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div data-tour="kategori-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Kategori
         </h1>
@@ -30,7 +30,9 @@ export default async function KategoriPage() {
         </p>
       </div>
 
-      <CategoryList categories={categories} usageCounts={usageCounts} />
+      <div data-tour="kategori-list">
+        <CategoryList categories={categories} usageCounts={usageCounts} />
+      </div>
     </div>
   );
 }

@@ -1123,12 +1123,27 @@ Debt payments count toward the Hutang/Tagihan budget, but they are not reclassif
 
 - [x] The guide CTA now waits for `completeOnboarding()` before navigating, so the target page cannot render the old guide at step 0.
 - [x] The current guide step is stored in `localStorage` and restored when the guide is reopened from the profile menu or settings.
-- [x] Closing, skipping, or finishing the guide still resets it to the beginning for a fresh walkthrough.
+- [x] Closing, skipping, or finishing the main guide preserves the current step; only “Mulai ulang panduan” resets it to the beginning.
 - [x] The guide is no longer rendered before its saved step is loaded, avoiding a first-render flash of the welcome step.
 
 #### Decision
 
 The guide step is device-local (`localStorage`) rather than a profile column. It is a UI walkthrough, so syncing it across devices is not worth a migration.
+
+---
+
+### 3.21 Per-page Guided Tours (2026-11-05)
+
+- [x] The main guide now has **Alur awal** and **Semua fitur** tabs. Every dashboard page has its own step-by-step tour: Dashboard, Transaksi, Pemasukan, Anggaran, Hutang/Tagihan, Tabungan, Target, Laporan, Histori, Kategori, Pengaturan, and navigation/account.
+- [x] Clicking a feature in the main guide navigates to its page and starts the tour with a spotlight and per-feature explanation.
+- [x] Main-guide step, per-page tour step, and completed tours are stored in `localStorage`; an active tour is stored in `sessionStorage` so a refresh resumes it.
+- [x] “Kembali ke panduan” reopens the main guide at the saved step without resetting it.
+- [x] The guide is reachable from the profile menu, `/pengaturan`, and a new book icon in the topbar.
+- [x] Missing targets (dismissed checklist, pagination, empty lists) fall back to a centered explanation instead of failing.
+
+#### Decision
+
+No new package was added. The overlay uses the existing React, Base UI buttons, and Tailwind tokens, so there is no new runtime dependency, network access, database change, or user-data storage.
 
 ---
 

@@ -45,7 +45,7 @@ export default async function AnggaranPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="anggaran-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Anggaran
@@ -84,16 +84,22 @@ export default async function AnggaranPage({
         <MonthPicker />
       </div>
 
-      <BudgetModeToggle mode={globalMode} />
+      <div data-tour="anggaran-mode">
+        <BudgetModeToggle mode={globalMode} />
+      </div>
 
-      <BudgetStats statuses={statuses} incomeBase={income.base} />
+      <div data-tour="anggaran-stats">
+        <BudgetStats statuses={statuses} incomeBase={income.base} />
+      </div>
 
-      <BudgetList
-        statuses={statuses}
-        categories={categories}
-        month={month}
-        incomeBase={income.base}
-      />
+      <div data-tour="anggaran-list">
+        <BudgetList
+          statuses={statuses}
+          categories={categories}
+          month={month}
+          incomeBase={income.base}
+        />
+      </div>
     </div>
   );
 }

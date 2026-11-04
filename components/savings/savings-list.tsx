@@ -110,7 +110,7 @@ export function SavingsList({
               </p>
             </div>
             {!archivedView && (
-              <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
+              <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="tabungan-add">
                 <PlusIcon className="size-4" />
                 Tambah Rekening
               </Button>
@@ -130,6 +130,7 @@ export function SavingsList({
                   onClick={openAdd}
                   size="sm"
                   className="gap-1.5 self-start sm:self-auto"
+                  data-tour="tabungan-add"
                 >
                   <PlusIcon className="size-4" />
                   Tambah Rekening

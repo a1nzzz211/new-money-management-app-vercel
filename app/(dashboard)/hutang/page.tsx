@@ -49,7 +49,7 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
+      <div data-tour="hutang-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Hutang/Tagihan
         </h1>
@@ -59,9 +59,11 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
         </p>
       </div>
 
-      <DebtStats totals={totals} />
+      <div data-tour="hutang-stats">
+        <DebtStats totals={totals} />
+      </div>
 
-      <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1" data-tour="hutang-tabs">
         {TABS.map((tab) => {
           const isActive = status === tab.value;
 
@@ -97,7 +99,9 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
         })}
       </div>
 
-      <DebtList debts={filteredDebts} payments={payments} status={status} />
+      <div data-tour="hutang-list">
+        <DebtList debts={filteredDebts} payments={payments} status={status} />
+      </div>
     </div>
   );
 }

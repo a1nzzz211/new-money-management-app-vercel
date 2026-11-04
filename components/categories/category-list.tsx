@@ -54,7 +54,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6" data-tour="kategori-groups">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <p className="text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">
@@ -66,6 +66,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
             onClick={() => openAdd("expense")}
             size="sm"
             className="gap-1.5 self-start sm:self-auto"
+            data-tour="kategori-add"
           >
             <PlusIcon className="size-4" />
             Tambah Kategori
@@ -152,7 +153,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                           </div>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-1" data-tour="kategori-row-actions">
                           {kind === "savings" ? (
                             <Link
                               href="/tabungan"

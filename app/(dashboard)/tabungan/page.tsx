@@ -48,7 +48,7 @@ export default async function TabunganPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="tabungan-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Tabungan
@@ -71,13 +71,15 @@ export default async function TabunganPage({
         </Link>
       </div>
 
-      <SavingsStats
-        accounts={activeAccounts}
-        monthIn={totals.savingsIn}
-        monthOut={totals.savingsOut}
-      />
+      <div data-tour="tabungan-stats">
+        <SavingsStats
+          accounts={activeAccounts}
+          monthIn={totals.savingsIn}
+          monthOut={totals.savingsOut}
+        />
+      </div>
 
-      <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1" data-tour="tabungan-tabs">
         <Link
           href="/tabungan"
           className={cn(
@@ -110,11 +112,13 @@ export default async function TabunganPage({
         </Link>
       </div>
 
-      <SavingsList
-        accounts={visibleAccounts}
-        archivedView={archivedView}
-        netAvailable={netAvailable}
-      />
+      <div data-tour="tabungan-list">
+        <SavingsList
+          accounts={visibleAccounts}
+          archivedView={archivedView}
+          netAvailable={netAvailable}
+        />
+      </div>
     </div>
   );
 }

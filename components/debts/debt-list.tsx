@@ -102,7 +102,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
                 {emptyConfig.description}
               </p>
             </div>
-            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5">
+            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="hutang-add">
               <PlusIcon className="size-4" />
               Tambah Hutang/Tagihan
             </Button>
@@ -120,6 +120,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
                 onClick={openAdd}
                 size="sm"
                 className="gap-1.5 self-start sm:self-auto"
+                data-tour="hutang-add"
               >
                 <PlusIcon className="size-4" />
                 Tambah Hutang/Tagihan

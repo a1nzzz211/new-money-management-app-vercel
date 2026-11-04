@@ -60,7 +60,7 @@ export function AnalisisClient({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="analisis-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Laporan &amp; Analisis
@@ -73,7 +73,9 @@ export function AnalisisClient({
             .
           </p>
         </div>
-        <TimeframeSelector value={range} onChange={selectRange} />
+        <div data-tour="analisis-range">
+          <TimeframeSelector value={range} onChange={selectRange} />
+        </div>
       </div>
 
       {!snapshot.hasTransactions ? (
@@ -100,16 +102,18 @@ export function AnalisisClient({
         </div>
       ) : (
         <>
-          <AnalyticsStats
-            income={snapshot.totals.income}
-            expense={snapshot.totals.expense}
-            savings={snapshot.totals.savings}
-            debtOut={snapshot.totals.debtOut}
-            net={snapshot.totals.net}
-          />
+          <div data-tour="analisis-stats">
+            <AnalyticsStats
+              income={snapshot.totals.income}
+              expense={snapshot.totals.expense}
+              savings={snapshot.totals.savings}
+              debtOut={snapshot.totals.debtOut}
+              net={snapshot.totals.net}
+            />
+          </div>
 
           <div className="grid gap-6 lg:grid-cols-7">
-            <Card className="shadow-xs lg:col-span-4">
+            <Card className="shadow-xs lg:col-span-4" data-tour="analisis-trend">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
                   Tren Arus Kas
@@ -128,7 +132,7 @@ export function AnalisisClient({
               </CardContent>
             </Card>
 
-            <Card className="shadow-xs lg:col-span-3">
+            <Card className="shadow-xs lg:col-span-3" data-tour="analisis-category">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
                   Distribusi Pengeluaran
@@ -141,12 +145,14 @@ export function AnalisisClient({
             </Card>
           </div>
 
-          <SpendingBehaviorCard
-            largest={snapshot.largest}
-            dailyAverage={snapshot.dailyAverage}
-            savingsRate={snapshot.savingsRate}
-            adherence={snapshot.adherence}
-          />
+          <div data-tour="analisis-behavior">
+            <SpendingBehaviorCard
+              largest={snapshot.largest}
+              dailyAverage={snapshot.dailyAverage}
+              savingsRate={snapshot.savingsRate}
+              adherence={snapshot.adherence}
+            />
+          </div>
         </>
       )}
     </div>

@@ -117,7 +117,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       {/* Top Welcome / Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-tour="dashboard-header">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Dashboard
@@ -131,7 +131,7 @@ export default async function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2" data-tour="dashboard-actions">
           <Link
             href="/analisis"
             className={cn(
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Metric Cards Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="dashboard-metrics">
         {/* Card 1: Saldo Bersih */}
         <Card className="shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -264,19 +264,21 @@ export default async function DashboardPage() {
       </div>
 
       {!profile?.getting_started_dismissed_at && (
-        <GettingStartedCard
-          hasIncome={monthlyIncomes.length > 0 || curTotals.income > 0}
-          hasAccount={savingsAccounts.length > 0}
-          hasGoal={goals.length > 0}
-          hasBudget={budgets.length > 0}
-          hasTransaction={currentMonthTxs.length > 0 || recentTxs.length > 0}
-        />
+        <div data-tour="dashboard-getting-started">
+          <GettingStartedCard
+            hasIncome={monthlyIncomes.length > 0 || curTotals.income > 0}
+            hasAccount={savingsAccounts.length > 0}
+            hasGoal={goals.length > 0}
+            hasBudget={budgets.length > 0}
+            hasTransaction={currentMonthTxs.length > 0 || recentTxs.length > 0}
+          />
+        </div>
       )}
 
       {/* Row 2: Trend Chart + Category Breakdown */}
       <div className="grid gap-6 lg:grid-cols-7">
         {/* Trend Chart (4 cols on lg) */}
-        <Card className="lg:col-span-4 shadow-xs">
+        <Card className="lg:col-span-4 shadow-xs" data-tour="dashboard-trend">
           <CardHeader>
             <CardTitle className="text-base font-semibold">
               Tren Arus Kas (6 Bulan)
@@ -291,7 +293,7 @@ export default async function DashboardPage() {
         </Card>
 
         {/* Category Breakdown (3 cols on lg) */}
-        <Card className="lg:col-span-3 shadow-xs">
+        <Card className="lg:col-span-3 shadow-xs" data-tour="dashboard-categories">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold">
@@ -315,7 +317,7 @@ export default async function DashboardPage() {
       {/* Row 3: Recent Transactions + Budget/Goals widgets */}
       <div className="grid gap-6 lg:grid-cols-7">
         {/* Recent Transactions (4 cols on lg) */}
-        <Card className="lg:col-span-4 shadow-xs">
+        <Card className="lg:col-span-4 shadow-xs" data-tour="dashboard-recent">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold">
@@ -338,7 +340,7 @@ export default async function DashboardPage() {
         {/* Quick Side Widgets (3 cols on lg) */}
         <div className="flex flex-col gap-6 lg:col-span-3">
           {/* Closest Debt Widget */}
-          <Card className="shadow-xs">
+          <Card className="shadow-xs" data-tour="dashboard-debt">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
@@ -361,7 +363,7 @@ export default async function DashboardPage() {
           </Card>
 
           {/* Budget Widget */}
-          <Card className="shadow-xs">
+          <Card className="shadow-xs" data-tour="dashboard-budget">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
@@ -384,7 +386,7 @@ export default async function DashboardPage() {
           </Card>
 
           {/* Goals Widget */}
-          <Card className="shadow-xs">
+          <Card className="shadow-xs" data-tour="dashboard-goals">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">Target</CardTitle>
@@ -405,7 +407,7 @@ export default async function DashboardPage() {
           </Card>
 
           {/* Savings Widget */}
-          <Card className="shadow-xs">
+          <Card className="shadow-xs" data-tour="dashboard-savings">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">

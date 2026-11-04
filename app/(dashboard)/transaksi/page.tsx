@@ -112,7 +112,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
   return (
     <div className="flex flex-col gap-6">
       {/* Page Header */}
-      <div>
+      <div data-tour="transaksi-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Transaksi
         </h1>
@@ -122,10 +122,14 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       </div>
 
       {/* Summary Stats */}
-      <TransactionStats {...totals} filtered={hasActiveFilters} />
+      <div data-tour="transaksi-stats">
+        <TransactionStats {...totals} filtered={hasActiveFilters} />
+      </div>
 
       {/* Filter Bar */}
-      <TransactionFilters categories={categories} />
+      <div data-tour="transaksi-filters">
+        <TransactionFilters categories={categories} />
+      </div>
 
       {/* Transaction Table and Actions */}
       <TransactionTable
