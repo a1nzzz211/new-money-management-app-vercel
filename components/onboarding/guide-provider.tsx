@@ -153,15 +153,17 @@ export function GuideProvider({
         writeTourProgress(resetProgress);
       }
 
-      dismissMain();
+      setMainOpen(false);
       setTourSession({ id: tourId, step: nextStep });
       storeActiveTour(tourId);
 
       if (tour.route && pathname !== tour.route) {
         router.push(tour.route);
+      } else {
+        cleanGuideParam();
       }
     },
-    [dismissMain, pathname, progress, router],
+    [cleanGuideParam, pathname, progress, router],
   );
 
   const changeTourStep = React.useCallback(
