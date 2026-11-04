@@ -1119,6 +1119,19 @@ Debt payments count toward the Hutang/Tagihan budget, but they are not reclassif
 
 ---
 
+### 3.20 Guide Step Persistence (2026-11-04)
+
+- [x] The guide CTA now waits for `completeOnboarding()` before navigating, so the target page cannot render the old guide at step 0.
+- [x] The current guide step is stored in `localStorage` and restored when the guide is reopened from the profile menu or settings.
+- [x] Closing, skipping, or finishing the guide still resets it to the beginning for a fresh walkthrough.
+- [x] The guide is no longer rendered before its saved step is loaded, avoiding a first-render flash of the welcome step.
+
+#### Decision
+
+The guide step is device-local (`localStorage`) rather than a profile column. It is a UI walkthrough, so syncing it across devices is not worth a migration.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:
