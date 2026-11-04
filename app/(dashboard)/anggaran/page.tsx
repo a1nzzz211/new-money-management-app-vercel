@@ -72,8 +72,8 @@ export default async function AnggaranPage({
           )}
           {income.base <= 0 && (
             <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-              Belum ada pemasukan bulan ini. Catat pemasukan agar alokasi
-              anggaran dapat diperiksa.
+              Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan
+              anggaran baru.
             </p>
           )}
           <p className="mt-1 text-xs text-muted-foreground">

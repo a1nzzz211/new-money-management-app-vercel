@@ -121,6 +121,9 @@ function BudgetFormContent({
   const blockedByAllocation =
     exceedsAllocation &&
     (!initialData || candidateLimit > currentLimit + 0.01);
+  const blockedByMissingIncome =
+    incomeBase <= 0 &&
+    (!initialData || candidateLimit > currentLimit + 0.01);
   const remainingAfterAllocation = Math.max(
     allocation.remaining - candidateLimit,
     0,
@@ -144,12 +147,15 @@ function BudgetFormContent({
         toast.error("Persentase harus antara 1 dan 100");
         return;
       }
-      if (incomeBase <= 0) {
-        toast.error(
-          "Atur pemasukan bulan ini terlebih dahulu sebelum memakai anggaran persentase",
-        );
-        return;
-      }
+    }
+
+    if (blockedByMissingIncome) {
+      toast.error(
+        isEditing
+          ? "Pemasukan bulan ini belum ada. Kurangi atau pertahankan anggaran, atau catat pemasukan terlebih dahulu."
+          : "Catat pemasukan bulan ini terlebih dahulu sebelum menambahkan anggaran.",
+      );
+      return;
     }
 
     if (blockedByAllocation) {
@@ -267,8 +273,9 @@ function BudgetFormContent({
         </div>
         {incomeBase <= 0 && (
           <p className="text-amber-600 dark:text-amber-400">
-            Belum ada pemasukan bulan ini. Alokasi belum dapat diperiksa sampai
-            pemasukan dicatat.
+            {isEditing
+              ? "Pemasukan bulan ini belum ada. Anda hanya dapat mempertahankan atau mengurangi anggaran."
+              : "Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan anggaran."}
           </p>
         )}
       </div>
@@ -358,8 +365,9 @@ function BudgetFormContent({
           </p>
           {incomeBase <= 0 && (
             <p className="text-xs text-amber-600 dark:text-amber-400">
-              Belum ada pemasukan bulan ini. Tambahkan di halaman Pemasukan
-              terlebih dahulu.
+              {isEditing
+                ? "Pemasukan bulan ini belum ada. Anda hanya dapat mempertahankan atau mengurangi persentase."
+                : "Belum ada pemasukan bulan ini. Tambahkan di halaman Pemasukan terlebih dahulu."}
             </p>
           )}
         </div>
@@ -437,7 +445,8 @@ function BudgetFormContent({
           pendingText="Menyimpan..."
           disabled={
             (!isEditing && availableCategories.length === 0) ||
-            blockedByAllocation
+            blockedByAllocation ||
+            blockedByMissingIncome
           }
         >
           {isEditing ? "Simpan Perubahan" : "Simpan Anggaran"}

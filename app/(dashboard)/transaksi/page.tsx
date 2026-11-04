@@ -51,6 +51,9 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
     categoryId: params.categoryId || undefined,
     search: params.search || undefined,
   };
+  const hasActiveFilters = Boolean(
+    filters.month || filters.type || filters.categoryId || filters.search,
+  );
 
   const supabase = await createClient();
 
@@ -119,7 +122,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       </div>
 
       {/* Summary Stats */}
-      <TransactionStats {...totals} />
+      <TransactionStats {...totals} filtered={hasActiveFilters} />
 
       {/* Filter Bar */}
       <TransactionFilters categories={categories} />
@@ -127,7 +130,8 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       {/* Transaction Table and Actions */}
       <TransactionTable
         transactions={transactions}
-        categories={formCategories}
+        categories={categories}
+        formCategories={formCategories}
         debts={debts}
         goals={goals}
         savingsAccounts={savingsAccounts}

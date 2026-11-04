@@ -335,18 +335,36 @@ export async function listRecentTransactions(
   return (data as unknown as TransactionWithCategory[]) ?? [];
 }
 
-/** All transactions within a month (no pagination) - used for aggregation. */
+/**
+ * All transactions within a month, chunked in 1,000-row pages so the
+ * Supabase default cap never truncates dashboard/budget aggregations.
+ */
 export async function listMonthTransactions(
   client: Client,
   month: string,
 ): Promise<TransactionWithCategory[]> {
-  const { data } = await client
-    .from("transactions")
-    .select(TX_SELECT)
-    .gte("occurred_on", awalBulan(month))
-    .lte("occurred_on", akhirBulan(month))
-    .order("occurred_on", { ascending: false });
-  return (data as unknown as TransactionWithCategory[]) ?? [];
+  const CHUNK = 1000;
+  const rows: TransactionWithCategory[] = [];
+
+  for (let from = 0; ; from += CHUNK) {
+    const { data, error } = await client
+      .from("transactions")
+      .select(TX_SELECT)
+      .gte("occurred_on", awalBulan(month))
+      .lte("occurred_on", akhirBulan(month))
+      .order("occurred_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + CHUNK - 1);
+
+    if (error) break;
+
+    const page = (data as unknown as TransactionWithCategory[]) ?? [];
+    rows.push(...page);
+    if (page.length < CHUNK) break;
+  }
+
+  return rows;
 }
 
 /**
@@ -533,6 +551,23 @@ export async function getMonthIncomeBase(
   return { actual, planned, base: actual + outstandingPlanned };
 }
 
+/** Recurring income schedules that already have a transaction this month. */
+export async function getPostedRecurringIncomeIds(
+  client: Client,
+  month: string,
+): Promise<string[]> {
+  const { data } = await client
+    .from("transactions")
+    .select("recurring_income_id")
+    .gte("occurred_on", awalBulan(month))
+    .lte("occurred_on", akhirBulan(month))
+    .not("recurring_income_id", "is", null);
+
+  return ((data as unknown as Array<{ recurring_income_id: string | null }>) ?? [])
+    .map((row) => row.recurring_income_id)
+    .filter((id): id is string => Boolean(id));
+}
+
 /** Idempotently create this month's recurring income transactions. */
 export async function ensureMonthlyIncomePosted(
   client: Client,
@@ -556,41 +591,64 @@ export async function listGoals(client: Client): Promise<SavingsGoal[]> {
   return (data as SavingsGoal[]) ?? [];
 }
 
-/** Sum of contributions per goal id. */
+/** Sum of contributions per goal id. Reads in 1,000-row chunks. */
 export async function getGoalTotals(
   client: Client,
 ): Promise<Record<string, number>> {
-  const { data } = await client
-    .from("goal_contributions")
-    .select("goal_id, amount");
+  const CHUNK = 1000;
   const totals: Record<string, number> = {};
-  const rows =
-    (data as unknown as Array<{ goal_id: string; amount: number }>) ?? [];
-  for (const row of rows) {
-    totals[row.goal_id] = (totals[row.goal_id] ?? 0) + Number(row.amount);
+
+  for (let from = 0; ; from += CHUNK) {
+    const { data, error } = await client
+      .from("goal_contributions")
+      .select("goal_id, amount")
+      .order("id", { ascending: true })
+      .range(from, from + CHUNK - 1);
+
+    if (error) break;
+
+    const page =
+      (data as unknown as Array<{ goal_id: string; amount: number }>) ?? [];
+    for (const row of page) {
+      totals[row.goal_id] = (totals[row.goal_id] ?? 0) + Number(row.amount);
+    }
+    if (page.length < CHUNK) break;
   }
+
   return totals;
 }
 
-/** Count contributions whose linked savings transaction was deleted. */
+/**
+ * Count contributions whose linked savings transaction was deleted.
+ * Reads in 1,000-row chunks.
+ */
 export async function getGoalUnlinkedContributions(
   client: Client,
 ): Promise<Record<string, number>> {
-  const { data } = await client
-    .from("goal_contributions")
-    .select("goal_id, transaction_id");
-
+  const CHUNK = 1000;
   const counts: Record<string, number> = {};
-  const rows =
-    (data as unknown as Array<{
-      goal_id: string;
-      transaction_id: string | null;
-    }>) ?? [];
 
-  for (const row of rows) {
-    if (row.transaction_id === null) {
-      counts[row.goal_id] = (counts[row.goal_id] ?? 0) + 1;
+  for (let from = 0; ; from += CHUNK) {
+    const { data, error } = await client
+      .from("goal_contributions")
+      .select("goal_id, transaction_id")
+      .order("id", { ascending: true })
+      .range(from, from + CHUNK - 1);
+
+    if (error) break;
+
+    const page =
+      (data as unknown as Array<{
+        goal_id: string;
+        transaction_id: string | null;
+      }>) ?? [];
+
+    for (const row of page) {
+      if (row.transaction_id === null) {
+        counts[row.goal_id] = (counts[row.goal_id] ?? 0) + 1;
+      }
     }
+    if (page.length < CHUNK) break;
   }
 
   return counts;

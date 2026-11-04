@@ -167,16 +167,23 @@ export async function deleteMonthlyIncome(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Post the active monthly incomes for a month (idempotent). */
-export async function postMonthlyIncome(month?: string): Promise<ActionResult> {
+export type PostMonthlyIncomeResult =
+  | { ok: true; created: number }
+  | { ok: false; error: string };
+
+/** Post all active monthly incomes for a month (idempotent). */
+export async function postMonthlyIncome(
+  month?: string,
+): Promise<PostMonthlyIncomeResult> {
   const target = bulanValid(month) ?? bulanIni();
 
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase } = auth;
 
-  const { error } = await supabase.rpc("materialize_monthly_incomes", {
+  const { data, error } = await supabase.rpc("materialize_monthly_incomes", {
     p_month: monthStart(target),
+    p_include_manual: true,
   });
 
   if (error) {
@@ -185,5 +192,5 @@ export async function postMonthlyIncome(month?: string): Promise<ActionResult> {
 
   revalidateFinance("incomes", "transactions");
 
-  return { ok: true };
+  return { ok: true, created: Number(data ?? 0) };
 }

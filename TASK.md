@@ -1055,12 +1055,7 @@ flowchart TD
 
 #### Remaining follow-ups (not in this fix)
 
-- `/transaksi` summary cards still follow the active filter; consider a clearer label or a separate unfiltered summary.
-- Fixed budgets can still be created when income is zero, despite the 100% allocation rule.
-- `/analisis` budget adherence uses actual income only, while `/anggaran` uses actual + unposted planned income.
-- Editing a savings transaction from an archived account can show a blank category option.
-- Debt proceeds (`Pinjaman`) still have no category; only debt payments are tagged Hutang/Tagihan.
-- `listMonthTransactions()` has no 1,000-row pagination, so extremely large months can truncate `/anggaran` and dashboard totals.
+- Addressed in section 3.19 below.
 
 ---
 
@@ -1081,9 +1076,7 @@ flowchart TD
 
 #### Remaining follow-ups
 
-- `/histori`: out-of-range page numbers are not clamped like `/transaksi`.
-- `/goals`: `getGoalTotals()` / `getGoalUnlinkedContributions()` are not paginated past the 1,000-row Supabase cap.
-- `/pemasukan`: the manual "Posting Bulan Ini" button always reports success and does not show which schedules are still pending.
+- Addressed in section 3.19 below.
 
 ---
 
@@ -1096,6 +1089,33 @@ flowchart TD
 #### Decision
 
 Debt payments count toward the Hutang/Tagihan budget, but they are not reclassified as expenses. Analytics shows them as their own cash-flow line instead of inflating expense charts.
+
+---
+
+### 3.18 Histori Pagination Clamp (2026-11-04)
+
+- [x] `/histori` now mirrors `/transaksi`: an out-of-range `?page=` value falls back to the last valid page after the count is known.
+- [x] Prevents empty tables and invalid ranges like “Menampilkan 2451–2400 dari 2400 transaksi” after filtering, deleting rows, or manually editing the URL.
+
+---
+
+### 3.19 Remaining Priority Fixes (2026-11-04)
+
+> **Migrations**: `0008_debt_proceeds_category.sql`, `0009_manual_income_posting.sql` — apply after `0007`.
+
+- [x] **`/transaksi` summary clarity**: the stats banner now states that the cards follow the active filter instead of the whole month.
+- [x] **Zero-income budgets**: creating a budget requires an income base; existing budgets can be kept or reduced but not increased while income is unknown.
+- [x] **`/analisis` income base**: percentage budgets now use actual + unposted planned income, matching `/anggaran`.
+- [x] **Archived savings editing**: the transaction dialog includes the current category even when its savings account is archived; new entries still only see active categories.
+- [x] **Debt proceeds category**: loan proceeds are tagged `Hutang/Tagihan` and historical uncategorized proceeds are backfilled (migration `0008`).
+- [x] **Pagination**: `listMonthTransactions()` and goal contribution totals now read in 1,000-row chunks.
+- [x] **`/pemasukan` posting feedback**: manual posting also includes `auto_post = false` schedules, returns the created count, and cards show “Sudah diposting”, “Belum diposting”, or “Menunggu tanggal N” (migration `0009`).
+
+#### Decisions
+
+- A missing income base blocks new budgets rather than silently bypassing the 100% rule.
+- Manual income posting is explicit; automatic page/dashboard posting still respects `auto_post`.
+- Goal contribution totals are chunked rather than switching the whole goals page to server-side pagination.
 
 ---
 

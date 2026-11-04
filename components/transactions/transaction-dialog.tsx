@@ -56,6 +56,7 @@ interface TransactionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categories: Category[];
+  newTransactionCategories?: Category[];
   debts?: Debt[];
   goals?: GoalWithProgress[];
   savingsAccounts?: SavingsAccountBalance[];
@@ -66,6 +67,7 @@ interface TransactionDialogProps {
 
 interface FormContentProps {
   categories: Category[];
+  newTransactionCategories: Category[];
   debts: Debt[];
   goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
@@ -117,6 +119,7 @@ const TABS: Array<{
 
 function TransactionFormContent({
   categories,
+  newTransactionCategories,
   debts,
   goals,
   savingsAccounts,
@@ -132,11 +135,22 @@ function TransactionFormContent({
     initialData?.type ?? "expense",
   );
 
+  // Editing may need the current category even when its savings account has
+  // been archived; new transactions only see currently selectable categories.
+  const selectableCategories = React.useMemo(() => {
+    if (!isEditing) return newTransactionCategories;
+    const activeIds = new Set(newTransactionCategories.map((c) => c.id));
+    return categories.filter(
+      (category) =>
+        category.id === initialData?.category_id || activeIds.has(category.id),
+    );
+  }, [categories, newTransactionCategories, initialData?.category_id, isEditing]);
+
   const initialCategoryId = React.useMemo(() => {
     if (initialData?.category_id) return initialData.category_id;
-    const defaultCat = categories.find((c) => c.kind === "expense");
+    const defaultCat = selectableCategories.find((c) => c.kind === "expense");
     return defaultCat ? defaultCat.id : "";
-  }, [initialData, categories]);
+  }, [initialData, selectableCategories]);
 
   const [categoryId, setCategoryId] = React.useState<string>(initialCategoryId);
   const [amount, setAmount] = React.useState<string>(() =>
@@ -165,7 +179,7 @@ function TransactionFormContent({
     setTab(next);
     if (next === "debt" || next === "goals") return;
 
-    const available = categories.filter((c) => c.kind === next);
+    const available = selectableCategories.filter((c) => c.kind === next);
     if (!available.some((c) => c.id === categoryId)) {
       setCategoryId(available[0]?.id ?? "");
     }
@@ -409,7 +423,7 @@ function TransactionFormContent({
             </Label>
             <CategorySelect
               id="category"
-              categories={categories}
+              categories={selectableCategories}
               value={categoryId}
               onValueChange={setCategoryId}
               kind={
@@ -1152,6 +1166,7 @@ export function TransactionDialog({
   open,
   onOpenChange,
   categories,
+  newTransactionCategories = categories,
   debts = [],
   goals = [],
   savingsAccounts = [],
@@ -1184,6 +1199,7 @@ export function TransactionDialog({
           <TransactionFormContent
             key={initialData?.id ?? "new-transaction"}
             categories={categories}
+            newTransactionCategories={newTransactionCategories}
             debts={debts}
             goals={goals}
             savingsAccounts={savingsAccounts}

@@ -116,20 +116,10 @@ export async function checkBudgetAllocation(
   excludeBudgetId?: string,
 ): Promise<BudgetGuardResult> {
   const income = await getMonthIncomeBase(supabase, month);
-
-  if (candidate.limitMode === "percent" && income.base <= 0) {
-    return {
-      ok: false,
-      error:
-        "Atur pemasukan bulan ini terlebih dahulu sebelum memakai anggaran persentase",
-    };
-  }
-
-  // Without a recorded or planned income there is nothing to compare against.
-  if (income.base <= 0) return { ok: true };
-
   const budgets = await listBudgetsForMonth(supabase, month);
-  const allocation = budgetAllocation(budgets, income.base, excludeBudgetId);
+  const currentBudget = excludeBudgetId
+    ? budgets.find((budget) => budget.id === excludeBudgetId)
+    : undefined;
   const candidateLimit = effectiveBudgetLimit(
     {
       limit_mode: candidate.limitMode,
@@ -138,12 +128,33 @@ export async function checkBudgetAllocation(
     },
     income.base,
   );
-  const currentBudget = excludeBudgetId
-    ? budgets.find((budget) => budget.id === excludeBudgetId)
-    : undefined;
   const currentLimit = currentBudget
     ? effectiveBudgetLimit(currentBudget, income.base)
     : 0;
+
+  if (income.base <= 0) {
+    if (!currentBudget) {
+      return {
+        ok: false,
+        error:
+          "Catat pemasukan bulan ini terlebih dahulu sebelum menambahkan anggaran.",
+      };
+    }
+
+    // Existing budgets may be kept or reduced while income is unknown, but
+    // never increased.
+    if (candidateLimit > currentLimit + 0.01) {
+      return {
+        ok: false,
+        error:
+          "Pemasukan bulan ini belum ada. Kurangi atau pertahankan anggaran, atau catat pemasukan terlebih dahulu.",
+      };
+    }
+
+    return { ok: true };
+  }
+
+  const allocation = budgetAllocation(budgets, income.base, excludeBudgetId);
 
   const exceeds = allocation.allocated + candidateLimit > income.base + 0.01;
   const increases =

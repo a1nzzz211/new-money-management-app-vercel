@@ -35,6 +35,7 @@ import {
 interface TransactionTableProps {
   transactions: TransactionWithCategory[];
   categories: Category[];
+  formCategories: Category[];
   debts: Debt[];
   goals: GoalWithProgress[];
   savingsAccounts: SavingsAccountBalance[];
@@ -47,6 +48,7 @@ interface TransactionTableProps {
 export function TransactionTable({
   transactions,
   categories,
+  formCategories,
   debts,
   goals,
   savingsAccounts,
@@ -363,6 +365,7 @@ export function TransactionTable({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         categories={categories}
+        newTransactionCategories={formCategories}
         debts={debts}
         goals={goals}
         savingsAccounts={savingsAccounts}

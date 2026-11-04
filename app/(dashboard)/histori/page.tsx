@@ -34,7 +34,7 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
     [from, to] = [to, from];
   }
 
-  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
+  let page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
   const sort = params.sort === "amount" ? "amount" : "date";
   const dir = params.dir === "asc" ? "asc" : "desc";
 
@@ -43,7 +43,7 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
   // The ledger and exports should include this month's due recurring income.
   await ensureMonthlyIncomePosted(supabase, bulanIni());
 
-  const { rows, count } = await listTransactions(supabase, {
+  let { rows, count } = await listTransactions(supabase, {
     from,
     to,
     page: page - 1,
@@ -51,6 +51,21 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
     sort,
     dir,
   });
+
+  // Land on the last valid page when filters or deletions leave the URL on a
+  // page that no longer exists.
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  if (rows.length === 0 && count > 0 && page > totalPages) {
+    page = totalPages;
+    ({ rows, count } = await listTransactions(supabase, {
+      from,
+      to,
+      page: page - 1,
+      pageSize: PAGE_SIZE,
+      sort,
+      dir,
+    }));
+  }
 
   return (
     <div className="flex flex-col gap-6">

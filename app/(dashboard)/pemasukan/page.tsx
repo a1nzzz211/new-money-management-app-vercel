@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import {
   ensureMonthlyIncomePosted,
+  getPostedRecurringIncomeIds,
   getPlannedIncomeTotal,
   getTransactionTotals,
   listCategories,
@@ -24,12 +25,14 @@ export default async function PemasukanPage() {
   // duplicate postings even when the page is rendered repeatedly.
   await ensureMonthlyIncomePosted(supabase, month);
 
-  const [incomes, categories, plannedTotal, totals] = await Promise.all([
-    listMonthlyIncomes(supabase),
-    listCategories(supabase, "income"),
-    getPlannedIncomeTotal(supabase, month),
-    getTransactionTotals(supabase, { month }),
-  ]);
+  const [incomes, categories, plannedTotal, totals, postedRecurringIds] =
+    await Promise.all([
+      listMonthlyIncomes(supabase),
+      listCategories(supabase, "income"),
+      getPlannedIncomeTotal(supabase, month),
+      getTransactionTotals(supabase, { month }),
+      getPostedRecurringIncomeIds(supabase, month),
+    ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,7 +52,11 @@ export default async function PemasukanPage() {
         actualThisMonth={totals.income}
       />
 
-      <IncomeList incomes={incomes} categories={categories} />
+      <IncomeList
+        incomes={incomes}
+        categories={categories}
+        postedRecurringIds={postedRecurringIds}
+      />
     </div>
   );
 }

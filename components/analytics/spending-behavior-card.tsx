@@ -123,9 +123,14 @@ export function SpendingBehaviorCard({
                   : "Atur anggaran untuk melihat ketaatan"}
               </p>
               {hasBudgets && (
-                <p className="text-[11px] text-muted-foreground">
-                  Termasuk pembayaran hutang/tagihan.
-                </p>
+                <>
+                  <p className="text-[11px] text-muted-foreground">
+                    Termasuk pembayaran hutang/tagihan.
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Persentase memakai pemasukan tercatat + terjadwal.
+                  </p>
+                </>
               )}
             </div>
           </div>

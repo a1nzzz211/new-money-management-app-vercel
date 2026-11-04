@@ -18,11 +18,18 @@ export function TransactionStats({
   savingsOut,
   debtIn,
   debtOut,
-}: TransactionTotals) {
+  filtered = false,
+}: TransactionTotals & { filtered?: boolean }) {
   const net = netCashFlow({ income, expense, savings, debtIn, debtOut });
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div className="flex flex-col gap-2">
+      {filtered && (
+        <p className="text-xs text-muted-foreground">
+          Ringkasan mengikuti filter aktif, bukan total seluruh bulan.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
@@ -112,6 +119,7 @@ export function TransactionStats({
           </p>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

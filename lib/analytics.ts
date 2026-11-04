@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, endOfMonth, parseISO } from "date-fns";
 import type { MonthlySummaryRow, TransactionWithCategory } from "@/lib/data";
 import type { BudgetWithCategory } from "@/lib/data";
-import type { BudgetMode, Debt } from "@/lib/types";
+import type { BudgetMode, Debt, MonthlyIncome } from "@/lib/types";
 import {
   awalBulan,
   hariDalamBulan,
@@ -439,6 +439,47 @@ export interface AnalyticsSnapshot {
 }
 
 /**
+ * Income base per month: actual income plus planned schedules that have not
+ * posted yet. Mirrors `getMonthIncomeBase()` so percentage budgets use the
+ * same limit in reports and on `/anggaran`.
+ */
+export function incomeBaseByMonth(
+  months: string[],
+  transactions: TransactionWithCategory[],
+  incomes: MonthlyIncome[],
+): Record<string, number> {
+  const result: Record<string, number> = {};
+
+  for (const month of months) {
+    const monthStart = `${month}-01`;
+    const incomeTxs = transactions.filter(
+      (tx) => tx.occurred_on.slice(0, 7) === month && tx.type === "income",
+    );
+    const actual = incomeTxs.reduce(
+      (sum, tx) => sum + Number(tx.amount),
+      0,
+    );
+    const plannedIncomes = incomes.filter(
+      (income) =>
+        income.start_month <= monthStart &&
+        (!income.end_month || income.end_month >= monthStart),
+    );
+    const postedRecurringIds = new Set(
+      incomeTxs
+        .map((tx) => tx.recurring_income_id)
+        .filter((id): id is string => Boolean(id)),
+    );
+    const outstandingPlanned = plannedIncomes
+      .filter((income) => !postedRecurringIds.has(income.id))
+      .reduce((sum, income) => sum + Number(income.amount), 0);
+
+    result[month] = actual + outstandingPlanned;
+  }
+
+  return result;
+}
+
+/**
  * Build every view model the analytics page needs for one range from a single
  * dataset. Computing this on the server keeps the client payload compact and
  * lets the range selector switch instantly without another round trip.
@@ -448,6 +489,7 @@ export function buildAnalyticsSnapshot(
   allBudgets: BudgetWithCategory[],
   currentMonth: string,
   range: AnalyticsRange,
+  allIncomes: MonthlyIncome[] = [],
 ): AnalyticsSnapshot {
   const months = rentangBulan(currentMonth, range);
   const fromMonth = months[0];
@@ -487,12 +529,7 @@ export function buildAnalyticsSnapshot(
     },
   );
 
-  const incomeByMonth: Record<string, number> = {};
-  for (const t of transactions) {
-    if (t.type !== "income") continue;
-    const key = t.occurred_on.slice(0, 7);
-    incomeByMonth[key] = (incomeByMonth[key] ?? 0) + Number(t.amount);
-  }
+  const incomeByMonth = incomeBaseByMonth(months, transactions, allIncomes);
 
   const days = daysInRange(fromMonth, currentMonth);
 

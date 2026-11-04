@@ -9,7 +9,7 @@ import { IncomeDialog } from "@/components/incomes/income-dialog";
 import { DeleteIncomeDialog } from "@/components/incomes/delete-income-dialog";
 import { postMonthlyIncome } from "@/lib/actions/incomes";
 import type { Category, MonthlyIncome } from "@/lib/types";
-import { namaBulan } from "@/lib/format";
+import { bulanIni, hariIni, namaBulan } from "@/lib/format";
 import { toast } from "sonner";
 import {
   BanknoteIcon,
@@ -25,15 +25,22 @@ import {
 interface IncomeListProps {
   incomes: MonthlyIncome[];
   categories: Category[];
+  postedRecurringIds: string[];
 }
 
-export function IncomeList({ incomes, categories }: IncomeListProps) {
+export function IncomeList({
+  incomes,
+  categories,
+  postedRecurringIds,
+}: IncomeListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingIncome, setEditingIncome] =
     React.useState<MonthlyIncome | null>(null);
   const [deletingIncome, setDeletingIncome] =
     React.useState<MonthlyIncome | null>(null);
   const [isPosting, startPosting] = React.useTransition();
+  const todayDay = Number(hariIni().slice(8, 10));
+  const monthStart = `${bulanIni()}-01`;
 
   const openAdd = () => {
     setEditingIncome(null);
@@ -47,7 +54,15 @@ export function IncomeList({ incomes, categories }: IncomeListProps) {
         toast.error(res.error);
         return;
       }
-      toast.success("Pemasukan bulan ini berhasil diposting");
+
+      if (res.created === 0) {
+        toast.info("Tidak ada pemasukan baru untuk diposting bulan ini");
+        return;
+      }
+
+      toast.success(
+        `${res.created} pemasukan bulan ini berhasil diposting`,
+      );
     });
   };
 
@@ -109,6 +124,11 @@ export function IncomeList({ incomes, categories }: IncomeListProps) {
                 const category = categories.find(
                   (item) => item.id === income.category_id,
                 );
+                const isPosted = postedRecurringIds.includes(income.id);
+                const isFuture = income.day_of_month > todayDay;
+                const appliesThisMonth =
+                  income.start_month <= monthStart &&
+                  (!income.end_month || income.end_month >= monthStart);
                 return (
                   <Card key={income.id} className="shadow-xs">
                     <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
@@ -131,6 +151,26 @@ export function IncomeList({ incomes, categories }: IncomeListProps) {
                             <Badge variant="secondary" className="gap-1 text-[10px]">
                               <RepeatIcon className="size-3" />
                               Otomatis
+                            </Badge>
+                          )}
+                          {income.is_active && (
+                            <Badge
+                              variant="secondary"
+                              className={
+                                !appliesThisMonth
+                                  ? "border-transparent bg-muted text-[10px] font-medium text-muted-foreground"
+                                  : isPosted
+                                    ? "border-transparent bg-emerald-500/10 text-[10px] font-medium text-emerald-600 dark:text-emerald-400"
+                                    : "border-transparent bg-amber-500/10 text-[10px] font-medium text-amber-600 dark:text-amber-400"
+                              }
+                            >
+                              {!appliesThisMonth
+                                ? "Tidak berlaku bulan ini"
+                                : isPosted
+                                  ? "Sudah diposting"
+                                  : isFuture
+                                    ? `Menunggu tanggal ${income.day_of_month}`
+                                    : "Belum diposting"}
                             </Badge>
                           )}
                         </div>

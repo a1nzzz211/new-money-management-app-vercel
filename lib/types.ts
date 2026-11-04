@@ -308,7 +308,7 @@ export interface Database {
         Returns: boolean;
       };
       materialize_monthly_incomes: {
-        Args: { p_month: string };
+        Args: { p_month: string; p_include_manual?: boolean };
         Returns: number;
       };
     };

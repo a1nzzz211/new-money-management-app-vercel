@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   ensureMonthlyIncomePosted,
   listBudgetsBetween,
+  listMonthlyIncomes,
   listTransactionsSince,
 } from "@/lib/data";
 import {
@@ -45,19 +46,26 @@ export default async function AnalisisPage({
   // Keep reports aligned with the recurring income that is already due.
   await ensureMonthlyIncomePosted(supabase, currentMonth);
 
-  const [transactions, budgets] = await Promise.all([
+  const [transactions, budgets, monthlyIncomes] = await Promise.all([
     listTransactionsSince(
       supabase,
       awalBulan(fromMonth),
       akhirBulan(currentMonth),
     ),
     listBudgetsBetween(supabase, fromMonth, currentMonth),
+    listMonthlyIncomes(supabase, { activeOnly: true }),
   ]);
 
   const snapshots = Object.fromEntries(
     ANALYTICS_RANGES.map((range) => [
       range,
-      buildAnalyticsSnapshot(transactions, budgets, currentMonth, range),
+      buildAnalyticsSnapshot(
+        transactions,
+        budgets,
+        currentMonth,
+        range,
+        monthlyIncomes,
+      ),
     ]),
   ) as Record<AnalyticsRange, AnalyticsSnapshot>;
 
