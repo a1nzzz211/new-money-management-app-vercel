@@ -262,7 +262,7 @@ export function GuideProvider({
 
       {hydrated && visibleTour ? (
         <GuideTourOverlay
-          key={`${visibleTour.id}:${tourSession.step}`}
+          key={visibleTour.id}
           tour={visibleTour}
           step={tourSession.step}
           onStepChange={changeTourStep}
