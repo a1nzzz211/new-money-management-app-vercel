@@ -3,11 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import {
   BookOpenIcon,
   CheckIcon,
   LogOutIcon,
+  MoonIcon,
   SettingsIcon,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,10 +23,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
 import { LogoutConfirmDialog } from "@/components/layout/logout-confirm-dialog";
-import { updateLocale } from "@/lib/actions/profile";
+import { updateLocale, updateTheme } from "@/lib/actions/profile";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale, Profile } from "@/lib/types";
+import type { AppLocale, Profile, ThemeMode } from "@/lib/types";
 
 function initialsFor(name: string): string {
   return name
@@ -44,6 +47,7 @@ export function ProfileMenu({
   avatarUrl: string | null;
 }) {
   const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
   const [isPending, startTransition] = React.useTransition();
   const [logoutOpen, setLogoutOpen] = React.useState(false);
 
@@ -51,12 +55,27 @@ export function ProfileMenu({
   const t = getDictionary(locale);
   const name = profile?.display_name ?? t.guest;
   const initials = initialsFor(name) || "A";
+  const isDark = resolvedTheme === "dark";
 
   const changeLocale = (next: AppLocale) => {
     if (next === locale) return;
 
     startTransition(async () => {
       const result = await updateLocale(next);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      router.refresh();
+    });
+  };
+
+  const changeTheme = (next: boolean) => {
+    const value: ThemeMode = next ? "dark" : "light";
+    setTheme(value);
+
+    startTransition(async () => {
+      const result = await updateTheme(value);
       if (!result.ok) {
         toast.error(result.error);
         return;
@@ -99,6 +118,21 @@ export function ProfileMenu({
               {profile.email}
             </p>
           ) : null}
+        </div>
+
+        <DropdownMenuSeparator />
+
+        <div className="flex items-center justify-between gap-2 px-1.5 py-1">
+          <span className="flex min-w-0 items-center gap-1.5 text-sm">
+            <MoonIcon className="size-4 shrink-0" />
+            <span className="truncate">{t.darkMode}</span>
+          </span>
+          <Switch
+            checked={isDark}
+            onCheckedChange={changeTheme}
+            disabled={isPending}
+            aria-label={t.darkMode}
+          />
         </div>
 
         <DropdownMenuSeparator />

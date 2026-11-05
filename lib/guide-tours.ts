@@ -625,7 +625,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="nav-profile"]',
         title: "Menu profil",
         description:
-          "Dari sini Anda bisa mengganti bahasa, membuka panduan, masuk ke Pengaturan, atau keluar dari akun.",
+          "Dari sini Anda bisa mengganti bahasa atau tema, membuka panduan, masuk ke Pengaturan, atau keluar dari akun.",
       },
       {
         target: '[data-tour="topbar-guide"]',
