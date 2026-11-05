@@ -15,7 +15,6 @@ export function ThemeProvider({
       attribute="class"
       defaultTheme={defaultTheme}
       enableSystem
-      disableTransitionOnChange
     >
       {children}
     </NextThemesProvider>

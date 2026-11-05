@@ -133,6 +133,21 @@
   html {
     @apply font-sans;
   }
+  /*
+   * Only active for a short window while the theme changes (see
+   * lib/theme-transition.ts). Keeps the light/dark swap a fade instead of a
+   * snap, without slowing down normal hover/interaction transitions.
+   */
+  .theme-transition,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition-property: background-color, border-color, color, fill, stroke,
+      outline-color;
+    transition-duration: 400ms;
+    transition-timing-function: ease;
+    transition-delay: 0ms;
+  }
 }
 
 @keyframes route-progress {

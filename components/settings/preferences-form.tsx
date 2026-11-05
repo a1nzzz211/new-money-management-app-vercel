@@ -21,6 +21,7 @@ import {
   type Rates,
 } from "@/lib/currency";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { beginThemeTransition } from "@/lib/theme-transition";
 import { tanggal } from "@/lib/format";
 import {
   APP_LOCALES,
@@ -123,6 +124,7 @@ export function PreferencesForm({
           onValueChange={(next) => {
             const value = (next as ThemeMode) ?? "system";
             setThemeValue(value);
+            beginThemeTransition();
             setTheme(value);
           }}
           disabled={isPending}
