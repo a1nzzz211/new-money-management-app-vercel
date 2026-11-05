@@ -4,11 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/components/nav";
+import { useCurrency } from "@/components/providers/currency-provider";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LinkProgress } from "@/components/layout/link-progress";
 import { BrandLogo } from "@/components/layout/brand-logo";
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { locale } = useCurrency();
+  const t = getDictionary(locale);
 
   return (
     <nav className="flex flex-col gap-1">
@@ -36,7 +40,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             )}
           >
             <Icon className="size-4" />
-            {item.label}
+            {t[item.labelKey]}
             <LinkProgress />
           </Link>
         );
