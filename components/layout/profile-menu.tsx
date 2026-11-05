@@ -27,7 +27,7 @@ import { Switch } from "@/components/ui/switch";
 import { LogoutConfirmDialog } from "@/components/layout/logout-confirm-dialog";
 import { updateLocale, updateTheme } from "@/lib/actions/profile";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { beginThemeTransition } from "@/lib/theme-transition";
+import { applyTheme } from "@/lib/theme-transition";
 import type { AppLocale, Profile, ThemeMode } from "@/lib/types";
 
 function initialsFor(name: string): string {
@@ -73,8 +73,7 @@ export function ProfileMenu({
 
   const changeTheme = (next: boolean) => {
     const value: ThemeMode = next ? "dark" : "light";
-    beginThemeTransition();
-    setTheme(value);
+    applyTheme(value, setTheme);
 
     startTransition(async () => {
       const result = await updateTheme(value);

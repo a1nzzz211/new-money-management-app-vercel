@@ -147,8 +147,8 @@
   .theme-transition *::after {
     transition-property: background-color, border-color, color, fill, stroke,
       outline-color, box-shadow;
-    transition-duration: 400ms !important;
-    transition-timing-function: ease !important;
+    transition-duration: 500ms !important;
+    transition-timing-function: ease-in-out !important;
     transition-delay: 0ms !important;
   }
 
@@ -156,6 +156,16 @@
   .theme-transition [data-slot="switch-thumb"] {
     transition-duration: 150ms !important;
   }
+}
+
+/*
+ * Primary theme change: one compositor cross-fade of the whole view. This
+ * avoids per-element repaints, so the background and cards cannot drift apart.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+  animation-timing-function: ease-in-out;
 }
 
 @keyframes route-progress {
