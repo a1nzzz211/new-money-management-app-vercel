@@ -137,16 +137,24 @@
    * Only active for a short window while the theme changes (see
    * lib/theme-transition.ts). Keeps the light/dark swap a fade instead of a
    * snap, without slowing down normal hover/interaction transitions.
+   *
+   * The duration is important so component-level `duration-*` utilities
+   * (dropdowns, dialogs, sheets) cannot fade faster than the page background.
    */
   .theme-transition,
   .theme-transition *,
   .theme-transition *::before,
   .theme-transition *::after {
     transition-property: background-color, border-color, color, fill, stroke,
-      outline-color;
-    transition-duration: 400ms;
-    transition-timing-function: ease;
-    transition-delay: 0ms;
+      outline-color, box-shadow;
+    transition-duration: 400ms !important;
+    transition-timing-function: ease !important;
+    transition-delay: 0ms !important;
+  }
+
+  /* Keep the toggle thumb snappy while the rest of the page fades. */
+  .theme-transition [data-slot="switch-thumb"] {
+    transition-duration: 150ms !important;
   }
 }
 
