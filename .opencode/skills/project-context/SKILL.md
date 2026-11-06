@@ -17,7 +17,7 @@ description: Use at the start of any task in this repo to recall the stack, rout
 ## Commands
 
 - `npm run dev`; extra port: `npx next dev -p 3100`.
-- `npx tsc --noEmit`, `npm run lint`, `npm run build`.
+- `npx tsc --noEmit`, `npm test`, `npm run lint`, `npm run build`.
 - Test auth users are in `docs/api/.env` (`USER_A_*`, `USER_B_*`); user B data is often pruned.
 
 ## Routes
@@ -131,6 +131,7 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 1. Static checks:
    ```bash
    npx tsc --noEmit
+   npm test
    npm run lint
    npm run build
    ```

@@ -169,7 +169,7 @@ Before deploying, complete this checklist:
    - Protected routes redirect to `/login` when signed out.
    - RLS with two separate users.
    - CSV and XLSX export for small and large ranges.
-   - `npm run lint` and `npm run build` pass locally before pushing.
+   - `npx tsc --noEmit`, `npm test`, `npm run lint`, and `npm run build` pass locally before pushing.
    - PWA: `/manifest.webmanifest` loads, the service worker activates, and the offline fallback appears when the network is unavailable.
 
 Notes:
@@ -191,6 +191,8 @@ Notes:
 - `npm run dev`: Start local development server.
 - `npm run build`: Build production bundle with typecheck.
 - `npm run lint`: Run ESLint checks.
+- `npm test`: Run the Vitest unit suite once.
+- `npm run test:watch`: Run Vitest in watch mode.
 - `npm run start`: Start production server.
 
 ## License

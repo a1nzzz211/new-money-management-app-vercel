@@ -675,7 +675,7 @@ flowchart TD
 - [x] **Data integrity**: schema uses `on delete set null` for transactions and `on delete cascade` for budgets/contributions; category deletion reassigns to a same-kind fallback; `contribute_to_goal` writes the transaction + contribution atomically and auto-marks achieved. Two-user RLS read isolation and the cross-user write probe were verified in production 2026-11-01 (tables + `monthly_summary`); the anonymous-session check is still tracked in 6.5.
 - [x] **Performance**: range/export queries paginate in 1,000-row chunks; removed the `/kategori` per-category N+1 query; `/transaksi` summary totals now cover the whole filtered range (not just the visible page) with chunked reads; indexes cover user/date, user/category, user/type, and user/month lookups.
 - [x] **Docs**: README covers routes, env setup, deployment, and limitations; this checklist records the audit state.
-- [ ] **Optional quality gate**: add Vitest for pure helpers (`lib/analytics.ts`, `lib/export.ts`, validation schemas) if the project accepts a test dependency.
+- [x] **Quality gate**: Vitest is configured (`vitest.config.mts`, `npm test`) with 46 tests covering analytics math, debt labels, currency conversion/rounding, CSV escaping/export, date/timezone boundaries, dictionary parity, action-error translation, and validation schemas. **2026-11-07.**
 
 ---
 
@@ -881,7 +881,7 @@ flowchart TD
 - [ ] **Reduce motion** toggle only if a user-facing need appears; the app already honors `prefers-reduced-motion`.
 
 **3.12.5.9 QA & docs**
-- [ ] Tests (Vitest, optional project gate): conversion round-trip (`IDR → USD → IDR`), JPY/IDR decimals, fallback rates, dictionary parity, delete-account confirmation validation.
+- [x] Tests (Vitest project gate): conversion round-trip (`IDR → USD → IDR`), JPY/IDR decimals, fallback rates, dictionary parity, delete-account confirmation validation, timezone boundaries, CSV injection, and analytics math. **46 tests pass (`npm test`), 2026-11-07.**
 - [ ] Verify currency switching leaves the database untouched and switching back restores the exact IDR values.
 - [ ] Verify a live rate change updates the displayed values after cache TTL without a redeploy.
 - [ ] Two-user RLS test for profiles and the `avatars` bucket.
@@ -1299,10 +1299,13 @@ Before completing any task, execute these verification commands:
 # 1. TypeScript types
 npx tsc --noEmit
 
-# 2. Check for ESLint errors & React hooks violations
+# 2. Unit tests
+npm test
+
+# 3. Check for ESLint errors & React hooks violations
 npm run lint
 
-# 3. Check full Next.js production build
+# 4. Check full Next.js production build
 npm run build
 ```
 Both commands must exit with code `0`.

@@ -92,4 +92,4 @@ Keep the existing layering. Prefer modifying the nearest relevant module over cr
 - [ ] empty/loading/error states
 - [ ] responsive at 375/768/1280 px
 - [ ] `TASK.md` and `README.md` updated when needed
-- [ ] `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
+- [ ] `npx tsc --noEmit`, `npm test`, `npm run lint`, and `npm run build` pass

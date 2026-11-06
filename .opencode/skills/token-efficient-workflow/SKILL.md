@@ -36,6 +36,7 @@ description: Use for every coding task in this repo to keep work consistent and 
 
 ```bash
 npx tsc --noEmit
+npm test
 npm run lint
 npm run build
 ```

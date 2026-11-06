@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import {
+  budgetSchema,
+  categorySchema,
+  debtSchema,
+  deleteAccountSchema,
+  pruneDataSchema,
+  transactionSchema,
+} from "@/lib/validation";
+
+const uuid = crypto.randomUUID();
+
+describe("transactionSchema", () => {
+  it("coerces a positive amount and trims the description", () => {
+    const result = transactionSchema.safeParse({
+      type: "expense",
+      categoryId: uuid,
+      amount: "1500",
+      description: "  lunch  ",
+      occurredOn: "2026-11-07",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.amount).toBe(1500);
+      expect(result.data.description).toBe("lunch");
+    }
+  });
+
+  it("rejects zero amounts, invalid types, and malformed dates", () => {
+    const base = {
+      type: "expense",
+      categoryId: uuid,
+      amount: 1000,
+      occurredOn: "2026-11-07",
+    };
+
+    expect(
+      transactionSchema.safeParse({ ...base, amount: 0 }).success,
+    ).toBe(false);
+    expect(
+      transactionSchema.safeParse({ ...base, type: "transfer" }).success,
+    ).toBe(false);
+    expect(
+      transactionSchema.safeParse({ ...base, occurredOn: "07-11-2026" })
+        .success,
+    ).toBe(false);
+    expect(
+      transactionSchema.safeParse({ ...base, categoryId: "not-a-uuid" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("budgetSchema", () => {
+  const base = {
+    categoryId: uuid,
+    month: "2026-11",
+  };
+
+  it("accepts a fixed budget", () => {
+    const result = budgetSchema.safeParse({
+      ...base,
+      limitMode: "fixed",
+      limitAmount: 500_000,
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a fixed budget without an amount", () => {
+    const result = budgetSchema.safeParse({ ...base, limitMode: "fixed" });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(["limitAmount"]);
+    }
+  });
+
+  it("rejects percentages above 100", () => {
+    expect(
+      budgetSchema.safeParse({
+        ...base,
+        limitMode: "percent",
+        limitPercent: 150,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("accepts a valid percentage budget", () => {
+    expect(
+      budgetSchema.safeParse({
+        ...base,
+        limitMode: "percent",
+        limitPercent: 20,
+      }).success,
+    ).toBe(true);
+  });
+});
+
+describe("categorySchema", () => {
+  it("rejects invalid colors and empty names", () => {
+    const base = { kind: "expense", color: "#ef4444" };
+
+    expect(
+      categorySchema.safeParse({ ...base, name: "Food" }).success,
+    ).toBe(true);
+    expect(
+      categorySchema.safeParse({ ...base, name: " " }).success,
+    ).toBe(false);
+    expect(
+      categorySchema.safeParse({ ...base, name: "Food", color: "red" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("debtSchema", () => {
+  it("requires a counterparty, a positive amount, and a due date", () => {
+    const base = {
+      counterparty: "Andi",
+      amount: 100_000,
+      dueDate: "2026-12-01",
+    };
+
+    expect(debtSchema.safeParse(base).success).toBe(true);
+    expect(
+      debtSchema.safeParse({ ...base, counterparty: "   " }).success,
+    ).toBe(false);
+    expect(debtSchema.safeParse({ ...base, amount: 0 }).success).toBe(false);
+    expect(
+      debtSchema.safeParse({ ...base, dueDate: "01-12-2026" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("destructive confirmation schemas", () => {
+  it("requires a typed email for account deletion", () => {
+    expect(deleteAccountSchema.safeParse({ confirmation: "a@b.com" }).success).toBe(
+      true,
+    );
+    expect(deleteAccountSchema.safeParse({ confirmation: "   " }).success).toBe(
+      false,
+    );
+  });
+
+  it("requires a 4–12 character alphanumeric prune code", () => {
+    expect(pruneDataSchema.safeParse({ challenge: "A1B2C3" }).success).toBe(
+      true,
+    );
+    expect(pruneDataSchema.safeParse({ challenge: "abc" }).success).toBe(false);
+    expect(
+      pruneDataSchema.safeParse({ challenge: "A1B2C3D4E5F6G7" }).success,
+    ).toBe(false);
+    expect(pruneDataSchema.safeParse({ challenge: "A1-B2" }).success).toBe(
+      false,
+    );
+  });
+});
