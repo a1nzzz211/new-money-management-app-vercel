@@ -1225,6 +1225,25 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 ---
 
+### 3.23 Financial Data Prune (2026-11-06)
+
+> **Migration**: `supabase/migrations/0011_prune_financial_data.sql` — apply after `0010` before using Settings → Hapus Data Keuangan.
+
+- [x] **Migration + RPC**: `prune_financial_data()` deletes the caller's debt payments, debts, contributions, goals, savings accounts, budgets, transactions, income schedules, and custom categories in one transaction. Profile, avatar, preferences, and default categories are kept.
+- [x] **Server actions** in `lib/actions/data.ts`: `createPruneChallenge()` writes a 6-character code to an HttpOnly 5-minute cookie; `pruneFinancialData()` validates the code, rate-limits attempts, calls the RPC, clears the cookie, and revalidates every financial route.
+- [x] **Settings UI**: `PruneDataCard` + `PruneDataDialog` in `/pengaturan` with a two-step confirmation: warning/confirm, then type the displayed code before the destructive action. Indonesian/English copy added to the dictionary.
+- [x] **Scope safety**: only `user_id = auth.uid()` rows are deleted; the RPC is `security invoker` with RLS, and the confirmation cookie is bound to the signed-in user id.
+- [ ] Apply `0011_prune_financial_data.sql` to the linked Supabase project.
+- [ ] Manual UI test after applying the migration (cancel path, wrong code, expired code, success).
+
+#### Decisions
+
+- Custom categories are deleted with the ledger; seeded defaults stay so the app remains immediately usable.
+- Rate limits: 10 challenge requests/hour and 3 prune attempts/hour per user.
+- The typed code is a confirmation step, not a password; the server still validates it against the HttpOnly cookie and scopes every delete by `auth.uid()`.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

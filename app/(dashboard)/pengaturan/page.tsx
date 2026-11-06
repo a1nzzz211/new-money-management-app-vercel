@@ -10,6 +10,7 @@ import { AvatarUploader } from "@/components/settings/avatar-uploader";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { GuideCard } from "@/components/settings/guide-card";
+import { PruneDataCard } from "@/components/settings/prune-data-card";
 import {
   Card,
   CardContent,
@@ -127,6 +128,10 @@ export default async function PengaturanPage() {
             />
           </CardContent>
         </Card>
+      </div>
+
+      <div data-tour="pengaturan-danger">
+        <PruneDataCard locale={locale} />
       </div>
     </div>
   );

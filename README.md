@@ -19,6 +19,7 @@ A modern personal finance, budgeting, and reporting web application built with *
   - Quick widgets for budget limits, savings goal targets, and the closest unpaid debt.
   - Report entry point for the analytics/reporting view.
 - 👤 **Profile & Settings**: Header profile menu with a logout confirmation, language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`. Account deletion is temporarily on hold.
+- 🧹 **Data Prune**: From `/pengaturan`, permanently delete all financial data (transactions, budgets, savings accounts, targets, income schedules, debts, payments, and custom categories) with a two-step confirmation and a typed code. Profile, avatar, and preferences are kept.
 - 🛡️ **Robust Security**: Full Row-Level Security (RLS) policies on Supabase tables to ensure users only access their own data.
 - 📱 **Responsive Design**: Modern dashboard layout with desktop sidebar and mobile drawer navigation.
 - 🌍 **Multi-Currency Display**: Choose IDR, MYR, USD, EUR, JPY, or CNY in Settings; amounts are converted for display and input using server-resolved exchange rates while the database keeps IDR as the base currency.
@@ -108,7 +109,7 @@ Apply the SQL migration file to your Supabase project:
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
 4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
 5. Run `supabase/migrations/0004_debts.sql` to add debt tracking and its RLS policies (safe to re-run).
-6. Run migrations `0005_product_feedback.sql` through `0010_rate_limits.sql` in order (all safe to re-run).
+6. Run migrations `0005_product_feedback.sql` through `0011_prune_financial_data.sql` in order (all safe to re-run).
 7. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally
@@ -154,6 +155,7 @@ Before deploying, complete this checklist:
    - Debt proceeds category: run `supabase/migrations/0008_debt_proceeds_category.sql` (safe to re-run) after `0007` to tag loan proceeds as Hutang/Tagihan.
    - Manual income posting: run `supabase/migrations/0009_manual_income_posting.sql` (safe to re-run) after `0008` so the manual posting action can include schedules with `auto_post = false`.
    - Rate limits: run `supabase/migrations/0010_rate_limits.sql` (safe to re-run) after `0009`; it adds the per-user fixed-window counter used by exports and avatar uploads.
+   - Data prune: run `supabase/migrations/0011_prune_financial_data.sql` (safe to re-run) after `0010`; it adds the `prune_financial_data()` RPC used by Settings → Hapus Data Keuangan.
 5. **Export size limit**: Vercel caps Function response bodies at **4.5 MB**. Exports are capped at **10,000 rows** (`EXPORT_ROW_LIMIT`); larger ranges return a `400` asking the user to narrow the dates instead of failing mid-download.
 6. **Rate limiting (free tier)**:
    - Add one **Vercel WAF rate-limit rule** (Hobby allows one): Project → Firewall → Configure → New Rule. Match **Path contains** `/api/export`, action **Rate Limit**, fixed window **10 requests / 60 seconds** keyed by **IP**, respond with `429`. This blocks abusive traffic before it reaches the function.

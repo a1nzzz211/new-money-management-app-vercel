@@ -337,6 +337,16 @@ export const deleteAccountSchema = z.object({
 });
 export type DeleteAccountFormValues = z.infer<typeof deleteAccountSchema>;
 
+export const pruneDataSchema = z.object({
+  challenge: z
+    .string()
+    .trim()
+    .min(4, "Kode konfirmasi tidak valid")
+    .max(12, "Kode konfirmasi tidak valid")
+    .regex(/^[A-Za-z0-9]+$/, "Kode konfirmasi tidak valid"),
+});
+export type PruneDataFormValues = z.infer<typeof pruneDataSchema>;
+
 export function isPercentBudget(mode: BudgetLimitMode): boolean {
   return mode === "percent";
 }

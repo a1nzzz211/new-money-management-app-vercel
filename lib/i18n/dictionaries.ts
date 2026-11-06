@@ -81,6 +81,27 @@ const id = {
   deleteAcknowledge: "Saya memahami bahwa tindakan ini permanen",
   deleteFinalButton: "Hapus Akun Permanen",
   deletePending: "Menghapus...",
+  pruneData: "Hapus Data Keuangan",
+  pruneDataDesc:
+    "Hapus transaksi, anggaran, target, tabungan, pemasukan rutin, dan hutang/tagihan.",
+  pruneDataButton: "Hapus Data",
+  pruneKeepNote:
+    "Profil, foto, bahasa, tema, dan mata uang tetap disimpan.",
+  pruneStepOneTitle: "Hapus semua data keuangan?",
+  pruneStepOneDesc:
+    "Data berikut akan dihapus permanen: transaksi, anggaran, target tabungan, setoran, rekening tabungan, pemasukan rutin, hutang/tagihan, pembayaran, dan kategori buatan Anda. Tindakan ini tidak dapat dibatalkan.",
+  pruneStepOneConfirm: "Ya, lanjutkan",
+  pruneStepTwoTitle: "Ketik kode konfirmasi",
+  pruneStepTwoDesc:
+    "Ketik kode di bawah untuk memastikan Anda benar-benar ingin menghapus data keuangan.",
+  pruneCodeLabel: "Kode konfirmasi",
+  pruneCodeExpiry: "Berlaku 5 menit",
+  pruneCodePlaceholder: "Ketik kode",
+  pruneCodeMismatch: "Kode belum cocok",
+  pruneNewCode: "Buat kode baru",
+  pruneFinalButton: "Hapus Data Permanen",
+  prunePending: "Menghapus...",
+  pruneSuccess: "Data keuangan berhasil dihapus",
   logoutConfirmTitle: "Keluar dari akun?",
   logoutConfirmDesc:
     "Anda perlu masuk kembali dengan Google untuk mengakses data keuangan Anda.",
@@ -165,6 +186,27 @@ const en: Dictionary = {
   deleteAcknowledge: "I understand this action is permanent",
   deleteFinalButton: "Delete Account Permanently",
   deletePending: "Deleting...",
+  pruneData: "Delete Financial Data",
+  pruneDataDesc:
+    "Delete transactions, budgets, targets, savings, recurring income, and debts/bills.",
+  pruneDataButton: "Delete Data",
+  pruneKeepNote:
+    "Profile, photo, language, theme, and currency are kept.",
+  pruneStepOneTitle: "Delete all financial data?",
+  pruneStepOneDesc:
+    "The following will be permanently deleted: transactions, budgets, savings targets, contributions, savings accounts, recurring income, debts/bills, payments, and your custom categories. This cannot be undone.",
+  pruneStepOneConfirm: "Yes, continue",
+  pruneStepTwoTitle: "Type the confirmation code",
+  pruneStepTwoDesc:
+    "Type the code below to confirm you really want to delete your financial data.",
+  pruneCodeLabel: "Confirmation code",
+  pruneCodeExpiry: "Valid for 5 minutes",
+  pruneCodePlaceholder: "Type the code",
+  pruneCodeMismatch: "Code does not match yet",
+  pruneNewCode: "Generate a new code",
+  pruneFinalButton: "Delete Data Permanently",
+  prunePending: "Deleting...",
+  pruneSuccess: "Financial data deleted",
   logoutConfirmTitle: "Log out?",
   logoutConfirmDesc:
     "You will need to sign in again with Google to access your financial data.",
