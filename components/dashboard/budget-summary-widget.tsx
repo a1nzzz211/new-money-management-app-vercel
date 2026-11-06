@@ -1,21 +1,29 @@
 ﻿import Link from "next/link";
 import { Money } from "@/components/shared/money";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { BudgetStatus } from "@/lib/analytics";
+import type { AppLocale } from "@/lib/types";
 
 interface BudgetSummaryWidgetProps {
   budgets: BudgetStatus[];
+  locale: AppLocale;
 }
 
-export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
+export function BudgetSummaryWidget({
+  budgets,
+  locale,
+}: BudgetSummaryWidgetProps) {
+  const t = getDictionary(locale);
+
   if (!budgets || budgets.length === 0) {
     return (
       <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
-        <p>Belum ada anggaran untuk bulan ini.</p>
+        <p>{t.noBudgets}</p>
         <Link
           href="/anggaran"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Atur anggaran bulanan &rarr;
+          {t.setMonthlyBudget} &rarr;
         </Link>
       </div>
     );
@@ -46,7 +54,7 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
                   }}
                 />
                 <span className="truncate">
-                  {item.budget.category?.name ?? "Kategori"}
+                  {item.budget.category?.name ?? t.noCategory}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0 text-muted-foreground">
@@ -67,7 +75,7 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
                     </span>
                   </>
                 ) : (
-                  <span>· belum ada batas</span>
+                  <span>· {t.noLimit}</span>
                 )}
               </div>
             </div>
@@ -81,14 +89,14 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
 
             {item.status === "over" && (
               <p className="text-[11px] text-red-600 font-medium">
-                Melebihi anggaran sebesar{" "}
+                {t.overBudgetBy}{" "}
                 <Money value={item.spent - limit} />
               </p>
             )}
 
             {item.status === "unavailable" && (
               <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                Pemasukan bulan ini belum ada; batas belum dapat dihitung.
+                {t.noIncomeForLimit}
               </p>
             )}
           </div>
@@ -100,7 +108,7 @@ export function BudgetSummaryWidget({ budgets }: BudgetSummaryWidgetProps) {
           href="/anggaran"
           className="text-xs font-medium text-primary hover:underline self-end pt-1"
         >
-          Lihat semua anggaran ({budgets.length}) &rarr;
+          {t.viewAllBudgets} ({budgets.length}) &rarr;
         </Link>
       )}
     </div>

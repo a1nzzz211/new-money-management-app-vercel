@@ -19,6 +19,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { AppLocale } from "@/lib/types";
 
 function GoogleIcon() {
   return (
@@ -34,10 +36,14 @@ function GoogleIcon() {
 function TermsDialog({
   open,
   onOpenChange,
+  locale,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  locale: AppLocale;
 }) {
+  const t = getDictionary(locale);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
@@ -45,72 +51,49 @@ function TermsDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
             <AlertTriangleIcon className="size-5" />
           </div>
-          <DialogTitle>Syarat &amp; Ketentuan</DialogTitle>
-          <DialogDescription>
-            Ketentuan penggunaan Ainzz&apos;s Planner selama masa pengembangan.
-          </DialogDescription>
+          <DialogTitle>{t.termsTitle}</DialogTitle>
+          <DialogDescription>{t.termsDesc}</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 text-sm text-muted-foreground">
           <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed text-amber-700 dark:text-amber-400">
-            Ainzz&apos;s Planner masih dalam tahap pengembangan. Fitur, data, dan
-            tampilan dapat berubah atau terganggu tanpa pemberitahuan terlebih
-            dahulu.
+            {t.termsWarning}
           </p>
 
           <section className="space-y-1.5">
             <h3 className="text-sm font-semibold text-foreground">
-              1. Status pengembangan
+              {t.terms1Title}
             </h3>
-            <p className="leading-relaxed">
-              Aplikasi ini disediakan untuk membantu pencatatan keuangan pribadi
-              selama masa pengembangan. Kami tidak menjamin ketersediaan,
-              keakuratan, atau kelengkapan fitur pada setiap waktu.
-            </p>
+            <p className="leading-relaxed">{t.terms1Body}</p>
           </section>
 
           <section className="space-y-1.5">
             <h3 className="text-sm font-semibold text-foreground">
-              2. Risiko penggunaan
+              {t.terms2Title}
             </h3>
-            <p className="leading-relaxed">
-              Gunakan aplikasi ini dengan hati-hati. Jangan menjadikannya
-              satu-satunya sumber catatan keuangan atau dasar untuk keputusan
-              finansial penting. Selalu simpan cadangan catatan penting Anda di
-              tempat lain.
-            </p>
+            <p className="leading-relaxed">{t.terms2Body}</p>
           </section>
 
           <section className="space-y-1.5">
             <h3 className="text-sm font-semibold text-foreground">
-              3. Informasi sensitif
+              {t.terms3Title}
             </h3>
-            <p className="leading-relaxed">
-              Jangan memasukkan nomor kartu, kredensial perbankan, atau data
-              pribadi sensitif lain yang tidak diperlukan untuk pencatatan
-              keuangan.
-            </p>
+            <p className="leading-relaxed">{t.terms3Body}</p>
           </section>
 
           <section className="space-y-1.5">
             <h3 className="text-sm font-semibold text-foreground">
-              4. Perubahan ketentuan
+              {t.terms4Title}
             </h3>
-            <p className="leading-relaxed">
-              Ketentuan ini dapat diperbarui seiring perkembangan aplikasi.
-              Dengan terus menggunakan aplikasi, Anda memahami risiko penggunaan
-              selama masa pengembangan.
-            </p>
+            <p className="leading-relaxed">{t.terms4Body}</p>
           </section>
 
-          <p className="text-xs text-muted-foreground">
-            Terakhir diperbarui: 3 November 2026.
-          </p>
+          <p className="text-xs text-muted-foreground">{t.termsUpdated}</p>
         </div>
 
         <DialogFooter>
           <Button type="button" onClick={() => onOpenChange(false)}>
-            Saya mengerti
+            {t.termsUnderstand}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -118,7 +101,14 @@ function TermsDialog({
   );
 }
 
-export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
+export function LoginPanel({
+  deleted = false,
+  locale,
+}: {
+  deleted?: boolean;
+  locale: AppLocale;
+}) {
+  const t = getDictionary(locale);
   const [agreed, setAgreed] = React.useState(false);
   const [termsOpen, setTermsOpen] = React.useState(false);
   const [isPending, startTransition] = React.useTransition();
@@ -136,7 +126,7 @@ export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
     <>
       {deleted ? (
         <p className="w-full max-w-xs rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-center text-xs text-emerald-700 dark:text-emerald-400">
-          Akun dan seluruh data Anda telah dihapus.
+          {t.loginDeleted}
         </p>
       ) : null}
 
@@ -144,8 +134,7 @@ export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
         <BrandLogo className="size-14 rounded-2xl shadow-sm ring-1 ring-border" priority />
         <h1 className="text-2xl font-semibold tracking-tight">Ainzz&apos;s Planner</h1>
         <p className="max-w-xs text-sm text-muted-foreground">
-          Lacak pengeluaran, atur anggaran, dan capai target tabunganmu dalam
-          satu tempat.
+          {t.loginTagline}
         </p>
       </div>
 
@@ -164,7 +153,7 @@ export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
           ) : (
             <GoogleIcon />
           )}
-          {isPending ? "Mengalihkan..." : "Lanjut dengan Google"}
+          {isPending ? t.loginRedirecting : t.loginContinue}
         </Button>
 
         <div className="flex items-start gap-2 text-left">
@@ -181,7 +170,7 @@ export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
               htmlFor="login-terms"
               className="text-xs font-normal leading-relaxed text-muted-foreground"
             >
-              Saya telah membaca dan menyetujui Syarat &amp; Ketentuan.
+              {t.loginAgree}
             </Label>
             <button
               type="button"
@@ -189,19 +178,23 @@ export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
               className="inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline"
             >
               <FileTextIcon className="size-3" />
-              Baca Syarat &amp; Ketentuan
+              {t.loginReadTerms}
             </button>
           </div>
         </div>
 
         {!agreed ? (
           <p className="text-center text-[11px] text-muted-foreground">
-            Centang persetujuan untuk melanjutkan.
+            {t.loginMustAgree}
           </p>
         ) : null}
-      </form>
+    </form>
 
-      <TermsDialog open={termsOpen} onOpenChange={setTermsOpen} />
+      <TermsDialog
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        locale={locale}
+      />
     </>
   );
 }

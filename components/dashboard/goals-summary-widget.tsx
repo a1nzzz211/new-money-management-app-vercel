@@ -1,22 +1,30 @@
 import Link from "next/link";
 import { Money } from "@/components/shared/money";
 import { tanggalPendek } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { GoalWithProgress } from "@/lib/data";
+import type { AppLocale } from "@/lib/types";
 
 interface GoalsSummaryWidgetProps {
   goals: GoalWithProgress[];
+  locale: AppLocale;
 }
 
-export function GoalsSummaryWidget({ goals }: GoalsSummaryWidgetProps) {
+export function GoalsSummaryWidget({
+  goals,
+  locale,
+}: GoalsSummaryWidgetProps) {
+  const t = getDictionary(locale);
+
   if (!goals || goals.length === 0) {
     return (
       <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
-        <p>Belum ada Target aktif.</p>
+        <p>{t.noActiveGoals}</p>
         <Link
           href="/goals"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Buat Target &rarr;
+          {t.createGoal} &rarr;
         </Link>
       </div>
     );
@@ -55,13 +63,13 @@ export function GoalsSummaryWidget({ goals }: GoalsSummaryWidgetProps) {
 
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>
-                  <Money value={saved} /> dari <Money value={target} />
+                  <Money value={saved} /> {t.of} <Money value={target} />
                 </span>
                 {goal.deadline ? (
-                  <span>Batas: {tanggalPendek(goal.deadline)}</span>
+                  <span>{t.deadline} {tanggalPendek(goal.deadline, locale)}</span>
                 ) : isAchieved ? (
                   <span className="text-emerald-600 font-medium">
-                    Tercapai!
+                    {t.achieved}
                   </span>
                 ) : null}
               </div>
@@ -74,7 +82,7 @@ export function GoalsSummaryWidget({ goals }: GoalsSummaryWidgetProps) {
           href="/goals"
           className="text-xs font-medium text-primary hover:underline self-end pt-1"
         >
-          Lihat semua Target ({goals.length}) &rarr;
+          {t.viewAllGoals} ({goals.length}) &rarr;
         </Link>
       )}
     </div>

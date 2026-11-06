@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getServerI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BrandLogo } from "@/components/layout/brand-logo";
@@ -16,37 +17,6 @@ import {
   TargetIcon,
 } from "lucide-react";
 
-const HIGHLIGHTS = [
-  {
-    title: "Catat dengan rapi",
-    description:
-      "Pemasukan, pengeluaran, dan tabungan dalam satu catatan yang mudah dicari dan difilter.",
-    icon: ArrowLeftRightIcon,
-    tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  },
-  {
-    title: "Kelola anggaran",
-    description:
-      "Alokasikan anggaran per kategori tanpa melebihi pemasukan, lalu pantau sisa alokasinya.",
-    icon: TargetIcon,
-    tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  },
-  {
-    title: "Pantau progres",
-    description:
-      "Ikuti target tabungan, hutang/tagihan terdekat, dan arus kas dalam satu dashboard.",
-    icon: PiggyBankIcon,
-    tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  },
-  {
-    title: "Dapatkan laporan",
-    description:
-      "Lihat tren, kategori terbesar, ketaatan anggaran, dan ekspor laporan kapan saja.",
-    icon: BarChart3Icon,
-    tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
-  },
-];
-
 export default async function HomePage() {
   const supabase = await createClient();
   const {
@@ -56,6 +26,35 @@ export default async function HomePage() {
   if (user) {
     redirect("/dashboard");
   }
+
+  const { t } = await getServerI18n();
+
+  const highlights = [
+    {
+      title: t.landingHighlightRecordTitle,
+      description: t.landingHighlightRecordDesc,
+      icon: ArrowLeftRightIcon,
+      tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    },
+    {
+      title: t.landingHighlightBudgetTitle,
+      description: t.landingHighlightBudgetDesc,
+      icon: TargetIcon,
+      tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    },
+    {
+      title: t.landingHighlightProgressTitle,
+      description: t.landingHighlightProgressDesc,
+      icon: PiggyBankIcon,
+      tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    },
+    {
+      title: t.landingHighlightReportsTitle,
+      description: t.landingHighlightReportsDesc,
+      icon: BarChart3Icon,
+      tone: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+    },
+  ];
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -72,7 +71,7 @@ export default async function HomePage() {
             href="/login"
             className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
-            Masuk
+            {t.signIn}
           </Link>
         </div>
       </header>
@@ -86,17 +85,15 @@ export default async function HomePage() {
 
           <div className="inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3.5 py-1 text-xs font-medium text-muted-foreground">
             <CheckCircle2Icon className="size-3.5 text-brand" />
-            Pengelolaan Keuangan Cerdas &amp; Mandiri
+            {t.landingBadge}
           </div>
 
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Kendalikan Arus Kas &amp; Wujudkan Target Finansial Anda
+            {t.landingTitle}
           </h1>
 
           <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Ainzz&apos;s Planner membantu Anda mencatat arus kas, mengatur anggaran
-            tanpa melebihi pemasukan, memantau tabungan dan hutang/tagihan,
-            serta menyajikan laporan visual dalam satu tempat.
+            {t.landingDesc}
           </p>
 
           <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row">
@@ -107,7 +104,7 @@ export default async function HomePage() {
                 "w-full gap-2 px-8 sm:w-auto",
               )}
             >
-              Mulai dengan Google
+              {t.landingStart}
             </Link>
             <Link
               href="/fitur"
@@ -116,37 +113,35 @@ export default async function HomePage() {
                 "w-full gap-2 sm:w-auto",
               )}
             >
-              Pelajari Lebih Lanjut
+              {t.landingLearnMore}
               <ArrowRightIcon className="size-4" />
             </Link>
           </div>
 
-          <p className="text-xs text-muted-foreground">
-            Gratis, masuk dengan akun Google Anda.
-          </p>
+          <p className="text-xs text-muted-foreground">{t.landingFree}</p>
         </section>
 
         <section className="mx-auto mt-20 w-full max-w-5xl text-left">
           <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-                Sekilas Fitur
+                {t.landingFeaturesEyebrow}
               </p>
               <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Kelola uang, bukan sekadar mencatat pengeluaran
+                {t.landingFeaturesTitle}
               </h2>
             </div>
             <Link
               href="/fitur"
               className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"
             >
-              Lihat semua fitur
+              {t.landingViewAllFeatures}
               <ArrowRightIcon className="size-4" />
             </Link>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {HIGHLIGHTS.map((item) => {
+            {highlights.map((item) => {
               const Icon = item.icon;
               return (
                 <Card key={item.title} className="shadow-xs">

@@ -1,22 +1,30 @@
 import Link from "next/link";
 import { Money } from "@/components/shared/money";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { savingsAccountTypeLabel } from "@/lib/savings-labels";
 import type { SavingsAccountBalance } from "@/lib/types";
-import { SAVINGS_ACCOUNT_TYPE_LABELS } from "@/lib/savings-labels";
+import type { AppLocale } from "@/lib/types";
 
 interface SavingsSummaryWidgetProps {
   accounts: SavingsAccountBalance[];
+  locale: AppLocale;
 }
 
-export function SavingsSummaryWidget({ accounts }: SavingsSummaryWidgetProps) {
+export function SavingsSummaryWidget({
+  accounts,
+  locale,
+}: SavingsSummaryWidgetProps) {
+  const t = getDictionary(locale);
+
   if (accounts.length === 0) {
     return (
       <div className="flex h-[150px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-        <p>Belum ada rekening tabungan.</p>
+        <p>{t.noSavingsAccounts}</p>
         <Link
           href="/tabungan"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Tambah rekening tabungan &rarr;
+          {t.addSavingsAccount} &rarr;
         </Link>
       </div>
     );
@@ -30,7 +38,7 @@ export function SavingsSummaryWidget({ accounts }: SavingsSummaryWidgetProps) {
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-xs text-muted-foreground">Total saldo tabungan</p>
+        <p className="text-xs text-muted-foreground">{t.totalSavings}</p>
         <p className="text-xl font-bold tabular-nums text-blue-600 dark:text-blue-400">
           <Money value={total} />
         </p>
@@ -50,7 +58,7 @@ export function SavingsSummaryWidget({ accounts }: SavingsSummaryWidgetProps) {
               {account.name}
             </span>
             <span className="shrink-0 text-muted-foreground">
-              {SAVINGS_ACCOUNT_TYPE_LABELS[account.account_type]}
+              {savingsAccountTypeLabel(account.account_type, locale)}
             </span>
           </div>
           <span className="shrink-0 font-semibold tabular-nums text-foreground">
@@ -64,7 +72,7 @@ export function SavingsSummaryWidget({ accounts }: SavingsSummaryWidgetProps) {
           href="/tabungan"
           className="self-end text-xs font-medium text-primary hover:underline"
         >
-          Lihat semua rekening ({accounts.length}) &rarr;
+          {t.viewAllAccounts} ({accounts.length}) &rarr;
         </Link>
       )}
     </div>

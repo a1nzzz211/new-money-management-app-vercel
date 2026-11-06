@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { dismissGettingStarted } from "@/lib/actions/profile";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
 import {
   ArrowRightIcon,
@@ -21,26 +22,6 @@ interface GettingStartedCardProps {
   hasTransaction: boolean;
 }
 
-const ITEMS = [
-  {
-    key: "income" as const,
-    label: "Atur pemasukan bulanan",
-    href: "/pemasukan",
-  },
-  {
-    key: "account" as const,
-    label: "Buat rekening tabungan",
-    href: "/tabungan",
-  },
-  { key: "goal" as const, label: "Tentukan Target", href: "/goals" },
-  { key: "budget" as const, label: "Atur anggaran", href: "/anggaran" },
-  {
-    key: "transaction" as const,
-    label: "Catat transaksi pertama",
-    href: "/transaksi",
-  },
-];
-
 export function GettingStartedCard({
   hasIncome,
   hasAccount,
@@ -48,8 +29,29 @@ export function GettingStartedCard({
   hasBudget,
   hasTransaction,
 }: GettingStartedCardProps) {
+  const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
   const [dismissed, setDismissed] = React.useState(false);
+
+  const ITEMS = [
+    {
+      key: "income" as const,
+      label: t.gettingStartedIncome,
+      href: "/pemasukan",
+    },
+    {
+      key: "account" as const,
+      label: t.gettingStartedAccount,
+      href: "/tabungan",
+    },
+    { key: "goal" as const, label: t.gettingStartedGoal, href: "/goals" },
+    { key: "budget" as const, label: t.gettingStartedBudget, href: "/anggaran" },
+    {
+      key: "transaction" as const,
+      label: t.gettingStartedTransaction,
+      href: "/transaksi",
+    },
+  ];
 
   const state = {
     income: hasIncome,
@@ -75,10 +77,10 @@ export function GettingStartedCard({
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div>
           <CardTitle className="text-sm font-semibold">
-            Mulai dari sini
+            {t.gettingStartedTitle}
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            {completed} dari {ITEMS.length} langkah selesai
+            {completed} {t.stepsOf} {ITEMS.length} {t.stepsComplete}
           </p>
         </div>
         <Button
@@ -86,11 +88,11 @@ export function GettingStartedCard({
           size="icon-xs"
           onClick={dismiss}
           disabled={isPending}
-          title="Sembunyikan checklist"
+          title={t.hideChecklist}
           className="text-muted-foreground hover:text-foreground"
         >
           <XIcon className="size-3.5" />
-          <span className="sr-only">Sembunyikan</span>
+          <span className="sr-only">{t.hide}</span>
         </Button>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
@@ -125,8 +127,7 @@ export function GettingStartedCard({
           );
         })}
         <p className="pt-1 text-[11px] text-muted-foreground">
-          Panduan lengkap bisa dibuka lagi dari menu profil → Panduan atau ikon
-          buku di kanan atas.
+          {t.gettingStartedHint}
         </p>
       </CardContent>
     </Card>

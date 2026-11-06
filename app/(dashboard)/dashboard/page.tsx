@@ -23,6 +23,7 @@ import {
   type MonthTotals,
 } from "@/lib/analytics";
 import { bulanIni, namaBulan, rentangBulan } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { Money } from "@/components/shared/money";
 import { cn } from "@/lib/utils";
 import {
@@ -87,6 +88,8 @@ export default async function DashboardPage() {
   ]);
 
   // Aggregations
+  const locale = profile?.locale ?? "id";
+  const t = getDictionary(locale);
   const curTotals =
     totalsByMonth(currentMonthTxs)[currentMonth] ??
     emptyMonthTotals(currentMonth);
@@ -123,9 +126,9 @@ export default async function DashboardPage() {
             Dashboard
           </h1>
           <p className="text-sm text-muted-foreground">
-            Ringkasan arus kas, anggaran, dan laporan keuangan Anda pada bulan{" "}
+            {t.dashSubtitle}{" "}
             <span className="font-semibold text-foreground">
-              {namaBulan(currentMonth)}
+              {namaBulan(currentMonth, locale)}
             </span>
             .
           </p>
@@ -140,14 +143,14 @@ export default async function DashboardPage() {
             )}
           >
             <BarChart3Icon className="size-4" />
-            Lihat Laporan
+            {t.dashViewReport}
           </Link>
           <Link
             href="/transaksi"
             className={cn(buttonVariants({ size: "sm" }), "gap-1.5 shadow-xs")}
           >
             <PlusIcon className="size-4" />
-            Catat Transaksi
+            {t.dashRecord}
           </Link>
         </div>
       </div>
@@ -158,7 +161,7 @@ export default async function DashboardPage() {
         <Card className="shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Saldo Bersih
+              {t.netBalance}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
               <WalletMinimalIcon className="size-4" />
@@ -169,9 +172,7 @@ export default async function DashboardPage() {
               <Money value={curTotals.net} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {curTotals.net >= 0
-                ? "Surplus kas bulan ini"
-                : "Defisit kas bulan ini"}
+              {curTotals.net >= 0 ? t.cashSurplus : t.cashDeficit}
             </p>
           </CardContent>
         </Card>
@@ -180,7 +181,7 @@ export default async function DashboardPage() {
         <Card className="shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Pemasukan
+              {t.totalIncome}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <ArrowDownLeftIcon className="size-4" />
@@ -191,7 +192,7 @@ export default async function DashboardPage() {
               <Money value={curTotals.income} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {incomeTxCount} transaksi pemasukan
+              {incomeTxCount} {t.incomeTxSuffix}
             </p>
           </CardContent>
         </Card>
@@ -200,7 +201,7 @@ export default async function DashboardPage() {
         <Card className="shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Pengeluaran
+              {t.totalExpense}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-red-500/10 text-red-600 dark:text-red-400">
               <ArrowUpRightIcon className="size-4" />
@@ -230,10 +231,10 @@ export default async function DashboardPage() {
                     {expenseMoM > 0 ? "+" : ""}
                     {(expenseMoM * 100).toFixed(1)}%
                   </span>
-                  <span>vs bulan lalu</span>
+                  <span>{t.vsLastMonth}</span>
                 </>
               ) : (
-                <span>Data bulan lalu belum ada</span>
+                <span>{t.noLastMonth}</span>
               )}
             </div>
           </CardContent>
@@ -243,7 +244,7 @@ export default async function DashboardPage() {
         <Card className="shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Tabungan & Investasi
+              {t.savingsInvestments}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <PiggyBankIcon className="size-4" />
@@ -254,7 +255,7 @@ export default async function DashboardPage() {
               <Money value={curTotals.savings} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              Rasio tabungan:{" "}
+              {t.savingsRate}{" "}
               <span className="font-semibold text-foreground">
                 {(curTotals.savingsRate * 100).toFixed(0)}%
               </span>
@@ -281,10 +282,10 @@ export default async function DashboardPage() {
         <Card className="lg:col-span-4 shadow-xs" data-tour="dashboard-trend">
           <CardHeader>
             <CardTitle className="text-base font-semibold">
-              Tren Arus Kas (6 Bulan)
+              {t.trendTitle}
             </CardTitle>
             <CardDescription>
-              Perbandingan pemasukan dan pengeluaran setiap bulan
+              {t.trendDesc}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -297,19 +298,19 @@ export default async function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold">
-                Kategori Pengeluaran
+                {t.expenseCategories}
               </CardTitle>
-              <CardDescription>Bulan {namaBulan(currentMonth)}</CardDescription>
+              <CardDescription>{t.monthPrefix} {namaBulan(currentMonth, locale)}</CardDescription>
             </div>
             <Link
               href="/analisis"
               className="text-xs font-medium text-primary hover:underline"
             >
-              Laporan &rarr;
+              {t.dashViewReport} &rarr;
             </Link>
           </CardHeader>
           <CardContent>
-            <CategoryBreakdown categories={categories} />
+            <CategoryBreakdown categories={categories} locale={locale} />
           </CardContent>
         </Card>
       </div>
@@ -321,19 +322,19 @@ export default async function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base font-semibold">
-                Transaksi Terkini
+                {t.recentTransactions}
               </CardTitle>
-              <CardDescription>5 aktivitas transaksi terakhir</CardDescription>
+              <CardDescription>{t.recentDesc}</CardDescription>
             </div>
             <Link
               href="/transaksi"
               className="text-xs font-medium text-primary hover:underline"
             >
-              Lihat Semua &rarr;
+              {t.viewAll} &rarr;
             </Link>
           </CardHeader>
           <CardContent>
-            <RecentTransactions transactions={recentTxs} />
+            <RecentTransactions transactions={recentTxs} locale={locale} />
           </CardContent>
         </Card>
 
@@ -344,21 +345,21 @@ export default async function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
-                  Pengingat Hutang/Tagihan
+                  {t.debtReminder}
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Hutang/tagihan terdekat jatuh tempo
+                  {t.debtReminderDesc}
                 </CardDescription>
               </div>
               <Link
                 href="/hutang"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                Kelola
+                {t.manage}
               </Link>
             </CardHeader>
             <CardContent>
-              <ClosestDebtWidget debt={closestDebt} />
+              <ClosestDebtWidget debt={closestDebt} locale={locale} />
             </CardContent>
           </Card>
 
@@ -367,7 +368,7 @@ export default async function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
-                  Status Anggaran
+                  {t.budgetStatus}
                 </CardTitle>
                 <CardDescription className="text-xs">
                   {namaBulan(currentMonth)}
@@ -377,11 +378,11 @@ export default async function DashboardPage() {
                 href="/anggaran"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                Kelola
+                {t.manage}
               </Link>
             </CardHeader>
             <CardContent>
-              <BudgetSummaryWidget budgets={budgetList} />
+              <BudgetSummaryWidget budgets={budgetList} locale={locale} />
             </CardContent>
           </Card>
 
@@ -389,20 +390,20 @@ export default async function DashboardPage() {
           <Card className="shadow-xs" data-tour="dashboard-goals">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
-                <CardTitle className="text-sm font-semibold">Target</CardTitle>
+                <CardTitle className="text-sm font-semibold">{t.goals}</CardTitle>
                 <CardDescription className="text-xs">
-                  Progres target finansial Anda
+                  {t.goalsProgressDesc}
                 </CardDescription>
               </div>
               <Link
                 href="/goals"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                Kelola
+                {t.manage}
               </Link>
             </CardHeader>
             <CardContent>
-              <GoalsSummaryWidget goals={goals} />
+              <GoalsSummaryWidget goals={goals} locale={locale} />
             </CardContent>
           </Card>
 
@@ -411,21 +412,21 @@ export default async function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
-                  Saldo Tabungan
+                  {t.savingsBalance}
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  Bank, deposito, dan investasi
+                  {t.savingsBalanceDesc}
                 </CardDescription>
               </div>
               <Link
                 href="/tabungan"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                Kelola
+                {t.manage}
               </Link>
             </CardHeader>
             <CardContent>
-              <SavingsSummaryWidget accounts={savingsAccounts} />
+              <SavingsSummaryWidget accounts={savingsAccounts} locale={locale} />
             </CardContent>
           </Card>
         </div>

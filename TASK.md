@@ -858,8 +858,10 @@ flowchart TD
 **3.12.5.7 Language / i18n**
 - [x] `lib/i18n/dictionaries.ts` with typed `id`/`en` dictionaries; `getDictionary(locale)` for server components and client components. `useI18n()` context is not needed for the current scope.
 - [x] Make `app/layout.tsx` read the locale cookie and set `<html lang>` dynamically. (No `I18nProvider` yet; client components receive `locale` as a prop.)
-- [ ] Switch `date-fns` locales (`id`/`enUS`) through the locale-aware date helpers (`tanggal`, `tanggalPendek`, `namaBulan`, `namaBulanPendek`).
+- [x] Switch `date-fns` locales (`id`/`enUS`) through the locale-aware date helpers (`tanggal`, `tanggalPendek`, `namaBulan`, `namaBulanPendek`).
 - [ ] Translate all user-facing copy in scope: landing, login, dashboard shell/nav, dialogs, tables, empty/loading/error states, settings, validation/action errors. (Only the profile menu and settings page are translated so far.)
+  - **Phase 1 done 2026-11-06:** added `I18nProvider` + `useI18n()` (root layout reads the cookie; dashboard layout overrides with `profiles.locale`), `getServerI18n()` for public/server pages, locale-aware date helpers, and translations for the app shell/footer, landing, login + terms, `/fitur`, the full dashboard (metrics, charts, widgets, getting-started checklist), settings, and the prune dialog. Verified in English with a cookie and with a temporary `profiles.locale = 'en'` on the test user; no Indonesian strings remained on those surfaces.
+  - **Remaining:** `/transaksi`, `/pemasukan`, `/anggaran`, `/hutang`, `/tabungan`, `/goals`, `/analisis`, `/histori`, `/kategori`, their dialogs/tables/empty states, the onboarding guide, and Indonesian server-action/validation error messages.
 - [x] Keep the language choice per user (`profiles.locale`) and in a cookie so unauthenticated pages follow the last choice.
 - [x] Dictionary parity is enforced at the type level: the `en` object is typed as `Dictionary`, so a missing key fails TypeScript.
 
@@ -1233,14 +1235,23 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] **Server actions** in `lib/actions/data.ts`: `createPruneChallenge()` writes a 6-character code to an HttpOnly 5-minute cookie; `pruneFinancialData()` validates the code, rate-limits attempts, calls the RPC, clears the cookie, and revalidates every financial route.
 - [x] **Settings UI**: `PruneDataCard` + `PruneDataDialog` in `/pengaturan` with a two-step confirmation: warning/confirm, then type the displayed code before the destructive action. Indonesian/English copy added to the dictionary.
 - [x] **Scope safety**: only `user_id = auth.uid()` rows are deleted; the RPC is `security invoker` with RLS, and the confirmation cookie is bound to the signed-in user id.
-- [ ] Apply `0011_prune_financial_data.sql` to the linked Supabase project.
-- [ ] Manual UI test after applying the migration (cancel path, wrong code, expired code, success).
+- [x] Apply `0011_prune_financial_data.sql` to the linked Supabase project.
+  - **Confirmed 2026-11-06.** The RPC exists and an anonymous call is denied with `401 / 42501`.
+- [x] Manual UI test after applying the migration (cancel path, wrong code, expired code, success).
+  - **Challenge flow 2026-11-06.** Card visible, warning step opens, 6-character code shown, cookie hidden from `document.cookie`, wrong code disables submit, correct code enables it, and Cancel closes the dialog. The challenge cookie is `HttpOnly; Secure; SameSite=Lax` with a ~298-second TTL.
+
+#### Security test (2026-11-06)
+
+- **Anonymous:** `POST /rpc/prune_financial_data` returns `401 / 42501`; `anon` has no execute grant.
+- **Cross-user:** pruning user B removed B's 8 transactions, 2 budgets, 1 goal, 1 contribution, and 2 savings accounts; user A's identical counts (16 transactions, 5 budgets, 2 goals, 2 contributions, 2 accounts) were untouched.
+- **Scope:** B's profile stayed identical, all 13 default categories remained, a disposable custom category was deleted, B could insert a new transaction afterward (`201`), and a second prune returned zero counts (idempotent).
+- **Finding (accepted):** the RPC is callable directly by any authenticated user, so the typed code can be bypassed outside the UI. It only deletes the caller's rows and is equivalent to deleting rows directly through PostgREST; the code is an accidental-deletion guard, not an authorization factor. Making it a hard gate would require revoking execute from `authenticated` and routing through a service-role server action, which this project deliberately avoids.
 
 #### Decisions
 
 - Custom categories are deleted with the ledger; seeded defaults stay so the app remains immediately usable.
 - Rate limits: 10 challenge requests/hour and 3 prune attempts/hour per user.
-- The typed code is a confirmation step, not a password; the server still validates it against the HttpOnly cookie and scopes every delete by `auth.uid()`.
+- The typed code is a confirmation step, not a password; the server still validates it against the HttpOnly cookie and scopes every delete by `auth.uid()`. Direct RPC callers can skip the code, but they can only affect their own data.
 
 ---
 

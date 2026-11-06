@@ -1,15 +1,23 @@
 import { Money } from "@/components/shared/money";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { CategorySlice } from "@/lib/analytics";
+import type { AppLocale } from "@/lib/types";
 
 interface CategoryBreakdownProps {
   categories: CategorySlice[];
+  locale: AppLocale;
 }
 
-export function CategoryBreakdown({ categories }: CategoryBreakdownProps) {
+export function CategoryBreakdown({
+  categories,
+  locale,
+}: CategoryBreakdownProps) {
+  const t = getDictionary(locale);
+
   if (!categories || categories.length === 0) {
     return (
       <div className="flex h-[240px] w-full items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-        Belum ada pengeluaran pada bulan ini.
+        {t.noExpenses}
       </div>
     );
   }

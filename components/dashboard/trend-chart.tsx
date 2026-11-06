@@ -11,6 +11,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { namaBulanPendek } from "@/lib/format";
 import type { MonthTotals } from "@/lib/analytics";
 
@@ -20,6 +21,7 @@ interface TrendChartProps {
 
 export function TrendChart({ data }: TrendChartProps) {
   const { format, formatShort } = useCurrency();
+  const { locale, t } = useI18n();
 
   if (
     !data ||
@@ -28,15 +30,15 @@ export function TrendChart({ data }: TrendChartProps) {
   ) {
     return (
       <div className="flex h-[280px] w-full items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-        Belum ada data transaksi dalam 6 bulan terakhir.
+        {t.noTrendData}
       </div>
     );
   }
 
   const chartData = data.map((d) => ({
-    name: namaBulanPendek(d.month),
-    Pemasukan: d.income,
-    Pengeluaran: d.expense,
+    name: namaBulanPendek(d.month, locale),
+    [t.income]: d.income,
+    [t.expense]: d.expense,
   }));
 
   return (
@@ -81,13 +83,13 @@ export function TrendChart({ data }: TrendChartProps) {
             wrapperStyle={{ paddingBottom: "16px", fontSize: "12px" }}
           />
           <Bar
-            dataKey="Pemasukan"
+            dataKey={t.income}
             fill="#10b981"
             radius={[4, 4, 0, 0]}
             maxBarSize={36}
           />
           <Bar
-            dataKey="Pengeluaran"
+            dataKey={t.expense}
             fill="#ef4444"
             radius={[4, 4, 0, 0]}
             maxBarSize={36}

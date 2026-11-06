@@ -2,29 +2,34 @@ import Link from "next/link";
 import { Money } from "@/components/shared/money";
 import { debtDueLabel, debtHealth, debtPaidPct, debtRemaining } from "@/lib/analytics";
 import { tanggal } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Debt } from "@/lib/types";
+import type { AppLocale } from "@/lib/types";
 
 interface ClosestDebtWidgetProps {
   debt: Debt | null;
+  locale: AppLocale;
 }
 
-export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
+export function ClosestDebtWidget({ debt, locale }: ClosestDebtWidgetProps) {
+  const t = getDictionary(locale);
+
   if (!debt) {
     return (
       <div className="flex min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-        <p>Belum ada hutang/tagihan tercatat.</p>
+        <p>{t.noDebts}</p>
         <Link
           href="/hutang"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Catat hutang/tagihan &rarr;
+          {t.recordDebt} &rarr;
         </Link>
       </div>
     );
   }
 
   const health = debtHealth(debt);
-  const label = debtDueLabel(debt);
+  const label = debtDueLabel(debt, undefined, locale);
 
   const tone =
     health === "overdue"
@@ -48,18 +53,18 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
             {debt.counterparty}
           </p>
           <p className="text-xs text-muted-foreground">
-            Jatuh tempo {tanggal(debt.due_date)}
+            {t.dueDate} {tanggal(debt.due_date, locale)}
           </p>
         </div>
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${badgeTone}`}
         >
-          {health === "overdue" ? "Terlambat" : health === "dueSoon" ? "Segera" : "Akan datang"}
+          {health === "overdue" ? t.overdue : health === "dueSoon" ? t.dueSoon : t.upcoming}
         </span>
       </div>
 
       <div>
-        <p className="text-xs text-muted-foreground">Sisa hutang/tagihan</p>
+        <p className="text-xs text-muted-foreground">{t.remainingDebt}</p>
         <p className="text-lg font-bold tabular-nums text-foreground">
           <Money value={debtRemaining(debt)} />
         </p>
@@ -70,7 +75,7 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
           />
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground">
-          {Math.round(debtPaidPct(debt) * 100)}% terbayar dari{" "}
+          {Math.round(debtPaidPct(debt) * 100)}% {t.paidOf}{" "}
           <Money value={Number(debt.amount)} />
         </p>
       </div>
@@ -81,7 +86,7 @@ export function ClosestDebtWidget({ debt }: ClosestDebtWidgetProps) {
         href="/hutang"
         className="self-end text-xs font-medium text-primary hover:underline"
       >
-        Lihat semua hutang/tagihan &rarr;
+        {t.viewAllDebts} &rarr;
       </Link>
     </div>
   );

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Money } from "@/components/shared/money";
 import { tanggalPendek } from "@/lib/format";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { TransactionWithCategory } from "@/lib/data";
+import type { AppLocale } from "@/lib/types";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -11,18 +13,24 @@ import {
 
 interface RecentTransactionsProps {
   transactions: TransactionWithCategory[];
+  locale: AppLocale;
 }
 
-export function RecentTransactions({ transactions }: RecentTransactionsProps) {
+export function RecentTransactions({
+  transactions,
+  locale,
+}: RecentTransactionsProps) {
+  const t = getDictionary(locale);
+
   if (!transactions || transactions.length === 0) {
     return (
       <div className="flex h-[200px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground">
-        <p>Belum ada transaksi tercatat.</p>
+        <p>{t.noTransactions}</p>
         <Link
           href="/transaksi"
           className="text-xs font-medium text-primary hover:underline"
         >
-          Mulai catat transaksi pertama Anda &rarr;
+          {t.startRecording} &rarr;
         </Link>
       </div>
     );
@@ -67,16 +75,16 @@ export function RecentTransactions({ transactions }: RecentTransactionsProps) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">
-                  {tx.description?.trim() || tx.category?.name || "Transaksi"}
+                  {tx.description?.trim() || tx.category?.name || t.transactionFallback}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span>{tanggalPendek(tx.occurred_on)}</span>
+                  <span>{tanggalPendek(tx.occurred_on, locale)}</span>
                   <span>&bull;</span>
                   <span
                     className="inline-flex items-center gap-1 truncate"
                     style={{ color: tx.category?.color ?? "inherit" }}
                   >
-                    {tx.category?.name ?? "Tanpa kategori"}
+                    {tx.category?.name ?? t.noCategory}
                   </span>
                 </div>
               </div>
