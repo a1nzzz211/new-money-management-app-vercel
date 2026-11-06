@@ -12,9 +12,10 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { completeOnboarding } from "@/lib/actions/profile";
+import { useI18n } from "@/components/providers/i18n-provider";
 import {
-  GUIDE_TOURS,
-  MAIN_GUIDE_STEPS,
+  getGuideTours,
+  getMainGuideSteps,
   type GuideTourId,
   type TourProgress,
 } from "@/lib/guide-tours";
@@ -40,11 +41,14 @@ interface OnboardingDialogProps {
 
 type GuideTab = "flow" | "features";
 
-function tourStatus(entry: TourProgress[GuideTourId]) {
+function tourStatus(
+  entry: TourProgress[GuideTourId],
+  t: ReturnType<typeof useI18n>["t"],
+) {
   if (entry?.completed) {
     return {
-      label: "Selesai",
-      action: "Ulangi",
+      label: t.guideStatusDone,
+      action: t.guideActionRepeat,
       badge: "border-transparent bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
       Icon: CheckCircle2Icon,
     };
@@ -52,16 +56,16 @@ function tourStatus(entry: TourProgress[GuideTourId]) {
 
   if (entry && entry.step > 0) {
     return {
-      label: "Sedang dipelajari",
-      action: "Lanjutkan",
+      label: t.guideStatusLearning,
+      action: t.guideActionContinue,
       badge: "border-transparent bg-amber-500/10 text-amber-600 dark:text-amber-400",
       Icon: CircleIcon,
     };
   }
 
   return {
-    label: "Belum dimulai",
-    action: "Mulai tur",
+    label: t.guideStatusNotStarted,
+    action: t.guideActionStart,
     badge: "border-transparent bg-muted text-muted-foreground",
     Icon: CircleIcon,
   };
@@ -76,13 +80,16 @@ export function OnboardingDialog({
   onStartTour,
   onRestart,
 }: OnboardingDialogProps) {
+  const { locale, t } = useI18n();
+  const mainSteps = getMainGuideSteps(locale);
+  const tours = getGuideTours(locale);
   const [tab, setTab] = React.useState<GuideTab>("flow");
   const [isPending, startTransition] = React.useTransition();
 
-  const safeStep = Math.min(Math.max(step, 0), MAIN_GUIDE_STEPS.length - 1);
-  const current = MAIN_GUIDE_STEPS[safeStep];
+  const safeStep = Math.min(Math.max(step, 0), mainSteps.length - 1);
+  const current = mainSteps[safeStep];
   const Icon = current.icon;
-  const isLast = safeStep === MAIN_GUIDE_STEPS.length - 1;
+  const isLast = safeStep === mainSteps.length - 1;
 
   const startTour = (tourId: GuideTourId) => {
     startTransition(async () => {
@@ -107,11 +114,8 @@ export function OnboardingDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
             <BookOpenIcon className="size-5" />
           </div>
-          <DialogTitle>Panduan Ainzz&apos;s Planner</DialogTitle>
-          <DialogDescription>
-            Ikuti alur yang disarankan, atau pilih fitur mana pun untuk melihat
-            tur halamannya langkah demi langkah.
-          </DialogDescription>
+          <DialogTitle>{t.guideTitle}</DialogTitle>
+          <DialogDescription>{t.guideDesc}</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
@@ -124,7 +128,7 @@ export function OnboardingDialog({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Alur awal
+            {t.guideFlowTab}
           </button>
           <button
             type="button"
@@ -135,7 +139,7 @@ export function OnboardingDialog({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Semua fitur
+            {t.guideFeaturesTab}
           </button>
         </div>
 
@@ -143,7 +147,7 @@ export function OnboardingDialog({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                Langkah {safeStep + 1} dari {MAIN_GUIDE_STEPS.length}
+                {t.guideStep} {safeStep + 1} {t.guideOf} {mainSteps.length}
               </p>
               <div className="flex items-start gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -161,7 +165,7 @@ export function OnboardingDialog({
             </div>
 
             <div className="flex items-center gap-1.5">
-              {MAIN_GUIDE_STEPS.map((_, index) => (
+              {mainSteps.map((_, index) => (
                 <span
                   key={index}
                   className={`h-1.5 flex-1 rounded-full transition-colors ${
@@ -191,7 +195,7 @@ export function OnboardingDialog({
                 className="w-full gap-1.5"
                 onClick={() => setTab("features")}
               >
-                Jelajahi semua fitur
+                {t.guideExploreAll}
                 <ChevronRightIcon className="size-4" />
               </Button>
             )}
@@ -201,7 +205,7 @@ export function OnboardingDialog({
               onClick={() => setTab("features")}
               className="self-start text-xs font-medium text-primary hover:underline"
             >
-              Lihat panduan semua fitur
+              {t.guideSeeAllFeatures}
             </button>
           </div>
         ) : (
@@ -209,9 +213,9 @@ export function OnboardingDialog({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
                 <span className="font-semibold text-foreground">
-                  {GUIDE_TOURS.length}
+                  {tours.length}
                 </span>{" "}
-                tur fitur tersedia
+                {t.guideToursAvailable}
               </p>
               <Button
                 type="button"
@@ -221,14 +225,14 @@ export function OnboardingDialog({
                 onClick={onRestart}
               >
                 <RotateCcwIcon className="size-3.5" />
-                Mulai ulang panduan
+                {t.guideRestart}
               </Button>
             </div>
 
             <div className="flex max-h-[52svh] flex-col gap-1.5 overflow-y-auto pr-1">
-              {GUIDE_TOURS.map((tour) => {
+              {tours.map((tour) => {
                 const entry = progress[tour.id];
-                const status = tourStatus(entry);
+                const status = tourStatus(entry, t);
                 const TourIcon = tour.icon;
                 const StatusIcon = status.Icon;
 
@@ -288,7 +292,7 @@ export function OnboardingDialog({
                 disabled={isPending}
                 onClick={onClose}
               >
-                Lewati
+                {t.guideSkip}
               </Button>
 
               <div className="flex items-center gap-2">
@@ -301,7 +305,7 @@ export function OnboardingDialog({
                   className="gap-1"
                 >
                   <ChevronLeftIcon className="size-4" />
-                  Sebelumnya
+                  {t.guidePrevious}
                 </Button>
                 {isLast ? (
                   <Button
@@ -310,7 +314,7 @@ export function OnboardingDialog({
                     disabled={isPending}
                     onClick={onClose}
                   >
-                    Selesai
+                    {t.guideDone}
                   </Button>
                 ) : (
                   <Button
@@ -320,7 +324,7 @@ export function OnboardingDialog({
                     onClick={() => onStepChange(safeStep + 1)}
                     className="gap-1"
                   >
-                    Lanjut
+                    {t.guideNext}
                     <ChevronRightIcon className="size-4" />
                   </Button>
                 )}
@@ -334,10 +338,10 @@ export function OnboardingDialog({
                 size="sm"
                 onClick={() => setTab("flow")}
               >
-                Kembali ke alur
+                {t.guideBackToFlow}
               </Button>
               <Button type="button" size="sm" onClick={onClose}>
-                Tutup
+                {t.guideClose}
               </Button>
             </>
           )}

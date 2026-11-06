@@ -1,4 +1,9 @@
 import type { LucideIcon } from "lucide-react";
+import type { AppLocale } from "@/lib/types";
+import {
+  GUIDE_TOURS_EN,
+  MAIN_GUIDE_STEPS_EN,
+} from "@/lib/guide-tours-en";
 import {
   ArrowLeftRightIcon,
   BanknoteIcon,
@@ -641,6 +646,24 @@ export const GUIDE_TOURS: GuideTour[] = [
 export const GUIDE_TOUR_MAP = Object.fromEntries(
   GUIDE_TOURS.map((tour) => [tour.id, tour]),
 ) as Record<GuideTourId, GuideTour>;
+
+const GUIDE_TOUR_MAP_EN = Object.fromEntries(
+  GUIDE_TOURS_EN.map((tour) => [tour.id, tour]),
+) as Record<GuideTourId, GuideTour>;
+
+export function getMainGuideSteps(locale: AppLocale): MainGuideStep[] {
+  return locale === "en" ? MAIN_GUIDE_STEPS_EN : MAIN_GUIDE_STEPS;
+}
+
+export function getGuideTours(locale: AppLocale): GuideTour[] {
+  return locale === "en" ? GUIDE_TOURS_EN : GUIDE_TOURS;
+}
+
+export function getGuideTourMap(
+  locale: AppLocale,
+): Record<GuideTourId, GuideTour> {
+  return locale === "en" ? GUIDE_TOUR_MAP_EN : GUIDE_TOUR_MAP;
+}
 
 export function clampTourStep(tourId: GuideTourId, step: number): number {
   const total = GUIDE_TOUR_MAP[tourId]?.steps.length ?? 1;

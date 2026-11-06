@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { GuideTour } from "@/lib/guide-tours";
 import {
   ChevronLeftIcon,
@@ -179,6 +180,7 @@ export function GuideTourOverlay({
   onComplete,
   onBackToMain,
 }: GuideTourOverlayProps) {
+  const { t } = useI18n();
   const safeStep = Math.min(Math.max(step, 0), tour.steps.length - 1);
   const current = tour.steps[safeStep];
   const TourIcon = tour.icon;
@@ -640,7 +642,7 @@ export function GuideTourOverlay({
           onPointerUp={handleDragEnd}
           onPointerCancel={handleDragEnd}
           title={
-            isMobile ? undefined : "Geser untuk memindahkan panduan"
+            isMobile ? undefined : t.guideDrag
           }
           className="flex items-start justify-between gap-2 sm:cursor-grab sm:select-none sm:active:cursor-grabbing"
         >
@@ -655,7 +657,7 @@ export function GuideTourOverlay({
             </span>
             <span aria-hidden="true">·</span>
             <span className="shrink-0">
-              Langkah {safeStep + 1} dari {tour.steps.length}
+              {t.guideStep} {safeStep + 1} {t.guideOf} {tour.steps.length}
             </span>
           </div>
           <Button
@@ -663,7 +665,7 @@ export function GuideTourOverlay({
             variant="ghost"
             size="icon-xs"
             onClick={onClose}
-            aria-label="Tutup tur"
+            aria-label={t.guideCloseTour}
             className="shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
           >
             <XIcon className="size-3.5" />
@@ -685,8 +687,7 @@ export function GuideTourOverlay({
           </p>
           {missing && current.optional ? (
             <p className="text-[11px] text-amber-600 dark:text-amber-400">
-              Fitur ini belum tampil pada data Anda saat ini. Penjelasan tetap
-              ditampilkan.
+              {t.guideOptionalMissing}
             </p>
           ) : null}
         </div>
@@ -704,7 +705,7 @@ export function GuideTourOverlay({
             onClick={onBackToMain}
             className="text-xs font-medium text-primary hover:underline"
           >
-            Kembali ke panduan
+            {t.guideBackToGuide}
           </button>
 
           <div className="flex items-center gap-1.5">
@@ -717,7 +718,7 @@ export function GuideTourOverlay({
                 className="gap-1"
               >
                 <ChevronLeftIcon className="size-4" />
-                Sebelumnya
+                {t.guidePrevious}
               </Button>
             ) : null}
 
@@ -729,7 +730,7 @@ export function GuideTourOverlay({
               }
               className="gap-1"
             >
-              {isLast ? "Selesai" : "Lanjut"}
+              {isLast ? t.guideDone : t.guideNext}
               <ChevronRightIcon className="size-4" />
             </Button>
           </div>

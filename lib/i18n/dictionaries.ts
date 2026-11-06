@@ -272,6 +272,35 @@ const id = {
     "Fitur dan data dapat berubah selama masa pengembangan. Gunakan aplikasi dengan hati-hati, jangan menyimpan informasi sensitif, dan tetap simpan catatan keuangan penting Anda di tempat lain. Syarat & Ketentuan lengkap dapat dibaca saat masuk.",
   fiturMetaDesc:
     "Ringkasan fitur Ainzz's Planner untuk mencatat transaksi, mengatur anggaran, memantau tabungan dan hutang/tagihan, serta mendapatkan laporan arus kas.",
+  guideTitle: "Panduan Ainzz's Planner",
+  guideDesc:
+    "Ikuti alur yang disarankan, atau pilih fitur mana pun untuk melihat tur halamannya langkah demi langkah.",
+  guideFlowTab: "Alur awal",
+  guideFeaturesTab: "Semua fitur",
+  guideStep: "Langkah",
+  guideOf: "dari",
+  guideExploreAll: "Jelajahi semua fitur",
+  guideSeeAllFeatures: "Lihat panduan semua fitur",
+  guideToursAvailable: "tur fitur tersedia",
+  guideRestart: "Mulai ulang panduan",
+  guideStatusDone: "Selesai",
+  guideStatusLearning: "Sedang dipelajari",
+  guideStatusNotStarted: "Belum dimulai",
+  guideActionRepeat: "Ulangi",
+  guideActionContinue: "Lanjutkan",
+  guideActionStart: "Mulai tur",
+  guideSkip: "Lewati",
+  guidePrevious: "Sebelumnya",
+  guideNext: "Lanjut",
+  guideDone: "Selesai",
+  guideBackToFlow: "Kembali ke alur",
+  guideClose: "Tutup",
+  guideBackToGuide: "Kembali ke panduan",
+  guideCloseTour: "Tutup tur",
+  guideDrag: "Geser untuk memindahkan panduan",
+  guideOptionalMissing:
+    "Fitur ini belum tampil pada data Anda saat ini. Penjelasan tetap ditampilkan.",
+  guideOpen: "Buka panduan",
 };
 
 export type Dictionary = { [K in keyof typeof id]: string };
@@ -543,6 +572,35 @@ const en: Dictionary = {
     "Features and data may change during development. Use the app carefully, do not store sensitive information, and keep important financial records elsewhere. The full Terms & Conditions are available at sign-in.",
   fiturMetaDesc:
     "An overview of Ainzz's Planner features for recording transactions, managing budgets, tracking savings and debts/bills, and getting cash-flow reports.",
+  guideTitle: "Ainzz's Planner Guide",
+  guideDesc:
+    "Follow the suggested flow, or pick any feature to see its page tour step by step.",
+  guideFlowTab: "Getting started",
+  guideFeaturesTab: "All features",
+  guideStep: "Step",
+  guideOf: "of",
+  guideExploreAll: "Explore all features",
+  guideSeeAllFeatures: "See the all-features guide",
+  guideToursAvailable: "feature tours available",
+  guideRestart: "Restart guide",
+  guideStatusDone: "Completed",
+  guideStatusLearning: "In progress",
+  guideStatusNotStarted: "Not started",
+  guideActionRepeat: "Repeat",
+  guideActionContinue: "Continue",
+  guideActionStart: "Start tour",
+  guideSkip: "Skip",
+  guidePrevious: "Previous",
+  guideNext: "Next",
+  guideDone: "Done",
+  guideBackToFlow: "Back to flow",
+  guideClose: "Close",
+  guideBackToGuide: "Back to guide",
+  guideCloseTour: "Close tour",
+  guideDrag: "Drag to move the guide",
+  guideOptionalMissing:
+    "This feature is not visible in your data yet. The explanation is still shown.",
+  guideOpen: "Open guide",
 };
 
 export const dictionaries: Record<AppLocale, Dictionary> = { id, en };

@@ -9,11 +9,13 @@ import {
   type GuideContextValue,
 } from "@/components/onboarding/guide-context";
 import { completeOnboarding } from "@/lib/actions/profile";
+import { useI18n } from "@/components/providers/i18n-provider";
 import {
   GUIDE_TOUR_MAP,
-  MAIN_GUIDE_STEPS,
   clampTourStep,
   clearActiveTour,
+  getGuideTourMap,
+  getMainGuideSteps,
   readActiveTour,
   readMainStep,
   readTourProgress,
@@ -65,6 +67,9 @@ export function GuideProvider({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { locale } = useI18n();
+  const tourMap = getGuideTourMap(locale);
+  const mainSteps = getMainGuideSteps(locale);
   const forcedOpen = searchParams.get("panduan") === "1";
 
   const hydrated = React.useSyncExternalStore(
@@ -135,7 +140,7 @@ export function GuideProvider({
 
   const startTour = React.useCallback(
     (tourId: GuideTourId) => {
-      const tour = GUIDE_TOUR_MAP[tourId];
+      const tour = tourMap[tourId];
       if (!tour) return;
 
       const entry = progress[tourId];
@@ -163,7 +168,7 @@ export function GuideProvider({
         cleanGuideParam();
       }
     },
-    [cleanGuideParam, pathname, progress, router],
+    [cleanGuideParam, pathname, progress, router, tourMap],
   );
 
   const changeTourStep = React.useCallback(
@@ -201,7 +206,7 @@ export function GuideProvider({
   const completeTour = React.useCallback(() => {
     const tourId = tourSession.id;
     if (tourId) {
-      const lastStep = GUIDE_TOUR_MAP[tourId].steps.length - 1;
+      const lastStep = tourMap[tourId].steps.length - 1;
       setProgress((previous) => {
         const updated = {
           ...previous,
@@ -214,16 +219,16 @@ export function GuideProvider({
 
     closeTour();
     setMainOpen(true);
-  }, [closeTour, tourSession.id]);
+  }, [closeTour, tourSession.id, tourMap]);
 
   const changeMainStep = React.useCallback((next: number) => {
     const step = Math.min(
       Math.max(next, 0),
-      MAIN_GUIDE_STEPS.length - 1,
+      mainSteps.length - 1,
     );
     setMainStep(step);
     storeMainStep(step);
-  }, []);
+  }, [mainSteps.length]);
 
   const restartMain = React.useCallback(() => {
     setMainStep(0);
@@ -236,7 +241,7 @@ export function GuideProvider({
   );
 
   const activeTour = tourSession.id
-    ? GUIDE_TOUR_MAP[tourSession.id]
+    ? tourMap[tourSession.id]
     : null;
   const visibleTour =
     activeTour &&
