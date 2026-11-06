@@ -4,7 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
-import { SAVINGS_ACCOUNT_TYPE_LABELS } from "@/lib/savings-labels";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { savingsAccountTypeLabel } from "@/lib/savings-labels";
 import { tanggalPendek } from "@/lib/format";
 import type { SavingsAccountBalance } from "@/lib/types";
 import {
@@ -33,6 +34,7 @@ export function SavingsCard({
   onToggleArchive,
   onDelete,
 }: SavingsCardProps) {
+  const { locale, t } = useI18n();
   const archived = account.is_archived;
 
   return (
@@ -58,11 +60,11 @@ export function SavingsCard({
                 variant="secondary"
                 className="border-transparent bg-blue-500/10 text-[10px] font-medium text-blue-600 dark:text-blue-400"
               >
-                {SAVINGS_ACCOUNT_TYPE_LABELS[account.account_type]}
+                {savingsAccountTypeLabel(account.account_type, locale)}
               </Badge>
               {archived && (
                 <Badge variant="secondary" className="text-[10px]">
-                  Diarsipkan
+                  {t.archivedBadge}
                 </Badge>
               )}
             </div>
@@ -74,17 +76,17 @@ export function SavingsCard({
             variant="ghost"
             size="icon-xs"
             onClick={onEdit}
-            title="Edit Rekening"
+            title={t.editAccount}
             className="text-muted-foreground hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
-            <span className="sr-only">Edit</span>
+            <span className="sr-only">{t.editAccount}</span>
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onToggleArchive}
-            title={archived ? "Aktifkan Rekening" : "Arsipkan Rekening"}
+            title={archived ? t.activateAccount : t.archiveAccount}
             className="text-muted-foreground hover:text-foreground"
           >
             {archived ? (
@@ -93,32 +95,32 @@ export function SavingsCard({
               <ArchiveIcon className="size-3.5" />
             )}
             <span className="sr-only">
-              {archived ? "Aktifkan" : "Arsipkan"}
+              {archived ? t.activateAccount : t.archiveAccount}
             </span>
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onDelete}
-            title="Hapus Rekening"
+            title={t.deleteSavingsAccount}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2Icon className="size-3.5" />
-            <span className="sr-only">Hapus</span>
+            <span className="sr-only">{t.deleteSavingsAccount}</span>
           </Button>
         </div>
       </CardHeader>
 
       <CardContent className="flex flex-1 flex-col gap-3">
         <div>
-          <p className="text-xs text-muted-foreground">Saldo saat ini</p>
+          <p className="text-xs text-muted-foreground">{t.currentBalance}</p>
           <p className="text-xl font-bold tabular-nums text-foreground">
             <Money value={Number(account.balance)} />
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Saldo awal <Money value={Number(account.opening_balance)} />
+            {t.openingBalanceShort} <Money value={Number(account.opening_balance)} />
             {account.last_movement_on
-              ? ` · Terakhir ${tanggalPendek(account.last_movement_on)}`
+              ? ` · ${t.lastMovement} ${tanggalPendek(account.last_movement_on, locale)}`
               : ""}
           </p>
         </div>
@@ -137,7 +139,7 @@ export function SavingsCard({
             disabled={archived}
           >
             <ArrowDownToLineIcon className="size-4" />
-            Setor
+            {t.depositAction}
           </Button>
           <Button
             onClick={onWithdraw}
@@ -147,7 +149,7 @@ export function SavingsCard({
             disabled={archived || Number(account.balance) <= 0}
           >
             <ArrowUpFromLineIcon className="size-4" />
-            Tarik
+            {t.withdrawalAction}
           </Button>
         </div>
       </CardContent>

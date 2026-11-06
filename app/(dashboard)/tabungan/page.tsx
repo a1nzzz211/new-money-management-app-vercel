@@ -8,6 +8,7 @@ import {
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/shared/money";
 import { SavingsStats } from "@/components/savings/savings-stats";
@@ -15,10 +16,13 @@ import { SavingsList } from "@/components/savings/savings-list";
 import { cn } from "@/lib/utils";
 import { TargetIcon } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Tabungan",
-  description: "Kelola rekening bank, deposito, dan investasi Anda.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.savingsTitle,
+    description: t.savingsDesc,
+  };
+}
 
 interface TabunganPageProps {
   searchParams: Promise<{ arsip?: string }>;
@@ -29,6 +33,7 @@ export default async function TabunganPage({
 }: TabunganPageProps) {
   const params = await searchParams;
   const archivedView = params.arsip === "1";
+  const { locale, t } = await getServerI18n();
 
   const supabase = await createClient();
 
@@ -51,15 +56,14 @@ export default async function TabunganPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="tabungan-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Tabungan
+            {t.savingsTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Pantau saldo tabungan bank, deposito, dan investasi Anda. Batas
-            setoran bulan ini:{" "}
+            {t.savingsPageDesc}{" "}
             <span className="font-semibold text-foreground">
               <Money value={Math.max(netAvailable, 0)} />
             </span>{" "}
-            (arus kas bersih).
+            {t.netCashFlowNote}
           </p>
         </div>
         <Link
@@ -67,7 +71,7 @@ export default async function TabunganPage({
           className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
         >
           <TargetIcon className="size-4" />
-          Lihat Target
+          {t.viewGoals}
         </Link>
       </div>
 
@@ -76,6 +80,7 @@ export default async function TabunganPage({
           accounts={activeAccounts}
           monthIn={totals.savingsIn}
           monthOut={totals.savingsOut}
+          locale={locale}
         />
       </div>
 
@@ -90,7 +95,7 @@ export default async function TabunganPage({
             "gap-1.5",
           )}
         >
-          Aktif
+          {t.tabActive}
           <span className="rounded-full bg-foreground/10 px-1.5 text-[10px] font-semibold tabular-nums">
             {activeAccounts.length}
           </span>
@@ -105,7 +110,7 @@ export default async function TabunganPage({
             "gap-1.5",
           )}
         >
-          Diarsipkan
+          {t.tabArchived}
           <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold tabular-nums">
             {archivedAccounts.length}
           </span>

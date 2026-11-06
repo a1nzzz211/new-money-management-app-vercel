@@ -13,6 +13,8 @@ import {
 import { SavingsCard } from "@/components/savings/savings-card";
 import { SavingsDialog } from "@/components/savings/savings-dialog";
 import { SavingsEntryDialog } from "@/components/savings/savings-entry-dialog";
+import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import {
   deleteSavingsAccount,
   setSavingsAccountArchived,
@@ -42,6 +44,7 @@ export function SavingsList({
   archivedView,
   netAvailable,
 }: SavingsListProps) {
+  const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingAccount, setEditingAccount] =
     React.useState<SavingsAccountBalance | null>(null);
@@ -79,21 +82,21 @@ export function SavingsList({
 
       toast.success(
         mode === "delete"
-          ? "Rekening tabungan berhasil dihapus"
+          ? t.accountDeleted
           : mode === "archive"
-            ? "Rekening diarsipkan"
-            : "Rekening diaktifkan kembali",
+            ? t.accountArchived
+            : t.accountReactivated,
       );
       setPendingAction(null);
     });
   };
 
   const emptyTitle = archivedView
-    ? "Belum ada rekening diarsipkan"
-    : "Belum ada rekening tabungan";
+    ? t.emptyArchivedAccountsTitle
+    : t.emptyAccountsTitle;
   const emptyDescription = archivedView
-    ? "Rekening yang Anda arsipkan akan muncul di sini."
-    : "Tambahkan rekening bank, deposito, atau investasi agar saldo tabungan terlacak.";
+    ? t.emptyArchivedAccountsDesc
+    : t.emptyAccountsDesc;
 
   return (
     <>
@@ -112,7 +115,7 @@ export function SavingsList({
             {!archivedView && (
               <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="tabungan-add">
                 <PlusIcon className="size-4" />
-                Tambah Rekening
+                {t.addAccount}
               </Button>
             )}
           </div>
@@ -123,7 +126,7 @@ export function SavingsList({
                 <span className="font-semibold text-foreground">
                   {accounts.length}
                 </span>{" "}
-                rekening {archivedView ? "diarsipkan" : "aktif"}
+                {archivedView ? t.accountsArchivedCount : t.accountsActiveCount}
               </p>
               {!archivedView && (
                 <Button
@@ -133,7 +136,7 @@ export function SavingsList({
                   data-tour="tabungan-add"
                 >
                   <PlusIcon className="size-4" />
-                  Tambah Rekening
+                  {t.addAccount}
                 </Button>
               )}
             </div>
@@ -201,17 +204,17 @@ export function SavingsList({
             </div>
             <AlertDialogTitle>
               {pendingAction?.mode === "delete"
-                ? "Hapus Rekening Tabungan?"
+                ? t.deleteAccountTitle
                 : pendingAction?.mode === "archive"
-                  ? "Arsipkan Rekening?"
-                  : "Aktifkan Rekening?"}
+                  ? t.archiveAccountTitle
+                  : t.reactivateAccountTitle}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pendingAction?.mode === "delete"
-                ? "Rekening hanya dapat dihapus jika belum memiliki transaksi. Riwayat transaksi harus tetap tersimpan; gunakan arsip jika rekening sudah pernah dipakai."
+                ? t.deleteSavingsAccountDesc
                 : pendingAction?.mode === "archive"
-                  ? "Rekening yang diarsipkan tidak muncul di daftar aktif, tetapi saldo dan riwayatnya tetap tersimpan."
-                  : "Rekening akan muncul kembali di daftar aktif."}
+                  ? t.archiveAccountDesc
+                  : t.reactivateAccountDesc}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
@@ -222,11 +225,7 @@ export function SavingsList({
                   {pendingAction.account.name}
                 </span>
                 <span className="font-semibold tabular-nums text-foreground">
-                  {new Intl.NumberFormat("id-ID", {
-                    style: "currency",
-                    currency: "IDR",
-                    maximumFractionDigits: 0,
-                  }).format(Number(pendingAction.account.balance))}
+                  <Money value={Number(pendingAction.account.balance)} />
                 </span>
               </div>
             </div>
@@ -239,7 +238,7 @@ export function SavingsList({
               disabled={isPending}
               onClick={() => setPendingAction(null)}
             >
-              Batal
+              {t.cancel}
             </Button>
             <Button
               type="button"
@@ -253,10 +252,10 @@ export function SavingsList({
                 <Loader2Icon className="mr-1.5 size-4 animate-spin" />
               )}
               {pendingAction?.mode === "delete"
-                ? "Hapus Rekening"
+                ? t.deleteSavingsAccount
                 : pendingAction?.mode === "archive"
-                  ? "Arsipkan"
-                  : "Aktifkan"}
+                  ? t.archiveAccount
+                  : t.activateAccount}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

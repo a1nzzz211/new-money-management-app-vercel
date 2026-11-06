@@ -16,6 +16,7 @@ import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { recordSavingsEntry } from "@/lib/actions/savings";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
@@ -42,6 +43,7 @@ function EntryFormContent({
   onClose: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const [amount, setAmount] = React.useState("");
   const [occurredOn, setOccurredOn] = React.useState(hariIni());
   const [description, setDescription] = React.useState("");
@@ -59,17 +61,17 @@ function EntryFormContent({
     event.preventDefault();
 
     if (parsed <= 0) {
-      toast.error("Nominal harus lebih dari 0");
+      toast.error(t.amountMustBePositive);
       return;
     }
 
     if (flow === "withdrawal" && toBase(parsed) > account.balance) {
-      toast.error("Penarikan melebihi saldo rekening");
+      toast.error(t.withdrawalExceeds);
       return;
     }
 
     if (flow === "deposit" && toBase(parsed) > netAvailable) {
-      toast.error("Setoran melebihi arus kas bersih bulan ini");
+      toast.error(t.depositExceeds);
       return;
     }
 
@@ -90,9 +92,7 @@ function EntryFormContent({
 
       requestId.reset();
       toast.success(
-        flow === "deposit"
-          ? "Setoran tabungan berhasil dicatat"
-          : "Penarikan tabungan berhasil dicatat",
+        flow === "deposit" ? t.depositRecorded : t.withdrawalRecorded,
       );
       onClose();
     });
@@ -108,9 +108,7 @@ function EntryFormContent({
           </span>
         </div>
         <p className="text-muted-foreground">
-          {flow === "deposit"
-            ? "Dana berpindah dari kas ke rekening tabungan."
-            : "Dana kembali dari rekening tabungan ke kas."}
+          {flow === "deposit" ? t.depositFlowDesc : t.withdrawFlowDesc}
         </p>
       </div>
 
@@ -118,7 +116,7 @@ function EntryFormContent({
         <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
-              Arus kas bersih tersedia
+              {t.availableNetCashFlow}
             </span>
             <span className="font-semibold tabular-nums text-foreground">
               {format(Math.max(netAvailable, 0))}
@@ -127,7 +125,7 @@ function EntryFormContent({
           {parsed > 0 && (
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">
-                Sisa setelah setoran
+                {t.remainingAfterDeposit}
               </span>
               <span className="font-medium tabular-nums text-foreground">
                 {format(remainingAfterDeposit)}
@@ -136,7 +134,7 @@ function EntryFormContent({
           )}
           {netAvailable <= 0 && (
             <p className="text-amber-600 dark:text-amber-400">
-              Belum ada arus kas bersih yang bisa disetor bulan ini.
+              {t.noCashFlowForDeposit}
             </p>
           )}
         </div>
@@ -147,7 +145,7 @@ function EntryFormContent({
           htmlFor="savings-entry-amount"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nominal ({currency})
+          {t.amountLabel} ({currency})
         </Label>
         <MoneyInput
           id="savings-entry-amount"
@@ -160,18 +158,18 @@ function EntryFormContent({
         />
         {flow === "withdrawal" ? (
           <p className="text-xs text-muted-foreground">
-            Maksimal {format(account.balance)}. Nominal otomatis disesuaikan
-            dengan saldo.
+            {t.maxPayment} {format(account.balance)}.{" "}
+            {t.autoAdjustedToBalance}
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Maksimal {format(Math.max(netAvailable, 0))}. Setoran tidak boleh
-            melebihi arus kas bersih bulan ini.
+            {t.maxPayment} {format(Math.max(netAvailable, 0))}.{" "}
+            {t.depositNotExceed}
           </p>
         )}
         {parsed > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
-            Setara {formatIdr(toBase(parsed))}
+            {t.equivalentTo} {formatIdr(toBase(parsed))}
           </p>
         )}
       </div>
@@ -182,7 +180,7 @@ function EntryFormContent({
             htmlFor="savings-entry-date"
             className="text-xs font-medium text-muted-foreground"
           >
-            Tanggal
+            {t.dateLabel}
           </Label>
           <Input
             id="savings-entry-date"
@@ -198,7 +196,7 @@ function EntryFormContent({
             htmlFor="savings-entry-note"
             className="text-xs font-medium text-muted-foreground"
           >
-            Catatan (Opsional)
+            {t.notesOptional}
           </Label>
           <Input
             id="savings-entry-note"
@@ -206,7 +204,7 @@ function EntryFormContent({
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             disabled={isPending}
-            placeholder="mis. setoran rutin"
+            placeholder={t.entryNotePlaceholder}
           />
         </div>
       </div>
@@ -218,14 +216,14 @@ function EntryFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
         <SubmitButton
           pending={isPending}
-          pendingText="Menyimpan..."
+          pendingText={t.saving}
           disabled={flow === "deposit" && netAvailable <= 0}
         >
-          {flow === "deposit" ? "Simpan Setoran" : "Simpan Penarikan"}
+          {flow === "deposit" ? t.saveDeposit : t.saveWithdrawal}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -239,6 +237,7 @@ export function SavingsEntryDialog({
   flow,
   netAvailable,
 }: SavingsEntryDialogProps) {
+  const { t } = useI18n();
   if (!account) return null;
 
   return (
@@ -246,12 +245,12 @@ export function SavingsEntryDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {flow === "deposit" ? "Setor ke Tabungan" : "Tarik dari Tabungan"}
+            {flow === "deposit" ? t.depositToSavings : t.withdrawFromSavings}
           </DialogTitle>
           <DialogDescription>
             {flow === "deposit"
-              ? "Catat dana yang Anda sisihkan, dibatasi arus kas bersih bulan ini."
-              : "Catat dana yang Anda ambil dari rekening ini."}
+              ? t.depositEntryDesc
+              : t.withdrawEntryDesc}
           </DialogDescription>
         </DialogHeader>
 

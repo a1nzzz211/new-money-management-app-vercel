@@ -26,10 +26,11 @@ import {
   updateSavingsAccount,
 } from "@/lib/actions/savings";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import {
-  SAVINGS_ACCOUNT_TYPE_LABELS,
   SAVINGS_ACCOUNT_TYPE_ORDER,
+  savingsAccountTypeLabel,
 } from "@/lib/savings-labels";
 import { CATEGORY_COLORS } from "@/lib/validation";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
@@ -54,6 +55,7 @@ function SavingsFormContent({
   onClose: () => void;
 }) {
   const { currency, formatIdr, toBase, fromBase } = useCurrency();
+  const { locale, t } = useI18n();
   const isEditing = Boolean(initialData);
 
   const [name, setName] = React.useState(initialData?.name ?? "");
@@ -81,7 +83,7 @@ function SavingsFormContent({
     event.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Nama rekening wajib diisi");
+      toast.error(t.accountNameRequired);
       return;
     }
 
@@ -106,11 +108,7 @@ function SavingsFormContent({
       }
 
       requestId.reset();
-      toast.success(
-        isEditing
-          ? "Rekening tabungan berhasil diperbarui"
-          : "Rekening tabungan berhasil dibuat",
-      );
+      toast.success(isEditing ? t.accountUpdated : t.accountCreated);
       onClose();
     });
   };
@@ -122,12 +120,12 @@ function SavingsFormContent({
           htmlFor="savings-name"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nama Rekening
+          {t.accountName}
         </Label>
         <Input
           id="savings-name"
           maxLength={80}
-          placeholder="mis. BCA Tahapan, Deposito Mandiri"
+          placeholder={t.accountNamePlaceholder}
           value={name}
           onChange={(event) => setName(event.target.value)}
           disabled={isPending}
@@ -139,12 +137,12 @@ function SavingsFormContent({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs font-medium text-muted-foreground">
-            Jenis
+            {t.accountType}
           </Label>
           <Select
             items={SAVINGS_ACCOUNT_TYPE_ORDER.map((type) => ({
               value: type,
-              label: SAVINGS_ACCOUNT_TYPE_LABELS[type],
+              label: savingsAccountTypeLabel(type, locale),
             }))}
             value={accountType}
             onValueChange={(next) =>
@@ -158,7 +156,7 @@ function SavingsFormContent({
             <SelectContent alignItemWithTrigger={false} side="bottom">
               {SAVINGS_ACCOUNT_TYPE_ORDER.map((type) => (
                 <SelectItem key={type} value={type}>
-                  {SAVINGS_ACCOUNT_TYPE_LABELS[type]}
+                  {savingsAccountTypeLabel(type, locale)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -170,7 +168,7 @@ function SavingsFormContent({
             htmlFor="savings-opening"
             className="text-xs font-medium text-muted-foreground"
           >
-            Saldo Awal ({currency})
+            {t.openingBalance} ({currency})
           </Label>
           <MoneyInput
             id="savings-opening"
@@ -180,7 +178,7 @@ function SavingsFormContent({
           />
           {parsedOpening > 0 && currency !== "IDR" && (
             <p className="text-xs text-muted-foreground">
-              Setara {formatIdr(toBase(parsedOpening))}
+              {t.equivalentTo} {formatIdr(toBase(parsedOpening))}
             </p>
           )}
         </div>
@@ -188,14 +186,14 @@ function SavingsFormContent({
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Warna
+          {t.color}
         </Label>
         <div className="flex flex-wrap gap-2">
           {CATEGORY_COLORS.map((option) => (
             <button
               key={option}
               type="button"
-              aria-label={`Warna ${option}`}
+              aria-label={`${t.color} ${option}`}
               aria-pressed={color === option}
               onClick={() => setColor(option)}
               disabled={isPending}
@@ -216,12 +214,12 @@ function SavingsFormContent({
           htmlFor="savings-notes"
           className="text-xs font-medium text-muted-foreground"
         >
-          Catatan (Opsional)
+          {t.notesOptional}
         </Label>
         <Input
           id="savings-notes"
           maxLength={500}
-          placeholder="mis. tabungan pendidikan"
+          placeholder={t.accountNotesPlaceholder}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           disabled={isPending}
@@ -235,10 +233,10 @@ function SavingsFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Buat Rekening"}
+        <SubmitButton pending={isPending} pendingText={t.saving}>
+          {isEditing ? t.saveChangesExisting : t.createAccount}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -250,6 +248,7 @@ export function SavingsDialog({
   onOpenChange,
   initialData,
 }: SavingsDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -257,12 +256,10 @@ export function SavingsDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Rekening Tabungan" : "Tambah Rekening Tabungan"}
+            {isEditing ? t.editAccountTitle : t.addAccountTitle}
           </DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? "Perbarui nama, jenis, saldo awal, atau warna rekening."
-              : "Catat rekening bank, deposito, atau investasi Anda agar saldo tabungan terlacak."}
+            {isEditing ? t.editAccountDesc : t.addAccountDesc}
           </DialogDescription>
         </DialogHeader>
 
