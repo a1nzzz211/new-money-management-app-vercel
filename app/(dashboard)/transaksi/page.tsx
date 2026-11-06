@@ -11,16 +11,20 @@ import {
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni, bulanValid } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { TransactionStats } from "@/components/transactions/transaction-stats";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionTable } from "@/components/transactions/transaction-table";
 import { TRANSACTION_FILTER_TYPES } from "@/lib/validation";
 import type { TransactionType } from "@/lib/types";
 
-export const metadata: Metadata = {
-  title: "Transaksi",
-  description: "Kelola riwayat pengeluaran, pemasukan, dan tabungan Anda.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.transactionsTitle,
+    description: t.transactionsDesc,
+  };
+}
 
 const PAGE_SIZE = 20;
 
@@ -36,6 +40,7 @@ interface TransaksiPageProps {
 
 export default async function TransaksiPage({ searchParams }: TransaksiPageProps) {
   const params = await searchParams;
+  const { locale, t } = await getServerI18n();
 
   const validTypes: TransactionType[] = [...TRANSACTION_FILTER_TYPES];
   const typeFilter = validTypes.includes(params.type as TransactionType)
@@ -114,16 +119,16 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
       {/* Page Header */}
       <div data-tour="transaksi-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Transaksi
+          {t.transactionsTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Catat, pantau, dan kelola semua arus kas keuangan Anda.
+          {t.transactionsDesc}
         </p>
       </div>
 
       {/* Summary Stats */}
       <div data-tour="transaksi-stats">
-        <TransactionStats {...totals} filtered={hasActiveFilters} />
+        <TransactionStats {...totals} filtered={hasActiveFilters} locale={locale} />
       </div>
 
       {/* Filter Bar */}

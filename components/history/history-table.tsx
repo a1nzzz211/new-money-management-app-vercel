@@ -12,8 +12,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { TransactionWithCategory } from "@/lib/data";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { Money } from "@/components/shared/money";
 import { tanggal } from "@/lib/format";
+import type { AppLocale } from "@/lib/types";
 import {
   ArrowDownLeftIcon,
   ArrowDownIcon,
@@ -36,6 +38,7 @@ interface HistoryTableProps {
   pageSize: number;
   sort: SortColumn;
   dir: "asc" | "desc";
+  locale: AppLocale;
 }
 
 export function HistoryTable({
@@ -45,7 +48,9 @@ export function HistoryTable({
   pageSize,
   sort,
   dir,
+  locale,
 }: HistoryTableProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -89,18 +94,18 @@ export function HistoryTable({
         <p className="text-xs text-muted-foreground">
           {totalCount > 0 ? (
             <span>
-              Menampilkan{" "}
+              {t.historyShowing}{" "}
               <span className="font-semibold text-foreground">
                 {fromRecord}–{toRecord}
               </span>{" "}
-              dari{" "}
+              {t.recordsOf}{" "}
               <span className="font-semibold text-foreground">
                 {totalCount}
               </span>{" "}
-              transaksi
+              {t.historyTransactions}
             </span>
           ) : (
-            <span>Tidak ada transaksi pada rentang tanggal ini</span>
+            <span>{t.historyNoRange}</span>
           )}
         </p>
       </div>
@@ -112,11 +117,10 @@ export function HistoryTable({
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">
-              Belum ada transaksi
+              {t.noTransactionsTitle}
             </p>
             <p className="max-w-sm text-xs text-muted-foreground">
-              Tidak ada transaksi yang cocok dengan rentang tanggal yang dipilih.
-              Coba ubah atau reset filter tanggal.
+              {t.historyNoRange}. {t.historyDesc}
             </p>
           </div>
         </div>
@@ -140,13 +144,13 @@ export function HistoryTable({
                     onClick={() => handleSort("date")}
                     className="inline-flex items-center gap-1 font-medium hover:text-foreground"
                   >
-                    Tanggal
+                    {t.historyDate}
                     {renderSortIcon("date")}
                   </button>
                 </TableHead>
-                <TableHead className="w-[110px] text-xs">Jenis</TableHead>
-                <TableHead className="text-xs">Kategori</TableHead>
-                <TableHead className="text-xs">Catatan</TableHead>
+                <TableHead className="w-[110px] text-xs">{t.historyType}</TableHead>
+                <TableHead className="text-xs">{t.historyCategory}</TableHead>
+                <TableHead className="text-xs">{t.historyNotes}</TableHead>
                 <TableHead
                   className="w-[150px] text-right text-xs"
                   aria-sort={
@@ -162,7 +166,7 @@ export function HistoryTable({
                     onClick={() => handleSort("amount")}
                     className="inline-flex items-center gap-1 font-medium hover:text-foreground"
                   >
-                    Nominal
+                    {t.historyAmount}
                     {renderSortIcon("amount")}
                   </button>
                 </TableHead>
@@ -180,7 +184,7 @@ export function HistoryTable({
                 return (
                   <TableRow key={tx.id} className="hover:bg-muted/30">
                     <TableCell className="text-xs font-medium text-muted-foreground">
-                      {tanggal(tx.occurred_on)}
+                      {tanggal(tx.occurred_on, locale)}
                     </TableCell>
 
                     <TableCell>
@@ -190,7 +194,7 @@ export function HistoryTable({
                           className="gap-1 border-transparent bg-emerald-500/10 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"
                         >
                           <ArrowDownLeftIcon className="size-3" />
-                          Pemasukan
+                          {t.typeIncome}
                         </Badge>
                       ) : isSavings ? (
                         <Badge
@@ -198,7 +202,7 @@ export function HistoryTable({
                           className="gap-1 border-transparent bg-blue-500/10 text-[11px] font-medium text-blue-600 dark:text-blue-400"
                         >
                           <PiggyBankIcon className="size-3" />
-                          {isSavingsWithdrawal ? "Penarikan" : "Setoran"}
+                          {isSavingsWithdrawal ? t.withdrawal : t.deposit}
                         </Badge>
                       ) : isDebt ? (
                         <Badge
@@ -206,9 +210,7 @@ export function HistoryTable({
                           className="gap-1 border-transparent bg-amber-500/10 text-[11px] font-medium text-amber-600 dark:text-amber-400"
                         >
                           <HandCoinsIcon className="size-3" />
-                          {isDebtPayment
-                            ? "Bayar Hutang/Tagihan"
-                            : "Pinjaman"}
+                          {isDebtPayment ? t.debtPayment : t.loan}
                         </Badge>
                       ) : (
                         <Badge
@@ -216,7 +218,7 @@ export function HistoryTable({
                           className="gap-1 border-transparent bg-red-500/10 text-[11px] font-medium text-red-600 dark:text-red-400"
                         >
                           <ArrowUpRightIcon className="size-3" />
-                          Pengeluaran
+                          {t.typeExpense}
                         </Badge>
                       )}
                     </TableCell>
@@ -230,7 +232,7 @@ export function HistoryTable({
                           }}
                         />
                         <span className="truncate">
-                          {tx.category?.name ?? "Tanpa kategori"}
+                          {tx.category?.name ?? t.noCategory}
                         </span>
                       </div>
                     </TableCell>
@@ -272,7 +274,7 @@ export function HistoryTable({
       {totalPages > 1 && (
         <div className="flex items-center justify-between border-t pt-3" data-tour="histori-pagination">
           <p className="text-xs text-muted-foreground">
-            Halaman {currentPage} dari {totalPages}
+            {t.historyPage} {currentPage} {t.recordsOf} {totalPages}
           </p>
           <div className="flex items-center gap-1.5">
             <Button
@@ -283,7 +285,7 @@ export function HistoryTable({
               className="gap-1 text-xs"
             >
               <ChevronLeftIcon className="size-3.5" />
-              Sebelumnya
+              {t.historyPrevious}
             </Button>
             <Button
               variant="outline"
@@ -292,7 +294,7 @@ export function HistoryTable({
               onClick={() => handlePageChange(currentPage + 1)}
               className="gap-1 text-xs"
             >
-              Selanjutnya
+              {t.historyNext}
               <ChevronRightIcon className="size-3.5" />
             </Button>
           </div>

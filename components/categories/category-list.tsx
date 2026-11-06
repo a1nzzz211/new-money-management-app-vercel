@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { CategoryDialog } from "@/components/categories/category-dialog";
 import { DeleteCategoryDialog } from "@/components/categories/delete-category-dialog";
 import {
-  CATEGORY_KIND_DESCRIPTIONS,
-  CATEGORY_KIND_LABELS,
+  categoryKindDescription,
+  categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
-import type { Category, CategoryKind } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
+import type { AppLocale, Category, CategoryKind } from "@/lib/types";
 import {
   PencilIcon,
   PlusIcon,
@@ -23,9 +24,15 @@ import {
 interface CategoryListProps {
   categories: Category[];
   usageCounts: Record<string, number>;
+  locale: AppLocale;
 }
 
-export function CategoryList({ categories, usageCounts }: CategoryListProps) {
+export function CategoryList({
+  categories,
+  usageCounts,
+  locale,
+}: CategoryListProps) {
+  const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [addKind, setAddKind] = React.useState<CategoryKind>("expense");
   const [editingCategory, setEditingCategory] =
@@ -60,7 +67,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
             <span className="font-semibold text-foreground">
               {categories.length}
             </span>{" "}
-            kategori tersedia
+            {t.categoriesAvailable}
           </p>
           <Button
             onClick={() => openAdd("expense")}
@@ -69,7 +76,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
             data-tour="kategori-add"
           >
             <PlusIcon className="size-4" />
-            Tambah Kategori
+            {t.addCategory}
           </Button>
         </div>
 
@@ -78,16 +85,16 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-heading text-base font-semibold text-foreground">
-                  {CATEGORY_KIND_LABELS[kind]}
+                  {categoryKindLabel(kind, locale)}
                 </h2>
                 <p className="text-xs text-muted-foreground">
                   {kind === "savings"
-                    ? "Kategori tabungan dibuat otomatis dari rekening di halaman Tabungan."
-                    : CATEGORY_KIND_DESCRIPTIONS[kind]}
+                    ? t.savingsCategoryAuto
+                    : categoryKindDescription(kind, locale)}
                 </p>
               </div>
               <Badge variant="secondary" className="shrink-0 text-[11px]">
-                {items.length} kategori
+                {items.length} {t.categoryCount}
               </Badge>
             </div>
 
@@ -98,10 +105,10 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                     <TagIcon className="size-5" />
                   </div>
                   <p className="text-sm font-medium text-foreground">
-                    Belum ada kategori {CATEGORY_KIND_LABELS[kind].toLowerCase()}
+                    {t.noCategories}
                   </p>
                   <p className="max-w-sm text-xs text-muted-foreground">
-                    Tambahkan kategori agar pencatatan lebih rapi.
+                    {t.addCategoryHint}
                   </p>
                   <Button
                     onClick={() => {
@@ -114,7 +121,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                     className="mt-1 gap-1.5"
                   >
                     <PlusIcon className="size-4" />
-                    {kind === "savings" ? "Kelola di Tabungan" : "Tambah Kategori"}
+                    {kind === "savings" ? t.manageInSavings : t.addCategory}
                   </Button>
                 </div>
               ) : (
@@ -143,12 +150,12 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                                   className="gap-1 border-transparent bg-muted text-[10px] text-muted-foreground"
                                 >
                                   <ShieldCheckIcon className="size-3" />
-                                  Default
+                                  {t.defaultBadge}
                                 </Badge>
                               )}
                             </div>
                             <p className="text-xs text-muted-foreground">
-                              {usage} transaksi
+                              {usage} {t.usageCountSuffix}
                             </p>
                           </div>
                         </div>
@@ -159,7 +166,7 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                               href="/tabungan"
                               className="text-xs font-medium text-primary hover:underline"
                             >
-                              Kelola
+                              {t.manage}
                             </Link>
                           ) : (
                             <>
@@ -167,11 +174,11 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                                 variant="ghost"
                                 size="icon-xs"
                                 onClick={() => openEdit(category)}
-                                title="Edit Kategori"
+                                title={t.editCategory}
                                 className="text-muted-foreground hover:text-foreground"
                               >
                                 <PencilIcon className="size-3.5" />
-                                <span className="sr-only">Edit</span>
+                                <span className="sr-only">{t.editCategory}</span>
                               </Button>
                               <Button
                                 variant="ghost"
@@ -180,13 +187,13 @@ export function CategoryList({ categories, usageCounts }: CategoryListProps) {
                                 disabled={category.is_default}
                                 title={
                                   category.is_default
-                                    ? "Kategori default tidak dapat dihapus"
-                                    : "Hapus Kategori"
+                                    ? t.defaultCannotDelete
+                                    : t.deleteCategory
                                 }
                                 className="text-muted-foreground hover:text-destructive"
                               >
                                 <Trash2Icon className="size-3.5" />
-                                <span className="sr-only">Hapus</span>
+                                <span className="sr-only">{t.deleteCategory}</span>
                               </Button>
                             </>
                           )}

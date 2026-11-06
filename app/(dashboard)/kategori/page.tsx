@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getCategoryUsageCounts, listCategories } from "@/lib/data";
+import { getServerI18n } from "@/lib/i18n/server";
 import { CategoryList } from "@/components/categories/category-list";
 
-export const metadata: Metadata = {
-  title: "Kategori",
-  description: "Kelola kategori pemasukan, pengeluaran, dan tabungan.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.categoriesTitle,
+    description: t.categoriesDesc,
+  };
+}
 
 export default async function KategoriPage() {
   const supabase = await createClient();
+  const { locale, t } = await getServerI18n();
 
   const categories = await listCategories(supabase);
   const usageCounts = await getCategoryUsageCounts(
@@ -21,17 +26,19 @@ export default async function KategoriPage() {
     <div className="flex flex-col gap-6">
       <div data-tour="kategori-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Kategori
+          {t.categoriesTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Kelola kategori pemasukan dan pengeluaran. Kategori tabungan dibuat
-          otomatis dari rekening di halaman Tabungan. Kategori default tidak
-          dapat dihapus atau diganti namanya.
+          {t.categoriesDesc}
         </p>
       </div>
 
       <div data-tour="kategori-list">
-        <CategoryList categories={categories} usageCounts={usageCounts} />
+        <CategoryList
+          categories={categories}
+          usageCounts={usageCounts}
+          locale={locale}
+        />
       </div>
     </div>
   );

@@ -38,6 +38,7 @@ import type {
 } from "@/lib/types";
 import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { debtRemaining, debtPaidPct } from "@/lib/analytics";
 import { hariIni, tanggalPendek } from "@/lib/format";
@@ -81,37 +82,37 @@ type RecordTab = TransactionType | "goals";
 
 const TABS: Array<{
   value: RecordTab;
-  label: string;
+  labelKey: "typeExpense" | "typeIncome" | "typeSavings" | "typeGoal" | "typeDebt";
   icon: React.ComponentType<{ className?: string }>;
   activeClass: string;
 }> = [
   {
     value: "expense",
-    label: "Pengeluaran",
+    labelKey: "typeExpense",
     icon: ArrowUpRightIcon,
     activeClass: "text-red-600 dark:text-red-400",
   },
   {
     value: "income",
-    label: "Pemasukan",
+    labelKey: "typeIncome",
     icon: ArrowDownLeftIcon,
     activeClass: "text-emerald-600 dark:text-emerald-400",
   },
   {
     value: "savings",
-    label: "Tabungan",
+    labelKey: "typeSavings",
     icon: PiggyBankIcon,
     activeClass: "text-blue-600 dark:text-blue-400",
   },
   {
     value: "goals",
-    label: "Target",
+    labelKey: "typeGoal",
     icon: TargetIcon,
     activeClass: "text-violet-600 dark:text-violet-400",
   },
   {
     value: "debt",
-    label: "Hutang/Tagihan",
+    labelKey: "typeDebt",
     icon: HandCoinsIcon,
     activeClass: "text-amber-600 dark:text-amber-400",
   },
@@ -129,6 +130,7 @@ function TransactionFormContent({
   onSuccess,
 }: FormContentProps) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
   const isRecurringIncome = Boolean(initialData?.recurring_income_id);
   const [tab, setTab] = React.useState<RecordTab>(
@@ -202,17 +204,17 @@ function TransactionFormContent({
     if (isDebtTab || isGoalTab) return;
 
     if (parsedAmount <= 0) {
-      toast.error("Nominal harus lebih dari 0");
+      toast.error(t.amountMustBePositive);
       return;
     }
 
     if (!categoryId) {
-      toast.error("Pilih kategori transaksi");
+      toast.error(t.chooseTransactionCategory);
       return;
     }
 
     if (!occurredOn) {
-      toast.error("Pilih tanggal transaksi");
+      toast.error(t.chooseTransactionDate);
       return;
     }
 
@@ -222,7 +224,7 @@ function TransactionFormContent({
       selectedAccount &&
       toBase(parsedAmount) > selectedAccount.balance
     ) {
-      toast.error("Penarikan melebihi saldo rekening tabungan");
+      toast.error(t.withdrawalExceeds);
       return;
     }
 
@@ -232,7 +234,7 @@ function TransactionFormContent({
       !isEditing &&
       toBase(parsedAmount) > netAvailable
     ) {
-      toast.error("Setoran melebihi arus kas bersih bulan ini");
+      toast.error(t.depositExceeds);
       return;
     }
 
@@ -260,9 +262,7 @@ function TransactionFormContent({
 
       requestId.reset();
       toast.success(
-        isEditing
-          ? "Transaksi berhasil diperbarui"
-          : "Transaksi berhasil dicatat",
+        isEditing ? t.transactionUpdated : t.transactionRecorded,
       );
       onClose();
       onSuccess?.();
@@ -273,7 +273,7 @@ function TransactionFormContent({
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Jenis Pencatatan
+          {t.entryType}
         </Label>
         <div className="grid grid-cols-5 gap-1 rounded-lg bg-muted p-1 text-[10px] font-medium sm:text-[11px]">
           {TABS.map((item) => {
@@ -296,16 +296,14 @@ function TransactionFormContent({
                 } disabled:opacity-40`}
               >
                 <Icon className="size-3.5" />
-                {item.label}
+                {t[item.labelKey]}
               </button>
             );
           })}
         </div>
         {isRecurringIncome && (
           <p className="rounded-lg border bg-muted/30 p-2.5 text-xs text-muted-foreground">
-            Pemasukan rutin: tanggal dan jenis dikunci. Anda dapat mengoreksi
-            nominal, kategori, atau catatan di sini. Jadwal untuk bulan
-            berikutnya dikelola di halaman Pemasukan.
+            {t.recurringIncomeLocked}
           </p>
         )}
       </div>
@@ -331,7 +329,7 @@ function TransactionFormContent({
               htmlFor="amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              Nominal ({currency})
+              {t.amountLabel} ({currency})
             </Label>
             <MoneyInput
               id="amount"
@@ -353,14 +351,14 @@ function TransactionFormContent({
             />
             {parsedAmount > 0 && currency !== "IDR" && (
               <p className="text-xs text-muted-foreground">
-                Setara {formatIdr(toBase(parsedAmount))}
+                {t.equivalentTo} {formatIdr(toBase(parsedAmount))}
               </p>
             )}
             {tab === "savings" &&
               savingsFlow === "withdrawal" &&
               selectedAccount && (
                 <p className="text-xs text-muted-foreground">
-                  Saldo tersedia: {format(selectedAccount.balance)}
+                  {t.availableBalance} {format(selectedAccount.balance)}
                 </p>
               )}
             {tab === "savings" && savingsFlow === "deposit" && (
@@ -372,10 +370,10 @@ function TransactionFormContent({
                 }
               >
                 {isEditingSavingsDeposit
-                  ? "Perubahan setoran diperiksa terhadap arus kas bersih bulan ini."
+                  ? t.savingsEditChecked
                   : netAvailable > 0
-                    ? `Arus kas bersih bulan ini: ${format(netAvailable)}. Setoran tidak boleh melebihi jumlah ini.`
-                    : "Arus kas bersih bulan ini belum tersedia untuk disetor."}
+                    ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
+                    : t.noCashFlowForDeposit}
               </p>
             )}
           </div>
@@ -383,7 +381,7 @@ function TransactionFormContent({
           {tab === "savings" && (
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs font-medium text-muted-foreground">
-                Arus Tabungan
+                {t.savingsFlow}
               </Label>
               <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
                 <button
@@ -396,7 +394,7 @@ function TransactionFormContent({
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  Setor
+                  {t.depositAction}
                 </button>
                 <button
                   type="button"
@@ -408,7 +406,7 @@ function TransactionFormContent({
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  Tarik
+                  {t.withdrawalAction}
                 </button>
               </div>
             </div>
@@ -419,7 +417,7 @@ function TransactionFormContent({
               htmlFor="category"
               className="text-xs font-medium text-muted-foreground"
             >
-              Kategori
+              {t.categoryLabel}
             </Label>
             <CategorySelect
               id="category"
@@ -442,7 +440,7 @@ function TransactionFormContent({
                 htmlFor="occurredOn"
                 className="text-xs font-medium text-muted-foreground"
               >
-                Tanggal
+                {t.dateLabel}
               </Label>
               <Input
                 id="occurredOn"
@@ -458,13 +456,13 @@ function TransactionFormContent({
                 htmlFor="description"
                 className="text-xs font-medium text-muted-foreground"
               >
-                Catatan (Opsional)
+                {t.notesOptional}
               </Label>
               <Input
                 id="description"
                 type="text"
                 maxLength={200}
-                placeholder="mis. Makan siang"
+                placeholder={t.descriptionPlaceholder}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 disabled={isPending}
@@ -479,10 +477,10 @@ function TransactionFormContent({
               disabled={isPending}
               onClick={onClose}
             >
-              Batal
+              {t.cancel}
             </Button>
-            <SubmitButton pending={isPending} pendingText="Menyimpan...">
-              {isEditing ? "Simpan Perubahan" : "Simpan Transaksi"}
+            <SubmitButton pending={isPending} pendingText={t.saving}>
+              {isEditing ? t.saveChanges : t.saveTransaction}
             </SubmitButton>
           </DialogFooter>
         </>
@@ -505,6 +503,7 @@ function GoalPanel({
   onSuccess?: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { locale, t } = useI18n();
   const activeGoals = React.useMemo(
     () => goals.filter((goal) => goal.status === "active"),
     [goals],
@@ -533,27 +532,27 @@ function GoalPanel({
 
   const handleContribute = () => {
     if (!goal) {
-      toast.error("Pilih Target terlebih dahulu");
+      toast.error(t.chooseGoalFirst);
       return;
     }
 
     if (!account) {
-      toast.error("Buat rekening tabungan terlebih dahulu");
+      toast.error(t.createAccountFirst);
       return;
     }
 
     if (parsedAmount <= 0) {
-      toast.error("Nominal setoran harus lebih dari 0");
+      toast.error(t.goalDepositPositive);
       return;
     }
 
     if (!contributedOn) {
-      toast.error("Pilih tanggal setoran");
+      toast.error(t.chooseContributionDate);
       return;
     }
 
     if (amountBase > netAvailable) {
-      toast.error("Setoran melebihi arus kas bersih bulan ini");
+      toast.error(t.depositExceeds);
       return;
     }
 
@@ -572,7 +571,7 @@ function GoalPanel({
       }
 
       requestId.reset();
-      toast.success(`Setoran untuk ${goal.name} berhasil dicatat`);
+      toast.success(`${t.goalDepositFor} ${goal.name} ${t.goalDepositSuccessSuffix}`);
       onClose();
       onSuccess?.();
     });
@@ -586,10 +585,10 @@ function GoalPanel({
         </div>
         <div className="space-y-1">
           <p className="text-sm font-medium text-foreground">
-            Belum ada Target aktif
+            {t.noActiveGoals}
           </p>
           <p className="max-w-sm text-xs text-muted-foreground">
-            Buat Target terlebih dahulu, lalu setor dananya langsung dari sini.
+            {t.goalDepositRecordedSuffix}
           </p>
         </div>
         <Button
@@ -600,7 +599,7 @@ function GoalPanel({
           className="gap-1.5"
         >
           <TargetIcon className="size-4" />
-          Buat Target
+          {t.createGoal}
         </Button>
       </div>
     );
@@ -610,7 +609,7 @@ function GoalPanel({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Pilih Target
+          {t.chooseGoal}
         </Label>
         <Select
           items={activeGoals.map((item) => ({
@@ -622,7 +621,7 @@ function GoalPanel({
           disabled={isPending}
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Pilih Target" />
+            <SelectValue placeholder={t.chooseGoal} />
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} side="bottom">
             {activeGoals.map((item) => {
@@ -656,7 +655,7 @@ function GoalPanel({
               {goal.name}
             </span>
             <span className="shrink-0 font-semibold text-violet-600 dark:text-violet-400">
-              {progress}% tercapai
+              {progress}% {t.achievedSuffix}
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -667,13 +666,13 @@ function GoalPanel({
           </div>
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <span>
-              {format(saved)} dari {format(target)}
+              {format(saved)} {t.of} {format(target)}
             </span>
-            <span>Sisa {format(remaining)}</span>
+            <span>{t.remainingLabel} {format(remaining)}</span>
           </div>
           {goal.deadline && (
             <p className="text-[11px] text-muted-foreground">
-              Batas waktu {tanggalPendek(goal.deadline)}
+              {t.deadlineFull} {tanggalPendek(goal.deadline, locale)}
             </p>
           )}
         </div>
@@ -684,7 +683,7 @@ function GoalPanel({
           htmlFor="goal-contribution-amount"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nominal Setoran ({currency})
+          {t.contributionAmount} ({currency})
         </Label>
         <MoneyInput
           id="goal-contribution-amount"
@@ -697,7 +696,7 @@ function GoalPanel({
         />
         {parsedAmount > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
-            Setara {formatIdr(amountBase)}
+            {t.equivalentTo} {formatIdr(amountBase)}
           </p>
         )}
         <p
@@ -708,12 +707,12 @@ function GoalPanel({
           }
         >
           {netAvailable > 0
-            ? `Arus kas bersih bulan ini: ${format(netAvailable)}. Setoran tidak boleh melebihi jumlah ini.`
-            : "Arus kas bersih bulan ini belum tersedia untuk disetor."}
+            ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
+            : t.noCashFlowForDeposit}
         </p>
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            Setoran melebihi sisa target. Target akan otomatis ditandai tercapai.
+            {t.goalDepositExceedsRemaining}
           </p>
         )}
       </div>
@@ -723,7 +722,7 @@ function GoalPanel({
           htmlFor="goal-contribution-date"
           className="text-xs font-medium text-muted-foreground"
         >
-          Tanggal Setoran
+          {t.contributionDate}
         </Label>
         <Input
           id="goal-contribution-date"
@@ -737,24 +736,24 @@ function GoalPanel({
 
       <div className="rounded-lg border bg-muted/30 p-3 text-xs">
         <p className="font-medium text-foreground">
-          Kategori tabungan otomatis
+          {t.autoSavingsCategory}
         </p>
         {account ? (
           <p className="mt-0.5 text-muted-foreground">
-            Setoran dicatat sebagai transaksi tabungan pada rekening{" "}
+            {t.goalDepositRecorded}{" "}
             <span className="font-medium text-foreground">{account.name}</span>.
-            Kategori mengikuti rekening Target ini.
+            {" "}{t.goalDepositCategory}
           </p>
         ) : (
           <p className="mt-0.5 text-muted-foreground">
-            Belum ada rekening tabungan.{" "}
+            {t.noSavingsAccount}{" "}
             <Link
               href="/tabungan"
               className="font-medium text-primary hover:underline"
             >
-              Buat rekening dulu
+              {t.createAccountFirstLink}
             </Link>{" "}
-            agar setoran Target tercatat.
+            {t.goalDepositRecordedSuffix}
           </p>
         )}
       </div>
@@ -766,16 +765,16 @@ function GoalPanel({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
         <SubmitButton
           pending={isPending}
-          pendingText="Menyimpan..."
+          pendingText={t.saving}
           type="button"
           disabled={!goal || !account || parsedAmount <= 0}
           onClick={handleContribute}
         >
-          Simpan Setoran Target
+          {t.saveGoalDeposit}
         </SubmitButton>
       </DialogFooter>
     </div>
@@ -792,6 +791,7 @@ function DebtPanel({
   onSuccess?: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const [mode, setMode] = React.useState<"create" | "pay">("create");
   const [counterparty, setCounterparty] = React.useState("");
   const [amount, setAmount] = React.useState("");
@@ -820,11 +820,11 @@ function DebtPanel({
     event?.preventDefault();
 
     if (!counterparty.trim()) {
-      toast.error("Nama pemberi hutang/tagihan wajib diisi");
+      toast.error(t.counterpartyRequired);
       return;
     }
     if (parsedCreate <= 0) {
-      toast.error("Jumlah hutang/tagihan harus lebih dari 0");
+      toast.error(t.debtAmountPositive);
       return;
     }
 
@@ -844,7 +844,7 @@ function DebtPanel({
       }
 
       requestId.reset();
-      toast.success("Hutang/Tagihan berhasil dicatat");
+      toast.success(t.debtRecorded);
       onClose();
       onSuccess?.();
     });
@@ -854,11 +854,11 @@ function DebtPanel({
     event?.preventDefault();
 
     if (!selectedDebt) {
-      toast.error("Pilih hutang/tagihan yang akan dibayar");
+      toast.error(t.chooseDebtToPay);
       return;
     }
     if (parsedPay <= 0) {
-      toast.error("Nominal pembayaran harus lebih dari 0");
+      toast.error(t.paymentAmountPositive);
       return;
     }
 
@@ -877,7 +877,7 @@ function DebtPanel({
       }
 
       requestId.reset();
-      toast.success("Pembayaran hutang/tagihan berhasil dicatat");
+      toast.success(t.paymentRecorded);
       onClose();
       onSuccess?.();
     });
@@ -896,7 +896,7 @@ function DebtPanel({
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          Catat Hutang/Tagihan
+          {t.addTransaction}
         </button>
         <button
           type="button"
@@ -908,7 +908,7 @@ function DebtPanel({
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          Bayar Hutang/Tagihan
+          {t.payDebt}
         </button>
       </div>
 
@@ -919,12 +919,12 @@ function DebtPanel({
               htmlFor="debt-counterparty"
               className="text-xs font-medium text-muted-foreground"
             >
-              Kepada Siapa
+              {t.counterparty}
             </Label>
             <Input
               id="debt-counterparty"
               maxLength={120}
-              placeholder="mis. Andi, Bank BRI"
+              placeholder={t.counterpartyPlaceholder}
               value={counterparty}
               onChange={(event) => setCounterparty(event.target.value)}
               disabled={isPending}
@@ -938,7 +938,7 @@ function DebtPanel({
               htmlFor="debt-amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              Jumlah Hutang/Tagihan ({currency})
+              {t.debtAmount} ({currency})
             </Label>
             <MoneyInput
               id="debt-amount"
@@ -949,7 +949,7 @@ function DebtPanel({
             />
             {parsedCreate > 0 && currency !== "IDR" && (
               <p className="text-xs text-muted-foreground">
-                Setara {formatIdr(toBase(parsedCreate))}
+                {t.equivalentTo} {formatIdr(toBase(parsedCreate))}
               </p>
             )}
           </div>
@@ -959,7 +959,7 @@ function DebtPanel({
               htmlFor="debt-due"
               className="text-xs font-medium text-muted-foreground"
             >
-              Jatuh Tempo
+              {t.dueDate}
             </Label>
             <Input
               id="debt-due"
@@ -981,11 +981,10 @@ function DebtPanel({
             />
             <span>
               <span className="font-medium text-foreground">
-                Dana pinjaman masuk ke kas
+                {t.cashIn}
               </span>
               <span className="mt-0.5 block text-muted-foreground">
-                Aktifkan jika uang pinjaman benar-benar masuk ke rekening Anda.
-                Pinjaman tidak dihitung sebagai pemasukan.
+                {t.cashInDesc}
               </span>
             </span>
           </label>
@@ -995,12 +994,12 @@ function DebtPanel({
               htmlFor="debt-notes"
               className="text-xs font-medium text-muted-foreground"
             >
-              Catatan (Opsional)
+              {t.notesOptional}
             </Label>
             <Input
               id="debt-notes"
               maxLength={500}
-              placeholder="Detail tambahan"
+              placeholder={t.debtNotesPlaceholder}
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               disabled={isPending}
@@ -1014,15 +1013,15 @@ function DebtPanel({
               disabled={isPending}
               onClick={onClose}
             >
-              Batal
+              {t.cancel}
             </Button>
             <SubmitButton
               pending={isPending}
-              pendingText="Menyimpan..."
+              pendingText={t.saving}
               type="button"
               onClick={() => handleCreate()}
             >
-              Simpan Hutang/Tagihan
+              {t.saveDebt}
             </SubmitButton>
           </DialogFooter>
         </div>
@@ -1035,7 +1034,7 @@ function DebtPanel({
                   {selectedDebt.counterparty}
                 </span>
                 <span className="font-semibold text-amber-600 dark:text-amber-400">
-                  {progress}% terbayar
+                  {progress}% {t.paidSuffix}
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -1045,15 +1044,15 @@ function DebtPanel({
                 />
               </div>
               <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>Terbayar {format(Number(selectedDebt.paid_amount))}</span>
-                <span>Sisa {format(remaining)}</span>
+                <span>{t.paidAmount} {format(Number(selectedDebt.paid_amount))}</span>
+                <span>{t.remainingLabel} {format(remaining)}</span>
               </div>
             </div>
           )}
 
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs font-medium text-muted-foreground">
-              Pilih Hutang/Tagihan
+              {t.chooseDebt}
             </Label>
             <Select
               items={unpaid.map((debt) => ({
@@ -1065,7 +1064,7 @@ function DebtPanel({
               disabled={isPending || unpaid.length === 0}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Pilih hutang/tagihan" />
+                <SelectValue placeholder={t.chooseDebtPlaceholder} />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false} side="bottom">
                 {unpaid.map((debt) => (
@@ -1082,7 +1081,7 @@ function DebtPanel({
             </Select>
             {unpaid.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Belum ada hutang/tagihan yang belum lunas.
+                {t.noUnpaidDebts}
               </p>
             )}
           </div>
@@ -1092,7 +1091,7 @@ function DebtPanel({
               htmlFor="debt-pay-amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              Nominal Pembayaran ({currency})
+              {t.paymentAmount} ({currency})
             </Label>
             <MoneyInput
               id="debt-pay-amount"
@@ -1108,8 +1107,7 @@ function DebtPanel({
             />
             {selectedDebt && (
               <p className="text-xs text-muted-foreground">
-                Maksimal {format(remaining)}. Nominal otomatis disesuaikan
-                dengan sisa hutang/tagihan.
+                {t.maxPayment} {format(remaining)}. {t.maxPaymentHint}
               </p>
             )}
           </div>
@@ -1119,7 +1117,7 @@ function DebtPanel({
               htmlFor="debt-paid-on"
               className="text-xs font-medium text-muted-foreground"
             >
-              Tanggal Pembayaran
+              {t.paymentDate}
             </Label>
             <Input
               id="debt-paid-on"
@@ -1138,16 +1136,16 @@ function DebtPanel({
               disabled={isPending}
               onClick={onClose}
             >
-              Batal
+              {t.cancel}
             </Button>
             <SubmitButton
               pending={isPending}
-              pendingText="Menyimpan..."
+              pendingText={t.saving}
               type="button"
               disabled={!selectedDebt || parsedPay <= 0}
               onClick={() => handlePay()}
             >
-              Simpan Pembayaran
+              {t.savePayment}
             </SubmitButton>
           </DialogFooter>
         </div>
@@ -1155,8 +1153,7 @@ function DebtPanel({
 
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <WalletIcon className="size-3.5" />
-        Pembayaran otomatis masuk kategori Hutang/Tagihan dan dicatat sebagai
-        arus hutang/tagihan, bukan pengeluaran biasa.
+        {t.debtFlowNote}
       </p>
     </div>
   );
@@ -1174,6 +1171,7 @@ export function TransactionDialog({
   initialData,
   onSuccess,
 }: TransactionDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -1186,12 +1184,12 @@ export function TransactionDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Transaksi" : "Catat Transaksi"}
+            {isEditing ? t.editTransaction : t.addTransaction}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Perbarui rincian transaksi yang sudah dicatat."
-              : "Catat pengeluaran, pemasukan, tabungan, Target, atau hutang/tagihan Anda."}
+              ? t.editTransactionDesc
+              : t.addTransactionDesc}
           </DialogDescription>
         </DialogHeader>
 

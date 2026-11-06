@@ -21,10 +21,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  CATEGORY_KIND_DESCRIPTIONS,
-  CATEGORY_KIND_LABELS,
+  categoryKindDescription,
+  categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category, CategoryKind } from "@/lib/types";
 import { CATEGORY_COLORS } from "@/lib/validation";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -50,6 +51,7 @@ function CategoryFormContent({
   defaultKind,
   onClose,
 }: FormContentProps) {
+  const { locale, t } = useI18n();
   const isEditing = Boolean(initialData);
   const isDefault = initialData?.is_default ?? false;
 
@@ -68,12 +70,12 @@ function CategoryFormContent({
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      toast.error("Nama kategori wajib diisi");
+      toast.error(t.categoryNameRequired);
       return;
     }
 
     if (!isEditing && kind === "savings") {
-      toast.error("Kategori tabungan dibuat dari halaman Tabungan");
+      toast.error(t.savingsCategoryFromSavingsPage);
       return;
     }
 
@@ -96,9 +98,7 @@ function CategoryFormContent({
 
       requestId.reset();
       toast.success(
-        isEditing
-          ? "Kategori berhasil diperbarui"
-          : "Kategori berhasil ditambahkan",
+        isEditing ? t.categoryUpdated : t.categoryCreated,
       );
       onClose();
     });
@@ -115,13 +115,13 @@ function CategoryFormContent({
           htmlFor="category-name"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nama Kategori
+          {t.categoryName}
         </Label>
         <Input
           id="category-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Contoh: Donasi"
+          placeholder={t.categoryNamePlaceholder}
           maxLength={50}
           required
           disabled={isPending || isDefault}
@@ -129,8 +129,7 @@ function CategoryFormContent({
         />
         {isDefault && (
           <p className="text-xs text-muted-foreground">
-            Kategori default: nama dan jenis tidak dapat diubah, tetapi warna
-            masih bisa disesuaikan.
+            {t.categoryDefaultHint}
           </p>
         )}
       </div>
@@ -140,12 +139,12 @@ function CategoryFormContent({
           htmlFor="category-kind"
           className="text-xs font-medium text-muted-foreground"
         >
-          Jenis
+          {t.categoryKind}
         </Label>
         <Select
           items={kindOptions.map((option) => ({
             value: option,
-            label: CATEGORY_KIND_LABELS[option],
+            label: categoryKindLabel(option, locale),
           }))}
           value={kind}
           onValueChange={(next) => setKind((next as CategoryKind) ?? "expense")}
@@ -157,28 +156,28 @@ function CategoryFormContent({
           <SelectContent alignItemWithTrigger={false} side="bottom">
             {kindOptions.map((option) => (
               <SelectItem key={option} value={option}>
-                {CATEGORY_KIND_LABELS[option]}
+                {categoryKindLabel(option, locale)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <p className="text-xs text-muted-foreground">
           {isEditing
-            ? "Jenis kategori tidak dapat diubah saat mengedit."
-            : CATEGORY_KIND_DESCRIPTIONS[kind]}
+            ? t.categoryKindLocked
+            : categoryKindDescription(kind, locale)}
         </p>
       </div>
 
       <div className="flex flex-col gap-2">
         <Label className="text-xs font-medium text-muted-foreground">
-          Warna
+          {t.categoryColor}
         </Label>
         <div className="flex flex-wrap gap-2">
           {CATEGORY_COLORS.map((option) => (
             <button
               key={option}
               type="button"
-              aria-label={`Pilih warna ${option}`}
+              aria-label={`${t.chooseColor} ${option}`}
               aria-pressed={color === option}
               disabled={isPending}
               onClick={() => setColor(option)}
@@ -199,10 +198,10 @@ function CategoryFormContent({
         />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-foreground">
-            {name.trim() || "Pratinjau kategori"}
+            {name.trim() || t.categoryPreview}
           </p>
           <p className="text-xs text-muted-foreground">
-            {CATEGORY_KIND_LABELS[kind]}
+            {categoryKindLabel(kind, locale)}
           </p>
         </div>
       </div>
@@ -214,10 +213,10 @@ function CategoryFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Simpan Kategori"}
+        <SubmitButton pending={isPending} pendingText={t.saving}>
+          {isEditing ? t.saveChanges : t.saveCategory}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -230,6 +229,7 @@ export function CategoryDialog({
   initialData,
   defaultKind = "expense",
 }: CategoryDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -237,12 +237,12 @@ export function CategoryDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Kategori" : "Tambah Kategori"}
+            {isEditing ? t.editCategory : t.addCategory}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Perbarui nama dan warna kategori."
-              : "Buat kategori baru untuk merapikan pencatatan keuangan Anda."}
+              ? t.categoryEditDesc
+              : t.addCategoryHint}
           </DialogDescription>
         </DialogHeader>
 

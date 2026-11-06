@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/button";
 import { deleteCategory } from "@/lib/actions/categories";
 import {
   CATEGORY_FALLBACK_NAMES,
-  CATEGORY_KIND_LABELS,
+  categoryKindLabel,
 } from "@/lib/category-labels";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
@@ -32,6 +33,7 @@ export function DeleteCategoryDialog({
   category,
   usageCount,
 }: DeleteCategoryDialogProps) {
+  const { locale, t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!category) return null;
@@ -46,7 +48,7 @@ export function DeleteCategoryDialog({
         return;
       }
 
-      toast.success("Kategori berhasil dihapus");
+      toast.success(t.categoryDeleted);
       onOpenChange(false);
     });
   };
@@ -58,9 +60,9 @@ export function DeleteCategoryDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Kategori?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteCategoryTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Kategori akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+            {t.deleteCategoryDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -73,28 +75,28 @@ export function DeleteCategoryDialog({
               />
               {category.name}
             </span>
-            <span>{CATEGORY_KIND_LABELS[category.kind]}</span>
+            <span>{categoryKindLabel(category.kind, locale)}</span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>Dipakai pada</span>
-            <span>{usageCount} transaksi</span>
+            <span>{t.categoryUsedOn}</span>
+            <span>{usageCount} {t.usageCountSuffix}</span>
           </div>
         </div>
 
         <div className="space-y-1.5 text-xs text-muted-foreground">
           {usageCount > 0 ? (
             <p>
-              {usageCount} transaksi akan dipindahkan ke kategori{" "}
+              {usageCount} {t.categoryReassign}{" "}
               <span className="font-semibold text-foreground">
                 {fallbackName}
               </span>
               .
             </p>
           ) : (
-            <p>Tidak ada transaksi yang menggunakan kategori ini.</p>
+            <p>{t.categoryNoTransactions}</p>
           )}
           {category.kind === "expense" && (
-            <p>Anggaran yang terkait kategori ini juga akan ikut terhapus.</p>
+            <p>{t.categoryBudgetsCascade}</p>
           )}
         </div>
 
@@ -105,7 +107,7 @@ export function DeleteCategoryDialog({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Batal
+            {t.cancel}
           </Button>
           <Button
             type="button"
@@ -114,7 +116,7 @@ export function DeleteCategoryDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus Kategori
+            {t.deleteCategory}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

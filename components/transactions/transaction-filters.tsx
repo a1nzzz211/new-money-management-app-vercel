@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CategorySelect } from "@/components/shared/category-select";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category } from "@/lib/types";
 import { rentangBulan, namaBulan, bulanIni, bulanValid } from "@/lib/format";
 import { SearchIcon, XIcon } from "lucide-react";
@@ -22,18 +23,19 @@ interface TransactionFiltersProps {
 
 const ALL = "__all__";
 
-const TYPE_OPTIONS = [
-  { value: ALL, label: "Semua Jenis" },
-  { value: "expense", label: "Pengeluaran" },
-  { value: "income", label: "Pemasukan" },
-  { value: "savings", label: "Tabungan" },
-  { value: "debt", label: "Hutang/Tagihan" },
-];
-
 export function TransactionFilters({ categories }: TransactionFiltersProps) {
+  const { locale, t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const TYPE_OPTIONS = [
+    { value: ALL, label: t.allTypes },
+    { value: "expense", label: t.typeExpense },
+    { value: "income", label: t.typeIncome },
+    { value: "savings", label: t.typeSavings },
+    { value: "debt", label: t.typeDebt },
+  ];
 
   const currentMonth = searchParams.get("month") || "";
   const currentType = searchParams.get("type") || "";
@@ -84,10 +86,10 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
       options.unshift(selected);
     }
     return [
-      { value: ALL, label: "Semua Periode" },
-      ...options.map((month) => ({ value: month, label: namaBulan(month) })),
+      { value: ALL, label: t.allPeriods },
+      ...options.map((month) => ({ value: month, label: namaBulan(month, locale) })),
     ];
-  }, [currentMonth]);
+  }, [currentMonth, locale, t.allPeriods]);
 
   // Filter category dropdown based on currentType if selected.
   const availableCategories = React.useMemo(() => {
@@ -107,7 +109,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
           <Input
             name="search"
             type="text"
-            placeholder="Cari transaksi (tekan Enter)..."
+            placeholder={t.searchTransactions}
             defaultValue={currentSearch}
             className="pl-8 text-xs"
           />
@@ -124,7 +126,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
             }
           >
             <SelectTrigger size="sm" className="w-full text-xs">
-              <SelectValue placeholder="Semua Periode" />
+              <SelectValue placeholder={t.allPeriods} />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} side="bottom">
               {monthOptions.map((option) => (
@@ -146,7 +148,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
             }}
           >
             <SelectTrigger size="sm" className="w-full text-xs">
-              <SelectValue placeholder="Semua Jenis" />
+              <SelectValue placeholder={t.allTypes} />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} side="bottom">
               {TYPE_OPTIONS.map((option) => (
@@ -166,8 +168,8 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
               updateFilters({ categoryId: value || null })
             }
             allowAll
-            allLabel="Semua Kategori"
-            placeholder="Semua Kategori"
+            allLabel={t.allCategories}
+            placeholder={t.allCategories}
             manageHref={null}
           />
         </div>
@@ -181,7 +183,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
             className="h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
           >
             <XIcon className="size-3.5" />
-            Reset Filter
+            {t.resetFilters}
           </Button>
         )}
       </div>

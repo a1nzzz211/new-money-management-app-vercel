@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteTransaction } from "@/lib/actions/transactions";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { TransactionWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
 import { tanggal } from "@/lib/format";
@@ -30,6 +31,7 @@ export function DeleteTransactionDialog({
   transaction,
   onSuccess,
 }: DeleteTransactionDialogProps) {
+  const { locale, t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!transaction) return null;
@@ -42,7 +44,7 @@ export function DeleteTransactionDialog({
         return;
       }
 
-      toast.success("Transaksi berhasil dihapus");
+      toast.success(t.transactionDeleted);
       onOpenChange(false);
       onSuccess?.();
     });
@@ -55,10 +57,9 @@ export function DeleteTransactionDialog({
           <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive mb-1">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Transaksi?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteTransactionTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus transaksi ini? Tindakan ini tidak
-            dapat dibatalkan.
+            {t.deleteTransactionDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -67,15 +68,15 @@ export function DeleteTransactionDialog({
             <span>
               {transaction.description ||
                 transaction.category?.name ||
-                "Transaksi"}
+                t.transactionFallback}
             </span>
             <span className="tabular-nums font-semibold">
               <Money value={Number(transaction.amount)} />
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>{transaction.category?.name ?? "Tanpa kategori"}</span>
-            <span>{tanggal(transaction.occurred_on)}</span>
+            <span>{transaction.category?.name ?? t.noCategory}</span>
+            <span>{tanggal(transaction.occurred_on, locale)}</span>
           </div>
         </div>
 
@@ -86,7 +87,7 @@ export function DeleteTransactionDialog({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Batal
+            {t.cancel}
           </Button>
           <Button
             type="button"
@@ -97,7 +98,7 @@ export function DeleteTransactionDialog({
             {isPending && (
               <Loader2Icon className="mr-1.5 size-4 animate-spin" />
             )}
-            Hapus Transaksi
+            {t.deleteTransaction}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

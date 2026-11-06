@@ -2,15 +2,19 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ensureMonthlyIncomePosted, listTransactions } from "@/lib/data";
 import { bulanIni, tanggalValid } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { DateRangeFilter } from "@/components/history/date-range-filter";
 import { ExportCsvButton } from "@/components/history/export-csv-button";
 import { ExportXlsxButton } from "@/components/history/export-xlsx-button";
 import { HistoryTable } from "@/components/history/history-table";
 
-export const metadata: Metadata = {
-  title: "Histori",
-  description: "Telusuri seluruh transaksi dan ekspor data ke CSV atau XLSX.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.historyTitle,
+    description: t.historyDesc,
+  };
+}
 
 const PAGE_SIZE = 25;
 
@@ -26,6 +30,7 @@ interface HistoriPageProps {
 
 export default async function HistoriPage({ searchParams }: HistoriPageProps) {
   const params = await searchParams;
+  const { locale, t } = await getServerI18n();
 
   let from = tanggalValid(params.from) ?? undefined;
   let to = tanggalValid(params.to) ?? undefined;
@@ -72,10 +77,10 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start" data-tour="histori-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Histori
+            {t.historyTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Telusuri seluruh transaksi dan ekspor data ke CSV atau XLSX.
+            {t.historyDesc}
           </p>
         </div>
 
@@ -97,6 +102,7 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
           pageSize={PAGE_SIZE}
           sort={sort}
           dir={dir}
+          locale={locale}
         />
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { FileSpreadsheetIcon } from "lucide-react";
 import { ExportDownloadButton } from "@/components/history/export-download-button";
+import { useI18n } from "@/components/providers/i18n-provider";
 
 interface ExportXlsxButtonProps {
   from?: string;
@@ -10,6 +11,7 @@ interface ExportXlsxButtonProps {
 }
 
 export function ExportXlsxButton({ from, to, disabled }: ExportXlsxButtonProps) {
+  const { t } = useI18n();
   const params = new URLSearchParams();
   if (from) params.set("from", from);
   if (to) params.set("to", to);
@@ -20,7 +22,7 @@ export function ExportXlsxButton({ from, to, disabled }: ExportXlsxButtonProps) 
   return (
     <ExportDownloadButton
       href={href}
-      label="Ekspor XLSX"
+      label={t.exportXlsx}
       icon={FileSpreadsheetIcon}
       fallbackFilename="transaksi.xlsx"
       disabled={disabled}

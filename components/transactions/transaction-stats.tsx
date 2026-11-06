@@ -1,7 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
 import { netCashFlow } from "@/lib/analytics";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { TransactionTotals } from "@/lib/data";
+import type { AppLocale } from "@/lib/types";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -19,14 +21,16 @@ export function TransactionStats({
   debtIn,
   debtOut,
   filtered = false,
-}: TransactionTotals & { filtered?: boolean }) {
+  locale,
+}: TransactionTotals & { filtered?: boolean; locale: AppLocale }) {
   const net = netCashFlow({ income, expense, savings, debtIn, debtOut });
+  const t = getDictionary(locale);
 
   return (
     <div className="flex flex-col gap-2">
       {filtered && (
         <p className="text-xs text-muted-foreground">
-          Ringkasan mengikuti filter aktif, bukan total seluruh bulan.
+          {t.filteredSummary}
         </p>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -34,7 +38,7 @@ export function TransactionStats({
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Arus Kas Bersih
+              {t.netCashFlow}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
               <WalletIcon className="size-3.5" />
@@ -54,7 +58,7 @@ export function TransactionStats({
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Pemasukan
+              {t.typeIncome}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <ArrowDownLeftIcon className="size-3.5" />
@@ -70,7 +74,7 @@ export function TransactionStats({
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Pengeluaran
+              {t.typeExpense}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-red-500/10 text-red-600 dark:text-red-400">
               <ArrowUpRightIcon className="size-3.5" />
@@ -86,7 +90,7 @@ export function TransactionStats({
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Tabungan (Net)
+              {t.savingsNet}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <PiggyBankIcon className="size-3.5" />
@@ -96,7 +100,7 @@ export function TransactionStats({
             <Money value={savings} />
           </p>
           <p className="text-[11px] text-muted-foreground">
-            <Money value={savingsIn} /> setor · <Money value={savingsOut} /> tarik
+            <Money value={savingsIn} /> {t.depositShort} · <Money value={savingsOut} /> {t.withdrawShort}
           </p>
         </CardContent>
       </Card>
@@ -105,7 +109,7 @@ export function TransactionStats({
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Arus Hutang/Tagihan
+              {t.debtFlow}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <HandCoinsIcon className="size-3.5" />
@@ -115,7 +119,7 @@ export function TransactionStats({
             <Money value={debtIn - debtOut} />
           </p>
           <p className="text-[11px] text-muted-foreground">
-            <Money value={debtIn} /> masuk · <Money value={debtOut} /> bayar
+            <Money value={debtIn} /> {t.debtInShort} · <Money value={debtOut} /> {t.debtPayShort}
           </p>
         </CardContent>
       </Card>

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { CalendarRangeIcon, XIcon } from "lucide-react";
 
 interface DateRangeFilterProps {
@@ -12,6 +13,7 @@ interface DateRangeFilterProps {
 }
 
 export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -27,7 +29,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
     const nextTo = formData.get("to")?.toString() ?? "";
 
     if (nextFrom && nextTo && nextFrom > nextTo) {
-      setError("Tanggal awal tidak boleh melebihi tanggal akhir");
+      setError(t.historyInvalidRange);
       return;
     }
 
@@ -70,7 +72,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
             htmlFor="history-from"
             className="text-[11px] font-medium text-muted-foreground"
           >
-            Dari Tanggal
+            {t.historyFrom}
           </label>
           <Input
             id="history-from"
@@ -87,7 +89,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
             htmlFor="history-to"
             className="text-[11px] font-medium text-muted-foreground"
           >
-            Sampai Tanggal
+            {t.historyTo}
           </label>
           <Input
             id="history-to"
@@ -101,7 +103,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
 
         <Button type="submit" size="sm" className="h-8 gap-1.5">
           <CalendarRangeIcon className="size-3.5" />
-          Terapkan
+          {t.historyApply}
         </Button>
 
         {hasRange && (
