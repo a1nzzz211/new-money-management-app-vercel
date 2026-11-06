@@ -23,6 +23,10 @@ interface DashboardShellProps {
   children: React.ReactNode;
 }
 
+/** Android-friendly edge swipe: start near the left edge and drag right. */
+const SWIPE_OPEN_EDGE = 40;
+const SWIPE_OPEN_DISTANCE = 56;
+
 export function DashboardShell({
   profile,
   avatarUrl,
@@ -30,6 +34,60 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+  const touchStart = React.useRef<{ x: number; y: number } | null>(null);
+
+  React.useEffect(() => {
+    if (mobileOpen) return;
+
+    function handleStart(event: TouchEvent) {
+      if (event.touches.length !== 1) return;
+      if (window.innerWidth >= 768) return;
+
+      const touch = event.touches[0];
+      if (touch.clientX > SWIPE_OPEN_EDGE) return;
+
+      touchStart.current = { x: touch.clientX, y: touch.clientY };
+    }
+
+    function handleMove(event: TouchEvent) {
+      const start = touchStart.current;
+      if (!start) return;
+
+      const touch = event.touches[0];
+      if (!touch) return;
+
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+
+      // Cancel unless the gesture is clearly horizontal and moving right.
+      if (dx <= 0 || Math.abs(dy) > dx) {
+        touchStart.current = null;
+        return;
+      }
+
+      if (dx >= SWIPE_OPEN_DISTANCE) {
+        touchStart.current = null;
+        if (event.cancelable) event.preventDefault();
+        setMobileOpen(true);
+      }
+    }
+
+    function handleEnd() {
+      touchStart.current = null;
+    }
+
+    document.addEventListener("touchstart", handleStart, { passive: true });
+    document.addEventListener("touchmove", handleMove, { passive: false });
+    document.addEventListener("touchend", handleEnd, { passive: true });
+    document.addEventListener("touchcancel", handleEnd, { passive: true });
+
+    return () => {
+      document.removeEventListener("touchstart", handleStart);
+      document.removeEventListener("touchmove", handleMove);
+      document.removeEventListener("touchend", handleEnd);
+      document.removeEventListener("touchcancel", handleEnd);
+    };
+  }, [mobileOpen]);
 
   return (
     <div className="flex min-h-screen w-full bg-muted/20">
