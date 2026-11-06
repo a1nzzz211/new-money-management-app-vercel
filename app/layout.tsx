@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import {
   SITE_NAME,
@@ -66,7 +67,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider defaultTheme={defaultTheme} nonce={nonce}>
-          {children}
+          <I18nProvider locale={locale}>{children}</I18nProvider>
         </ThemeProvider>
         <ServiceWorkerRegister />
         <Toaster richColors position="top-center" />

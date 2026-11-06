@@ -7,7 +7,12 @@ import {
   startOfMonth,
   subMonths,
 } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
+import { enUS, id as idLocale } from "date-fns/locale";
+import type { AppLocale } from "@/lib/types";
+
+function dateLocale(locale: AppLocale = "id") {
+  return locale === "en" ? enUS : idLocale;
+}
 
 /** Format a number as Indonesian Rupiah, e.g. 1500000 -> "Rp 1.500.000". */
 export function rupiah(value: number): string {
@@ -30,23 +35,33 @@ export function rupiahShort(value: number): string {
 }
 
 /** "2026-09-13" -> "13 September 2026" */
-export function tanggal(iso: string): string {
-  return format(parseISO(iso), "d MMMM yyyy", { locale: idLocale });
+export function tanggal(iso: string, locale: AppLocale = "id"): string {
+  return format(parseISO(iso), "d MMMM yyyy", { locale: dateLocale(locale) });
 }
 
 /** "2026-09-13" -> "13 Sep" */
-export function tanggalPendek(iso: string): string {
-  return format(parseISO(iso), "d MMM", { locale: idLocale });
+export function tanggalPendek(iso: string, locale: AppLocale = "id"): string {
+  return format(parseISO(iso), "d MMM", { locale: dateLocale(locale) });
 }
 
 /** "2026-09" -> "September 2026" */
-export function namaBulan(monthKey: string): string {
-  return format(parseISO(`${monthKey}-01`), "MMMM yyyy", { locale: idLocale });
+export function namaBulan(
+  monthKey: string,
+  locale: AppLocale = "id",
+): string {
+  return format(parseISO(`${monthKey}-01`), "MMMM yyyy", {
+    locale: dateLocale(locale),
+  });
 }
 
 /** "2026-09" -> "Sep 2026" */
-export function namaBulanPendek(monthKey: string): string {
-  return format(parseISO(`${monthKey}-01`), "MMM yyyy", { locale: idLocale });
+export function namaBulanPendek(
+  monthKey: string,
+  locale: AppLocale = "id",
+): string {
+  return format(parseISO(`${monthKey}-01`), "MMM yyyy", {
+    locale: dateLocale(locale),
+  });
 }
 
 /** Current month key, e.g. "2026-09". */

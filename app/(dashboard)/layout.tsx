@@ -4,6 +4,7 @@ import { getProfile } from "@/lib/data";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { getRates } from "@/lib/currency-server";
 import { CurrencyProvider } from "@/components/providers/currency-provider";
+import { I18nProvider } from "@/components/providers/i18n-provider";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 import { GuideProvider } from "@/components/onboarding/guide-provider";
 
@@ -33,11 +34,13 @@ export default async function DashboardLayout({
       locale={profile?.locale ?? "id"}
       rates={rates}
     >
-      <GuideProvider initialOpen={!profile?.onboarding_completed_at}>
-        <DashboardShell profile={profile} avatarUrl={avatarUrl}>
-          {children}
-        </DashboardShell>
-      </GuideProvider>
+      <I18nProvider locale={profile?.locale ?? "id"}>
+        <GuideProvider initialOpen={!profile?.onboarding_completed_at}>
+          <DashboardShell profile={profile} avatarUrl={avatarUrl}>
+            {children}
+          </DashboardShell>
+        </GuideProvider>
+      </I18nProvider>
     </CurrencyProvider>
   );
 }

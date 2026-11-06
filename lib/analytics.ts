@@ -2,6 +2,7 @@ import { differenceInCalendarDays, endOfMonth, parseISO } from "date-fns";
 import type { MonthlySummaryRow, TransactionWithCategory } from "@/lib/data";
 import type { BudgetWithCategory } from "@/lib/data";
 import type { BudgetMode, Debt, MonthlyIncome } from "@/lib/types";
+import type { AppLocale } from "@/lib/types";
 import {
   awalBulan,
   hariDalamBulan,
@@ -586,11 +587,22 @@ export function debtHealth(
 export function debtDueLabel(
   debt: Pick<Debt, "status" | "due_date">,
   today: string = hariIni(),
+  locale: AppLocale = "id",
 ): string {
   const health = debtHealth(debt, today);
-  if (health === "paid") return "Lunas";
+  if (health === "paid") return locale === "en" ? "Paid" : "Lunas";
 
   const days = daysUntilDue(debt.due_date, today);
+
+  if (locale === "en") {
+    if (days < 0) {
+      const count = Math.abs(days);
+      return `Overdue by ${count} ${count === 1 ? "day" : "days"}`;
+    }
+    if (days === 0) return "Due today";
+    return `Due in ${days} ${days === 1 ? "day" : "days"}`;
+  }
+
   if (days < 0) return `Terlambat ${Math.abs(days)} hari`;
   if (days === 0) return "Jatuh tempo hari ini";
   return `Jatuh tempo dalam ${days} hari`;

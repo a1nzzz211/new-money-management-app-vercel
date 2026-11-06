@@ -1,4 +1,4 @@
-import type { SavingsAccountType } from "@/lib/types";
+import type { AppLocale, SavingsAccountType } from "@/lib/types";
 
 export const SAVINGS_ACCOUNT_TYPE_LABELS: Record<SavingsAccountType, string> = {
   bank: "Bank",
@@ -7,6 +7,23 @@ export const SAVINGS_ACCOUNT_TYPE_LABELS: Record<SavingsAccountType, string> = {
   cash: "Tunai",
   other: "Lainnya",
 };
+
+const SAVINGS_ACCOUNT_TYPE_LABELS_EN: Record<SavingsAccountType, string> = {
+  bank: "Bank",
+  deposito: "Time deposit",
+  investment: "Investment",
+  cash: "Cash",
+  other: "Other",
+};
+
+export function savingsAccountTypeLabel(
+  type: SavingsAccountType,
+  locale: AppLocale = "id",
+): string {
+  return locale === "en"
+    ? SAVINGS_ACCOUNT_TYPE_LABELS_EN[type]
+    : SAVINGS_ACCOUNT_TYPE_LABELS[type];
+}
 
 export const SAVINGS_ACCOUNT_TYPE_DESCRIPTIONS: Record<
   SavingsAccountType,
