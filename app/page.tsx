@@ -63,7 +63,7 @@ export default async function HomePage() {
         <Link href="/" className="flex items-center gap-2.5">
           <BrandLogo className="size-9" priority />
           <span className="text-base font-bold tracking-tight">
-            Money Tracker
+            Ainzz&apos;s Planner
           </span>
         </Link>
 
@@ -94,7 +94,7 @@ export default async function HomePage() {
           </h1>
 
           <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Money Tracker membantu Anda mencatat arus kas, mengatur anggaran
+            Ainzz&apos;s Planner membantu Anda mencatat arus kas, mengatur anggaran
             tanpa melebihi pemasukan, memantau tabungan dan hutang/tagihan,
             serta menyajikan laporan visual dalam satu tempat.
           </p>

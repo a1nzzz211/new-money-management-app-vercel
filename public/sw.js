@@ -1,7 +1,7 @@
 // Money Tracker service worker.
 // Static assets are cache-first; navigations are network-first with an offline
 // fallback. Financial data and auth endpoints are never cached.
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `money-tracker-static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [

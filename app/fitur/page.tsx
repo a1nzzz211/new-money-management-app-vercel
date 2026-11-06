@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: "Fitur",
   description:
-    "Ringkasan fitur Money Tracker untuk mencatat transaksi, mengatur anggaran, memantau tabungan dan hutang/tagihan, serta mendapatkan laporan arus kas.",
+    "Ringkasan fitur Ainzz's Planner untuk mencatat transaksi, mengatur anggaran, memantau tabungan dan hutang/tagihan, serta mendapatkan laporan arus kas.",
 };
 
 const FEATURES = [
@@ -95,7 +95,7 @@ export default function FiturPage() {
         <Link href="/" className="flex items-center gap-2.5">
           <BrandLogo className="size-9" priority />
           <span className="text-base font-bold tracking-tight">
-            Money Tracker
+            Ainzz&apos;s Planner
           </span>
         </Link>
 
@@ -120,7 +120,7 @@ export default function FiturPage() {
         <section className="mx-auto flex w-full max-w-4xl flex-col items-center gap-5 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3.5 py-1 text-xs font-medium text-muted-foreground">
             <CheckCircle2Icon className="size-3.5 text-brand" />
-            Fitur Money Tracker
+            Fitur Ainzz&apos;s Planner
           </div>
           <h1 className="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
             Kelola anggaran, pantau arus kas, dan baca laporannya

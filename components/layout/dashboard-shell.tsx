@@ -47,7 +47,7 @@ export function DashboardShell({
           <SheetHeader className="p-0 mb-4">
             <SheetTitle className="sr-only">Navigasi</SheetTitle>
             <SheetDescription className="sr-only">
-              Menu navigasi aplikasi Money Tracker
+              Menu navigasi aplikasi Ainzz&apos;s Planner
             </SheetDescription>
           </SheetHeader>
           <SidebarNav onNavigate={() => setMobileOpen(false)} />

@@ -107,7 +107,7 @@ export function OnboardingDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
             <BookOpenIcon className="size-5" />
           </div>
-          <DialogTitle>Panduan Money Tracker</DialogTitle>
+          <DialogTitle>Panduan Ainzz&apos;s Planner</DialogTitle>
           <DialogDescription>
             Ikuti alur yang disarankan, atau pilih fitur mana pun untuk melihat
             tur halamannya langkah demi langkah.

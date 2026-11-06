@@ -1,4 +1,4 @@
-# Money Tracker API Reference
+# Ainzz's Planner API Reference
 
 The app has no custom JSON API. Server components and server actions talk to
 **Supabase PostgREST** directly, and the browser/API layer is protected by Row

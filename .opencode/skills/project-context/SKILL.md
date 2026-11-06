@@ -3,7 +3,7 @@ name: project-context
 description: Use at the start of any task in this repo to recall the stack, routes, data model, auth, currency, migrations, and key file locations without rereading the whole codebase.
 ---
 
-# Money Tracker Project Context
+# Ainzz's Planner Project Context
 
 ## Stack
 

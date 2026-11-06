@@ -12,7 +12,7 @@ export function BrandLogo({
   return (
     <Image
       src="/app-logo.jpg"
-      alt="Money Tracker"
+      alt="Ainzz's Planner"
       width={128}
       height={128}
       priority={priority}

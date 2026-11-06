@@ -1,4 +1,4 @@
-# Money Tracker
+# Ainzz's Planner
 
 A modern personal finance, budgeting, and reporting web application built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, and **Supabase**.
 

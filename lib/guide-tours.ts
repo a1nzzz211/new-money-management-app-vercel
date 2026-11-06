@@ -68,7 +68,7 @@ export type TourProgress = Partial<Record<GuideTourId, TourProgressEntry>>;
 
 export const MAIN_GUIDE_STEPS: MainGuideStep[] = [
   {
-    title: "Selamat datang di Money Tracker",
+    title: "Selamat datang di Ainzz's Planner",
     description:
       "Kelola pemasukan, pengeluaran, tabungan, Target, dan hutang/tagihan dalam satu tempat. Mulai dari alur singkat, atau pilih fitur mana pun untuk melihat tur halamannya.",
     icon: SparklesIcon,

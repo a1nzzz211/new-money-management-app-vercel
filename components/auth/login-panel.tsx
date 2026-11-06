@@ -47,13 +47,13 @@ function TermsDialog({
           </div>
           <DialogTitle>Syarat &amp; Ketentuan</DialogTitle>
           <DialogDescription>
-            Ketentuan penggunaan Money Tracker selama masa pengembangan.
+            Ketentuan penggunaan Ainzz&apos;s Planner selama masa pengembangan.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 text-sm text-muted-foreground">
           <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed text-amber-700 dark:text-amber-400">
-            Money Tracker masih dalam tahap pengembangan. Fitur, data, dan
+            Ainzz&apos;s Planner masih dalam tahap pengembangan. Fitur, data, dan
             tampilan dapat berubah atau terganggu tanpa pemberitahuan terlebih
             dahulu.
           </p>
@@ -142,7 +142,7 @@ export function LoginPanel({ deleted = false }: { deleted?: boolean }) {
 
       <div className="flex flex-col items-center gap-3 text-center">
         <BrandLogo className="size-14 rounded-2xl shadow-sm ring-1 ring-border" priority />
-        <h1 className="text-2xl font-semibold tracking-tight">Money Tracker</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Ainzz&apos;s Planner</h1>
         <p className="max-w-xs text-sm text-muted-foreground">
           Lacak pengeluaran, atur anggaran, dan capai target tabunganmu dalam
           satu tempat.

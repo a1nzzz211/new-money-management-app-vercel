@@ -18,7 +18,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1">
       <div className="mb-4 flex items-center gap-2 px-2">
         <BrandLogo className="size-8" />
-        <span className="text-sm font-semibold">Money Tracker</span>
+        <span className="text-sm font-semibold">Ainzz&apos;s Planner</span>
       </div>
 
       {NAV_ITEMS.map((item) => {

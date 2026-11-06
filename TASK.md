@@ -1,7 +1,7 @@
-# Project Tasks & Roadmap: Money Tracker
+# Project Tasks & Roadmap: Ainzz's Planner
 
 > **Notice for AI Agents & Developers**:  
-> This file contains the complete, up-to-date roadmap, architecture context, completed milestones, and actionable backlog for the **Money Tracker** application. Always refer to this document alongside `AGENTS.md` before starting any new task.
+> This file contains the complete, up-to-date roadmap, architecture context, completed milestones, and actionable backlog for the **Ainzz's Planner** application. Always refer to this document alongside `AGENTS.md` before starting any new task.
 
 ---
 
@@ -753,7 +753,7 @@ flowchart TD
 - [x] **Safe areas**: check `env(safe-area-inset-*)` padding on topbar and dialogs at 375 px in standalone mode.
   - Topbar and the mobile drawer now use `env(safe-area-inset-*)`; dialogs are centered with existing margins. The 375 px standalone pass is still worth repeating on a real device.
 - [ ] **Verify**: Lighthouse PWA audit passes, install works on Android + iOS Safari, deep links to `/dashboard` keep the session, `npm run lint` and `npm run build` exit `0`.
-  - **2026-11-06 local verification:** `/manifest.webmanifest` returns `application/manifest+json`, headless Edge registers `/sw.js` (scope `/`), precaches the offline shell, and with the server stopped `/dashboard` renders the `Offline | Money Tracker` fallback. `npm run lint` and `npm run build` pass. Lighthouse and real Android/iOS install checks remain.
+  - **2026-11-06 local verification:** `/manifest.webmanifest` returns `application/manifest+json`, headless Edge registers `/sw.js` (scope `/`), precaches the offline shell, and with the server stopped `/dashboard` renders the `Offline | Ainzz's Planner` fallback. `npm run lint` and `npm run build` pass. Lighthouse and real Android/iOS install checks remain.
 - [x] **Out of scope**: push notifications and background sync until there is a concrete use case.
 
 #### 3.12.5 Profile Menu, Settings & Multi-Currency (requested 2026-10-31)
