@@ -19,6 +19,8 @@ Keep the existing layering. Prefer modifying the nearest relevant module over cr
 - `lib/format.ts`: date and locale formatting.
 - `lib/currency.ts`: pure currency metadata/conversion/formatting.
 - `lib/currency-server.ts`: server-only cached rate fetch.
+- `lib/budget-guard.ts`, `lib/savings-guard.ts`: domain guards; accept `locale` and format amounts with `formatMoney`.
+- `lib/i18n/`: dictionaries, server locale helpers, action-error translation.
 - `lib/supabase/`: clients and storage helpers.
 - `supabase/migrations/`: ordered idempotent SQL.
 
@@ -36,8 +38,8 @@ Keep the existing layering. Prefer modifying the nearest relevant module over cr
 
 - Reads go through `lib/data.ts`; do not query Supabase directly from pages when a helper exists.
 - Writes go through `lib/actions/*`; validate with Zod, derive identity from the session, and scope by `user_id`.
-- Return the shared `ActionResult` shape and Indonesian errors.
-- Use `revalidateFinance("transactions" | "budgets" | "goals" | "categories" | "debts")` instead of ad-hoc path lists.
+- Return the shared `ActionResult` shape; user-facing errors must respect the active locale (`getServerLocale()` / `toastError()`). Zod schemas carry Indonesian messages that `lib/i18n/action-errors.ts` translates.
+- Use `revalidateFinance("transactions" | "budgets" | "goals" | "categories" | "debts" | "savings" | "incomes")` instead of ad-hoc path lists.
 - Fetch independent data in parallel with `Promise.all`.
 - Paginate collections and exports in 1,000-row chunks.
 
@@ -65,12 +67,20 @@ Keep the existing layering. Prefer modifying the nearest relevant module over cr
 - Never rewrite stored amounts when the display currency changes.
 - Exports include the selected currency, the rate, and the IDR base value.
 
+## Copy and formatting
+
+- All user-facing copy comes from `lib/i18n/dictionaries.ts`; add the same key to both `id` and `en`.
+- Server components: `getServerI18n()`; client components: `useI18n()`.
+- Pass `locale` to `tanggal`, `tanggalPendek`, `namaBulan`, `namaBulanPendek`, `byCategory`, `buildAnalyticsSnapshot`, `debtDueLabel`, and export builders.
+- Show action errors with `toastError(res.error)`; guards format their own amounts with the passed locale.
+- Never translate user data: category, account, goal, or debt names.
+
 ## Code style
 
 - TypeScript strict, `@/` imports, no `any` unless unavoidable.
 - Small functions with one responsibility; extract shared logic instead of copying it.
 - No comments that restate the code. Comment only non-obvious decisions.
-- Follow existing naming: Indonesian route names and UI copy, English code identifiers.
+- Follow existing naming: Indonesian route names, English code identifiers, copy from dictionaries.
 - Keep edits narrow; do not reformat unrelated files.
 
 ## Definition of done
@@ -78,8 +88,8 @@ Keep the existing layering. Prefer modifying the nearest relevant module over cr
 - [ ] Zod validation on every action input
 - [ ] every query/mutation scoped by `user_id`
 - [ ] revalidation covers all affected routes
-- [ ] Indonesian copy and locale-aware formatting
+- [ ] `id` + `en` copy and locale-aware formatting
 - [ ] empty/loading/error states
 - [ ] responsive at 375/768/1280 px
 - [ ] `TASK.md` and `README.md` updated when needed
-- [ ] `npm run lint` and `npm run build` pass
+- [ ] `npx tsc --noEmit`, `npm run lint`, and `npm run build` pass
