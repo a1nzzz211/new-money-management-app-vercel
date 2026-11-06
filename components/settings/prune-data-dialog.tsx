@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   AlertTriangleIcon,
   Loader2Icon,
@@ -65,7 +66,7 @@ export function PruneDataDialog({
     startChallenge(async () => {
       const result = await createPruneChallenge();
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
 
@@ -81,7 +82,7 @@ export function PruneDataDialog({
     startPrune(async () => {
       const result = await pruneFinancialData({ challenge: confirmation });
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         if (result.error.toLowerCase().includes("kedaluwarsa")) {
           setChallenge(null);
         }

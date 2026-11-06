@@ -14,13 +14,16 @@ import {
   type AnalyticsSnapshot,
 } from "@/lib/analytics";
 import { akhirBulan, awalBulan, bulanIni, rentangBulan } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { AnalisisClient } from "@/components/analytics/analisis-client";
 
-export const metadata: Metadata = {
-  title: "Laporan & Analisis",
-  description:
-    "Lihat tren, distribusi kategori, kesehatan anggaran, dan laporan keuangan Anda.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.reportsTitle,
+    description: t.reportsDesc,
+  };
+}
 
 interface AnalisisPageProps {
   searchParams: Promise<{ range?: string }>;
@@ -32,6 +35,7 @@ export default async function AnalisisPage({
   const params = await searchParams;
   const initialRange = parseAnalyticsRange(params.range);
   const currentMonth = bulanIni();
+  const { locale } = await getServerI18n();
 
   // Fetch the widest range once and derive every snapshot from it, so
   // switching ranges is a client-side operation with no extra round trip.
@@ -65,6 +69,7 @@ export default async function AnalisisPage({
         currentMonth,
         range,
         monthlyIncomes,
+        locale,
       ),
     ]),
   ) as Record<AnalyticsRange, AnalyticsSnapshot>;

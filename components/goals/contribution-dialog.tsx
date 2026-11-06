@@ -31,6 +31,7 @@ import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 
 interface ContributionDialogProps {
   open: boolean;
@@ -104,7 +105,7 @@ function ContributionFormContent({
       });
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

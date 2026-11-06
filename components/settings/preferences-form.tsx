@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -61,7 +62,7 @@ export function PreferencesForm({
       });
 
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
 
@@ -181,7 +182,7 @@ export function PreferencesForm({
             ? `${formatRate(currencyValue, rates, localeValue)} · `
             : ""}
           {rates.source === "fallback" ? t.rateFallback : t.rateInfo}{" "}
-          {tanggal(rates.asOf)}
+          {tanggal(rates.asOf, localeValue)}
         </p>
       </div>
 

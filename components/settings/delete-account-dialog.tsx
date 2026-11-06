@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import {
@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { deleteAccount } from "@/lib/actions/profile";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { AppLocale } from "@/lib/types";
-import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
 
 interface DeleteAccountDialogProps {
@@ -56,7 +56,7 @@ export function DeleteAccountDialog({
     startTransition(async () => {
       const result = await deleteAccount({ confirmation });
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
 

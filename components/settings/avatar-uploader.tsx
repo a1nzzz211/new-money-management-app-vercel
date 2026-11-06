@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { CameraIcon, Loader2Icon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { removeAvatar, uploadAvatar } from "@/lib/actions/profile";
@@ -69,7 +70,7 @@ export function AvatarUploader({
       const result = await uploadAvatar(formData);
       if (!result.ok) {
         setPreview(null);
-        toast.error(result.error || t.uploadFailed);
+        toastError(result.error, t.uploadFailed);
         return;
       }
 
@@ -82,7 +83,7 @@ export function AvatarUploader({
     startTransition(async () => {
       const result = await removeAvatar();
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
 

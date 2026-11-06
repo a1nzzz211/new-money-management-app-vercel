@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2Icon, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
 
 interface ExportDownloadButtonProps {
   href: string;
@@ -30,6 +31,7 @@ export function ExportDownloadButton({
   fallbackFilename,
   disabled,
 }: ExportDownloadButtonProps) {
+  const { t } = useI18n();
   const [isDownloading, setIsDownloading] = useState(false);
 
   async function handleDownload() {
@@ -43,7 +45,7 @@ export function ExportDownloadButton({
         const body = (await response.json().catch(() => null)) as
           | { error?: string }
           | null;
-        toast.error(body?.error ?? "Gagal mengekspor data. Coba lagi.");
+        toast.error(body?.error ?? t.exportFailedGeneric);
         return;
       }
 
@@ -57,7 +59,7 @@ export function ExportDownloadButton({
       link.remove();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error("Gagal mengunduh file. Periksa koneksi lalu coba lagi.");
+      toast.error(t.downloadFailed);
     } finally {
       setIsDownloading(false);
     }

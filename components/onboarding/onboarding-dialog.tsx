@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import {
@@ -19,7 +19,7 @@ import {
   type GuideTourId,
   type TourProgress,
 } from "@/lib/guide-tours";
-import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   BookOpenIcon,
   CheckCircle2Icon,
@@ -95,7 +95,7 @@ export function OnboardingDialog({
     startTransition(async () => {
       const res = await completeOnboarding();
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
       onStartTour(tourId);

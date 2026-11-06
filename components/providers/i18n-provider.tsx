@@ -11,6 +11,16 @@ interface I18nContextValue {
 
 const I18nContext = React.createContext<I18nContextValue | null>(null);
 
+/**
+ * Latest locale rendered by the provider. Server action errors are plain
+ * strings, so the toast helper needs the active locale without a hook.
+ */
+let activeLocale: AppLocale = "id";
+
+export function getActiveLocale(): AppLocale {
+  return activeLocale;
+}
+
 export function I18nProvider({
   locale,
   children,
@@ -18,6 +28,9 @@ export function I18nProvider({
   locale: AppLocale;
   children: React.ReactNode;
 }) {
+  React.useEffect(() => {
+    activeLocale = locale;
+  }, [locale]);
   const value = React.useMemo<I18nContextValue>(
     () => ({ locale, t: getDictionary(locale) }),
     [locale],

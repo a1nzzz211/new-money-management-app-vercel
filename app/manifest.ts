@@ -1,17 +1,18 @@
 import type { MetadataRoute } from "next";
+import { getServerI18n } from "@/lib/i18n/server";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { locale, t } = await getServerI18n();
   return {
     name: "Ainzz's Planner",
     short_name: "Ainzz's Planner",
-    description:
-      "Lacak pengeluaran, atur anggaran, dan capai target tabungan Anda.",
+    description: t.siteDescription,
     start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",
     theme_color: "#171717",
-    lang: "id",
+    lang: locale,
     dir: "ltr",
     categories: ["finance", "productivity"],
     icons: [

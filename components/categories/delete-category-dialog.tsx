@@ -18,6 +18,7 @@ import {
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
 interface DeleteCategoryDialogProps {
@@ -44,7 +45,7 @@ export function DeleteCategoryDialog({
     startTransition(async () => {
       const res = await deleteCategory(category.id);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

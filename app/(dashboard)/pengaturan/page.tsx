@@ -6,6 +6,7 @@ import { getProfile } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getServerI18n } from "@/lib/i18n/server";
 import { AvatarUploader } from "@/components/settings/avatar-uploader";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -19,10 +20,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export const metadata: Metadata = {
-  title: "Pengaturan",
-  description: "Kelola profil dan preferensi tampilan aplikasi Anda.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.settingsTitle,
+    description: t.settingsDesc,
+  };
+}
 
 export default async function PengaturanPage() {
   const supabase = await createClient();

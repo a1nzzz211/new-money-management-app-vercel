@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -6,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { tanggalPendek } from "@/lib/format";
 import type { BudgetAdherence, LargestTx } from "@/lib/analytics";
 import { CalendarIcon, PiggyBankIcon, TargetIcon, TrendingDownIcon } from "lucide-react";
@@ -23,6 +26,7 @@ export function SpendingBehaviorCard({
   savingsRate,
   adherence,
 }: SpendingBehaviorCardProps) {
+  const { locale, t } = useI18n();
   const hasBudgets = adherence.budgetCount > 0;
   const adherencePct = Math.round(adherence.usedPct * 100);
   const overBudget = adherence.overCount > 0;
@@ -31,10 +35,10 @@ export function SpendingBehaviorCard({
     <Card className="shadow-xs">
       <CardHeader>
         <CardTitle className="text-base font-semibold">
-          Perilaku Pengeluaran
+          {t.spendingBehavior}
         </CardTitle>
         <CardDescription>
-          Insight utama dari transaksi pada periode yang dipilih
+          {t.spendingBehaviorDesc}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -45,15 +49,15 @@ export function SpendingBehaviorCard({
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Pengeluaran Terbesar
+                {t.largestExpense}
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
-                {largest ? <Money value={largest.amount} /> : "Belum ada"}
+                {largest ? <Money value={largest.amount} /> : t.noneYet}
               </p>
               <p className="truncate text-xs text-muted-foreground">
                 {largest
-                  ? `${largest.description} · ${tanggalPendek(largest.occurredOn)}`
-                  : "Tidak ada pengeluaran pada rentang ini"}
+                  ? `${largest.description} · ${tanggalPendek(largest.occurredOn, locale)}`
+                  : t.noExpensesInPeriod}
               </p>
             </div>
           </div>
@@ -64,13 +68,13 @@ export function SpendingBehaviorCard({
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Rata-rata Pengeluaran Harian
+                {t.dailyAverageExpense}
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
                 <Money value={dailyAverage} />
               </p>
               <p className="text-xs text-muted-foreground">
-                Dihitung dari seluruh hari dalam periode
+                {t.calculatedFromAllDays}
               </p>
             </div>
           </div>
@@ -81,13 +85,13 @@ export function SpendingBehaviorCard({
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Rasio Tabungan
+                {t.savingsRatio}
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
                 {(savingsRate * 100).toFixed(0)}%
               </p>
               <p className="text-xs text-muted-foreground">
-                Tabungan dibagi total pemasukan
+                {t.savingsDividedByIncome}
               </p>
             </div>
           </div>
@@ -104,7 +108,7 @@ export function SpendingBehaviorCard({
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="text-xs font-medium text-muted-foreground">
-                Ketaatan Anggaran
+                {t.budgetAdherence}
               </p>
               <p
                 className={`truncate text-sm font-semibold ${
@@ -113,22 +117,24 @@ export function SpendingBehaviorCard({
                     : "text-foreground"
                 }`}
               >
-                {hasBudgets ? `${adherencePct}% terpakai` : "Belum ada anggaran"}
+                {hasBudgets
+                  ? `${adherencePct}% ${t.usedSuffix}`
+                  : t.noBudgetsYet}
               </p>
               <p className="text-xs text-muted-foreground">
                 {hasBudgets
                   ? overBudget
-                    ? `${adherence.overCount} dari ${adherence.budgetCount} kategori melebihi batas`
-                    : `${adherence.budgetCount} kategori dalam batas`
-                  : "Atur anggaran untuk melihat ketaatan"}
+                    ? `${adherence.overCount} ${t.of} ${adherence.budgetCount} ${t.categoriesOverLimit}`
+                    : `${adherence.budgetCount} ${t.categoriesWithinLimit}`
+                  : t.setBudgetToSeeAdherence}
               </p>
               {hasBudgets && (
                 <>
                   <p className="text-[11px] text-muted-foreground">
-                    Termasuk pembayaran hutang/tagihan.
+                    {t.includesDebtPayments}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    Persentase memakai pemasukan tercatat + terjadwal.
+                    {t.pctUsesRecordedAndScheduledIncome}
                   </p>
                 </>
               )}

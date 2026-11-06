@@ -12,9 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  CATEGORY_KIND_LABELS,
+  categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category, CategoryKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -44,20 +45,23 @@ export function CategorySelect({
   id,
   kind,
   allowAll = false,
-  allLabel = "Semua kategori",
-  placeholder = "Pilih kategori",
+  allLabel,
+  placeholder,
   disabled,
   className,
   manageHref = "/kategori",
 }: CategorySelectProps) {
+  const { locale, t } = useI18n();
+  const resolvedAllLabel = allLabel ?? t.allCategories;
+  const resolvedPlaceholder = placeholder ?? t.chooseCategory;
   const options = React.useMemo(() => {
     const items: Array<{ label: string; value: string }> = [];
-    if (allowAll) items.push({ label: allLabel, value: ALL_VALUE });
+    if (allowAll) items.push({ label: resolvedAllLabel, value: ALL_VALUE });
     for (const category of categories) {
       items.push({ label: category.name, value: category.id });
     }
     return items;
-  }, [allowAll, allLabel, categories]);
+  }, [allowAll, resolvedAllLabel, categories]);
 
   const kinds = React.useMemo(
     () =>
@@ -81,12 +85,12 @@ export function CategorySelect({
         disabled={disabled}
       >
         <SelectTrigger id={id} size="default" className="w-full">
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={resolvedPlaceholder} />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false} side="bottom">
           {allowAll && (
             <SelectItem value={ALL_VALUE} className="text-muted-foreground">
-              {allLabel}
+              {resolvedAllLabel}
             </SelectItem>
           )}
           {kinds.map((groupKind) => {
@@ -97,7 +101,7 @@ export function CategorySelect({
             return (
               <SelectGroup key={groupKind}>
                 {!kind && (
-                  <SelectLabel>{CATEGORY_KIND_LABELS[groupKind]}</SelectLabel>
+                  <SelectLabel>{categoryKindLabel(groupKind, locale)}</SelectLabel>
                 )}
                 {groupItems.map((category) => (
                   <SelectItem key={category.id} value={category.id}>
@@ -121,7 +125,7 @@ export function CategorySelect({
           href={manageHref}
           className="text-[11px] font-medium text-primary hover:underline"
         >
-          Kelola kategori
+          {t.manageCategories}
         </Link>
       ) : null}
     </div>

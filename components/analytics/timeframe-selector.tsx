@@ -4,14 +4,8 @@ import {
   ANALYTICS_RANGES,
   type AnalyticsRange,
 } from "@/lib/analytics";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/utils";
-
-const RANGE_LABELS: Record<AnalyticsRange, string> = {
-  1: "1 Bulan",
-  3: "3 Bulan",
-  6: "6 Bulan",
-  12: "12 Bulan",
-};
 
 interface TimeframeSelectorProps {
   value: AnalyticsRange;
@@ -19,10 +13,18 @@ interface TimeframeSelectorProps {
 }
 
 export function TimeframeSelector({ value, onChange }: TimeframeSelectorProps) {
+  const { t } = useI18n();
+  const rangeLabels: Record<AnalyticsRange, string> = {
+    1: t.timeframe1,
+    3: t.timeframe3,
+    6: t.timeframe6,
+    12: t.timeframe12,
+  };
+
   return (
     <div
       role="group"
-      aria-label="Rentang waktu analisis"
+      aria-label={t.analysisTimeframeAria}
       className="inline-flex items-center gap-1 self-start rounded-lg border bg-card p-1"
     >
       {ANALYTICS_RANGES.map((range) => {
@@ -40,7 +42,7 @@ export function TimeframeSelector({ value, onChange }: TimeframeSelectorProps) {
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            {RANGE_LABELS[range]}
+            {rangeLabels[range]}
           </button>
         );
       })}

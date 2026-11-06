@@ -14,6 +14,7 @@ import { deleteMonthlyIncome } from "@/lib/actions/incomes";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { MonthlyIncome } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
 interface DeleteIncomeDialogProps {
@@ -36,7 +37,7 @@ export function DeleteIncomeDialog({
     startTransition(async () => {
       const res = await deleteMonthlyIncome(income.id);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

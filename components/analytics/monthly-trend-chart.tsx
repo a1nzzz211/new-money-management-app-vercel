@@ -12,6 +12,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { namaBulanPendek, tanggalPendek } from "@/lib/format";
 import type { MonthTotals, TrendGranularity } from "@/lib/analytics";
 
@@ -27,6 +28,7 @@ export function MonthlyTrendChart({
   granularity,
 }: MonthlyTrendChartProps) {
   const { format, formatShort } = useCurrency();
+  const { locale, t } = useI18n();
   const isDaily = granularity === "day";
   const hasData =
     data.length > 0 &&
@@ -35,17 +37,19 @@ export function MonthlyTrendChart({
   if (!hasData) {
     return (
       <div className="flex h-[320px] w-full items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-        Belum ada data transaksi dalam {range} bulan terakhir.
+        {t.noTrendDataBefore} {range} {t.noTrendDataAfter}
       </div>
     );
   }
 
   const chartData = data.map((d) => ({
-    name: isDaily ? tanggalPendek(d.month) : namaBulanPendek(d.month),
-    Pemasukan: d.income,
-    Pengeluaran: d.expense,
-    Tabungan: d.savings,
-    "Saldo Bersih": d.net,
+    name: isDaily
+      ? tanggalPendek(d.month, locale)
+      : namaBulanPendek(d.month, locale),
+    [t.income]: d.income,
+    [t.expense]: d.expense,
+    [t.typeSavings]: d.savings,
+    [t.netBalance]: d.net,
   }));
 
   return (
@@ -91,14 +95,14 @@ export function MonthlyTrendChart({
             wrapperStyle={{ paddingBottom: "16px", fontSize: "12px" }}
           />
           <Bar
-            dataKey="Pemasukan"
+            dataKey={t.income}
             fill="#10b981"
             radius={[4, 4, 0, 0]}
             maxBarSize={isDaily ? 14 : 32}
             isAnimationActive={false}
           />
           <Bar
-            dataKey="Pengeluaran"
+            dataKey={t.expense}
             fill="#ef4444"
             radius={[4, 4, 0, 0]}
             maxBarSize={isDaily ? 14 : 32}
@@ -106,7 +110,7 @@ export function MonthlyTrendChart({
           />
           <Line
             type="monotone"
-            dataKey="Tabungan"
+            dataKey={t.typeSavings}
             stroke="#3b82f6"
             strokeWidth={2}
             dot={isDaily ? false : { r: 3 }}
@@ -115,7 +119,7 @@ export function MonthlyTrendChart({
           />
           <Line
             type="monotone"
-            dataKey="Saldo Bersih"
+            dataKey={t.netBalance}
             stroke="#8b5cf6"
             strokeWidth={2}
             strokeDasharray="5 4"

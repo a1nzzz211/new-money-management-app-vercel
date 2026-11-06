@@ -8,6 +8,7 @@ import {
   Tooltip,
 } from "recharts";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { CategorySlice } from "@/lib/analytics";
 
 interface CategoryPieChartProps {
@@ -16,11 +17,12 @@ interface CategoryPieChartProps {
 
 export function CategoryPieChart({ data }: CategoryPieChartProps) {
   const { format } = useCurrency();
+  const { t } = useI18n();
 
   if (!data || data.length === 0) {
     return (
       <div className="flex h-[260px] w-full items-center justify-center rounded-lg border border-dashed text-sm text-muted-foreground">
-        Belum ada pengeluaran pada rentang ini.
+        {t.noExpensesInRange}
       </div>
     );
   }

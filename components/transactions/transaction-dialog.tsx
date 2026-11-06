@@ -44,6 +44,7 @@ import { debtRemaining, debtPaidPct } from "@/lib/analytics";
 import { hariIni, tanggalPendek } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -256,7 +257,7 @@ function TransactionFormContent({
           : await createTransaction(payload);
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 
@@ -566,7 +567,7 @@ function GoalPanel({
       });
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 
@@ -839,7 +840,7 @@ function DebtPanel({
       });
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 
@@ -872,7 +873,7 @@ function DebtPanel({
       });
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

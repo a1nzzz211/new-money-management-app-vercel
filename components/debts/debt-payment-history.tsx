@@ -15,6 +15,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { tanggal } from "@/lib/format";
 import type { Debt, DebtPayment } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
 interface DebtPaymentHistoryProps {
@@ -42,7 +43,7 @@ export function DebtPaymentHistory({
     startTransition(async () => {
       const res = await deleteDebtPayment(paymentId);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
       setConfirmId(null);

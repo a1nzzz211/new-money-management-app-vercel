@@ -10,6 +10,7 @@ import { DebtPaymentHistory } from "@/components/debts/debt-payment-history";
 import { reopenDebt, settleDebt } from "@/lib/actions/debts";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import type { Debt, DebtPayment } from "@/lib/types";
 import { CheckCircle2Icon, HandCoinsIcon, PlusIcon } from "lucide-react";
 
@@ -59,7 +60,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
     startStatusTransition(async () => {
       const res = isPaid ? await reopenDebt(debt.id) : await settleDebt(debt.id);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

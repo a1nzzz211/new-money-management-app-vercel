@@ -31,6 +31,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 
 interface GoalDialogProps {
   open: boolean;
@@ -109,7 +110,7 @@ function GoalFormContent({
           : await createGoal(payload);
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

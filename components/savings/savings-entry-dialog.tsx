@@ -22,6 +22,7 @@ import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import type { SavingsAccountBalance, SavingsFlow } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 
 interface SavingsEntryDialogProps {
   open: boolean;
@@ -86,7 +87,7 @@ function EntryFormContent({
       });
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

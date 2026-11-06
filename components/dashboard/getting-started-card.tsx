@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { dismissGettingStarted } from "@/lib/actions/profile";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   ArrowRightIcon,
   CheckCircle2Icon,
@@ -68,7 +68,7 @@ export function GettingStartedCard({
     setDismissed(true);
     startTransition(async () => {
       const res = await dismissGettingStarted();
-      if (!res.ok) toast.error(res.error);
+      if (!res.ok) toastError(res.error);
     });
   };
 

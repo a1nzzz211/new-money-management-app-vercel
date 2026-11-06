@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,7 +36,7 @@ export function ProfileForm({
     startTransition(async () => {
       const result = await updateProfile({ displayName: trimmed });
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
 

@@ -26,6 +26,7 @@ import { bulanIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import type { Category, MonthlyIncome } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 
 interface IncomeDialogProps {
   open: boolean;
@@ -128,7 +129,7 @@ function IncomeFormContent({
           : await createMonthlyIncome(payload);
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

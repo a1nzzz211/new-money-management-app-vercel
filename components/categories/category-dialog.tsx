@@ -32,6 +32,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 
 interface CategoryDialogProps {
   open: boolean;
@@ -92,7 +93,7 @@ function CategoryFormContent({
           : await createCategory(payload);
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

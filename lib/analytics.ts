@@ -145,7 +145,10 @@ export interface CategorySlice {
 }
 
 /** Break an expense set down by category, sorted desc. */
-export function byCategory(txs: TransactionWithCategory[]): CategorySlice[] {
+export function byCategory(
+  txs: TransactionWithCategory[],
+  locale: AppLocale = "id",
+): CategorySlice[] {
   const acc: Record<string, CategorySlice> = {};
   let grand = 0;
   for (const t of txs) {
@@ -153,7 +156,9 @@ export function byCategory(txs: TransactionWithCategory[]): CategorySlice[] {
     const id = t.category_id ?? "none";
     const slice = (acc[id] ??= {
       categoryId: id,
-      name: t.category?.name ?? "Tanpa kategori",
+      name:
+        t.category?.name ??
+        (locale === "en" ? "Uncategorized" : "Tanpa kategori"),
       color: t.category?.color ?? "#6b7280",
       total: 0,
       share: 0,
@@ -491,6 +496,7 @@ export function buildAnalyticsSnapshot(
   currentMonth: string,
   range: AnalyticsRange,
   allIncomes: MonthlyIncome[] = [],
+  locale: AppLocale = "id",
 ): AnalyticsSnapshot {
   const months = rentangBulan(currentMonth, range);
   const fromMonth = months[0];
@@ -544,7 +550,7 @@ export function buildAnalyticsSnapshot(
     dailyAverage: dailyAverage(totals.expense, days),
     largest: largestExpense(transactions),
     adherence: budgetAdherence(budgets, transactions, incomeByMonth),
-    categories: byCategory(transactions),
+    categories: byCategory(transactions, locale),
     hasTransactions: transactions.length > 0,
   };
 }

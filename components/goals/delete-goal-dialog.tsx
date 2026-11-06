@@ -15,6 +15,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import type { GoalWithProgress } from "@/lib/data";
 import { Money } from "@/components/shared/money";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
 interface DeleteGoalDialogProps {
@@ -37,7 +38,7 @@ export function DeleteGoalDialog({
     startTransition(async () => {
       const res = await deleteGoal(goal.id);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

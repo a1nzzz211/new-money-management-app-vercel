@@ -16,6 +16,7 @@ import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { namaBulan } from "@/lib/format";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
 interface DeleteBudgetDialogProps {
@@ -38,7 +39,7 @@ export function DeleteBudgetDialog({
     startTransition(async () => {
       const res = await deleteBudget(budget.id);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

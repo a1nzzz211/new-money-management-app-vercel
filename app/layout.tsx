@@ -5,6 +5,7 @@ import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { I18nProvider } from "@/components/providers/i18n-provider";
+import { getServerI18n } from "@/lib/i18n/server";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import {
   SITE_NAME,
@@ -24,17 +25,19 @@ const robotoMono = Roboto_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description:
-    "Lacak pengeluaran, atur anggaran, dan capai target tabungan Anda.",
-  authors: [{ name: SITE_OWNER_USERNAME, url: SITE_OWNER_URL }],
-  creator: SITE_OWNER_USERNAME,
-  publisher: SITE_OWNER_USERNAME,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: {
+      default: SITE_NAME,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description: t.siteDescription,
+    authors: [{ name: SITE_OWNER_USERNAME, url: SITE_OWNER_URL }],
+    creator: SITE_OWNER_USERNAME,
+    publisher: SITE_OWNER_USERNAME,
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

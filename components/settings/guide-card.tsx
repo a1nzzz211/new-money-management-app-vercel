@@ -4,10 +4,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { reopenOnboarding } from "@/lib/actions/profile";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { BookOpenIcon, Loader2Icon } from "lucide-react";
 
 export function GuideCard() {
+  const { t } = useI18n();
   const router = useRouter();
   const [isPending, startTransition] = React.useTransition();
 
@@ -15,10 +18,10 @@ export function GuideCard() {
     startTransition(async () => {
       const res = await reopenOnboarding();
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
-      toast.success("Panduan akan ditampilkan di Dashboard");
+      toast.success(t.guideShownToast);
       router.push("/dashboard?panduan=1");
     });
   };
@@ -30,10 +33,9 @@ export function GuideCard() {
           <BookOpenIcon className="size-4" />
         </div>
         <div>
-          <p className="text-sm font-medium text-foreground">Panduan aplikasi</p>
+          <p className="text-sm font-medium text-foreground">{t.guideAppTitle}</p>
           <p className="text-xs text-muted-foreground">
-            Buka lagi panduan penggunaan fitur untuk pertama kali atau saat
-            butuh pengingat.
+            {t.guideAppDesc}
           </p>
         </div>
       </div>
@@ -50,7 +52,7 @@ export function GuideCard() {
         ) : (
           <BookOpenIcon className="size-4" />
         )}
-        Tampilkan Panduan
+        {t.showGuide}
       </Button>
     </div>
   );

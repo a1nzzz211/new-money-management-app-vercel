@@ -1,5 +1,5 @@
 import type { TransactionWithCategory } from "@/lib/data";
-import type { Currency, TransactionType } from "@/lib/types";
+import type { AppLocale, Currency, TransactionType } from "@/lib/types";
 import {
   CURRENCY_BY_CODE,
   fromBase,
@@ -20,9 +20,21 @@ export const CSV_HEADERS = [
   "Catatan",
 ] as const;
 
+const CSV_HEADERS_EN = [
+  "Date",
+  "Type",
+  "Category",
+  "Currency",
+  "Amount",
+  "Rate to IDR",
+  "Amount (IDR)",
+  "Notes",
+] as const;
+
 export interface ExportCurrencyOptions {
   currency: Currency;
   rates: Rates;
+  locale?: AppLocale;
 }
 
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
@@ -32,20 +44,35 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   debt: "Hutang/Tagihan",
 };
 
-export function transactionTypeLabel(tx: {
-  type: TransactionType;
-  savings_flow?: string | null;
-  debt_flow?: string | null;
-}): string {
+const TRANSACTION_TYPE_LABELS_EN: Record<TransactionType, string> = {
+  income: "Income",
+  expense: "Expense",
+  savings: "Savings",
+  debt: "Debts/Bills",
+};
+
+export function transactionTypeLabel(
+  tx: {
+    type: TransactionType;
+    savings_flow?: string | null;
+    debt_flow?: string | null;
+  },
+  locale: AppLocale = "id",
+): string {
+  const en = locale === "en";
   if (tx.type === "savings") {
-    return tx.savings_flow === "withdrawal" ? "Penarikan Tabungan" : "Setoran Tabungan";
+    if (tx.savings_flow === "withdrawal") {
+      return en ? "Savings Withdrawal" : "Penarikan Tabungan";
+    }
+    return en ? "Savings Deposit" : "Setoran Tabungan";
   }
   if (tx.type === "debt") {
-    return tx.debt_flow === "payment"
-      ? "Pembayaran Hutang/Tagihan"
-      : "Penerimaan Pinjaman";
+    if (tx.debt_flow === "payment") {
+      return en ? "Debt/Bill Payment" : "Pembayaran Hutang/Tagihan";
+    }
+    return en ? "Loan Received" : "Penerimaan Pinjaman";
   }
-  return TRANSACTION_TYPE_LABELS[tx.type];
+  return en ? TRANSACTION_TYPE_LABELS_EN[tx.type] : TRANSACTION_TYPE_LABELS[tx.type];
 }
 
 export type ExportRange = { from?: string; to?: string };
@@ -63,7 +90,9 @@ export type ExportRangeResult =
 /** Parse and validate `from`/`to` query params shared by CSV and XLSX export. */
 export function parseExportRange(
   searchParams: URLSearchParams,
+  locale: AppLocale = "id",
 ): ExportRangeResult {
+  const en = locale === "en";
   const rawFrom = searchParams.get("from");
   const rawTo = searchParams.get("to");
 
@@ -71,13 +100,18 @@ export function parseExportRange(
   const to = tanggalValid(rawTo);
 
   if ((rawFrom && !from) || (rawTo && !to)) {
-    return { ok: false, error: "Format tanggal tidak valid" };
+    return {
+      ok: false,
+      error: en ? "Invalid date format" : "Format tanggal tidak valid",
+    };
   }
 
   if (from && to && from > to) {
     return {
       ok: false,
-      error: "Tanggal awal tidak boleh melebihi tanggal akhir",
+      error: en
+        ? "The start date cannot be after the end date"
+        : "Tanggal awal tidak boleh melebihi tanggal akhir",
     };
   }
 
@@ -87,9 +121,10 @@ export function parseExportRange(
 /** Build a UTF-8 (BOM-prefixed) CSV document for the given transactions. */
 export function transactionsToCsv(
   rows: TransactionWithCategory[],
-  { currency, rates }: ExportCurrencyOptions,
+  { currency, rates, locale = "id" }: ExportCurrencyOptions,
 ): string {
-  const lines: string[] = [CSV_HEADERS.join(",")];
+  const headers = locale === "en" ? CSV_HEADERS_EN : CSV_HEADERS;
+  const lines: string[] = [headers.join(",")];
   const idrPerUnit = currency === "IDR" ? 1 : rates.idrPerUnit[currency];
   const decimals = CURRENCY_BY_CODE[currency].decimals;
 
@@ -103,7 +138,7 @@ export function transactionsToCsv(
     lines.push(
       [
         tx.occurred_on,
-        transactionTypeLabel(tx),
+        transactionTypeLabel(tx, locale),
         tx.category?.name ?? "",
         currency,
         amount.toFixed(decimals),

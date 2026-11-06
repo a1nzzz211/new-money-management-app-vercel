@@ -49,8 +49,37 @@ function numberCell(value: number, format = "#,##0.00", bold = false): Cell {
 
 export async function buildTransactionsXlsx(
   rows: TransactionWithCategory[],
-  { currency, rates }: ExportCurrencyOptions,
+  { currency, rates, locale = "id" }: ExportCurrencyOptions,
 ): Promise<Buffer> {
+  const en = locale === "en";
+  const L = {
+    sheetTransactions: en ? "Transactions" : "Transaksi",
+    sheetSummary: en ? "Summary" : "Ringkasan",
+    date: en ? "Date" : "Tanggal",
+    type: en ? "Type" : "Jenis",
+    category: en ? "Category" : "Kategori",
+    currency: en ? "Currency" : "Mata Uang",
+    amount: en ? "Amount" : "Nominal",
+    rateToIdr: en ? "Rate to IDR" : "Kurs ke IDR",
+    amountIdr: en ? "Amount (IDR)" : "Nominal (IDR)",
+    notes: en ? "Notes" : "Catatan",
+    summaryTitle: en ? "Financial Summary" : "Ringkasan Keuangan",
+    noTransactions: en ? "No transactions" : "Tidak ada transaksi",
+    period: en ? "Period" : "Periode",
+    displayCurrency: en ? "Display currency" : "Mata uang tampilan",
+    ratePer: en ? "Rate as of" : "Kurs per",
+    income: en ? "Income" : "Pemasukan",
+    expense: en ? "Expense" : "Pengeluaran",
+    savingsNet: en ? "Savings (Net)" : "Tabungan (Net)",
+    loanReceived: en ? "Loan Received" : "Penerimaan Pinjaman",
+    debtPayment: en ? "Debt/Bill Payment" : "Pembayaran Hutang/Tagihan",
+    netCashFlow: en ? "Net Cash Flow" : "Arus Kas Bersih",
+    expensesByCategory: en ? "Expenses by Category" : "Pengeluaran per Kategori",
+    total: en ? "Total" : "Total",
+    monthlyTrend: en ? "Monthly Trend" : "Tren Bulanan",
+    month: en ? "Month" : "Bulan",
+    savings: en ? "Savings" : "Tabungan",
+  };
   const displayFormat =
     CURRENCY_BY_CODE[currency].decimals === 0 ? "#,##0" : "#,##0.00";
   const idrPerUnit = currency === "IDR" ? 1 : rates.idrPerUnit[currency];
@@ -60,14 +89,14 @@ export async function buildTransactionsXlsx(
   // -------------------------------------------------------------------------
   const transactionData: SheetData = [
     [
-      "Tanggal",
-      "Jenis",
-      "Kategori",
-      "Mata Uang",
-      "Nominal",
-      "Kurs ke IDR",
-      "Nominal (IDR)",
-      "Catatan",
+      L.date,
+      L.type,
+      L.category,
+      L.currency,
+      L.amount,
+      L.rateToIdr,
+      L.amountIdr,
+      L.notes,
     ].map(headerCell),
     ...rows.map((tx): Cell[] => {
       const amountIdr = Number(tx.amount);
@@ -78,7 +107,7 @@ export async function buildTransactionsXlsx(
 
       return [
         tx.occurred_on,
-        transactionTypeLabel(tx),
+        transactionTypeLabel(tx, locale),
         tx.category?.name ?? "",
         currency,
         numberCell(amount, displayFormat),
@@ -96,7 +125,7 @@ export async function buildTransactionsXlsx(
 
   summaryData.push([
     {
-      value: "Ringkasan Keuangan",
+      value: L.summaryTitle,
       fontWeight: "bold",
       fontSize: 16,
       columnSpan: 4,
@@ -108,12 +137,12 @@ export async function buildTransactionsXlsx(
 
   const period =
     rows.length > 0
-      ? `${tanggal(rows[0].occurred_on)} – ${tanggal(rows[rows.length - 1].occurred_on)}`
-      : "Tidak ada transaksi";
+      ? `${tanggal(rows[0].occurred_on, locale)} – ${tanggal(rows[rows.length - 1].occurred_on, locale)}`
+      : L.noTransactions;
 
   summaryData.push([
     {
-      value: `Periode: ${period}`,
+      value: `${L.period}: ${period}`,
       fontStyle: "italic",
       textColor: "#64748B",
       columnSpan: 4,
@@ -125,7 +154,7 @@ export async function buildTransactionsXlsx(
 
   summaryData.push([
     {
-      value: `Mata uang tampilan: ${currency} · ${formatRate(currency, rates)} · Kurs per ${tanggal(rates.asOf)}`,
+      value: `${L.displayCurrency}: ${currency} · ${formatRate(currency, rates)} · ${L.ratePer} ${tanggal(rates.asOf, locale)}`,
       fontStyle: "italic",
       textColor: "#64748B",
       columnSpan: 4,
@@ -158,35 +187,35 @@ export async function buildTransactionsXlsx(
   const net = totals.income + totals.debtIn - totals.expense - totals.debtOut - totals.savings;
 
   const cashFlow: Array<[string, number]> = [
-    ["Pemasukan", totals.income],
-    ["Pengeluaran", totals.expense],
-    ["Tabungan (Net)", totals.savings],
-    ["Penerimaan Pinjaman", totals.debtIn],
-    ["Pembayaran Hutang/Tagihan", totals.debtOut],
-    ["Arus Kas Bersih", net],
+    [L.income, totals.income],
+    [L.expense, totals.expense],
+    [L.savingsNet, totals.savings],
+    [L.loanReceived, totals.debtIn],
+    [L.debtPayment, totals.debtOut],
+    [L.netCashFlow, net],
   ];
 
   for (const [label, value] of cashFlow) {
-    const isNet = label === "Arus Kas Bersih";
+    const isNet = label === L.netCashFlow;
     summaryData.push([
       { value: label, fontWeight: isNet ? "bold" : undefined },
       rupiahCell(value, isNet),
     ]);
   }
 
-  const categories = byCategory(rows);
+  const categories = byCategory(rows, locale);
 
   summaryData.push([]);
   summaryData.push([
     {
-      value: "Pengeluaran per Kategori",
+      value: L.expensesByCategory,
       fontWeight: "bold",
       fontSize: 12,
     },
   ]);
 
   const categoryHeaderIndex = summaryData.length;
-  summaryData.push([headerCell("Kategori"), headerCell("Total")]);
+  summaryData.push([headerCell(L.category), headerCell(L.total)]);
 
   const categoryStartIndex = summaryData.length;
   for (const category of categories) {
@@ -200,21 +229,21 @@ export async function buildTransactionsXlsx(
 
   summaryData.push([]);
   summaryData.push([
-    { value: "Tren Bulanan", fontWeight: "bold", fontSize: 12 },
+    { value: L.monthlyTrend, fontWeight: "bold", fontSize: 12 },
   ]);
 
   const trendHeaderIndex = summaryData.length;
   summaryData.push([
-    headerCell("Bulan"),
-    headerCell("Pemasukan"),
-    headerCell("Pengeluaran"),
-    headerCell("Tabungan"),
+    headerCell(L.month),
+    headerCell(L.income),
+    headerCell(L.expense),
+    headerCell(L.savings),
   ]);
 
   const trendStartIndex = summaryData.length;
   for (const month of months) {
     summaryData.push([
-      namaBulan(month.month),
+      namaBulan(month.month, locale),
       rupiahCell(month.income),
       rupiahCell(month.expense),
       rupiahCell(month.savings),
@@ -228,7 +257,7 @@ export async function buildTransactionsXlsx(
   const buffer = await writeXlsxFile([
     {
       data: transactionData,
-      sheet: "Transaksi",
+      sheet: L.sheetTransactions,
       columns: [
         { width: 14 },
         { width: 14 },
@@ -243,7 +272,7 @@ export async function buildTransactionsXlsx(
     },
     {
       data: summaryData,
-      sheet: "Ringkasan",
+      sheet: L.sheetSummary,
       columns: [
         { width: 30 },
         { width: 18 },
@@ -263,14 +292,14 @@ export async function buildTransactionsXlsx(
 
   if (categories.length > 0) {
     charts.push({
-      sheet: "Ringkasan",
+      sheet: L.sheetSummary,
       type: "pie",
-      title: "Pengeluaran per Kategori",
-      categories: `'Ringkasan'!$A$${categoryStartIndex + 1}:$A$${categoryEndIndex + 1}`,
+      title: L.expensesByCategory,
+      categories: `'${L.sheetSummary}'!$A$${categoryStartIndex + 1}:$A$${categoryEndIndex + 1}`,
       series: [
         {
-          nameRef: `'Ringkasan'!$B$${categoryHeaderIndex + 1}`,
-          ref: `'Ringkasan'!$B$${categoryStartIndex + 1}:$B$${categoryEndIndex + 1}`,
+          nameRef: `'${L.sheetSummary}'!$B$${categoryHeaderIndex + 1}`,
+          ref: `'${L.sheetSummary}'!$B$${categoryStartIndex + 1}:$B$${categoryEndIndex + 1}`,
         },
       ],
       anchor: { col: 8, row: 0 },
@@ -284,24 +313,24 @@ export async function buildTransactionsXlsx(
 
   if (months.length > 0) {
     charts.push({
-      sheet: "Ringkasan",
+      sheet: L.sheetSummary,
       type: "column",
-      title: "Tren Bulanan",
-      categories: `'Ringkasan'!$A$${trendStartIndex + 1}:$A$${trendEndIndex + 1}`,
+      title: L.monthlyTrend,
+      categories: `'${L.sheetSummary}'!$A$${trendStartIndex + 1}:$A$${trendEndIndex + 1}`,
       series: [
         {
-          nameRef: `'Ringkasan'!$B$${trendHeaderIndex + 1}`,
-          ref: `'Ringkasan'!$B$${trendStartIndex + 1}:$B$${trendEndIndex + 1}`,
+          nameRef: `'${L.sheetSummary}'!$B$${trendHeaderIndex + 1}`,
+          ref: `'${L.sheetSummary}'!$B$${trendStartIndex + 1}:$B$${trendEndIndex + 1}`,
           colour: "#22c55e",
         },
         {
-          nameRef: `'Ringkasan'!$C$${trendHeaderIndex + 1}`,
-          ref: `'Ringkasan'!$C$${trendStartIndex + 1}:$C$${trendEndIndex + 1}`,
+          nameRef: `'${L.sheetSummary}'!$C$${trendHeaderIndex + 1}`,
+          ref: `'${L.sheetSummary}'!$C$${trendStartIndex + 1}:$C$${trendEndIndex + 1}`,
           colour: "#ef4444",
         },
         {
-          nameRef: `'Ringkasan'!$D$${trendHeaderIndex + 1}`,
-          ref: `'Ringkasan'!$D$${trendStartIndex + 1}:$D$${trendEndIndex + 1}`,
+          nameRef: `'${L.sheetSummary}'!$D$${trendHeaderIndex + 1}`,
+          ref: `'${L.sheetSummary}'!$D$${trendStartIndex + 1}:$D$${trendEndIndex + 1}`,
           colour: "#3b82f6",
         },
       ],

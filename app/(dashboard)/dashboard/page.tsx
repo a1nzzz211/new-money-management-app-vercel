@@ -98,7 +98,7 @@ export default async function DashboardPage() {
     totalsByMonth(prevMonthTxs)[prevMonth] ?? emptyMonthTotals(prevMonth);
 
   const expenseMoM = momChange(curTotals.expense, prevTotals.expense);
-  const categories = byCategory(currentMonthTxs);
+  const categories = byCategory(currentMonthTxs, locale);
   const budgetList = budgetStatuses(
     budgets,
     currentMonthTxs,
@@ -371,7 +371,7 @@ export default async function DashboardPage() {
                   {t.budgetStatus}
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  {namaBulan(currentMonth)}
+                  {namaBulan(currentMonth, locale)}
                 </CardDescription>
               </div>
               <Link

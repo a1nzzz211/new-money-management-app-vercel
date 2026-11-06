@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile, listAllTransactions } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { hariIni } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import {
   EXPORT_ROW_LIMIT,
   parseExportRange,
@@ -12,8 +13,9 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const { locale, t } = await getServerI18n();
   const { searchParams } = new URL(request.url);
-  const parsed = parseExportRange(searchParams);
+  const parsed = parseExportRange(searchParams, locale);
 
   if (!parsed.ok) {
     return Response.json({ error: parsed.error }, { status: 400 });
@@ -26,7 +28,7 @@ export async function GET(request: Request) {
 
   if (!user) {
     return Response.json(
-      { error: "Sesi tidak ditemukan, silakan masuk kembali" },
+      { error: t.sessionMissing },
       { status: 401 },
     );
   }
@@ -34,7 +36,7 @@ export async function GET(request: Request) {
   const rate = await consumeRateLimit(supabase, "export", 20, 60 * 60);
   if (!rate.ok) {
     return Response.json(
-      { error: "Terlalu banyak ekspor. Coba lagi nanti." },
+      { error: t.exportRateLimited },
       {
         status: 429,
         headers: { "Retry-After": String(rate.retryAfter) },
@@ -51,7 +53,7 @@ export async function GET(request: Request) {
     );
   } catch {
     return Response.json(
-      { error: "Gagal mengekspor data transaksi, silakan coba lagi" },
+      { error: t.exportFailed },
       { status: 500 },
     );
   }
@@ -59,9 +61,9 @@ export async function GET(request: Request) {
   if (result.truncated) {
     return Response.json(
       {
-        error: `Ekspor dibatasi ${EXPORT_ROW_LIMIT.toLocaleString(
-          "id-ID",
-        )} transaksi. Persempit rentang tanggal lalu coba lagi.`,
+        error: `${t.exportLimitBefore} ${EXPORT_ROW_LIMIT.toLocaleString(
+          locale === "en" ? "en-US" : "id-ID",
+        )} ${t.exportLimitAfter}`,
       },
       { status: 400 },
     );
@@ -75,8 +77,8 @@ export async function GET(request: Request) {
   ]);
   const currency = profile?.currency ?? "IDR";
 
-  const csv = transactionsToCsv(rows, { currency, rates });
-  const filename = `transaksi-${hariIni()}.csv`;
+  const csv = transactionsToCsv(rows, { currency, rates, locale });
+  const filename = `${locale === "en" ? "transactions" : "transaksi"}-${hariIni()}.csv`;
 
   return new Response(csv, {
     headers: {

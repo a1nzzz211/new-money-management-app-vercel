@@ -21,6 +21,7 @@ import {
 } from "@/lib/actions/savings";
 import type { SavingsAccountBalance, SavingsFlow } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   ArchiveIcon,
   LandmarkIcon,
@@ -76,7 +77,7 @@ export function SavingsList({
           : await setSavingsAccountArchived(account.id, mode === "archive");
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

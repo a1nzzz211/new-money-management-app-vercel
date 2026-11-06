@@ -22,6 +22,7 @@ import { AnalyticsStats } from "@/components/analytics/analytics-stats";
 import { MonthlyTrendChart } from "@/components/analytics/monthly-trend-chart";
 import { CategoryPieChart } from "@/components/analytics/category-pie-chart";
 import { SpendingBehaviorCard } from "@/components/analytics/spending-behavior-card";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { ArrowRightIcon, BarChart3Icon } from "lucide-react";
 
 interface AnalisisClientProps {
@@ -33,6 +34,7 @@ export function AnalisisClient({
   initialRange,
   snapshots,
 }: AnalisisClientProps) {
+  const { t } = useI18n();
   const [range, setRange] = React.useState<AnalyticsRange>(initialRange);
 
   const selectRange = React.useCallback((next: AnalyticsRange) => {
@@ -63,12 +65,12 @@ export function AnalisisClient({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="analisis-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Laporan &amp; Analisis
+            {t.reportsTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Ringkasan tren dan laporan keuangan Anda dalam{" "}
+            {t.reportsSummaryBefore}{" "}
             <span className="font-semibold text-foreground">
-              {range} bulan terakhir
+              {range} {t.monthsSuffix}
             </span>
             .
           </p>
@@ -85,18 +87,17 @@ export function AnalisisClient({
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium text-foreground">
-              Belum ada data untuk dianalisis
+              {t.analysisEmptyTitle}
             </p>
             <p className="max-w-sm text-xs text-muted-foreground">
-              Catat transaksi pada rentang ini terlebih dahulu agar grafik dan
-              insight keuangan bisa ditampilkan.
+              {t.analysisEmptyDesc}
             </p>
           </div>
           <Link
             href="/transaksi"
             className={cn(buttonVariants({ size: "sm" }), "mt-2 gap-1.5")}
           >
-            Catat Transaksi
+            {t.addTransaction}
             <ArrowRightIcon className="size-4" />
           </Link>
         </div>
@@ -116,11 +117,11 @@ export function AnalisisClient({
             <Card className="shadow-xs lg:col-span-4" data-tour="analisis-trend">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
-                  Tren Arus Kas
+                  {t.cashFlowTrend}
                 </CardTitle>
                 <CardDescription>
-                  Pemasukan, pengeluaran, tabungan, dan saldo bersih per{" "}
-                  {snapshot.granularity === "day" ? "hari" : "bulan"}
+                  {t.cashFlowTrendDescBefore}{" "}
+                  {snapshot.granularity === "day" ? t.dayUnit : t.monthUnit}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -135,9 +136,9 @@ export function AnalisisClient({
             <Card className="shadow-xs lg:col-span-3" data-tour="analisis-category">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
-                  Distribusi Pengeluaran
+                  {t.expenseDistribution}
                 </CardTitle>
-                <CardDescription>Porsi pengeluaran per kategori</CardDescription>
+                <CardDescription>{t.expenseDistributionDesc}</CardDescription>
               </CardHeader>
               <CardContent>
                 <CategoryPieChart data={snapshot.categories} />

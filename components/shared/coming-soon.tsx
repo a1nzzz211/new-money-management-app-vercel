@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { ConstructionIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { AppLocale } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface ComingSoonProps {
   title: string;
   description: string;
+  locale?: AppLocale;
 }
 
-export function ComingSoon({ title, description }: ComingSoonProps) {
+export function ComingSoon({
+  title,
+  description,
+  locale = "id",
+}: ComingSoonProps) {
+  const t = getDictionary(locale);
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -24,17 +32,17 @@ export function ComingSoon({ title, description }: ComingSoonProps) {
         </div>
         <div className="space-y-1">
           <p className="text-base font-semibold text-foreground">
-            Segera Hadir
+            {t.comingSoon}
           </p>
           <p className="max-w-md text-sm text-muted-foreground">
-            Fitur ini sedang dalam pengembangan. Kembali lagi nanti.
+            {t.comingSoonDesc}
           </p>
         </div>
         <Link
           href="/dashboard"
           className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
         >
-          Kembali ke Dashboard
+          {t.backToDashboard}
         </Link>
       </div>
     </div>

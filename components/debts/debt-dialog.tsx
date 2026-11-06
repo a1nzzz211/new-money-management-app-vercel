@@ -22,6 +22,7 @@ import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import type { Debt } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 
 interface DebtDialogProps {
   open: boolean;
@@ -92,7 +93,7 @@ function DebtFormContent({
           : await createDebt(payload);
 
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

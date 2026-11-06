@@ -12,6 +12,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category, MonthlyIncome } from "@/lib/types";
 import { bulanIni, hariIni, namaBulan } from "@/lib/format";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   BanknoteIcon,
   CalendarClockIcon,
@@ -53,7 +54,7 @@ export function IncomeList({
     startPosting(async () => {
       const res = await postMonthlyIncome();
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

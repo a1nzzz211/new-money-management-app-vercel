@@ -11,6 +11,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus, SavingsAccountBalance } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   ArchiveIcon,
   PlusIcon,
@@ -88,7 +89,7 @@ export function GoalList({
     startStatusTransition(async () => {
       const res = await updateGoalStatus(goal.id, next);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

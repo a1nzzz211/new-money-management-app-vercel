@@ -16,6 +16,7 @@ import type { TransactionWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
 import { tanggal } from "@/lib/format";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
 
 interface DeleteTransactionDialogProps {
@@ -40,7 +41,7 @@ export function DeleteTransactionDialog({
     startTransition(async () => {
       const res = await deleteTransaction(transaction.id);
       if (!res.ok) {
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
 

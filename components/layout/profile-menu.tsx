@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import {
   BookOpenIcon,
   CheckIcon,
@@ -64,7 +64,7 @@ export function ProfileMenu({
     startTransition(async () => {
       const result = await updateLocale(next);
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
       router.refresh();
@@ -78,7 +78,7 @@ export function ProfileMenu({
     startTransition(async () => {
       const result = await updateTheme(value);
       if (!result.ok) {
-        toast.error(result.error);
+        toastError(result.error);
         return;
       }
       router.refresh();

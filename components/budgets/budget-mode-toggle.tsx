@@ -5,6 +5,7 @@ import { updateBudgetMode } from "@/lib/actions/budgets";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetMode } from "@/lib/types";
 import { toast } from "sonner";
+import { toastError } from "@/components/providers/localized-toast";
 import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
 
 interface BudgetModeToggleProps {
@@ -25,7 +26,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
       const res = await updateBudgetMode(next);
       if (!res.ok) {
         setValue(previous);
-        toast.error(res.error);
+        toastError(res.error);
         return;
       }
       toast.success(
