@@ -8,6 +8,7 @@ import { Money } from "@/components/shared/money";
 import { IncomeDialog } from "@/components/incomes/income-dialog";
 import { DeleteIncomeDialog } from "@/components/incomes/delete-income-dialog";
 import { postMonthlyIncome } from "@/lib/actions/incomes";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category, MonthlyIncome } from "@/lib/types";
 import { bulanIni, hariIni, namaBulan } from "@/lib/format";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ export function IncomeList({
   categories,
   postedRecurringIds,
 }: IncomeListProps) {
+  const { locale, t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingIncome, setEditingIncome] =
     React.useState<MonthlyIncome | null>(null);
@@ -56,12 +58,12 @@ export function IncomeList({
       }
 
       if (res.created === 0) {
-        toast.info("Tidak ada pemasukan baru untuk diposting bulan ini");
+        toast.info(t.noIncomeToPost);
         return;
       }
 
       toast.success(
-        `${res.created} pemasukan bulan ini berhasil diposting`,
+        `${res.created} ${t.postedCountBefore}`,
       );
     });
   };
@@ -76,16 +78,15 @@ export function IncomeList({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                Belum ada pemasukan bulanan
+                {t.noIncomeSchedules}
               </p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                Tambahkan gaji atau pemasukan rutin agar otomatis tercatat dan
-                bisa dipakai sebagai dasar anggaran persentase.
+                {t.noIncomeDesc}
               </p>
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="pemasukan-add">
               <PlusIcon className="size-4" />
-              Tambah Pemasukan
+              {t.addIncome}
             </Button>
           </div>
         ) : (
@@ -95,7 +96,7 @@ export function IncomeList({
                 <span className="font-semibold text-foreground">
                   {incomes.length}
                 </span>{" "}
-                jadwal pemasukan
+                {t.incomeScheduleCount}
               </p>
               <div className="flex items-center gap-2">
                 <Button
@@ -111,11 +112,11 @@ export function IncomeList({
                   ) : (
                     <PlayIcon className="size-4" />
                   )}
-                  Posting Bulan Ini
+                  {t.postThisMonth}
                 </Button>
                 <Button onClick={openAdd} size="sm" className="gap-1.5" data-tour="pemasukan-add">
                   <PlusIcon className="size-4" />
-                  Tambah
+                  {t.add}
                 </Button>
               </div>
             </div>
@@ -146,12 +147,12 @@ export function IncomeList({
                                 : "text-[10px]"
                             }
                           >
-                            {income.is_active ? "Aktif" : "Dijeda"}
+                            {income.is_active ? t.active : t.paused}
                           </Badge>
                           {income.auto_post && (
                             <Badge variant="secondary" className="gap-1 text-[10px]">
                               <RepeatIcon className="size-3" />
-                              Otomatis
+                              {t.automatic}
                             </Badge>
                           )}
                           {income.is_active && (
@@ -166,12 +167,12 @@ export function IncomeList({
                               }
                             >
                               {!appliesThisMonth
-                                ? "Tidak berlaku bulan ini"
+                                ? t.notApplicable
                                 : isPosted
-                                  ? "Sudah diposting"
+                                  ? t.posted
                                   : isFuture
-                                    ? `Menunggu tanggal ${income.day_of_month}`
-                                    : "Belum diposting"}
+                                    ? `${t.waitingDay} ${income.day_of_month}`
+                                    : t.notPosted}
                             </Badge>
                           )}
                         </div>
@@ -184,21 +185,21 @@ export function IncomeList({
                             setEditingIncome(income);
                             setDialogOpen(true);
                           }}
-                          title="Edit Pemasukan"
+                          title={t.editIncome}
                           className="text-muted-foreground hover:text-foreground"
                         >
                           <PencilIcon className="size-3.5" />
-                          <span className="sr-only">Edit</span>
+                          <span className="sr-only">{t.editIncome}</span>
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-xs"
                           onClick={() => setDeletingIncome(income)}
-                          title="Hapus Pemasukan"
+                          title={t.deleteIncome}
                           className="text-muted-foreground hover:text-destructive"
                         >
                           <Trash2Icon className="size-3.5" />
-                          <span className="sr-only">Hapus</span>
+                          <span className="sr-only">{t.deleteIncome}</span>
                         </Button>
                       </div>
                     </CardHeader>
@@ -218,14 +219,14 @@ export function IncomeList({
                         )}
                         <span className="flex items-center gap-1">
                           <CalendarClockIcon className="size-3.5" />
-                          Tanggal {income.day_of_month}
+                          {t.dayLabel} {income.day_of_month}
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        {namaBulan(income.start_month.slice(0, 7))}
+                        {namaBulan(income.start_month.slice(0, 7), locale)}
                         {income.end_month
-                          ? ` – ${namaBulan(income.end_month.slice(0, 7))}`
-                          : " – seterusnya"}
+                          ? ` – ${namaBulan(income.end_month.slice(0, 7), locale)}`
+                          : ` – ${t.ongoing}`}
                       </p>
                       {income.notes && (
                         <p className="rounded-md bg-muted/40 px-2 py-1.5 text-xs text-muted-foreground">

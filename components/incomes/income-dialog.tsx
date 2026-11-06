@@ -20,6 +20,7 @@ import {
   updateMonthlyIncome,
 } from "@/lib/actions/incomes";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { bulanIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
@@ -43,6 +44,7 @@ function IncomeFormContent({
   onClose: () => void;
 }) {
   const { currency, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   const [name, setName] = React.useState(initialData?.name ?? "");
@@ -82,27 +84,27 @@ function IncomeFormContent({
     event.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Nama pemasukan wajib diisi");
+      toast.error(t.incomeNameRequired);
       return;
     }
     if (parsedAmount <= 0) {
-      toast.error("Nominal pemasukan harus lebih dari 0");
+      toast.error(t.incomeAmountPositive);
       return;
     }
     if (!categoryId) {
-      toast.error("Pilih kategori pemasukan");
+      toast.error(t.chooseIncomeCategory);
       return;
     }
     if (!Number.isInteger(day) || day < 1 || day > 28) {
-      toast.error("Tanggal harus antara 1 dan 28");
+      toast.error(t.incomeDayRange);
       return;
     }
     if (!startMonth) {
-      toast.error("Pilih bulan mulai");
+      toast.error(t.chooseStartMonth);
       return;
     }
     if (endMonth && endMonth < startMonth) {
-      toast.error("Bulan selesai tidak boleh sebelum bulan mulai");
+      toast.error(t.endBeforeStart);
       return;
     }
 
@@ -132,9 +134,7 @@ function IncomeFormContent({
 
       requestId.reset();
       toast.success(
-        isEditing
-          ? "Pemasukan bulanan berhasil diperbarui"
-          : "Pemasukan bulanan berhasil ditambahkan",
+        isEditing ? t.incomeUpdated : t.incomeCreated,
       );
       onClose();
     });
@@ -144,8 +144,7 @@ function IncomeFormContent({
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
       {isEditing && (
         <p className="rounded-lg border bg-muted/30 p-2.5 text-xs text-muted-foreground">
-          Perubahan jadwal berlaku untuk posting berikutnya. Untuk mengoreksi
-          transaksi bulan ini, edit nominalnya di halaman Transaksi.
+          {t.scheduleChangeNote}
         </p>
       )}
 
@@ -154,12 +153,12 @@ function IncomeFormContent({
           htmlFor="income-name"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nama Pemasukan
+          {t.incomeName}
         </Label>
         <Input
           id="income-name"
           maxLength={120}
-          placeholder="mis. Gaji Bulanan, Freelance"
+          placeholder={t.incomeNamePlaceholder}
           value={name}
           onChange={(event) => setName(event.target.value)}
           disabled={isPending}
@@ -174,7 +173,7 @@ function IncomeFormContent({
             htmlFor="income-amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            Nominal ({currency})
+            {t.amountLabel} ({currency})
           </Label>
           <MoneyInput
             id="income-amount"
@@ -185,14 +184,14 @@ function IncomeFormContent({
           />
           {parsedAmount > 0 && currency !== "IDR" && (
             <p className="text-xs text-muted-foreground">
-              Setara {formatIdr(toBase(parsedAmount))}
+              {t.equivalentTo} {formatIdr(toBase(parsedAmount))}
             </p>
           )}
         </div>
 
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs font-medium text-muted-foreground">
-            Kategori
+            {t.categoryLabel}
           </Label>
           <CategorySelect
             categories={categories}
@@ -211,7 +210,7 @@ function IncomeFormContent({
             htmlFor="income-day"
             className="text-xs font-medium text-muted-foreground"
           >
-            Tanggal Masuk
+            {t.incomeDay}
           </Label>
           <Input
             id="income-day"
@@ -229,7 +228,7 @@ function IncomeFormContent({
             htmlFor="income-start"
             className="text-xs font-medium text-muted-foreground"
           >
-            Mulai Bulan
+            {t.startMonth}
           </Label>
           <Input
             id="income-start"
@@ -246,7 +245,7 @@ function IncomeFormContent({
             htmlFor="income-end"
             className="text-xs font-medium text-muted-foreground"
           >
-            Selesai (Opsional)
+            {t.endMonth}
           </Label>
           <Input
             id="income-end"
@@ -267,7 +266,7 @@ function IncomeFormContent({
             disabled={isPending}
             className="size-3.5 accent-emerald-600"
           />
-          <span className="font-medium text-foreground">Jadwal aktif</span>
+          <span className="font-medium text-foreground">{t.scheduleActive}</span>
         </label>
         <label className="flex items-start gap-2">
           <input
@@ -279,11 +278,10 @@ function IncomeFormContent({
           />
           <span>
             <span className="font-medium text-foreground">
-              Posting otomatis tiap bulan
+              {t.autoPost}
             </span>
             <span className="mt-0.5 block text-muted-foreground">
-              Sistem menambahkan transaksi pemasukan satu kali per bulan. Jika
-              dimatikan, jadwal hanya dipakai sebagai dasar anggaran persentase.
+              {t.autoPostDesc}
             </span>
           </span>
         </label>
@@ -294,7 +292,7 @@ function IncomeFormContent({
           htmlFor="income-notes"
           className="text-xs font-medium text-muted-foreground"
         >
-          Catatan (Opsional)
+          {t.notesOptional}
         </Label>
         <Input
           id="income-notes"
@@ -312,10 +310,10 @@ function IncomeFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Simpan Pemasukan"}
+        <SubmitButton pending={isPending} pendingText={t.saving}>
+          {isEditing ? t.saveChangesExisting : t.saveIncome}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -328,6 +326,7 @@ export function IncomeDialog({
   categories,
   initialData,
 }: IncomeDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -335,12 +334,12 @@ export function IncomeDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Pemasukan Bulanan" : "Tambah Pemasukan Bulanan"}
+            {isEditing ? t.editMonthlyIncome : t.addMonthlyIncome}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? "Perbarui nominal, jadwal, atau status pemasukan bulanan."
-              : "Atur pemasukan rutin agar otomatis tercatat setiap bulan dan menjadi dasar anggaran persentase."}
+              ? t.editIncomeDesc
+              : t.addIncomeDesc}
           </DialogDescription>
         </DialogHeader>
 

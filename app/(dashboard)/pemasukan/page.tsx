@@ -9,16 +9,21 @@ import {
   listMonthlyIncomes,
 } from "@/lib/data";
 import { bulanIni, namaBulan } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { IncomeStats } from "@/components/incomes/income-stats";
 import { IncomeList } from "@/components/incomes/income-list";
 
-export const metadata: Metadata = {
-  title: "Pemasukan",
-  description: "Atur pemasukan bulanan yang otomatis tercatat setiap bulan.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.incomeTitle,
+    description: t.incomeDesc,
+  };
+}
 
 export default async function PemasukanPage() {
   const month = bulanIni();
+  const { locale, t } = await getServerI18n();
   const supabase = await createClient();
 
   // Idempotent: the unique (user, recurring_income, occurred_on) index prevents
@@ -38,11 +43,10 @@ export default async function PemasukanPage() {
     <div className="flex flex-col gap-6">
       <div data-tour="pemasukan-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Pemasukan
+          {t.incomeTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Atur pemasukan rutin untuk {namaBulan(month)}. Pemasukan otomatis
-          ditambahkan satu kali per bulan.
+          {t.incomePageDescBefore} {namaBulan(month, locale)}. {t.incomePageDescAfter}
         </p>
       </div>
 
@@ -51,6 +55,7 @@ export default async function PemasukanPage() {
           incomes={incomes}
           plannedTotal={plannedTotal}
           actualThisMonth={totals.income}
+          locale={locale}
         />
       </div>
 

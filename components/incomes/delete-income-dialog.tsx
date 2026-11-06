@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteMonthlyIncome } from "@/lib/actions/incomes";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { MonthlyIncome } from "@/lib/types";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
@@ -26,6 +27,7 @@ export function DeleteIncomeDialog({
   onOpenChange,
   income,
 }: DeleteIncomeDialogProps) {
+  const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!income) return null;
@@ -38,7 +40,7 @@ export function DeleteIncomeDialog({
         return;
       }
 
-      toast.success("Pemasukan bulanan berhasil dihapus");
+      toast.success(t.incomeDeleted);
       onOpenChange(false);
     });
   };
@@ -50,10 +52,9 @@ export function DeleteIncomeDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Pemasukan Bulanan?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteIncomeTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Jadwal akan berhenti diposting. Transaksi pemasukan yang sudah
-            tercatat tetap tersimpan di halaman Transaksi.
+            {t.deleteIncomeDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -68,7 +69,7 @@ export function DeleteIncomeDialog({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Batal
+            {t.cancel}
           </Button>
           <Button
             type="button"
@@ -77,7 +78,7 @@ export function DeleteIncomeDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus
+            {t.deleteIncome}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
