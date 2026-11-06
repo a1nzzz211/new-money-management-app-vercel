@@ -63,6 +63,7 @@ const id = {
   rateFallback: "Kurs sementara, diperbarui",
   preferencesSaved: "Preferensi disimpan",
   cancel: "Batal",
+  delete: "Hapus",
   dangerZone: "Zona Berbahaya",
   dangerZoneDesc: "Tindakan permanen yang memengaruhi akun Anda.",
   deleteAccount: "Hapus Akun",
@@ -670,6 +671,80 @@ const id = {
   previousMonth: "Bulan sebelumnya",
   nextMonth: "Bulan berikutnya",
   chooseMonth: "Pilih bulan",
+  debtTitle: "Hutang/Tagihan",
+  debtDesc: "Catat dan pantau hutang/tagihan yang harus Anda bayar.",
+  debtPageDesc:
+    "Catat hutang atau tagihan yang harus Anda bayar dan pantau jatuh temponya agar tidak terlewat.",
+  debtTabUnpaid: "Belum Lunas",
+  debtTabPaid: "Lunas",
+  debtTabAll: "Semua",
+  totalActiveDebt: "Total Hutang/Tagihan Aktif",
+  unpaidCount: "hutang/tagihan belum lunas",
+  sevenDays: "Jatuh Tempo 7 Hari",
+  dueSoonCount: "hutang/tagihan",
+  paySoon: "Segera dibayar",
+  overdueStats: "Terlambat",
+  overdueCount: "hutang/tagihan",
+  pastDue: "Melewati jatuh tempo",
+  counterparties: "Pemberi Hutang/Tagihan",
+  people: "orang",
+  withActiveDebts: "Dengan hutang/tagihan aktif",
+  debtEmptyUnpaidTitle: "Belum ada hutang/tagihan tercatat",
+  debtEmptyUnpaidDesc:
+    "Catat hutang/tagihan yang harus Anda bayar agar jatuh temponya tidak terlewat.",
+  debtEmptyPaidTitle: "Belum ada hutang/tagihan lunas",
+  debtEmptyPaidDesc:
+    "Hutang/Tagihan yang sudah Anda lunasi akan muncul di sini.",
+  debtEmptyAllTitle: "Belum ada hutang/tagihan tercatat",
+  debtEmptyAllDesc:
+    "Catat hutang/tagihan yang harus Anda bayar agar jatuh temponya tidak terlewat.",
+  addDebt: "Tambah Hutang/Tagihan",
+  debtCountPaid: "hutang/tagihan lunas",
+  debtCountActive: "hutang/tagihan aktif",
+  debtCountRecorded: "hutang/tagihan tercatat",
+  debtMarkedUnpaid: "Hutang/Tagihan ditandai belum lunas",
+  debtSettled: "Hutang/Tagihan berhasil dilunasi",
+  editDebt: "Edit Hutang/Tagihan",
+  paymentHistory: "Riwayat Pembayaran",
+  reopen: "Buka Kembali",
+  settle: "Lunasi",
+  deleteDebt: "Hapus Hutang/Tagihan",
+  totalDebt: "Total Hutang/Tagihan",
+  duePrefix: "Jatuh tempo",
+  pay: "Bayar",
+  counterpartyPlaceholderLong: "mis. Andi, Bank BRI, Teman Kantor",
+  alreadyPaidNote:
+    "Jumlah hutang/tagihan tidak boleh lebih kecil dari nilai ini.",
+  dueDateRequired: "Tanggal jatuh tempo wajib diisi",
+  cashInFullDesc:
+    "Aktifkan jika uang pinjaman benar-benar masuk ke rekening Anda. Pinjaman bukan pemasukan dan tidak memengaruhi anggaran.",
+  debtNotesPlaceholderLong: "Detail tambahan, mis. untuk biaya kuliah",
+  addDebtTitle: "Tambah Hutang/Tagihan",
+  editDebtTitle: "Edit Hutang/Tagihan",
+  addDebtDesc:
+    "Catat hutang/tagihan yang harus Anda bayar beserta jatuh temponya.",
+  editDebtDesc: "Perbarui detail hutang/tagihan yang tercatat.",
+  debtUpdated: "Hutang/Tagihan berhasil diperbarui",
+  debtAdded: "Hutang/Tagihan berhasil ditambahkan",
+  paymentExceedsRemaining:
+    "Nominal pembayaran melebihi sisa hutang/tagihan",
+  afterPayment: "Setelah pembayaran",
+  debtPaymentCategoryNote:
+    "Pembayaran otomatis masuk kategori Hutang/Tagihan.",
+  paymentNotesPlaceholder: "mis. cicilan pertama",
+  payDebtDesc:
+    "Catat pembayaran sebagian atau pelunasan hutang/tagihan ini.",
+  paymentCancelled:
+    "Pembayaran dibatalkan dan sisa hutang/tagihan diperbarui",
+  paymentHistoryTitle: "Riwayat Pembayaran",
+  noPayments: "Belum ada pembayaran untuk hutang/tagihan ini.",
+  cancelPayment: "Batalkan pembayaran",
+  cancelPaymentNote:
+    "Membatalkan pembayaran juga menghapus transaksi arus hutang/tagihan terkait.",
+  deleteDebtTitle: "Hapus Hutang/Tagihan?",
+  deleteDebtDesc:
+    "Apakah Anda yakin ingin menghapus catatan hutang/tagihan ini? Tindakan ini tidak dapat dibatalkan.",
+  debtDeleted: "Hutang/Tagihan berhasil dihapus",
 };
 
 export type Dictionary = { [K in keyof typeof id]: string };
@@ -732,6 +807,7 @@ const en: Dictionary = {
   rateFallback: "Temporary rate, updated",
   preferencesSaved: "Preferences saved",
   cancel: "Cancel",
+  delete: "Delete",
   dangerZone: "Danger Zone",
   dangerZoneDesc: "Permanent actions that affect your account.",
   deleteAccount: "Delete Account",
@@ -1334,6 +1410,79 @@ const en: Dictionary = {
   previousMonth: "Previous month",
   nextMonth: "Next month",
   chooseMonth: "Choose month",
+  debtTitle: "Debts/Bills",
+  debtDesc: "Record and track the debts/bills you need to pay.",
+  debtPageDesc:
+    "Record debts or bills you need to pay and track their due dates so nothing is missed.",
+  debtTabUnpaid: "Unpaid",
+  debtTabPaid: "Paid",
+  debtTabAll: "All",
+  totalActiveDebt: "Total Active Debts/Bills",
+  unpaidCount: "unpaid debts/bills",
+  sevenDays: "Due in 7 Days",
+  dueSoonCount: "debts/bills",
+  paySoon: "Pay soon",
+  overdueStats: "Overdue",
+  overdueCount: "debts/bills",
+  pastDue: "Past the due date",
+  counterparties: "Debt/Bill Counterparties",
+  people: "people",
+  withActiveDebts: "With active debts/bills",
+  debtEmptyUnpaidTitle: "No debts/bills recorded yet",
+  debtEmptyUnpaidDesc:
+    "Record debts/bills you need to pay so their due dates are not missed.",
+  debtEmptyPaidTitle: "No paid debts/bills yet",
+  debtEmptyPaidDesc: "Debts/bills you settle will appear here.",
+  debtEmptyAllTitle: "No debts/bills recorded yet",
+  debtEmptyAllDesc:
+    "Record debts/bills you need to pay so their due dates are not missed.",
+  addDebt: "Add Debt/Bill",
+  debtCountPaid: "paid debts/bills",
+  debtCountActive: "active debts/bills",
+  debtCountRecorded: "recorded debts/bills",
+  debtMarkedUnpaid: "Debt/bill marked unpaid",
+  debtSettled: "Debt/bill settled",
+  editDebt: "Edit Debt/Bill",
+  paymentHistory: "Payment History",
+  reopen: "Reopen",
+  settle: "Settle",
+  deleteDebt: "Delete Debt/Bill",
+  totalDebt: "Total Debt/Bill",
+  duePrefix: "Due",
+  pay: "Pay",
+  counterpartyPlaceholderLong: "e.g. Andi, Bank BRI, coworker",
+  alreadyPaidNote:
+    "The debt/bill amount cannot be lower than this value.",
+  dueDateRequired: "Due date is required",
+  cashInFullDesc:
+    "Enable if the loan money actually enters your account. Loans are not income and do not affect budgets.",
+  debtNotesPlaceholderLong: "Additional details, e.g. tuition costs",
+  addDebtTitle: "Add Debt/Bill",
+  editDebtTitle: "Edit Debt/Bill",
+  addDebtDesc:
+    "Record a debt/bill you need to pay and its due date.",
+  editDebtDesc: "Update the details of the recorded debt/bill.",
+  debtUpdated: "Debt/bill updated",
+  debtAdded: "Debt/bill added",
+  paymentExceedsRemaining:
+    "Payment amount exceeds the remaining debt/bill",
+  afterPayment: "After payment",
+  debtPaymentCategoryNote:
+    "The payment is automatically tagged to the Debts/Bills category.",
+  paymentNotesPlaceholder: "e.g. first installment",
+  payDebtDesc:
+    "Record a partial payment or settle this debt/bill.",
+  paymentCancelled:
+    "Payment cancelled and the remaining debt/bill updated",
+  paymentHistoryTitle: "Payment History",
+  noPayments: "No payments for this debt/bill yet.",
+  cancelPayment: "Cancel payment",
+  cancelPaymentNote:
+    "Cancelling a payment also removes the related debt/bill flow transaction.",
+  deleteDebtTitle: "Delete Debt/Bill?",
+  deleteDebtDesc:
+    "Are you sure you want to delete this debt/bill record? This action cannot be undone.",
+  debtDeleted: "Debt/bill deleted",
 };
 
 export const dictionaries: Record<AppLocale, Dictionary> = { id, en };

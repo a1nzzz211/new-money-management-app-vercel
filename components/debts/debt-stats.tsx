@@ -1,6 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { DebtTotals } from "@/lib/analytics";
+import type { AppLocale } from "@/lib/types";
 import {
   AlertTriangleIcon,
   CalendarClockIcon,
@@ -10,16 +12,18 @@ import {
 
 interface DebtStatsProps {
   totals: DebtTotals;
+  locale: AppLocale;
 }
 
-export function DebtStats({ totals }: DebtStatsProps) {
+export function DebtStats({ totals, locale }: DebtStatsProps) {
+  const t = getDictionary(locale);
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <Card className="shadow-xs">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Total Hutang/Tagihan Aktif
+              {t.totalActiveDebt}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
               <HandCoinsIcon className="size-3.5" />
@@ -29,7 +33,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
             <Money value={totals.activeAmount} />
           </p>
           <p className="text-[11px] text-muted-foreground">
-            {totals.activeCount} hutang/tagihan belum lunas
+            {totals.activeCount} {t.unpaidCount}
           </p>
         </CardContent>
       </Card>
@@ -38,17 +42,17 @@ export function DebtStats({ totals }: DebtStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Jatuh Tempo 7 Hari
+              {t.sevenDays}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
               <CalendarClockIcon className="size-3.5" />
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {totals.dueSoonCount} hutang/tagihan
+            {totals.dueSoonCount} {t.dueSoonCount}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Segera dibayar
+            {t.paySoon}
           </p>
         </CardContent>
       </Card>
@@ -57,7 +61,7 @@ export function DebtStats({ totals }: DebtStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Terlambat
+              {t.overdueStats}
             </span>
             <div
               className={`flex size-7 items-center justify-center rounded-md ${
@@ -76,10 +80,10 @@ export function DebtStats({ totals }: DebtStatsProps) {
                 : "text-foreground"
             }`}
           >
-            {totals.overdueCount} hutang/tagihan
+            {totals.overdueCount} {t.overdueCount}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Melewati jatuh tempo
+            {t.pastDue}
           </p>
         </CardContent>
       </Card>
@@ -88,17 +92,17 @@ export function DebtStats({ totals }: DebtStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Pemberi Hutang/Tagihan
+              {t.counterparties}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
               <UsersIcon className="size-3.5" />
             </div>
           </div>
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {totals.counterpartyCount} orang
+            {totals.counterpartyCount} {t.people}
           </p>
           <p className="text-[11px] text-muted-foreground">
-            Dengan hutang/tagihan aktif
+            {t.withActiveDebts}
           </p>
         </CardContent>
       </Card>

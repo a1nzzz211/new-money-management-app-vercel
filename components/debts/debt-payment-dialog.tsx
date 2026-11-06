@@ -16,6 +16,7 @@ import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { payDebt } from "@/lib/actions/debts";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { debtPaidPct, debtRemaining } from "@/lib/analytics";
 import { hariIni } from "@/lib/format";
@@ -37,6 +38,7 @@ function PaymentFormContent({
   onClose: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const [amount, setAmount] = React.useState("");
   const [paidOn, setPaidOn] = React.useState(hariIni());
   const [notes, setNotes] = React.useState("");
@@ -59,12 +61,12 @@ function PaymentFormContent({
     event.preventDefault();
 
     if (parsed <= 0) {
-      toast.error("Nominal pembayaran harus lebih dari 0");
+      toast.error(t.paymentAmountPositive);
       return;
     }
 
     if (toBase(parsed) > remaining) {
-      toast.error("Nominal pembayaran melebihi sisa hutang/tagihan");
+      toast.error(t.paymentExceedsRemaining);
       return;
     }
 
@@ -83,7 +85,7 @@ function PaymentFormContent({
       }
 
       requestId.reset();
-      toast.success("Pembayaran hutang/tagihan berhasil dicatat");
+      toast.success(t.paymentRecorded);
       onClose();
     });
   };
@@ -94,7 +96,7 @@ function PaymentFormContent({
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-foreground">{debt.counterparty}</span>
           <span className="font-semibold text-amber-600 dark:text-amber-400">
-            {progress}% terbayar
+            {progress}% {t.paidSuffix}
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -105,10 +107,10 @@ function PaymentFormContent({
         </div>
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span>
-            Terbayar {format(Number(debt.paid_amount))} dari{" "}
+            {t.paidAmount} {format(Number(debt.paid_amount))} {t.of}{" "}
             {format(Number(debt.amount))}
           </span>
-          <span>Sisa {format(remaining)}</span>
+          <span>{t.remainingLabel} {format(remaining)}</span>
         </div>
       </div>
 
@@ -117,7 +119,7 @@ function PaymentFormContent({
           htmlFor="debt-payment-amount"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nominal Pembayaran ({currency})
+          {t.paymentAmount} ({currency})
         </Label>
         <MoneyInput
           id="debt-payment-amount"
@@ -129,22 +131,21 @@ function PaymentFormContent({
           autoFocus
         />
         <p className="text-xs text-muted-foreground">
-          Maksimal {format(remaining)}. Nominal otomatis disesuaikan dengan sisa
-          hutang/tagihan.
+          {t.maxPayment} {format(remaining)}. {t.maxPaymentHint}
         </p>
         {parsed > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
-            Setara {formatIdr(toBase(parsed))}
+            {t.equivalentTo} {formatIdr(toBase(parsed))}
           </p>
         )}
         {parsed > 0 && (
           <p className="text-xs text-muted-foreground">
-            Setelah pembayaran: sisa {format(afterPayment)} ·{" "}
-            {afterProgress}% terbayar
+            {t.afterPayment}: {t.remainingLabel} {format(afterPayment)} ·{" "}
+            {afterProgress}% {t.paidSuffix}
           </p>
         )}
         <p className="text-xs text-muted-foreground">
-          Pembayaran otomatis masuk kategori Hutang/Tagihan.
+          {t.debtPaymentCategoryNote}
         </p>
       </div>
 
@@ -154,7 +155,7 @@ function PaymentFormContent({
             htmlFor="debt-payment-date"
             className="text-xs font-medium text-muted-foreground"
           >
-            Tanggal Pembayaran
+            {t.paymentDate}
           </Label>
           <Input
             id="debt-payment-date"
@@ -171,7 +172,7 @@ function PaymentFormContent({
             htmlFor="debt-payment-notes"
             className="text-xs font-medium text-muted-foreground"
           >
-            Catatan (Opsional)
+            {t.notesOptional}
           </Label>
           <Input
             id="debt-payment-notes"
@@ -179,7 +180,7 @@ function PaymentFormContent({
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             disabled={isPending}
-            placeholder="mis. cicilan pertama"
+            placeholder={t.paymentNotesPlaceholder}
           />
         </div>
       </div>
@@ -191,10 +192,10 @@ function PaymentFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          Simpan Pembayaran
+        <SubmitButton pending={isPending} pendingText={t.saving}>
+          {t.savePayment}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -206,15 +207,16 @@ export function DebtPaymentDialog({
   onOpenChange,
   debt,
 }: DebtPaymentDialogProps) {
+  const { t } = useI18n();
   if (!debt) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Bayar Hutang/Tagihan</DialogTitle>
+          <DialogTitle>{t.payDebt}</DialogTitle>
           <DialogDescription>
-            Catat pembayaran sebagian atau pelunasan hutang/tagihan ini.
+            {t.payDebtDesc}
           </DialogDescription>
         </DialogHeader>
 

@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteDebt } from "@/lib/actions/debts";
 import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { tanggal } from "@/lib/format";
 import type { Debt } from "@/lib/types";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ export function DeleteDebtDialog({
   onOpenChange,
   debt,
 }: DeleteDebtDialogProps) {
+  const { locale, t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!debt) return null;
@@ -40,7 +42,7 @@ export function DeleteDebtDialog({
         return;
       }
 
-      toast.success("Hutang/Tagihan berhasil dihapus");
+      toast.success(t.debtDeleted);
       onOpenChange(false);
     });
   };
@@ -52,10 +54,9 @@ export function DeleteDebtDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Hutang/Tagihan?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteDebtTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus catatan hutang/tagihan ini? Tindakan ini
-            tidak dapat dibatalkan.
+            {t.deleteDebtDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -67,8 +68,8 @@ export function DeleteDebtDialog({
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>Jatuh tempo</span>
-            <span>{tanggal(debt.due_date)}</span>
+            <span>{t.dueDate}</span>
+            <span>{tanggal(debt.due_date, locale)}</span>
           </div>
         </div>
 
@@ -79,7 +80,7 @@ export function DeleteDebtDialog({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Batal
+            {t.cancel}
           </Button>
           <Button
             type="button"
@@ -88,7 +89,7 @@ export function DeleteDebtDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus Hutang/Tagihan
+            {t.deleteDebt}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

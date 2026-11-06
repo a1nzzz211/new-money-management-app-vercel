@@ -3,20 +3,24 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { listDebts, listDebtPayments } from "@/lib/data";
 import { getDebtTotals } from "@/lib/analytics";
+import { getServerI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { DebtStats } from "@/components/debts/debt-stats";
 import { DebtList, type DebtTab } from "@/components/debts/debt-list";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Hutang/Tagihan",
-  description: "Catat dan pantau hutang/tagihan yang harus Anda bayar.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.debtTitle,
+    description: t.debtDesc,
+  };
+}
 
-const TABS: Array<{ value: DebtTab; label: string }> = [
-  { value: "unpaid", label: "Belum Lunas" },
-  { value: "paid", label: "Lunas" },
-  { value: "all", label: "Semua" },
+const TABS: Array<{ value: DebtTab; labelKey: "debtTabUnpaid" | "debtTabPaid" | "debtTabAll" }> = [
+  { value: "unpaid", labelKey: "debtTabUnpaid" },
+  { value: "paid", labelKey: "debtTabPaid" },
+  { value: "all", labelKey: "debtTabAll" },
 ];
 
 interface HutangPageProps {
@@ -30,6 +34,7 @@ function resolveStatus(value?: string): DebtTab {
 export default async function HutangPage({ searchParams }: HutangPageProps) {
   const params = await searchParams;
   const status = resolveStatus(params.status);
+  const { locale, t } = await getServerI18n();
 
   const supabase = await createClient();
   const [debts, payments] = await Promise.all([
@@ -51,16 +56,15 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
     <div className="flex flex-col gap-6">
       <div data-tour="hutang-header">
         <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Hutang/Tagihan
+          {t.debtTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Catat hutang atau tagihan yang harus Anda bayar dan pantau jatuh
-          temponya agar tidak terlewat.
+          {t.debtPageDesc}
         </p>
       </div>
 
       <div data-tour="hutang-stats">
-        <DebtStats totals={totals} />
+        <DebtStats totals={totals} locale={locale} />
       </div>
 
       <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1" data-tour="hutang-tabs">
@@ -83,7 +87,7 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
                 "gap-1.5",
               )}
             >
-              {tab.label}
+              {t[tab.labelKey]}
               <span
                 className={cn(
                   "rounded-full px-1.5 text-[10px] font-semibold tabular-nums",

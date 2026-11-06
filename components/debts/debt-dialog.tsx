@@ -16,6 +16,7 @@ import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { createDebt, updateDebt } from "@/lib/actions/debts";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
@@ -36,6 +37,7 @@ function DebtFormContent({
   onClose: () => void;
 }) {
   const { currency, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   const [counterparty, setCounterparty] = React.useState(
@@ -60,17 +62,17 @@ function DebtFormContent({
     event.preventDefault();
 
     if (!counterparty.trim()) {
-      toast.error("Nama pemberi hutang/tagihan wajib diisi");
+      toast.error(t.counterpartyRequired);
       return;
     }
 
     if (parsedAmount <= 0) {
-      toast.error("Jumlah hutang/tagihan harus lebih dari 0");
+      toast.error(t.debtAmountPositive);
       return;
     }
 
     if (!dueDate) {
-      toast.error("Tanggal jatuh tempo wajib diisi");
+      toast.error(t.dueDateRequired);
       return;
     }
 
@@ -96,9 +98,7 @@ function DebtFormContent({
 
       requestId.reset();
       toast.success(
-        isEditing
-          ? "Hutang/Tagihan berhasil diperbarui"
-          : "Hutang/Tagihan berhasil ditambahkan",
+        isEditing ? t.debtUpdated : t.debtAdded,
       );
       onClose();
     });
@@ -111,12 +111,12 @@ function DebtFormContent({
           htmlFor="debt-counterparty"
           className="text-xs font-medium text-muted-foreground"
         >
-          Kepada Siapa
+          {t.counterparty}
         </Label>
         <Input
           id="debt-counterparty"
           maxLength={120}
-          placeholder="mis. Andi, Bank BRI, Teman Kantor"
+          placeholder={t.counterpartyPlaceholderLong}
           value={counterparty}
           onChange={(event) => setCounterparty(event.target.value)}
           required
@@ -131,7 +131,7 @@ function DebtFormContent({
             htmlFor="debt-amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            Jumlah Hutang/Tagihan ({currency})
+            {t.debtAmount} ({currency})
           </Label>
           <MoneyInput
             id="debt-amount"
@@ -142,13 +142,14 @@ function DebtFormContent({
           />
           {parsedAmount > 0 && currency !== "IDR" && (
             <p className="text-xs text-muted-foreground">
-              Setara {formatIdr(toBase(parsedAmount))}
+              {t.equivalentTo} {formatIdr(toBase(parsedAmount))}
             </p>
           )}
           {isEditing && Number(initialData?.paid_amount ?? 0) > 0 && (
             <p className="text-xs text-muted-foreground">
-              Sudah dibayar {formatIdr(Number(initialData?.paid_amount ?? 0))}.
-              Jumlah hutang/tagihan tidak boleh lebih kecil dari nilai ini.
+              {t.paidAmount}{" "}
+              {formatIdr(Number(initialData?.paid_amount ?? 0))}.{" "}
+              {t.alreadyPaidNote}
             </p>
           )}
         </div>
@@ -158,7 +159,7 @@ function DebtFormContent({
             htmlFor="debt-due-date"
             className="text-xs font-medium text-muted-foreground"
           >
-            Jatuh Tempo
+            {t.dueDate}
           </Label>
           <Input
             id="debt-due-date"
@@ -182,11 +183,10 @@ function DebtFormContent({
           />
           <span>
             <span className="font-medium text-foreground">
-              Dana pinjaman masuk ke kas
+              {t.cashIn}
             </span>
             <span className="mt-0.5 block text-muted-foreground">
-              Aktifkan jika uang pinjaman benar-benar masuk ke rekening Anda.
-              Pinjaman bukan pemasukan dan tidak memengaruhi anggaran.
+              {t.cashInFullDesc}
             </span>
           </span>
         </label>
@@ -197,13 +197,13 @@ function DebtFormContent({
           htmlFor="debt-notes"
           className="text-xs font-medium text-muted-foreground"
         >
-          Catatan (Opsional)
+          {t.notesOptional}
         </Label>
         <textarea
           id="debt-notes"
           rows={3}
           maxLength={500}
-          placeholder="Detail tambahan, mis. untuk biaya kuliah"
+          placeholder={t.debtNotesPlaceholderLong}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           disabled={isPending}
@@ -218,10 +218,10 @@ function DebtFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Simpan Hutang/Tagihan"}
+        <SubmitButton pending={isPending} pendingText={t.saving}>
+          {isEditing ? t.saveChangesExisting : t.saveDebt}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -233,6 +233,7 @@ export function DebtDialog({
   onOpenChange,
   initialData,
 }: DebtDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -240,12 +241,10 @@ export function DebtDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Hutang/Tagihan" : "Tambah Hutang/Tagihan"}
+            {isEditing ? t.editDebtTitle : t.addDebtTitle}
           </DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? "Perbarui detail hutang/tagihan yang tercatat."
-              : "Catat hutang/tagihan yang harus Anda bayar beserta jatuh temponya."}
+            {isEditing ? t.editDebtDesc : t.addDebtDesc}
           </DialogDescription>
         </DialogHeader>
 

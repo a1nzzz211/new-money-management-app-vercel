@@ -8,6 +8,7 @@ import { DeleteDebtDialog } from "@/components/debts/delete-debt-dialog";
 import { DebtPaymentDialog } from "@/components/debts/debt-payment-dialog";
 import { DebtPaymentHistory } from "@/components/debts/debt-payment-history";
 import { reopenDebt, settleDebt } from "@/lib/actions/debts";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
 import type { Debt, DebtPayment } from "@/lib/types";
 import { CheckCircle2Icon, HandCoinsIcon, PlusIcon } from "lucide-react";
@@ -21,26 +22,13 @@ interface DebtListProps {
 }
 
 const EMPTY_CONFIG = {
-  unpaid: {
-    title: "Belum ada hutang/tagihan tercatat",
-    description:
-      "Catat hutang/tagihan yang harus Anda bayar agar jatuh temponya tidak terlewat.",
-    icon: HandCoinsIcon,
-  },
-  paid: {
-    title: "Belum ada hutang/tagihan lunas",
-    description: "Hutang/Tagihan yang sudah Anda lunasi akan muncul di sini.",
-    icon: CheckCircle2Icon,
-  },
-  all: {
-    title: "Belum ada hutang/tagihan tercatat",
-    description:
-      "Catat hutang/tagihan yang harus Anda bayar agar jatuh temponya tidak terlewat.",
-    icon: HandCoinsIcon,
-  },
+  unpaid: { icon: HandCoinsIcon },
+  paid: { icon: CheckCircle2Icon },
+  all: { icon: HandCoinsIcon },
 } as const;
 
 export function DebtList({ debts, payments, status }: DebtListProps) {
+  const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingDebt, setEditingDebt] = React.useState<Debt | null>(null);
   const [deletingDebt, setDeletingDebt] = React.useState<Debt | null>(null);
@@ -50,6 +38,10 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
 
   const emptyConfig = EMPTY_CONFIG[status];
   const EmptyIcon = emptyConfig.icon;
+  const emptyTitle =
+    status === "paid" ? t.debtEmptyPaidTitle : t.debtEmptyUnpaidTitle;
+  const emptyDescription =
+    status === "paid" ? t.debtEmptyPaidDesc : t.debtEmptyUnpaidDesc;
 
   const openAdd = () => {
     setEditingDebt(null);
@@ -72,19 +64,17 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
       }
 
       toast.success(
-        isPaid
-          ? "Hutang/Tagihan ditandai belum lunas"
-          : "Hutang/Tagihan berhasil dilunasi",
+        isPaid ? t.debtMarkedUnpaid : t.debtSettled,
       );
     });
   };
 
   const countLabel =
     status === "paid"
-      ? "hutang/tagihan lunas"
+      ? t.debtCountPaid
       : status === "unpaid"
-        ? "hutang/tagihan aktif"
-        : "hutang/tagihan tercatat";
+        ? t.debtCountActive
+        : t.debtCountRecorded;
 
   return (
     <>
@@ -96,15 +86,15 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                {emptyConfig.title}
+                {emptyTitle}
               </p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                {emptyConfig.description}
+                {emptyDescription}
               </p>
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="hutang-add">
               <PlusIcon className="size-4" />
-              Tambah Hutang/Tagihan
+              {t.addDebt}
             </Button>
           </div>
         ) : (
@@ -123,7 +113,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
                 data-tour="hutang-add"
               >
                 <PlusIcon className="size-4" />
-                Tambah Hutang/Tagihan
+                {t.addDebt}
               </Button>
             </div>
 

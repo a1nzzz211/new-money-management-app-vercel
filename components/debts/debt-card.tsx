@@ -1,7 +1,10 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import {
   debtDueLabel,
   debtHealth,
@@ -31,19 +34,15 @@ interface DebtCardProps {
 
 const HEALTH_CONFIG = {
   overdue: {
-    label: "Terlambat",
     badge: "bg-red-500/10 text-red-600 dark:text-red-400",
   },
   dueSoon: {
-    label: "Jatuh Tempo",
     badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
   },
   upcoming: {
-    label: "Akan datang",
     badge: "bg-primary/10 text-primary",
   },
   paid: {
-    label: "Lunas",
     badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   },
 } as const;
@@ -57,11 +56,19 @@ export function DebtCard({
   onPay,
   onHistory,
 }: DebtCardProps) {
+  const { locale, t } = useI18n();
   const health = debtHealth(debt);
   const config = HEALTH_CONFIG[health];
   const isPaid = debt.status === "paid";
-  const badgeLabel = health === "dueSoon" ? debtDueLabel(debt) : config.label;
-  const countdown = debtDueLabel(debt);
+  const badgeLabel =
+    health === "dueSoon"
+      ? debtDueLabel(debt, undefined, locale)
+      : health === "overdue"
+        ? t.overdue
+        : health === "upcoming"
+          ? t.upcoming
+          : t.debtTabPaid;
+  const countdown = debtDueLabel(debt, undefined, locale);
   const remaining = debtRemaining(debt);
   const progress = Math.round(debtPaidPct(debt) * 100);
 
@@ -85,28 +92,28 @@ export function DebtCard({
             variant="ghost"
             size="icon-xs"
             onClick={onEdit}
-            title="Edit Hutang/Tagihan"
+            title={t.editDebt}
             className="text-muted-foreground hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
-            <span className="sr-only">Edit</span>
+            <span className="sr-only">{t.editDebt}</span>
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onHistory}
-            title="Riwayat Pembayaran"
+            title={t.paymentHistory}
             className="text-muted-foreground hover:text-foreground"
           >
             <HistoryIcon className="size-3.5" />
-            <span className="sr-only">Riwayat</span>
+            <span className="sr-only">{t.paymentHistory}</span>
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onToggleStatus}
             disabled={isStatusPending}
-            title={isPaid ? "Buka Kembali" : "Lunasi"}
+            title={isPaid ? t.reopen : t.settle}
             className="text-muted-foreground hover:text-foreground"
           >
             {isPaid ? (
@@ -114,17 +121,17 @@ export function DebtCard({
             ) : (
               <CheckIcon className="size-3.5" />
             )}
-            <span className="sr-only">{isPaid ? "Buka Kembali" : "Lunasi"}</span>
+            <span className="sr-only">{isPaid ? t.reopen : t.settle}</span>
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onDelete}
-            title="Hapus Hutang/Tagihan"
+            title={t.deleteDebt}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2Icon className="size-3.5" />
-            <span className="sr-only">Hapus</span>
+            <span className="sr-only">{t.deleteDebt}</span>
           </Button>
         </div>
       </CardHeader>
@@ -132,13 +139,13 @@ export function DebtCard({
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">Sisa Hutang/Tagihan</p>
+            <p className="text-xs text-muted-foreground">{t.remainingDebt}</p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={remaining} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Total Hutang/Tagihan</p>
+            <p className="text-xs text-muted-foreground">{t.totalDebt}</p>
             <p className="text-sm font-semibold text-foreground">
               <Money value={Number(debt.amount)} />
             </p>
@@ -156,7 +163,7 @@ export function DebtCard({
           </div>
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <span>
-              Terbayar <Money value={Number(debt.paid_amount)} />
+              {t.paidAmount} <Money value={Number(debt.paid_amount)} />
             </span>
             <span className="font-semibold text-foreground">{progress}%</span>
           </div>
@@ -175,8 +182,8 @@ export function DebtCard({
         >
           {countdown}
           {isPaid && debt.paid_at
-            ? ` · ${tanggal(debt.paid_at.slice(0, 10))}`
-            : ` · Jatuh tempo ${tanggal(debt.due_date)}`}
+            ? ` · ${tanggal(debt.paid_at.slice(0, 10), locale)}`
+            : ` · ${t.duePrefix} ${tanggal(debt.due_date, locale)}`}
         </p>
 
         {debt.notes && (
@@ -194,13 +201,13 @@ export function DebtCard({
             className="mt-auto w-full gap-1.5"
           >
             <RotateCcwIcon className="size-4" />
-            Buka Kembali
+            {t.reopen}
           </Button>
         ) : (
           <div className="mt-auto grid grid-cols-2 gap-2">
             <Button onClick={onPay} size="sm" className="gap-1.5">
               <WalletIcon className="size-4" />
-              Bayar
+              {t.pay}
             </Button>
             <Button
               onClick={onToggleStatus}
@@ -210,7 +217,7 @@ export function DebtCard({
               className="gap-1.5"
             >
               <CheckIcon className="size-4" />
-              Lunasi
+              {t.settle}
             </Button>
           </div>
         )}

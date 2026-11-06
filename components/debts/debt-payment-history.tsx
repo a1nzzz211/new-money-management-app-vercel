@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Money } from "@/components/shared/money";
 import { deleteDebtPayment } from "@/lib/actions/debts";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { tanggal } from "@/lib/format";
 import type { Debt, DebtPayment } from "@/lib/types";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ export function DebtPaymentHistory({
   debt,
   payments,
 }: DebtPaymentHistoryProps) {
+  const { locale, t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
   const [confirmId, setConfirmId] = React.useState<string | null>(null);
 
@@ -44,7 +46,7 @@ export function DebtPaymentHistory({
         return;
       }
       setConfirmId(null);
-      toast.success("Pembayaran dibatalkan dan sisa hutang/tagihan diperbarui");
+      toast.success(t.paymentCancelled);
     });
   };
 
@@ -52,16 +54,16 @@ export function DebtPaymentHistory({
     <Dialog open={open} onOpenChange={(next) => { if (!next && isPending) return; onOpenChange(next); }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Riwayat Pembayaran</DialogTitle>
+          <DialogTitle>{t.paymentHistoryTitle}</DialogTitle>
           <DialogDescription>
-            {debt.counterparty} · sisa hutang/tagihan{" "}
+            {debt.counterparty} · {t.remainingDebt}{" "}
             <Money value={Number(debt.amount) - Number(debt.paid_amount)} />
           </DialogDescription>
         </DialogHeader>
 
         {rows.length === 0 ? (
           <div className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Belum ada pembayaran untuk hutang/tagihan ini.
+            {t.noPayments}
           </div>
         ) : (
           <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto">
@@ -75,7 +77,7 @@ export function DebtPaymentHistory({
                     <Money value={Number(payment.amount)} />
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {tanggal(payment.paid_on)}
+                    {tanggal(payment.paid_on, locale)}
                     {payment.notes ? ` · ${payment.notes}` : ""}
                   </p>
                 </div>
@@ -93,7 +95,7 @@ export function DebtPaymentHistory({
                       {isPending && (
                         <Loader2Icon className="mr-1 size-3.5 animate-spin" />
                       )}
-                      Hapus
+                      {t.delete}
                     </Button>
                     <Button
                       type="button"
@@ -103,7 +105,7 @@ export function DebtPaymentHistory({
                       onClick={() => setConfirmId(null)}
                       className="h-7 text-xs"
                     >
-                      Batal
+                      {t.cancel}
                     </Button>
                   </div>
                 ) : (
@@ -112,11 +114,11 @@ export function DebtPaymentHistory({
                     variant="ghost"
                     size="icon-xs"
                     onClick={() => setConfirmId(payment.id)}
-                    title="Batalkan pembayaran"
+                    title={t.cancelPayment}
                     className="shrink-0 text-muted-foreground hover:text-destructive"
                   >
                     <Trash2Icon className="size-3.5" />
-                    <span className="sr-only">Batalkan pembayaran</span>
+                    <span className="sr-only">{t.cancelPayment}</span>
                   </Button>
                 )}
               </div>
@@ -125,7 +127,7 @@ export function DebtPaymentHistory({
         )}
 
         <p className="text-[11px] text-muted-foreground">
-          Membatalkan pembayaran juga menghapus transaksi arus hutang/tagihan terkait.
+          {t.cancelPaymentNote}
         </p>
       </DialogContent>
     </Dialog>
