@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteGoal } from "@/lib/actions/goals";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { GoalWithProgress } from "@/lib/data";
 import { Money } from "@/components/shared/money";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ export function DeleteGoalDialog({
   onOpenChange,
   goal,
 }: DeleteGoalDialogProps) {
+  const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!goal) return null;
@@ -39,7 +41,7 @@ export function DeleteGoalDialog({
         return;
       }
 
-      toast.success("Target berhasil dihapus");
+      toast.success(t.goalDeleted);
       onOpenChange(false);
     });
   };
@@ -51,11 +53,9 @@ export function DeleteGoalDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Target?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteGoalTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Riwayat setoran pada Target ini akan dihapus, tetapi transaksi
-            tabungan yang sudah tercatat di halaman Transaksi tetap tersimpan.
-            Tindakan ini tidak dapat dibatalkan.
+            {t.deleteGoalDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -67,8 +67,8 @@ export function DeleteGoalDialog({
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>Dana terkumpul</span>
-            <span>Target <Money value={Number(goal.target_amount)} /></span>
+            <span>{t.fundsCollected}</span>
+            <span>{t.goalTargetLabel} <Money value={Number(goal.target_amount)} /></span>
           </div>
         </div>
 
@@ -79,7 +79,7 @@ export function DeleteGoalDialog({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Batal
+            {t.cancel}
           </Button>
           <Button
             type="button"
@@ -88,7 +88,7 @@ export function DeleteGoalDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus Target
+            {t.deleteGoal}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

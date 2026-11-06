@@ -27,6 +27,7 @@ import { createGoal, updateGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
 import type { SavingsAccountBalance } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
@@ -48,6 +49,7 @@ function GoalFormContent({
   onClose: () => void;
 }) {
   const { currency, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   const [name, setName] = React.useState(initialData?.name ?? "");
@@ -83,12 +85,12 @@ function GoalFormContent({
     event.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Nama Target wajib diisi");
+      toast.error(t.goalNameRequired);
       return;
     }
 
     if (parsedTarget <= 0) {
-      toast.error("Target nominal harus lebih dari 0");
+      toast.error(t.goalAmountPositive);
       return;
     }
 
@@ -112,11 +114,7 @@ function GoalFormContent({
       }
 
       requestId.reset();
-      toast.success(
-        isEditing
-          ? "Target berhasil diperbarui"
-          : "Target berhasil dibuat",
-      );
+      toast.success(isEditing ? t.goalUpdated : t.goalCreated);
       onClose();
     });
   };
@@ -128,12 +126,12 @@ function GoalFormContent({
           htmlFor="goal-name"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nama Target
+          {t.goalName}
         </Label>
         <Input
           id="goal-name"
           maxLength={80}
-          placeholder="mis. Dana Darurat, Liburan Bali"
+          placeholder={t.goalNamePlaceholder}
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
@@ -148,7 +146,7 @@ function GoalFormContent({
             htmlFor="goal-target"
             className="text-xs font-medium text-muted-foreground"
           >
-            Target Nominal ({currency})
+            {t.goalAmount} ({currency})
           </Label>
           <MoneyInput
             id="goal-target"
@@ -159,7 +157,7 @@ function GoalFormContent({
           />
           {parsedTarget > 0 && currency !== "IDR" && (
             <p className="text-xs text-muted-foreground">
-              Setara {formatIdr(targetBase)}
+              {t.equivalentTo} {formatIdr(targetBase)}
             </p>
           )}
         </div>
@@ -169,7 +167,7 @@ function GoalFormContent({
             htmlFor="goal-deadline"
             className="text-xs font-medium text-muted-foreground"
           >
-            Batas Waktu (Opsional)
+            {t.goalDeadlineOptional}
           </Label>
           <Input
             id="goal-deadline"
@@ -183,22 +181,21 @@ function GoalFormContent({
 
       {deadlinePast && (
         <p className="text-xs text-amber-600 dark:text-amber-400">
-          Batas waktu sudah lewat. Target tetap dapat disimpan, tetapi akan
-          ditandai sebagai terlewat.
+          {t.deadlinePastWarning}
         </p>
       )}
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Rekening Tabungan Tujuan
+          {t.goalAccount}
         </Label>
         {savingsAccounts.length === 0 ? (
           <div className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-            Belum ada rekening tabungan.{" "}
+            {t.noSavingsAccount}{" "}
             <Link href="/tabungan" className="font-medium text-primary hover:underline">
-              Buat rekening dulu
+              {t.createAccountFirstLink}
             </Link>{" "}
-            agar setoran Target tercatat ke tabungan.
+            {t.goalDepositRecordedSuffix}
           </div>
         ) : (
           <Select
@@ -211,7 +208,7 @@ function GoalFormContent({
             disabled={isPending}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Pilih rekening" />
+              <SelectValue placeholder={t.chooseAccount} />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} side="bottom">
               {savingsAccounts.map((account) => (
@@ -231,10 +228,10 @@ function GoalFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
-        <SubmitButton pending={isPending} pendingText="Menyimpan...">
-          {isEditing ? "Simpan Perubahan" : "Buat Target"}
+        <SubmitButton pending={isPending} pendingText={t.saving}>
+          {isEditing ? t.saveChangesExisting : t.createGoal}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -247,6 +244,7 @@ export function GoalDialog({
   initialData,
   savingsAccounts,
 }: GoalDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -254,12 +252,10 @@ export function GoalDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Target" : "Buat Target"}
+            {isEditing ? t.editGoalTitle : t.addGoalTitle}
           </DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? "Perbarui nama, nominal target, rekening, atau batas waktu."
-              : "Rencanakan target finansial. Target tidak dihitung sebagai pengeluaran sampai Anda menyetor dana."}
+            {isEditing ? t.editGoalDesc : t.addGoalDesc}
           </DialogDescription>
         </DialogHeader>
 

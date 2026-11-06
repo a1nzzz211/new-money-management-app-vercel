@@ -7,6 +7,7 @@ import { GoalDialog } from "@/components/goals/goal-dialog";
 import { ContributionDialog } from "@/components/goals/contribution-dialog";
 import { DeleteGoalDialog } from "@/components/goals/delete-goal-dialog";
 import { updateGoalStatus } from "@/lib/actions/goals";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus, SavingsAccountBalance } from "@/lib/types";
 import { toast } from "sonner";
@@ -26,20 +27,12 @@ interface GoalListProps {
 
 const EMPTY_CONFIG = {
   active: {
-    title: "Belum ada Target aktif",
-    description:
-      "Buat Target tabungan pertama Anda dan mulai sisihkan dana secara rutin.",
     icon: TargetIcon,
   },
   achieved: {
-    title: "Belum ada Target tercapai",
-    description:
-      "Target yang berhasil mencapai nominal akan muncul di sini.",
     icon: TrophyIcon,
   },
   archived: {
-    title: "Belum ada Target diarsipkan",
-    description: "Target yang Anda arsipkan akan muncul di sini.",
     icon: ArchiveIcon,
   },
 } as const;
@@ -50,6 +43,7 @@ export function GoalList({
   savingsAccounts,
   netAvailable,
 }: GoalListProps) {
+  const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingGoal, setEditingGoal] =
     React.useState<GoalWithProgress | null>(null);
@@ -61,6 +55,24 @@ export function GoalList({
 
   const emptyConfig = EMPTY_CONFIG[status];
   const EmptyIcon = emptyConfig.icon;
+  const emptyTitle =
+    status === "active"
+      ? t.goalEmptyActiveTitle
+      : status === "achieved"
+        ? t.goalEmptyAchievedTitle
+        : t.goalEmptyArchivedTitle;
+  const emptyDescription =
+    status === "active"
+      ? t.goalEmptyActiveDesc
+      : status === "achieved"
+        ? t.goalEmptyAchievedDesc
+        : t.goalEmptyArchivedDesc;
+  const countLabel =
+    status === "active"
+      ? t.goalCountActive
+      : status === "achieved"
+        ? t.goalCountAchieved
+        : t.goalCountArchived;
 
   const openAdd = () => {
     setEditingGoal(null);
@@ -81,9 +93,7 @@ export function GoalList({
       }
 
       toast.success(
-        next === "active"
-          ? "Target berhasil diaktifkan"
-          : "Target berhasil diarsipkan",
+        next === "active" ? t.goalActivated : t.goalArchived,
       );
     });
   };
@@ -98,15 +108,15 @@ export function GoalList({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                {emptyConfig.title}
+                {emptyTitle}
               </p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                {emptyConfig.description}
+                {emptyDescription}
               </p>
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="goals-add">
               <PlusIcon className="size-4" />
-              Buat Target
+              {t.createGoal}
             </Button>
           </div>
         ) : (
@@ -116,7 +126,7 @@ export function GoalList({
                 <span className="font-semibold text-foreground">
                   {goals.length}
                 </span>{" "}
-                Target {status === "active" ? "aktif" : status === "achieved" ? "tercapai" : "diarsipkan"}
+                {countLabel}
               </p>
               <Button
                 onClick={openAdd}
@@ -125,7 +135,7 @@ export function GoalList({
                 data-tour="goals-add"
               >
                 <PlusIcon className="size-4" />
-                Buat Target
+                {t.createGoal}
               </Button>
             </div>
 

@@ -9,6 +9,7 @@ import {
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { GoalStats } from "@/components/goals/goal-stats";
 import { GoalList } from "@/components/goals/goal-list";
@@ -17,15 +18,21 @@ import type { GoalStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PiggyBankIcon } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Target",
-  description: "Rencanakan target finansial dan catat setoran Anda.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.goalsTitle,
+    description: t.goalsDesc,
+  };
+}
 
-const TABS: Array<{ value: GoalStatus; label: string }> = [
-  { value: "active", label: "Aktif" },
-  { value: "achieved", label: "Tercapai" },
-  { value: "archived", label: "Diarsipkan" },
+const TABS: Array<{
+  value: GoalStatus;
+  labelKey: "tabActive" | "tabAchieved" | "tabArchived";
+}> = [
+  { value: "active", labelKey: "tabActive" },
+  { value: "achieved", labelKey: "tabAchieved" },
+  { value: "archived", labelKey: "tabArchived" },
 ];
 
 interface GoalsPageProps {
@@ -41,6 +48,7 @@ function resolveStatus(value?: string): GoalStatus {
 export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   const params = await searchParams;
   const status = resolveStatus(params.status);
+  const { locale, t } = await getServerI18n();
 
   const supabase = await createClient();
 
@@ -60,10 +68,10 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="goals-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Target
+            {t.goalsTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Rencanakan target finansial dan catat setoran ke rekening tabungan.
+            {t.goalsPageDesc}
           </p>
         </div>
         <Link
@@ -71,12 +79,12 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
           className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
         >
           <PiggyBankIcon className="size-4" />
-          Lihat Tabungan
+          {t.viewSavings}
         </Link>
       </div>
 
       <div data-tour="goals-stats">
-        <GoalStats goals={goals} />
+        <GoalStats goals={goals} locale={locale} />
       </div>
 
       <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1" data-tour="goals-tabs">
@@ -98,7 +106,7 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
                 "gap-1.5",
               )}
             >
-              {tab.label}
+              {t[tab.labelKey]}
               <span
                 className={cn(
                   "rounded-full px-1.5 text-[10px] font-semibold tabular-nums",

@@ -1,7 +1,12 @@
+"use client";
+
+import { useI18n } from "@/components/providers/i18n-provider";
+
 export default function AnalisisLoading() {
+  const { t } = useI18n();
   return (
     <div
-      aria-label="Memuat analisis"
+      aria-label={t.loadingAnalysis}
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">

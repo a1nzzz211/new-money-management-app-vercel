@@ -26,6 +26,7 @@ import { contributeToGoal } from "@/lib/actions/goals";
 import type { GoalWithProgress } from "@/lib/data";
 import type { SavingsAccountBalance } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
@@ -51,6 +52,7 @@ function ContributionFormContent({
   onClose: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { t } = useI18n();
   const [amount, setAmount] = React.useState("");
   const [contributedOn, setContributedOn] = React.useState(hariIni());
   const [accountId, setAccountId] = React.useState(
@@ -73,22 +75,22 @@ function ContributionFormContent({
     event.preventDefault();
 
     if (parsedAmount <= 0) {
-      toast.error("Nominal setoran harus lebih dari 0");
+      toast.error(t.goalDepositPositive);
       return;
     }
 
     if (!contributedOn) {
-      toast.error("Pilih tanggal setoran");
+      toast.error(t.chooseContributionDate);
       return;
     }
 
     if (!accountId) {
-      toast.error("Pilih rekening tabungan tujuan");
+      toast.error(t.chooseSavingsAccount);
       return;
     }
 
     if (amountBase > netAvailable) {
-      toast.error("Setoran melebihi arus kas bersih bulan ini");
+      toast.error(t.depositExceeds);
       return;
     }
 
@@ -107,7 +109,7 @@ function ContributionFormContent({
       }
 
       requestId.reset();
-      toast.success("Setoran Target berhasil dicatat");
+      toast.success(t.goalDepositRecordedToast);
       onClose();
     });
   };
@@ -129,9 +131,9 @@ function ContributionFormContent({
         </div>
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span>
-            {format(saved)} dari {format(target)}
+            {format(saved)} {t.of} {format(target)}
           </span>
-          <span>Sisa {format(remaining)}</span>
+          <span>{t.remainingLabel} {format(remaining)}</span>
         </div>
       </div>
 
@@ -140,7 +142,7 @@ function ContributionFormContent({
           htmlFor="contribution-amount"
           className="text-xs font-medium text-muted-foreground"
         >
-          Nominal Setoran ({currency})
+          {t.contributionAmount} ({currency})
         </Label>
         <MoneyInput
           id="contribution-amount"
@@ -153,7 +155,7 @@ function ContributionFormContent({
         />
         {parsedAmount > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
-            Setara {formatIdr(amountBase)}
+            {t.equivalentTo} {formatIdr(amountBase)}
           </p>
         )}
         <p
@@ -164,12 +166,12 @@ function ContributionFormContent({
           }
         >
           {netAvailable > 0
-            ? `Arus kas bersih bulan ini: ${format(netAvailable)}. Setoran tidak boleh melebihi jumlah ini.`
-            : "Arus kas bersih bulan ini belum tersedia untuk disetor."}
+            ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
+            : t.noCashFlowForDeposit}
         </p>
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-amber-600 dark:text-amber-400">
-            Setoran melebihi sisa target. Target akan otomatis ditandai tercapai.
+            {t.goalDepositExceedsRemaining}
           </p>
         )}
       </div>
@@ -180,7 +182,7 @@ function ContributionFormContent({
             htmlFor="contribution-date"
             className="text-xs font-medium text-muted-foreground"
           >
-            Tanggal Setoran
+            {t.contributionDate}
           </Label>
           <Input
             id="contribution-date"
@@ -194,7 +196,7 @@ function ContributionFormContent({
 
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs font-medium text-muted-foreground">
-            Rekening Tujuan
+            {t.destinationAccount}
           </Label>
           {savingsAccounts.length === 0 ? (
             <div className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
@@ -202,9 +204,9 @@ function ContributionFormContent({
                 href="/tabungan"
                 className="font-medium text-primary hover:underline"
               >
-                Buat rekening tabungan
+                {t.createAccountFirst}
               </Link>{" "}
-              terlebih dahulu.
+              {t.goalDepositRecordedSuffix}
             </div>
           ) : (
             <Select
@@ -217,7 +219,7 @@ function ContributionFormContent({
               disabled={isPending}
             >
               <SelectTrigger className="w-full">
-                <SelectValue placeholder="Pilih rekening" />
+                <SelectValue placeholder={t.chooseAccount} />
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false} side="bottom">
                 {savingsAccounts.map((account) => (
@@ -238,14 +240,14 @@ function ContributionFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
         <SubmitButton
           pending={isPending}
-          pendingText="Menyimpan..."
+          pendingText={t.saving}
           disabled={savingsAccounts.length === 0}
         >
-          Simpan Setoran
+          {t.saveGoalDeposit}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -259,16 +261,16 @@ export function ContributionDialog({
   savingsAccounts,
   netAvailable,
 }: ContributionDialogProps) {
+  const { t } = useI18n();
   if (!goal) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Tambah Setoran Target</DialogTitle>
+          <DialogTitle>{t.contributionTitle}</DialogTitle>
           <DialogDescription>
-            Catat setoran baru untuk {goal.name}. Setoran akan masuk ke rekening
-            tabungan pilihan Anda.
+            {t.contributionDescBefore} {goal.name}. {t.contributionDescAfter}
           </DialogDescription>
         </DialogHeader>
 

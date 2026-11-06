@@ -1,13 +1,17 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { GoalWithProgress } from "@/lib/data";
+import type { AppLocale } from "@/lib/types";
 import { PiggyBankIcon, TargetIcon, TrendingUpIcon } from "lucide-react";
 
 interface GoalStatsProps {
   goals: GoalWithProgress[];
+  locale: AppLocale;
 }
 
-export function GoalStats({ goals }: GoalStatsProps) {
+export function GoalStats({ goals, locale }: GoalStatsProps) {
+  const t = getDictionary(locale);
   const totalSaved = goals.reduce((sum, goal) => sum + Number(goal.saved), 0);
   const activeTarget = goals
     .filter((goal) => goal.status === "active")
@@ -29,7 +33,7 @@ export function GoalStats({ goals }: GoalStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Total Terkumpul
+              {t.totalCollected}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <PiggyBankIcon className="size-3.5" />
@@ -45,7 +49,7 @@ export function GoalStats({ goals }: GoalStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Target
+              {t.goalTargetLabel}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
               <TargetIcon className="size-3.5" />
@@ -61,7 +65,7 @@ export function GoalStats({ goals }: GoalStatsProps) {
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
-              Rata-rata Capaian
+              {t.averageProgress}
             </span>
             <div className="flex size-7 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
               <TrendingUpIcon className="size-3.5" />

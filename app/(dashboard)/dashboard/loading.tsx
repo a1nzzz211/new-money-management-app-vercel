@@ -1,7 +1,12 @@
+"use client";
+
+import { useI18n } from "@/components/providers/i18n-provider";
+
 export default function DashboardLoading() {
+  const { t } = useI18n();
   return (
     <div
-      aria-label="Memuat dashboard"
+      aria-label={t.loadingDashboard}
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

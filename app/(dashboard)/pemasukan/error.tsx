@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { AlertTriangleIcon } from "lucide-react";
 
 export default function PemasukanError({
@@ -9,6 +10,7 @@ export default function PemasukanError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 p-8 text-center">
       <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
@@ -16,15 +18,13 @@ export default function PemasukanError({
       </div>
       <div className="space-y-1">
         <p className="text-sm font-medium text-foreground">
-          Gagal memuat pemasukan
+          {t.errorLoadTitle} {t.navIncome}
         </p>
         <p className="max-w-sm text-xs text-muted-foreground">
-          Terjadi kesalahan saat mengambil data pemasukan. Silakan coba lagi.
+          {t.errorLoadDesc}
         </p>
       </div>
-      <Button type="button" size="sm" onClick={reset} className="mt-2">
-        Coba Lagi
-      </Button>
+      <Button type="button" size="sm" onClick={reset} className="mt-2">{t.retry}</Button>
     </div>
   );
 }

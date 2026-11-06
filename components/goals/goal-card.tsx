@@ -1,3 +1,5 @@
+"use client";
+
 import {
   differenceInCalendarDays,
   differenceInCalendarMonths,
@@ -12,6 +14,7 @@ import { requiredPerMonth } from "@/lib/analytics";
 import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus } from "@/lib/types";
 import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { tanggal } from "@/lib/format";
 import {
   ArchiveIcon,
@@ -32,15 +35,12 @@ interface GoalCardProps {
 
 const STATUS_CONFIG = {
   active: {
-    label: "Aktif",
     badge: "bg-primary/10 text-primary",
   },
   achieved: {
-    label: "Tercapai",
     badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   },
   archived: {
-    label: "Diarsipkan",
     badge: "bg-muted text-muted-foreground",
   },
 } as const;
@@ -53,12 +53,19 @@ export function GoalCard({
   onDelete,
   onStatusChange,
 }: GoalCardProps) {
+  const { locale, t } = useI18n();
   const target = Number(goal.target_amount);
   const saved = Number(goal.saved);
   const isAchieved = goal.status === "achieved" || saved >= target;
   const displayStatus =
     goal.status === "archived" ? "archived" : isAchieved ? "achieved" : "active";
   const config = STATUS_CONFIG[displayStatus];
+  const statusLabel =
+    displayStatus === "active"
+      ? t.tabActive
+      : displayStatus === "achieved"
+        ? t.tabAchieved
+        : t.archivedBadge;
   const progress = target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
   const remaining = Math.max(target - saved, 0);
 
@@ -76,26 +83,26 @@ export function GoalCard({
 
   const deadlineLabel = deadline
     ? isAchieved
-      ? "Tercapai"
+      ? t.tabAchieved
       : deadlinePast
-        ? "Batas waktu terlewat"
+        ? t.deadlinePassed
         : daysLeft === 0
-          ? "Jatuh tempo hari ini"
+          ? t.deadlineToday
           : daysLeft <= 31
-            ? `${daysLeft} hari lagi`
-            : `${Math.floor(daysLeft / 30)} bulan lagi`
+            ? `${daysLeft} ${t.daysLeftSuffix}`
+            : `${Math.floor(daysLeft / 30)} ${t.monthsLeftSuffix}`
     : null;
 
   const statusAction =
     goal.status === "archived"
       ? {
           next: "active" as const,
-          label: "Aktifkan",
+          label: t.activateAccount,
           icon: RotateCcwIcon,
         }
       : {
           next: "archived" as const,
-          label: "Arsipkan",
+          label: t.archiveAccount,
           icon: ArchiveIcon,
         };
 
@@ -118,7 +125,7 @@ export function GoalCard({
             variant="secondary"
             className={`mt-1 border-transparent text-[11px] font-medium ${config.badge}`}
           >
-            {config.label}
+            {statusLabel}
           </Badge>
         </div>
 
@@ -127,11 +134,11 @@ export function GoalCard({
             variant="ghost"
             size="icon-xs"
             onClick={onEdit}
-            title="Edit Target"
+            title={t.editGoal}
             className="text-muted-foreground hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
-            <span className="sr-only">Edit</span>
+            <span className="sr-only">{t.editGoal}</span>
           </Button>
           <Button
             variant="ghost"
@@ -148,11 +155,11 @@ export function GoalCard({
             variant="ghost"
             size="icon-xs"
             onClick={onDelete}
-            title="Hapus Target"
+            title={t.deleteGoal}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2Icon className="size-3.5" />
-            <span className="sr-only">Hapus</span>
+            <span className="sr-only">{t.deleteGoal}</span>
           </Button>
         </div>
       </CardHeader>
@@ -160,13 +167,13 @@ export function GoalCard({
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">Terkumpul</p>
+            <p className="text-xs text-muted-foreground">{t.collected}</p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={saved} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Target</p>
+            <p className="text-xs text-muted-foreground">{t.goalTargetLabel}</p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={target} />
             </p>
@@ -183,10 +190,10 @@ export function GoalCard({
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
               {isAchieved ? (
-                "Target tercapai"
+                t.goalAchievedLabel
               ) : (
                 <>
-                  Sisa <Money value={remaining} />
+                  {t.remainingLabel} <Money value={remaining} />
                 </>
               )}
             </span>
@@ -197,7 +204,7 @@ export function GoalCard({
         {goal.deadline && deadlineLabel && (
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="text-muted-foreground">
-              Batas: {tanggal(goal.deadline)}
+              {t.deadline} {tanggal(goal.deadline, locale)}
             </span>
             <span
               className={
@@ -213,17 +220,18 @@ export function GoalCard({
 
         {suggested !== null && suggested > 0 && (
           <p className="text-xs text-muted-foreground">
-            Estimasi sisihkan{" "}
+            {t.estimateSetAsideBefore}{" "}
             <span className="font-semibold text-foreground">
               <Money value={suggested} />
             </span>{" "}
-            per bulan.
+            {t.estimateSetAsideAfter}
           </p>
         )}
 
         {goal.unlinkedContributions > 0 && (
           <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-400">
-            {goal.unlinkedContributions} setoran tanpa transaksi terkait.
+            {goal.unlinkedContributions}{" "}
+            {t.unlinkedContributionsSuffix}
           </p>
         )}
 
@@ -234,7 +242,7 @@ export function GoalCard({
             className="mt-auto w-full gap-1.5"
           >
             <PlusIcon className="size-4" />
-            Tambah Setoran
+            {t.addContribution}
           </Button>
         )}
       </CardContent>

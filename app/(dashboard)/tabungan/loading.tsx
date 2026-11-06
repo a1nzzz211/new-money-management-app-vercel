@@ -1,7 +1,12 @@
+"use client";
+
+import { useI18n } from "@/components/providers/i18n-provider";
+
 export default function TabunganLoading() {
+  const { t } = useI18n();
   return (
     <div
-      aria-label="Memuat rekening tabungan"
+      aria-label={t.loadingSavings}
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="space-y-2">

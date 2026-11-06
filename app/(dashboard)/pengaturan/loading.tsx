@@ -1,7 +1,12 @@
+"use client";
+
+import { useI18n } from "@/components/providers/i18n-provider";
+
 export default function PengaturanLoading() {
+  const { t } = useI18n();
   return (
     <div
-      aria-label="Memuat pengaturan"
+      aria-label={t.loadingSettings}
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="space-y-2">

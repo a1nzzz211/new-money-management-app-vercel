@@ -1,7 +1,12 @@
+"use client";
+
+import { useI18n } from "@/components/providers/i18n-provider";
+
 export default function TransaksiLoading() {
+  const { t } = useI18n();
   return (
     <div
-      aria-label="Memuat transaksi"
+      aria-label={t.loadingTransactions}
       className="flex animate-pulse flex-col gap-6"
     >
       <div className="space-y-2">
