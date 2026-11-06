@@ -1,7 +1,10 @@
+"use client";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetStatus } from "@/lib/analytics";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
@@ -13,30 +16,35 @@ interface BudgetCardProps {
 
 const HEALTH_CONFIG = {
   safe: {
-    label: "Aman",
     badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
     bar: "bg-emerald-500",
   },
   warning: {
-    label: "Mendekati Batas",
     badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
     bar: "bg-amber-500",
   },
   over: {
-    label: "Melebihi Batas",
     badge: "bg-red-500/10 text-red-600 dark:text-red-400",
     bar: "bg-red-500",
   },
   unavailable: {
-    label: "Belum Dapat Dihitung",
     badge: "bg-muted text-muted-foreground",
     bar: "bg-muted-foreground",
   },
 } as const;
 
 export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
+  const { t } = useI18n();
   const { budget, spent, remaining, usedPct, limit, limitAvailable } = status;
   const config = HEALTH_CONFIG[status.status];
+  const healthLabel =
+    status.status === "safe"
+      ? t.budgetSafe
+      : status.status === "warning"
+        ? t.budgetWarning
+        : status.status === "over"
+          ? t.budgetOver
+          : t.budgetUnavailable;
   const usedPctDisplay = Math.round(usedPct * 100);
   const barWidth = limitAvailable ? Math.min(usedPctDisplay, 100) : 0;
   const percentMode = budget.limit_mode === "percent";
@@ -51,14 +59,14 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">
-              {budget.category?.name ?? "Kategori"}
+              {budget.category?.name ?? t.noCategory}
             </p>
             <p className="text-xs text-muted-foreground">
               {limitAvailable
-                ? `${usedPctDisplay}% terpakai`
-                : "Batas belum tersedia"}
-              {percentMode ? ` · ${budget.limit_percent}% pemasukan` : ""}
-              {status.enforcement === "strict" ? " · Ketat" : " · Fleksibel"}
+                ? `${usedPctDisplay}% ${t.usedPercent}`
+                : t.limitUnavailable}
+              {percentMode ? ` · ${budget.limit_percent}% ${t.percentIncomeShort}` : ""}
+              {status.enforcement === "strict" ? ` · ${t.strictShort}` : ` · ${t.flexibleShort}`}
             </p>
           </div>
         </div>
@@ -68,27 +76,27 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
             variant="secondary"
             className={`border-transparent text-[11px] font-medium ${config.badge}`}
           >
-            {config.label}
+            {healthLabel}
           </Badge>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onEdit}
-            title="Edit Anggaran"
+            title={t.editBudget}
             className="text-muted-foreground hover:text-foreground"
           >
             <PencilIcon className="size-3.5" />
-            <span className="sr-only">Edit</span>
+            <span className="sr-only">{t.editBudget}</span>
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onDelete}
-            title="Hapus Anggaran"
+            title={t.deleteBudget}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2Icon className="size-3.5" />
-            <span className="sr-only">Hapus</span>
+            <span className="sr-only">{t.deleteBudget}</span>
           </Button>
         </div>
       </CardHeader>
@@ -96,19 +104,19 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">Terpakai</p>
+            <p className="text-xs text-muted-foreground">{t.spentLabel}</p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={spent} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Batas</p>
+            <p className="text-xs text-muted-foreground">{t.limitLabel}</p>
             <p className="text-base font-bold tabular-nums text-foreground">
               {limitAvailable ? (
                 <Money value={limit} />
               ) : (
                 <span className="text-sm font-semibold text-muted-foreground">
-                  Belum ada
+                  {t.noLimitValue}
                 </span>
               )}
             </p>
@@ -125,16 +133,15 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
         <div className="mt-auto">
           {status.status === "unavailable" ? (
             <p className="text-xs text-amber-600 dark:text-amber-400">
-              Pemasukan bulan ini belum ada; batas persentase belum dapat
-              dihitung.
+              {t.unavailableBudgetDesc}
             </p>
           ) : status.status === "over" ? (
             <p className="text-xs font-medium text-red-600 dark:text-red-400">
-              Melebihi batas sebesar <Money value={spent - limit} />
+              {t.overBy} <Money value={spent - limit} />
             </p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Sisa anggaran{" "}
+              {t.remainingBudget}{" "}
               <span className="font-semibold text-foreground">
                 <Money value={remaining} />
               </span>

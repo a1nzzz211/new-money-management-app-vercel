@@ -9,16 +9,20 @@ import {
 } from "@/lib/data";
 import { budgetStatuses } from "@/lib/analytics";
 import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
+import { getServerI18n } from "@/lib/i18n/server";
 import { Money } from "@/components/shared/money";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { BudgetStats } from "@/components/budgets/budget-stats";
 import { BudgetList } from "@/components/budgets/budget-list";
 import { BudgetModeToggle } from "@/components/budgets/budget-mode-toggle";
 
-export const metadata: Metadata = {
-  title: "Anggaran",
-  description: "Atur batas pengeluaran bulanan per kategori.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getServerI18n();
+  return {
+    title: t.budgetTitle,
+    description: t.budgetDesc,
+  };
+}
 
 interface AnggaranPageProps {
   searchParams: Promise<{ month?: string }>;
@@ -29,6 +33,7 @@ export default async function AnggaranPage({
 }: AnggaranPageProps) {
   const params = await searchParams;
   const month = bulanValid(params.month) ?? bulanIni();
+  const { locale, t } = await getServerI18n();
 
   const supabase = await createClient();
 
@@ -48,14 +53,14 @@ export default async function AnggaranPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="anggaran-header">
         <div>
           <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Anggaran
+            {t.budgetTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Kelola batas pengeluaran Anda untuk bulan{" "}
+            {t.budgetPageDescBefore}{" "}
             <span className="font-semibold text-foreground">
-              {namaBulan(month)}
+              {namaBulan(month, locale)}
             </span>
-            . Total anggaran tidak dapat melebihi dasar pemasukan bulan ini (
+            . {t.budgetPageDescAfter} (
             <span className="font-semibold text-foreground">
               <Money value={income.base} />
             </span>
@@ -63,22 +68,20 @@ export default async function AnggaranPage({
           </p>
           {income.base > income.actual && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Termasuk{" "}
+              {t.includedScheduledIncome}{" "}
               <span className="font-medium text-foreground">
                 <Money value={income.base - income.actual} />
-              </span>{" "}
-              pemasukan terjadwal yang belum tercatat.
+              </span>
+              .
             </p>
           )}
           {income.base <= 0 && (
             <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
-              Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan
-              anggaran baru.
+              {t.noIncomeThisMonth}
             </p>
           )}
           <p className="mt-1 text-xs text-muted-foreground">
-            Pembayaran hutang/tagihan dihitung dalam pemakaian anggaran kategori
-            Hutang/Tagihan.
+            {t.debtPaymentsBudgetNote}
           </p>
         </div>
         <MonthPicker />
@@ -89,7 +92,7 @@ export default async function AnggaranPage({
       </div>
 
       <div data-tour="anggaran-stats">
-        <BudgetStats statuses={statuses} incomeBase={income.base} />
+        <BudgetStats statuses={statuses} incomeBase={income.base} locale={locale} />
       </div>
 
       <div data-tour="anggaran-list">

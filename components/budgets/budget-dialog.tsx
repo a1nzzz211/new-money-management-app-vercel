@@ -27,6 +27,7 @@ import { budgetAllocation, effectiveBudgetLimit } from "@/lib/analytics";
 import type { BudgetWithCategory } from "@/lib/data";
 import type { BudgetLimitMode, BudgetMode, Category } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { namaBulan } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
@@ -58,6 +59,7 @@ function BudgetFormContent({
   onClose: () => void;
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
+  const { locale, t } = useI18n();
   const isEditing = Boolean(initialData);
 
   const availableCategories = React.useMemo(() => {
@@ -99,6 +101,7 @@ function BudgetFormContent({
       : 0;
   const monthLabel = namaBulan(
     isEditing && initialData ? initialData.month.slice(0, 7) : month,
+    locale,
   );
 
   // Allocation excludes the current budget while editing, so the user can
@@ -133,36 +136,32 @@ function BudgetFormContent({
     event.preventDefault();
 
     if (!isEditing && !categoryId) {
-      toast.error("Pilih kategori pengeluaran");
+      toast.error(t.chooseExpenseCategory);
       return;
     }
 
     if (limitMode === "fixed" && parsedAmount <= 0) {
-      toast.error("Nominal anggaran harus lebih dari 0");
+      toast.error(t.budgetAmountPositive);
       return;
     }
 
     if (limitMode === "percent") {
       if (parsedPercent <= 0 || parsedPercent > 100) {
-        toast.error("Persentase harus antara 1 dan 100");
+        toast.error(t.percentRange);
         return;
       }
     }
 
     if (blockedByMissingIncome) {
       toast.error(
-        isEditing
-          ? "Pemasukan bulan ini belum ada. Kurangi atau pertahankan anggaran, atau catat pemasukan terlebih dahulu."
-          : "Catat pemasukan bulan ini terlebih dahulu sebelum menambahkan anggaran.",
+        isEditing ? t.noIncomeEditBudget : t.noIncomeAddBudget,
       );
       return;
     }
 
     if (blockedByAllocation) {
       toast.error(
-        `Total anggaran melebihi pemasukan. Sisa alokasi ${format(
-          Math.max(allocation.remaining, 0),
-        )}.`,
+        `${t.totalBudgetExceeds} ${format(Math.max(allocation.remaining, 0))}.`,
       );
       return;
     }
@@ -194,9 +193,7 @@ function BudgetFormContent({
 
       requestId.reset();
       toast.success(
-        isEditing
-          ? "Anggaran berhasil diperbarui"
-          : "Anggaran berhasil ditambahkan",
+        isEditing ? t.budgetUpdated : t.budgetCreated,
       );
       onClose();
     });
@@ -206,7 +203,7 @@ function BudgetFormContent({
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Kategori Pengeluaran
+          {t.categoryExpense}
         </Label>
         {isEditing ? (
           <div className="flex items-center gap-2 rounded-lg border bg-muted/30 px-2.5 py-2">
@@ -217,12 +214,12 @@ function BudgetFormContent({
               }}
             />
             <span className="text-sm font-medium text-foreground">
-              {initialData?.category?.name ?? "Kategori"}
+              {initialData?.category?.name ?? t.noCategory}
             </span>
           </div>
         ) : availableCategories.length === 0 ? (
           <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-            Semua kategori pengeluaran sudah memiliki anggaran bulan ini.
+            {t.allCategoriesBudgeted}
           </p>
         ) : (
           <CategorySelect
@@ -237,14 +234,14 @@ function BudgetFormContent({
       </div>
 
       <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
-        <span className="text-xs text-muted-foreground">Periode</span>
+        <span className="text-xs text-muted-foreground">{t.period}</span>
         <span className="text-sm font-medium text-foreground">{monthLabel}</span>
       </div>
 
       <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground">
-            Dasar pemasukan bulan ini
+            {t.incomeBaseLabel}
           </span>
           <span className="font-medium tabular-nums text-foreground">
             {format(incomeBase)}
@@ -252,7 +249,7 @@ function BudgetFormContent({
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground">
-            {isEditing ? "Alokasi kategori lain" : "Sudah dialokasikan"}
+            {isEditing ? t.otherCategoryAllocation : t.alreadyAllocated}
           </span>
           <span className="font-medium tabular-nums text-foreground">
             {format(allocation.allocated)} (
@@ -260,7 +257,7 @@ function BudgetFormContent({
           </span>
         </div>
         <div className="flex items-center justify-between gap-2 border-t pt-1.5">
-          <span className="font-medium text-foreground">Sisa alokasi</span>
+          <span className="font-medium text-foreground">{t.remainingAllocation}</span>
           <span
             className={`font-semibold tabular-nums ${
               allocation.remaining < 0
@@ -273,16 +270,14 @@ function BudgetFormContent({
         </div>
         {incomeBase <= 0 && (
           <p className="text-amber-600 dark:text-amber-400">
-            {isEditing
-              ? "Pemasukan bulan ini belum ada. Anda hanya dapat mempertahankan atau mengurangi anggaran."
-              : "Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan anggaran."}
+            {isEditing ? t.noIncomeKeepReduce : t.noIncomeAddFirst}
           </p>
         )}
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Tipe Batas
+          {t.limitType}
         </Label>
         <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
           <button
@@ -295,7 +290,7 @@ function BudgetFormContent({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Nominal
+            {t.fixedLimit}
           </button>
           <button
             type="button"
@@ -307,7 +302,7 @@ function BudgetFormContent({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            % dari Pemasukan
+            {t.percentOfIncomeLimit}
           </button>
         </div>
       </div>
@@ -318,7 +313,7 @@ function BudgetFormContent({
             htmlFor="budget-limit"
             className="text-xs font-medium text-muted-foreground"
           >
-            Batas Anggaran ({currency})
+            {t.budgetLimit} ({currency})
           </Label>
           <MoneyInput
             id="budget-limit"
@@ -330,7 +325,7 @@ function BudgetFormContent({
           />
           {parsedAmount > 0 && currency !== "IDR" && (
             <p className="text-xs text-muted-foreground">
-              Setara {formatIdr(toBase(parsedAmount))}
+              {t.equivalentTo} {formatIdr(toBase(parsedAmount))}
             </p>
           )}
         </div>
@@ -340,7 +335,7 @@ function BudgetFormContent({
             htmlFor="budget-percent"
             className="text-xs font-medium text-muted-foreground"
           >
-            Persentase dari Pemasukan
+            {t.percentOfIncomeLabel}
           </Label>
           <div className="flex items-center gap-2">
             <Input
@@ -357,7 +352,7 @@ function BudgetFormContent({
             <span className="text-sm font-medium text-muted-foreground">%</span>
           </div>
           <p className="text-xs text-muted-foreground">
-            Pemasukan bulan ini {format(incomeBase)}. Batas otomatis{" "}
+            {t.incomeThisMonth} {format(incomeBase)}. {t.autoLimit}{" "}
             <span className="font-semibold text-foreground">
               {format(percentNominal)}
             </span>
@@ -365,9 +360,7 @@ function BudgetFormContent({
           </p>
           {incomeBase <= 0 && (
             <p className="text-xs text-amber-600 dark:text-amber-400">
-              {isEditing
-                ? "Pemasukan bulan ini belum ada. Anda hanya dapat mempertahankan atau mengurangi persentase."
-                : "Belum ada pemasukan bulan ini. Tambahkan di halaman Pemasukan terlebih dahulu."}
+              {isEditing ? t.noIncomePercentKeep : t.noIncomePercentAdd}
             </p>
           )}
         </div>
@@ -383,12 +376,12 @@ function BudgetFormContent({
         >
           {blockedByAllocation ? (
             <>
-              Melebihi sisa alokasi {format(Math.max(allocation.remaining, 0))}.
-              Kurangi nominal atau persentase anggaran.
+              {t.totalBudgetExceeds} {format(Math.max(allocation.remaining, 0))}.
+              {" "}{t.reduceAllocation}
             </>
           ) : (
             <>
-              Setelah anggaran ini, sisa alokasi{" "}
+              {t.afterBudgetRemaining}{" "}
               <span className="font-semibold text-foreground">
                 {format(remainingAfterAllocation)}
               </span>
@@ -400,13 +393,13 @@ function BudgetFormContent({
 
       <div className="flex flex-col gap-1.5">
         <Label className="text-xs font-medium text-muted-foreground">
-          Penegakan Anggaran
+          {t.enforcement}
         </Label>
         <Select
           items={[
-            { value: "inherit", label: "Ikuti pengaturan global" },
-            { value: "flexible", label: "Fleksibel (boleh melebihi)" },
-            { value: "strict", label: "Ketat (batasi transaksi)" },
+            { value: "inherit", label: t.inheritGlobal },
+            { value: "flexible", label: t.flexibleAllow },
+            { value: "strict", label: t.strictLimit },
           ]}
           value={enforcement}
           onValueChange={(next) =>
@@ -418,16 +411,16 @@ function BudgetFormContent({
             <SelectValue />
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} side="bottom">
-            <SelectItem value="inherit">Ikuti pengaturan global</SelectItem>
-            <SelectItem value="flexible">Fleksibel (boleh melebihi)</SelectItem>
-            <SelectItem value="strict">Ketat (batasi transaksi)</SelectItem>
+            <SelectItem value="inherit">{t.inheritGlobal}</SelectItem>
+            <SelectItem value="flexible">{t.flexibleAllow}</SelectItem>
+            <SelectItem value="strict">{t.strictLimit}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {isEditing && (
         <p className="text-xs text-muted-foreground">
-          Kategori dan periode tidak dapat diubah saat mengedit.
+          {t.categoryPeriodLocked}
         </p>
       )}
 
@@ -438,18 +431,18 @@ function BudgetFormContent({
           disabled={isPending}
           onClick={onClose}
         >
-          Batal
+          {t.cancel}
         </Button>
         <SubmitButton
           pending={isPending}
-          pendingText="Menyimpan..."
+          pendingText={t.saving}
           disabled={
             (!isEditing && availableCategories.length === 0) ||
             blockedByAllocation ||
             blockedByMissingIncome
           }
         >
-          {isEditing ? "Simpan Perubahan" : "Simpan Anggaran"}
+          {isEditing ? t.saveChangesExisting : t.saveBudget}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -465,6 +458,7 @@ export function BudgetDialog({
   incomeBase,
   initialData,
 }: BudgetDialogProps) {
+  const { t } = useI18n();
   const isEditing = Boolean(initialData);
 
   return (
@@ -472,12 +466,10 @@ export function BudgetDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? "Edit Anggaran" : "Tambah Anggaran"}
+            {isEditing ? t.editBudgetTitle : t.addBudgetTitle}
           </DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? "Perbarui batas atau mode penegakan anggaran kategori ini."
-              : "Tentukan batas pengeluaran nominal atau persentase dari pemasukan."}
+            {isEditing ? t.editBudgetDesc : t.addBudgetDesc}
           </DialogDescription>
         </DialogHeader>
 

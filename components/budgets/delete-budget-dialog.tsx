@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { deleteBudget } from "@/lib/actions/budgets";
 import type { BudgetWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { namaBulan } from "@/lib/format";
 import { toast } from "sonner";
 import { Loader2Icon, Trash2Icon } from "lucide-react";
@@ -28,6 +29,7 @@ export function DeleteBudgetDialog({
   onOpenChange,
   budget,
 }: DeleteBudgetDialogProps) {
+  const { locale, t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!budget) return null;
@@ -40,7 +42,7 @@ export function DeleteBudgetDialog({
         return;
       }
 
-      toast.success("Anggaran berhasil dihapus");
+      toast.success(t.budgetDeleted);
       onOpenChange(false);
     });
   };
@@ -52,27 +54,26 @@ export function DeleteBudgetDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>Hapus Anggaran?</AlertDialogTitle>
+          <AlertDialogTitle>{t.deleteBudgetTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Apakah Anda yakin ingin menghapus anggaran ini? Tindakan ini tidak
-            dapat dibatalkan.
+            {t.deleteBudgetDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <div className="space-y-1 rounded-lg border bg-muted/30 p-3 text-xs">
           <div className="flex justify-between font-medium text-foreground">
-            <span>{budget.category?.name ?? "Kategori"}</span>
+            <span>{budget.category?.name ?? t.noCategory}</span>
             <span className="font-semibold tabular-nums">
               {budget.limit_mode === "percent" ? (
-                `${budget.limit_percent}% dari pemasukan`
+                `${budget.limit_percent}% ${t.percentOfIncome}`
               ) : (
                 <Money value={Number(budget.limit_amount)} />
               )}
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>{namaBulan(budget.month.slice(0, 7))}</span>
-            <span>Batas pengeluaran</span>
+            <span>{namaBulan(budget.month.slice(0, 7), locale)}</span>
+            <span>{t.spendingLimit}</span>
           </div>
         </div>
 
@@ -83,7 +84,7 @@ export function DeleteBudgetDialog({
             disabled={isPending}
             onClick={() => onOpenChange(false)}
           >
-            Batal
+            {t.cancel}
           </Button>
           <Button
             type="button"
@@ -92,7 +93,7 @@ export function DeleteBudgetDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            Hapus Anggaran
+            {t.deleteBudget}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { BudgetCard } from "@/components/budgets/budget-card";
 import { BudgetDialog } from "@/components/budgets/budget-dialog";
 import { DeleteBudgetDialog } from "@/components/budgets/delete-budget-dialog";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetStatus } from "@/lib/analytics";
 import type { BudgetWithCategory } from "@/lib/data";
 import type { Category } from "@/lib/types";
@@ -23,6 +24,7 @@ export function BudgetList({
   month,
   incomeBase,
 }: BudgetListProps) {
+  const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingBudget, setEditingBudget] =
     React.useState<BudgetWithCategory | null>(null);
@@ -54,16 +56,15 @@ export function BudgetList({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                Belum ada anggaran bulan ini
+                {t.noBudgetsMonth}
               </p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                Tentukan batas pengeluaran per kategori agar pengeluaran Anda
-                lebih terkontrol.
+                {t.noBudgetsDesc}
               </p>
             </div>
             <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="anggaran-add">
               <PlusIcon className="size-4" />
-              Tambah Anggaran
+              {t.addBudget}
             </Button>
           </div>
         ) : (
@@ -73,7 +74,7 @@ export function BudgetList({
                 <span className="font-semibold text-foreground">
                   {statuses.length}
                 </span>{" "}
-                kategori dianggarkan
+                {t.budgetedCategories}
               </p>
               <Button
                 onClick={openAdd}
@@ -82,7 +83,7 @@ export function BudgetList({
                 data-tour="anggaran-add"
               >
                 <PlusIcon className="size-4" />
-                Tambah Anggaran
+                {t.addBudget}
               </Button>
             </div>
 

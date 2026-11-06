@@ -1,6 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { BudgetStatus } from "@/lib/analytics";
+import type { AppLocale } from "@/lib/types";
 import {
   AlertTriangleIcon,
   PiggyBankIcon,
@@ -11,9 +13,15 @@ import {
 interface BudgetStatsProps {
   statuses: BudgetStatus[];
   incomeBase: number;
+  locale: AppLocale;
 }
 
-export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
+export function BudgetStats({
+  statuses,
+  incomeBase,
+  locale,
+}: BudgetStatsProps) {
+  const t = getDictionary(locale);
   const availableStatuses = statuses.filter((item) => item.limitAvailable);
   const totalLimit = availableStatuses.reduce(
     (sum, item) => sum + item.limit,
@@ -39,7 +47,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">
-                Total Anggaran
+                {t.totalBudget}
               </span>
               <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
                 <TargetIcon className="size-3.5" />
@@ -56,8 +64,8 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
               }`}
             >
               {allocationPct === null
-                ? "Belum ada pemasukan"
-                : `${allocationPct}% dari pemasukan`}
+                ? t.noIncome
+                : `${allocationPct}% ${t.percentOfIncome}`}
             </p>
             {incomeBase > 0 && (
               <p
@@ -67,7 +75,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
                     : "text-muted-foreground"
                 }`}
               >
-                Sisa alokasi <Money value={allocationRemaining} />
+                {t.remainingAllocation} <Money value={allocationRemaining} />
               </p>
             )}
           </CardContent>
@@ -77,7 +85,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">
-                Total Terpakai
+                {t.totalSpent}
               </span>
               <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
                 <WalletIcon className="size-3.5" />
@@ -93,7 +101,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">
-                Sisa Anggaran
+                {t.remainingBudgetLabel}
               </span>
               <div className="flex size-7 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                 <PiggyBankIcon className="size-3.5" />
@@ -115,7 +123,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
           <CardContent className="p-3.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">
-                Melebihi Batas
+                {t.overLimit}
               </span>
               <div
                 className={`flex size-7 items-center justify-center rounded-md ${
@@ -134,7 +142,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
                   : "text-foreground"
               }`}
             >
-              {overCount} kategori
+              {overCount} {t.categoryCount}
             </p>
           </CardContent>
         </Card>
@@ -142,8 +150,7 @@ export function BudgetStats({ statuses, incomeBase }: BudgetStatsProps) {
 
       {unavailableCount > 0 && (
         <p className="text-xs text-amber-600 dark:text-amber-400">
-          {unavailableCount} anggaran persentase belum dapat dihitung karena
-          pemasukan bulan ini belum ada.
+          {unavailableCount} {t.unavailableBudgetsNote}
         </p>
       )}
     </div>

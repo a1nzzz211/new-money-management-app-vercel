@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { updateBudgetMode } from "@/lib/actions/budgets";
+import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetMode } from "@/lib/types";
 import { toast } from "sonner";
 import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
@@ -11,6 +12,7 @@ interface BudgetModeToggleProps {
 }
 
 export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
+  const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
   const [value, setValue] = React.useState<BudgetMode>(mode);
 
@@ -27,9 +29,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
         return;
       }
       toast.success(
-        next === "strict"
-          ? "Mode anggaran ketat diaktifkan"
-          : "Mode anggaran fleksibel diaktifkan",
+        next === "strict" ? t.strictEnabled : t.flexibleEnabled,
       );
     });
   };
@@ -52,14 +52,14 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
         </div>
         <div>
           <p className="text-sm font-medium text-foreground">
-            Mode Anggaran:{" "}
-            {value === "strict" ? "Ketat" : "Fleksibel"}
+            {t.budgetMode}:{" "}
+            {value === "strict" ? t.strict : t.flexible}
           </p>
           <p className="text-xs text-muted-foreground">
             {value === "strict"
-              ? "Transaksi ditolak jika melebihi batas kategori yang dianggarkan."
-              : "Transaksi tetap boleh melebihi batas, tetapi akan diberi peringatan."}{" "}
-            Anggaran tertentu dapat memakai pengaturan sendiri.
+              ? t.modeStrictDesc
+              : t.modeFlexibleDesc}{" "}
+            {t.modeOwnNote}
           </p>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          Fleksibel
+          {t.flexible}
         </button>
         <button
           type="button"
@@ -87,7 +87,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          Ketat
+          {t.strict}
         </button>
       </div>
     </div>

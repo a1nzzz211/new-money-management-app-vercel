@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { bulanIni, namaBulan, rentangBulan } from "@/lib/format";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/utils";
 
 interface MonthPickerProps {
@@ -22,6 +23,7 @@ interface MonthPickerProps {
 const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 
 export function MonthPicker({ className }: MonthPickerProps) {
+  const { locale, t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -67,7 +69,7 @@ export function MonthPicker({ className }: MonthPickerProps) {
         type="button"
         variant="outline"
         size="icon-sm"
-        aria-label="Bulan sebelumnya"
+        aria-label={t.previousMonth}
         onClick={() => shiftMonth(-1)}
       >
         <ChevronLeftIcon />
@@ -76,18 +78,18 @@ export function MonthPicker({ className }: MonthPickerProps) {
       <Select
         items={options.map((month) => ({
           value: month,
-          label: namaBulan(month),
+          label: namaBulan(month, locale),
         }))}
         value={selectedMonth}
         onValueChange={(next) => setMonth((next as string) ?? selectedMonth)}
       >
-        <SelectTrigger size="default" className="min-w-[150px]" aria-label="Pilih bulan">
+        <SelectTrigger size="default" className="min-w-[150px]" aria-label={t.chooseMonth}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false} side="bottom">
           {options.map((month) => (
             <SelectItem key={month} value={month}>
-              {namaBulan(month)}
+              {namaBulan(month, locale)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -97,7 +99,7 @@ export function MonthPicker({ className }: MonthPickerProps) {
         type="button"
         variant="outline"
         size="icon-sm"
-        aria-label="Bulan berikutnya"
+        aria-label={t.nextMonth}
         onClick={() => shiftMonth(1)}
       >
         <ChevronRightIcon />

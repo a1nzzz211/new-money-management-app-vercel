@@ -561,6 +561,115 @@ const id = {
   deleteIncomeTitle: "Hapus Pemasukan Bulanan?",
   deleteIncomeDesc:
     "Jadwal akan berhenti diposting. Transaksi pemasukan yang sudah tercatat tetap tersimpan di halaman Transaksi.",
+  budgetTitle: "Anggaran",
+  budgetDesc: "Atur batas pengeluaran bulanan per kategori.",
+  budgetPageDescBefore: "Kelola batas pengeluaran Anda untuk bulan",
+  budgetPageDescAfter:
+    "Total anggaran tidak dapat melebihi dasar pemasukan bulan ini",
+  includedScheduledIncome:
+    "Termasuk pemasukan terjadwal yang belum tercatat.",
+  noIncomeThisMonth:
+    "Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan anggaran baru.",
+  debtPaymentsBudgetNote:
+    "Pembayaran hutang/tagihan dihitung dalam pemakaian anggaran kategori Hutang/Tagihan.",
+  budgetMode: "Mode Anggaran",
+  flexible: "Fleksibel",
+  strict: "Ketat",
+  modeStrictDesc:
+    "Transaksi ditolak jika melebihi batas kategori yang dianggarkan.",
+  modeFlexibleDesc:
+    "Transaksi tetap boleh melebihi batas, tetapi akan diberi peringatan.",
+  modeOwnNote: "Anggaran tertentu dapat memakai pengaturan sendiri.",
+  strictEnabled: "Mode anggaran ketat diaktifkan",
+  flexibleEnabled: "Mode anggaran fleksibel diaktifkan",
+  totalBudget: "Total Anggaran",
+  totalSpent: "Total Terpakai",
+  remainingBudgetLabel: "Sisa Anggaran",
+  overLimit: "Melebihi Batas",
+  percentOfIncome: "dari pemasukan",
+  noIncome: "Belum ada pemasukan",
+  remainingAllocation: "Sisa alokasi",
+  unavailableBudgetsNote:
+    "anggaran persentase belum dapat dihitung karena pemasukan bulan ini belum ada.",
+  noBudgetsMonth: "Belum ada anggaran bulan ini",
+  noBudgetsDesc:
+    "Tentukan batas pengeluaran per kategori agar pengeluaran Anda lebih terkontrol.",
+  addBudget: "Tambah Anggaran",
+  budgetedCategories: "kategori dianggarkan",
+  budgetSafe: "Aman",
+  budgetWarning: "Mendekati Batas",
+  budgetOver: "Melebihi Batas",
+  budgetUnavailable: "Belum Dapat Dihitung",
+  usedPercent: "terpakai",
+  limitUnavailable: "Batas belum tersedia",
+  percentIncomeShort: "pemasukan",
+  strictShort: "Ketat",
+  flexibleShort: "Fleksibel",
+  editBudget: "Edit Anggaran",
+  deleteBudget: "Hapus Anggaran",
+  spentLabel: "Terpakai",
+  limitLabel: "Batas",
+  noLimitValue: "Belum ada",
+  unavailableBudgetDesc:
+    "Pemasukan bulan ini belum ada; batas persentase belum dapat dihitung.",
+  overBy: "Melebihi batas sebesar",
+  remainingBudget: "Sisa anggaran",
+  categoryExpense: "Kategori Pengeluaran",
+  period: "Periode",
+  incomeBaseLabel: "Dasar pemasukan bulan ini",
+  otherCategoryAllocation: "Alokasi kategori lain",
+  alreadyAllocated: "Sudah dialokasikan",
+  noIncomeKeepReduce:
+    "Pemasukan bulan ini belum ada. Anda hanya dapat mempertahankan atau mengurangi anggaran.",
+  noIncomeAddFirst:
+    "Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan anggaran.",
+  limitType: "Tipe Batas",
+  fixedLimit: "Nominal",
+  percentOfIncomeLimit: "% dari Pemasukan",
+  budgetLimit: "Batas Anggaran",
+  percentOfIncomeLabel: "Persentase dari Pemasukan",
+  incomeThisMonth: "Pemasukan bulan ini",
+  autoLimit: "Batas otomatis",
+  reduceAllocation:
+    "Kurangi nominal atau persentase anggaran.",
+  afterBudgetRemaining: "Setelah anggaran ini, sisa alokasi",
+  enforcement: "Penegakan Anggaran",
+  inheritGlobal: "Ikuti pengaturan global",
+  flexibleAllow: "Fleksibel (boleh melebihi)",
+  strictLimit: "Ketat (batasi transaksi)",
+  categoryPeriodLocked:
+    "Kategori dan periode tidak dapat diubah saat mengedit.",
+  saveBudget: "Simpan Anggaran",
+  addBudgetTitle: "Tambah Anggaran",
+  editBudgetTitle: "Edit Anggaran",
+  addBudgetDesc:
+    "Tentukan batas pengeluaran nominal atau persentase dari pemasukan.",
+  editBudgetDesc:
+    "Perbarui batas atau mode penegakan anggaran kategori ini.",
+  chooseExpenseCategory: "Pilih kategori pengeluaran",
+  budgetAmountPositive: "Nominal anggaran harus lebih dari 0",
+  percentRange: "Persentase harus antara 1 dan 100",
+  noIncomeEditBudget:
+    "Pemasukan bulan ini belum ada. Kurangi atau pertahankan anggaran, atau catat pemasukan terlebih dahulu.",
+  noIncomeAddBudget:
+    "Catat pemasukan bulan ini terlebih dahulu sebelum menambahkan anggaran.",
+  totalBudgetExceeds: "Total anggaran melebihi pemasukan. Sisa alokasi",
+  budgetCreated: "Anggaran berhasil ditambahkan",
+  budgetUpdated: "Anggaran berhasil diperbarui",
+  budgetDeleted: "Anggaran berhasil dihapus",
+  allCategoriesBudgeted:
+    "Semua kategori pengeluaran sudah memiliki anggaran bulan ini.",
+  noIncomePercentKeep:
+    "Pemasukan bulan ini belum ada. Anda hanya dapat mempertahankan atau mengurangi persentase.",
+  noIncomePercentAdd:
+    "Belum ada pemasukan bulan ini. Tambahkan di halaman Pemasukan terlebih dahulu.",
+  deleteBudgetTitle: "Hapus Anggaran?",
+  deleteBudgetDesc:
+    "Apakah Anda yakin ingin menghapus anggaran ini? Tindakan ini tidak dapat dibatalkan.",
+  spendingLimit: "Batas pengeluaran",
+  previousMonth: "Bulan sebelumnya",
+  nextMonth: "Bulan berikutnya",
+  chooseMonth: "Pilih bulan",
 };
 
 export type Dictionary = { [K in keyof typeof id]: string };
@@ -1116,6 +1225,115 @@ const en: Dictionary = {
   deleteIncomeTitle: "Delete Monthly Income?",
   deleteIncomeDesc:
     "The schedule will stop posting. Income transactions already recorded remain in the Transactions page.",
+  budgetTitle: "Budgets",
+  budgetDesc: "Set monthly spending limits per category.",
+  budgetPageDescBefore: "Manage your spending limits for",
+  budgetPageDescAfter:
+    "Total budgets cannot exceed this month's income base",
+  includedScheduledIncome:
+    "Includes scheduled income that has not been recorded yet.",
+  noIncomeThisMonth:
+    "No income this month yet. Record income before adding a new budget.",
+  debtPaymentsBudgetNote:
+    "Debt/bill payments count toward the Debt/Bill budget category.",
+  budgetMode: "Budget Mode",
+  flexible: "Flexible",
+  strict: "Strict",
+  modeStrictDesc:
+    "Transactions are rejected when they exceed a budgeted category's limit.",
+  modeFlexibleDesc:
+    "Transactions may exceed the limit, but you will get a warning.",
+  modeOwnNote: "Individual budgets can use their own setting.",
+  strictEnabled: "Strict budget mode enabled",
+  flexibleEnabled: "Flexible budget mode enabled",
+  totalBudget: "Total Budget",
+  totalSpent: "Total Spent",
+  remainingBudgetLabel: "Remaining Budget",
+  overLimit: "Over Budget",
+  percentOfIncome: "of income",
+  noIncome: "No income yet",
+  remainingAllocation: "Remaining allocation",
+  unavailableBudgetsNote:
+    "percentage budgets cannot be calculated because this month has no income yet.",
+  noBudgetsMonth: "No budget for this month yet",
+  noBudgetsDesc:
+    "Set a spending limit per category to keep your expenses under control.",
+  addBudget: "Add Budget",
+  budgetedCategories: "budgeted categories",
+  budgetSafe: "Safe",
+  budgetWarning: "Near Limit",
+  budgetOver: "Over Budget",
+  budgetUnavailable: "Not Calculable Yet",
+  usedPercent: "used",
+  limitUnavailable: "Limit not available yet",
+  percentIncomeShort: "of income",
+  strictShort: "Strict",
+  flexibleShort: "Flexible",
+  editBudget: "Edit Budget",
+  deleteBudget: "Delete Budget",
+  spentLabel: "Spent",
+  limitLabel: "Limit",
+  noLimitValue: "None",
+  unavailableBudgetDesc:
+    "This month has no income yet; the percentage limit cannot be calculated.",
+  overBy: "Over the limit by",
+  remainingBudget: "Remaining budget",
+  categoryExpense: "Expense Category",
+  period: "Period",
+  incomeBaseLabel: "This month's income base",
+  otherCategoryAllocation: "Other category allocation",
+  alreadyAllocated: "Already allocated",
+  noIncomeKeepReduce:
+    "This month has no income yet. You can only keep or reduce the budget.",
+  noIncomeAddFirst:
+    "No income this month yet. Record income before adding a budget.",
+  limitType: "Limit Type",
+  fixedLimit: "Fixed amount",
+  percentOfIncomeLimit: "% of Income",
+  budgetLimit: "Budget Limit",
+  percentOfIncomeLabel: "Percentage of Income",
+  incomeThisMonth: "This month's income",
+  autoLimit: "Automatic limit",
+  reduceAllocation: "Reduce the budget amount or percentage.",
+  afterBudgetRemaining: "After this budget, remaining allocation",
+  enforcement: "Budget Enforcement",
+  inheritGlobal: "Follow the global setting",
+  flexibleAllow: "Flexible (may exceed)",
+  strictLimit: "Strict (limit transactions)",
+  categoryPeriodLocked:
+    "The category and period cannot be changed while editing.",
+  saveBudget: "Save Budget",
+  addBudgetTitle: "Add Budget",
+  editBudgetTitle: "Edit Budget",
+  addBudgetDesc:
+    "Set a fixed spending limit or a percentage of income.",
+  editBudgetDesc:
+    "Update the limit or enforcement mode for this category.",
+  chooseExpenseCategory: "Choose an expense category",
+  budgetAmountPositive: "Budget amount must be greater than 0",
+  percentRange: "Percentage must be between 1 and 100",
+  noIncomeEditBudget:
+    "This month has no income yet. Reduce or keep the budget, or record income first.",
+  noIncomeAddBudget:
+    "Record this month's income before adding a budget.",
+  totalBudgetExceeds:
+    "Total budgets exceed income. Remaining allocation",
+  budgetCreated: "Budget added",
+  budgetUpdated: "Budget updated",
+  budgetDeleted: "Budget deleted",
+  allCategoriesBudgeted:
+    "Every expense category already has a budget this month.",
+  noIncomePercentKeep:
+    "This month has no income yet. You can only keep or reduce the percentage.",
+  noIncomePercentAdd:
+    "No income this month yet. Add it on the Income page first.",
+  deleteBudgetTitle: "Delete Budget?",
+  deleteBudgetDesc:
+    "Are you sure you want to delete this budget? This action cannot be undone.",
+  spendingLimit: "Spending limit",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  chooseMonth: "Choose month",
 };
 
 export const dictionaries: Record<AppLocale, Dictionary> = { id, en };
