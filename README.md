@@ -98,6 +98,8 @@ Fill in your Supabase project credentials in `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+# Optional, defaults to Asia/Jakarta:
+# NEXT_PUBLIC_APP_TIMEZONE=Asia/Jakarta
 ```
 
 ### 4. Database Setup
@@ -138,6 +140,7 @@ Before deploying, complete this checklist:
    NEXT_PUBLIC_SITE_URL=https://your-app.vercel.app
    ```
    - `NEXT_PUBLIC_SITE_URL` must be the deployed origin with no trailing slash.
+   - `NEXT_PUBLIC_APP_TIMEZONE` is optional and defaults to `Asia/Jakarta` for month/day boundaries.
    - Redeploy after changing any `NEXT_PUBLIC_*` value; they are inlined at build time.
 2. **Supabase Auth** (Authentication → URL Configuration):
    - Set **Site URL** to `https://your-app.vercel.app`.

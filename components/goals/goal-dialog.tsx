@@ -3,7 +3,7 @@ import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
 import Link from "next/link";
-import { isBefore, parseISO, startOfDay } from "date-fns";
+import { isBefore, parseISO } from "date-fns";
 import {
   DialogContent,
   DialogDescription,
@@ -29,6 +29,7 @@ import type { SavingsAccountBalance } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
+import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
@@ -80,7 +81,7 @@ function GoalFormContent({
   const targetBase = toBase(parsedTarget);
   const deadlinePast =
     Boolean(deadline) &&
-    isBefore(parseISO(deadline), startOfDay(new Date()));
+    isBefore(parseISO(deadline), parseISO(hariIni()));
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();

@@ -64,9 +64,26 @@ export function namaBulanPendek(
   });
 }
 
-/** Current month key, e.g. "2026-09". */
+/** App-wide timezone for "today" and month boundaries on server and client. */
+export const APP_TIME_ZONE =
+  process.env.NEXT_PUBLIC_APP_TIMEZONE?.trim() || "Asia/Jakarta";
+
+/** Format a Date as YYYY-MM-DD in the app timezone. */
+function appDateKey(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: APP_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")}`;
+}
+
+/** Current month key in the app timezone, e.g. "2026-09". */
 export function bulanIni(): string {
-  return format(new Date(), "yyyy-MM");
+  return hariIni().slice(0, 7);
 }
 
 /** Normalize a `yyyy-MM` URL param, returning null when invalid. */
@@ -115,8 +132,7 @@ export function rentangBulan(monthKey: string, n: number): string[] {
   return months;
 }
 
-/** Today as YYYY-MM-DD (server-safe, uses UTC date parts). */
+/** Today as YYYY-MM-DD in the app timezone (not the server's local zone). */
 export function hariIni(): string {
-  const now = new Date();
-  return format(now, "yyyy-MM-dd");
+  return appDateKey(new Date());
 }

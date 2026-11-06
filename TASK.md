@@ -157,7 +157,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
-| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences | Apply `0003`/`0004` to the project; delete account on hold; full i18n deferred |
+| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences | Apply `0003`/`0004` to the project; delete account on hold; bilingual `id`/`en` complete |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
@@ -183,10 +183,10 @@ flowchart TD
 - P6 is the gate before production deployment. P7 runs continuously and again at the end.
 - **Definition of Done for every module**:
   - Server actions validate with Zod, scope every query by `user_id`, and revalidate all affected paths.
-  - UI copy is Bahasa Indonesia; amounts use `rupiah()`; dates use `tanggal()`/`tanggalPendek()`.
+  - UI copy follows the active locale (`id`/`en`); amounts use `<Money>`; dates use locale-aware `tanggal()`/`tanggalPendek()`.
   - Empty, loading, and error states exist.
   - Responsive at 375 px, 768 px, and 1280 px.
-  - `npm run lint` and `npm run build` exit with code `0`.
+  - `npx tsc --noEmit`, `npm run lint`, and `npm run build` exit with code `0`.
   - TASK.md checkboxes and README (if user-facing behavior changed) are updated.
 
 ---
@@ -634,7 +634,7 @@ flowchart TD
   - [x] **Anonymous session (2026-11-02)**: unauthenticated requests with only the `apikey` header returned `200` + `[]` for `transactions` and `monthly_summary`; no rows leaked.
   - **Runnable checks:** `docs/api/smoke.http` (see `docs/api/README.md`) covers own reads for every table, cross-user reads/writes, the `monthly_summary` view, the anonymous case, and the `contribute_to_goal` RPC. Copy `docs/api/.env.example` to `docs/api/.env`, then run `loginA`/`loginB` first.
 - [ ] **6.6 Deployment** — full checklist in `README.md` → “Deployment (Vercel)”.
-  - **2026-10-31:** production deployed at `https://new-money-management-app-vercel.vercel.app`; active repo is `a1nzzz211/new-money-management-app-vercel` (auto-deploy on `main`); `0002_hardening.sql` applied. Unauthenticated smoke passed (`/` and `/login` 200, protected routes 307, export APIs 401). **2026-11-01:** logged-in OAuth and RLS read + write isolation verified (two accounts for reads; an authenticated-role simulation for the cross-user write probe). CRUD, exports, and the anonymous-session check remain.
+  - **2026-10-31:** production deployed at `https://new-money-management-app-vercel.vercel.app`; active repo is `a1nzzz211/new-money-management-app-vercel` (auto-deploy on `main`); `0002_hardening.sql` applied. Unauthenticated smoke passed (`/` and `/login` 200, protected routes 307, export APIs 401). **2026-11-01:** logged-in OAuth and RLS read + write isolation verified (two accounts for reads; an authenticated-role simulation for the cross-user write probe). **2026-11-07:** authenticated route + export smoke passed locally (11 routes, CSV/XLSX); CRUD and the responsive pass remain manual.
   - Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` for both **Production** and **Preview**; `NEXT_PUBLIC_SITE_URL` must be the deployed origin with no trailing slash, then redeploy.
   - Update Supabase Auth **Site URL** to the production origin and add `https://<domain>/auth/callback` to **Redirect URLs** (plus a preview wildcard if preview OAuth is needed).
   - Keep the Google Cloud authorized redirect URI pointed at `https://<project-ref>.supabase.co/auth/v1/callback`; the Vercel domain is configured in Supabase.
@@ -665,11 +665,11 @@ flowchart TD
   - `npm run build`
   - Both must exit `0` with no warnings that indicate runtime problems.
 - [x] **Route smoke test (unauthenticated)**: protected routes redirect to `/login`; `/login`, `/`, `/auth/*` remain public (verified 2026-10-31 against `npm run start` and the production deployment).
-- [ ] **Route smoke test (authenticated)**: `/dashboard`, `/transaksi`, `/anggaran`, `/tabungan`, `/analisis`, `/histori`, `/kategori` — pending a manual signed-in session.
+- [x] **Route smoke test (authenticated)**: all 11 dashboard routes return `200` with the expected page content and no error boundary; `/api/export` and `/api/export/xlsx` return `200` with the correct content types. **PASS 2026-11-07** against `next start` with the user A session (profile temporarily `locale=en` to assert English markers, then reverted).
 - [x] **Unauthenticated redirects**: verified via production server (`307` → `/login`); fixed `/api/*` to bypass the proxy so handlers return `401`.
 - [ ] **CRUD matrix**: create/edit/delete transaction, budget, goal, contribution, category; verify list, stats, and dashboard updates. Code paths and revalidation were verified statically; run once with a live session.
 - [ ] **Responsive check**: mobile drawer, tables, dialogs, charts at 375/768/1280 px — manual pass pending.
-- [x] **Localization check**: all copy is Bahasa Indonesia; dates use `tanggal()`/`tanggalPendek()`/`namaBulan()`; UI amounts use `rupiah()`. Raw ISO dates remain only in CSV payloads by design.
+- [x] **Localization check**: all copy follows the active locale (`id`/`en`), dates use the locale-aware helpers, and UI amounts use `<Money>`/`useCurrency()`. Raw ISO dates remain only in CSV payloads by design. **Updated 2026-11-07:** full app translation shipped (see 3.12.5.7); server-action errors are localized via `toastError()`, and budget/savings guard messages format amounts with the active locale.
 - [x] **Empty/loading/error states**: added the missing `app/(dashboard)/dashboard/error.tsx` and `app/(dashboard)/transaksi/error.tsx`; every route now has `loading.tsx` and `error.tsx` (or the shared fallback).
 - [x] **Revalidation matrix** verified after each mutation. Fixed gaps: `transactions` now revalidates `/kategori` (usage counts) and `/tabungan` (unlinked contributions); `goals` revalidates `/kategori`; `categories` revalidates `/histori`.
 - [x] **Data integrity**: schema uses `on delete set null` for transactions and `on delete cascade` for budgets/contributions; category deletion reassigns to a same-kind fallback; `contribute_to_goal` writes the transaction + contribution atomically and auto-marks achieved. Two-user RLS read isolation and the cross-user write probe were verified in production 2026-11-01 (tables + `monthly_summary`); the anonymous-session check is still tracked in 6.5.
@@ -876,7 +876,7 @@ flowchart TD
 
 **3.12.5.8 Additional settings (recommended, fits the app)**
 - [x] **Theme persistence** (Terang / Gelap / Sistem): `next-themes` is installed; the choice is persisted in `profiles.theme` + a cookie that sets the default theme on load, and applied instantly in Settings.
-- [ ] **Timezone** (`Asia/Jakarta` default): use it for `bulanIni()`/`hariIni()` and daily averages so month boundaries match the user, not the server. (Phase 2 if the date-helper refactor grows.)
+- [x] **Timezone** (`Asia/Jakarta` default): `hariIni()`/`bulanIni()` now derive from `NEXT_PUBLIC_APP_TIMEZONE` (fallback `Asia/Jakarta`), so month/day boundaries match the user instead of the server's UTC clock. Goal deadline comparisons use the same date key. (2026-11-07)
 - [ ] **Ambang peringatan anggaran** (default 80%) if budget warnings remain in scope.
 - [ ] **Reduce motion** toggle only if a user-facing need appears; the app already honors `prefers-reduced-motion`.
 
@@ -1280,9 +1280,11 @@ When working on any task in this repo, agents MUST follow these rules:
    - `createClient()` from `@/lib/supabase/server` creates an untyped server client configured with cookies. Use explicit TypeScript casting when querying custom projections (e.g. `(data as TransactionWithCategory[]) ?? []`).
    - Scope every mutation with `.eq("user_id", user.id)` in addition to RLS.
 4. **UI Copy & Localization**:
-   - All UI text, buttons, alerts, and placeholders must use **Bahasa Indonesia** unless explicitly requested otherwise.
-   - Format currencies using `rupiah(amount)` from `lib/format.ts`.
-   - Format dates using `tanggal(iso)` or `tanggalPendek(iso)` from `lib/format.ts`.
+   - All user-facing copy comes from `lib/i18n/dictionaries.ts`; add both `id` and `en` keys.
+   - Server pages use `getServerI18n()`; client components use `useI18n()`.
+   - Format currencies with `<Money>` or `useCurrency()`; never hardcode `Rp`/`rupiah()` in new UI.
+   - Format dates with the locale-aware helpers (`tanggal(iso, locale)`, `tanggalPendek(iso, locale)`).
+   - Show server-action errors with `toastError()`; never translate user-entered names.
 5. **Data & Query Safety**:
    - Validate every server action input with the matching Zod schema.
    - Verify related IDs (categories, goals) belong to the authenticated user before writing.
@@ -1294,10 +1296,13 @@ When working on any task in this repo, agents MUST follow these rules:
 
 Before completing any task, execute these verification commands:
 ```bash
-# 1. Check for ESLint errors & React hooks violations
+# 1. TypeScript types
+npx tsc --noEmit
+
+# 2. Check for ESLint errors & React hooks violations
 npm run lint
 
-# 2. Check full Next.js production build and TypeScript types
+# 3. Check full Next.js production build
 npm run build
 ```
 Both commands must exit with code `0`.

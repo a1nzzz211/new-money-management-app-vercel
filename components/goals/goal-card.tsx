@@ -5,7 +5,6 @@ import {
   differenceInCalendarMonths,
   isBefore,
   parseISO,
-  startOfDay,
 } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,7 @@ import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus } from "@/lib/types";
 import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { tanggal } from "@/lib/format";
+import { tanggal, hariIni } from "@/lib/format";
 import {
   ArchiveIcon,
   PencilIcon,
@@ -69,7 +68,7 @@ export function GoalCard({
   const progress = target > 0 ? Math.min(Math.round((saved / target) * 100), 100) : 0;
   const remaining = Math.max(target - saved, 0);
 
-  const today = startOfDay(new Date());
+  const today = parseISO(hariIni());
   const deadline = goal.deadline ? parseISO(goal.deadline) : null;
   const deadlinePast = deadline ? isBefore(deadline, today) : false;
   const daysLeft = deadline ? differenceInCalendarDays(deadline, today) : 0;
