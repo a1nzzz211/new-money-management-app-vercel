@@ -1,8 +1,7 @@
 "use client";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "cn";
 import { FileSpreadsheetIcon } from "lucide-react";
+import { ExportDownloadButton } from "@/components/history/export-download-button";
 
 interface ExportXlsxButtonProps {
   from?: string;
@@ -18,32 +17,13 @@ export function ExportXlsxButton({ from, to, disabled }: ExportXlsxButtonProps) 
   const query = params.toString();
   const href = `/api/export/xlsx${query ? `?${query}` : ""}`;
 
-  if (disabled) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled
-        className="gap-1.5"
-      >
-        <FileSpreadsheetIcon className="size-4" />
-        Ekspor XLSX
-      </Button>
-    );
-  }
-
   return (
-    <a
+    <ExportDownloadButton
       href={href}
-      download
-      className={cn(
-        buttonVariants({ variant: "outline", size: "sm" }),
-        "gap-1.5",
-      )}
-    >
-      <FileSpreadsheetIcon className="size-4" />
-      Ekspor XLSX
-    </a>
+      label="Ekspor XLSX"
+      icon={FileSpreadsheetIcon}
+      fallbackFilename="transaksi.xlsx"
+      disabled={disabled}
+    />
   );
 }

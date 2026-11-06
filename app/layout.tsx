@@ -1,6 +1,6 @@
 // Watermark: © 2026 a1nzzz211 — https://github.com/a1nzzz211
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -35,7 +35,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const cookieStore = await cookies();
+  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+
+  // Set per request in proxy.ts; next-themes' inline script needs it too.
+  const nonce = headerStore.get("x-nonce") ?? undefined;
 
   const locale: AppLocale =
     cookieStore.get("locale")?.value === "en" ? "en" : "id";
@@ -53,7 +56,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${roboto.variable} ${robotoMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        <ThemeProvider defaultTheme={defaultTheme}>{children}</ThemeProvider>
+        <ThemeProvider defaultTheme={defaultTheme} nonce={nonce}>
+          {children}
+        </ThemeProvider>
         <Toaster richColors position="top-center" />
       </body>
     </html>

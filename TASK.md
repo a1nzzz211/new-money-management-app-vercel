@@ -1147,6 +1147,81 @@ No new package was added. The overlay uses the existing React, Base UI buttons, 
 
 ---
 
+### 3.22 Security Audit & Hardening (2026-11-05)
+
+Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS/storage, SQL functions, dependencies, response headers, and source-level backdoor checks. No live penetration test was performed yet; the cross-user breach tests below still need two real test accounts.
+
+#### 3.22.1 Backdoor & supply-chain check
+
+- [x] No `eval`, `new Function`, `child_process`, `exec`, `spawn`, `atob`/`btoa`, `dangerouslySetInnerHTML`, hidden iframes, or remote script tags in `app/`, `components/`, `lib/`, or `proxy.ts`.
+- [x] Only three route handlers exist: `app/auth/callback`, `app/api/export`, and `app/api/export/xlsx`. No hidden/admin endpoints.
+- [x] `next.config.ts` has no rewrites, redirects, or remote image allowlists.
+- [x] No secrets in git history. Only `.env.example` was ever committed; `.env.local` and `docs/api/.env` are ignored.
+- [x] No hardcoded credentials in source or `docs/api/smoke.http` (it reads `$dotenv` values).
+- [x] `package.json` has no `postinstall`/`preinstall` hooks. The only dependency with an install script is `unrs-resolver` (legit ESLint resolver).
+- [x] `cn` resolves to the official `shadcn-ui/cn` package. `chartsheet` is a small MIT XLSX-chart helper with no network or process access; review it again after upgrades.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` is only referenced by `lib/supabase/admin.ts` (`server-only`) and is not imported by any client component.
+- [x] Re-run the backdoor grep after any dependency upgrade or new route handler. **Re-run 2026-11-06** after the Next.js 16.4.5 upgrade: no `eval`, `new Function`, `child_process`, `exec`/`spawn`, `atob`/`btoa`, `dangerouslySetInnerHTML`, iframes, or remote script tags in `app/`/`components/`/`lib/`/`proxy.ts`; still exactly three route handlers.
+
+#### 3.22.2 Vulnerability findings (priority order)
+
+- [x] **P0 — Upgrade Next.js `16.3.5` → `16.4.5+`.** `npm audit` reports critical advisories, including unauthenticated RCE in the Image Optimization API with SVG, RCE in `next/og` ImageResponse, RCE in `use cache` functions returning typed arrays, and SSRF in Image Optimization. The fix is a non-major upgrade. Re-run `npm run build` and `npm audit` after upgrading.
+  - **Done 2026-11-06.** Upgraded `next` and `eslint-config-next` to `16.4.5`; `next` no longer appears in `npm audit`. `npm run lint` and `npm run build` pass on the upgraded toolchain.
+- [x] **P0 — Upgrade `sharp` (`0.35.4`, high librsvg CVE) and `zod` (`4.6.4`, high DoS advisory).** Many remaining audit entries are dev-only (via `shadcn` and `eslint-config-next`); update those when compatible, but they do not ship to production.
+  - **Done 2026-11-06.** `sharp` is now `0.35.5` via Next 16.4.5's optional dependency; direct `zod` is `4.6.7`. `npm audit fix` cleared all high/critical entries. Remaining: 13 dev-only advisories (2 low, 11 moderate) in `eslint-config-next`/`typescript-eslint` and `shadcn`; `shadcn` moved to `devDependencies` so it never ships with the app.
+- [x] **P1 — Fix the open redirect in `app/auth/callback/route.ts`.** `next` is concatenated onto `origin`; `next=@evil.com` becomes `https://app@evil.com` and redirects off-site. Accept only same-origin relative paths (`next.startsWith("/") && !next.startsWith("//")`) and build the URL with `new URL(next, origin)` or `NEXT_PUBLIC_SITE_URL`.
+  - **Done 2026-11-06.** `safeRedirectPath()` rejects absolute, protocol-relative, and backslash-prefixed values, resolves the rest against a dummy origin, and falls back to `/dashboard`; the redirect is built with `new URL(next, origin)`.
+- [x] **P1 — Add security headers.** HSTS is already set by Vercel. Add `Content-Security-Policy` (nonce-based for Next inline scripts), `X-Frame-Options: DENY` / `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`. Set `poweredByHeader: false` to hide `X-Powered-By: Next.js`.
+  - **Done 2026-11-06.** Static headers live in `next.config.ts`; the per-request nonce CSP is built in `proxy.ts` with `'strict-dynamic'`, forwarded to the renderer, and passed to `next-themes` from the root layout. `style-src` keeps `'unsafe-inline'` because Recharts/progress bars use style attributes. Verified with headless Edge on `/`, `/login`, and `/fitur` in both production and dev: every production script carries the nonce, hydration works, and **no CSP violations** were logged.
+- [x] **P2 — Add rate limiting** for `/api/export*` and mutation server actions (Vercel WAF, Upstash, or Supabase rate limits). Supabase Auth has its own limits; the app endpoints currently have none.
+  - **Done 2026-11-06.** Two layers: a Vercel WAF rule (documented in README) for `/api/export` and a per-user fixed-window counter in `0010_rate_limits.sql` + `lib/rate-limit.ts`. Exports share a limit of 20/hour; avatar uploads are limited to 10/hour. The RPC fails open if the counter is unavailable, so the migration can be applied without downtime. No new dependencies or external services. **Verified end-to-end after applying `0010`:** the RPC allowed 2 calls, blocked the 3rd, and did not affect the second user; `rate_limits` was unreadable through PostgREST; `/api/export` returned 20 × `200`, then `429` with `Retry-After: 3600` and the Indonesian message. The live WAF rule was also verified on the deployment: 10 requests reached the app (`401`), then the 11th and later returned `429`.
+- [x] **P2 — Verify auth cookie flags** (`HttpOnly`, `Secure`, `SameSite`) and document why the browser Supabase client needs token access. A strict CSP becomes the main XSS mitigation if tokens stay readable by JS.
+  - **Done 2026-11-06.** `lib/supabase/cookie-options.ts` now sets `HttpOnly`, `Secure` in production, `SameSite=Lax`, and `Path=/` on all Supabase cookies; `proxy.ts` and `lib/supabase/server.ts` share it. Verified with a forced refresh: the `sb-…-auth-token` response carried `Secure; HttpOnly; SameSite=lax`. The browser client is unused, so no JS needs the session; `lib/supabase/client.ts` records the trade-off.
+- [x] **P2 — Avatar uploads: validate magic bytes**, not only the client-declared MIME type. Keep the bucket private, per-user folder RLS, and the 1-hour signed URL TTL.
+  - **Done 2026-11-06.** `detectAvatarMime()` sniffs JPEG/PNG/WebP magic bytes; `uploadAvatar` trusts the detected type for the extension and stored content type and rejects anything else. Verified with sample headers (JPEG/PNG/WebP accepted, text rejected).
+- [x] **P2 — Restrict remote avatar URLs to `https://`** (`isRemoteAvatar` currently accepts `http://`).
+  - **Done 2026-11-06.** `isRemoteAvatar()` accepts only `https://`; legacy/absolute non-HTTPS values fall back to initials and are never passed to storage cleanup.
+- [x] **P3 — CSV formula injection:** normalize/strip leading whitespace and control characters before the `= + - @` prefix check.
+  - **Done 2026-11-06.** `escapeCsvCell()` checks the trimmed-start value so leading whitespace/control characters cannot bypass the guard, while the apostrophe is still prepended to the original cell.
+- [x] **P3 — Export size:** cap date ranges or stream so CSV/XLSX stays under the Vercel 4.5 MB response limit.
+  - **Done 2026-11-06.** `EXPORT_ROW_LIMIT = 10_000`; `listAllTransactions()` fetches at most one row past the cap and reports `truncated`, and both export routes return a `400` with an Indonesian message asking the user to narrow the range. The history export buttons now fetch the file and show the server message as a toast instead of downloading a JSON error.
+
+#### 3.22.3 Checks that passed (keep as regression checks)
+
+- [x] `proxy.ts` protects every non-public route; `/api` is public at the proxy level but both export routes return JSON `401` without a session.
+- [x] Every server action calls `requireUser()` and scopes mutations by `user_id` or `id = user.id`.
+- [x] Every action input is parsed with the matching Zod schema (dates, enums, amount bounds, text length).
+- [x] RLS is enabled on all public tables (`profiles`, `categories`, `transactions`, `budgets`, `savings_goals`, `goal_contributions`, `debts`, `monthly_incomes`, `savings_accounts`, `debt_payments`) with per-user select/insert/update/delete policies.
+- [x] `monthly_summary` uses `security_invoker = true`.
+- [x] Storage: `avatars` bucket is private, policies restrict to `{auth.uid()}/*`, MIME types and 2 MB limit are enforced, and only object paths are persisted. Uploads are now also validated by magic bytes (`detectAvatarMime`).
+- [x] RPCs (`record_savings_entry`, `record_debt`, `pay_debt`, `delete_debt`, `delete_debt_payment`, `reopen_debt`, `contribute_to_goal`, `materialize_monthly_incomes`, `create_savings_account`) are `security invoker` and derive the user from `auth.uid()`. `handle_new_user` is `security definer` with `search_path = public`.
+- [x] No SQL string interpolation in app queries; migrations use static SQL (the one `format()` call only drops a known constraint name).
+- [x] CSV export escapes quotes/newlines and prefixes formula characters, including cells whose formula marker follows leading whitespace; XLSX is generated through a library.
+- [x] Exchange-rate fetch uses a fixed URL, a 5-second timeout, caching, and a checked-in fallback.
+- [x] OAuth uses Supabase PKCE; `getUser()` validates the session per request in proxy and server actions.
+- [x] Account deletion remains disabled.
+
+#### 3.22.4 Breaching test plan (manual, requires two test users)
+
+> **2026-11-06 run:** the cross-user RLS + storage suite passed **41/41** against the linked Supabase project using the two test accounts in `docs/api/.env`. No rows or avatar objects leaked across users; forged inserts were rejected with `42501`.
+
+- [x] Cross-user read/write via PostgREST with user B's token for every table and view; expect zero rows / RLS denial.
+  - **PASS 2026-11-06.** Own reads, cross-user reads, and anonymous reads checked for `profiles`, `categories`, `transactions`, `budgets`, `savings_goals`, `goal_contributions`, `debts`, `savings_accounts`, `monthly_incomes`, `debt_payments`, and `monthly_summary`. Cross-user `PATCH`/`DELETE` on a disposable transaction returned `[]` and left the row unchanged; inserting with user B's `user_id` returned `403` / `42501`.
+- [x] Cross-user storage read/delete under `avatars/<other-uid>/...`; expect denial.
+  - **PASS 2026-11-06.** Uploaded a disposable PNG under user B's folder: user A could not sign or delete it (`400`), the object survived, user B could sign it, and user A's folder list returned no objects.
+- [x] IDOR on every server action and RPC with a foreign ID; expect "not found"/denial.
+  - **PASS 2026-11-06.** With user A calling RPCs against disposable user-B rows: `pay_debt`, `reopen_debt`, `delete_debt`, `delete_debt_payment`, `record_savings_entry`, and `contribute_to_goal` all returned `400` and left B's debt, payment, balance, and contribution count untouched. `record_debt`, `create_savings_account`, and `materialize_monthly_incomes` take no foreign IDs (they derive the user from `auth.uid()`).
+- [x] Call `/api/export` and `/api/export/xlsx` without a session (401) and with user B's cookie (own rows only).
+  - **Verified 2026-11-06.** Unauthenticated both routes returned `401 application/json` locally and on the deployment. With user B's session cookie, `/api/export` returned 20 × `200 text/csv` and the 21st request returned `429` with `Retry-After: 3600`; the route always scopes rows by the authenticated `user.id`, and cross-user read isolation was covered by the 41-check suite above.
+- [ ] Attempt `/auth/callback?code=...&next=@evil.com` and `next=//evil.com`; expect a same-origin redirect only.
+  - The fix now lives in `lib/auth/safe-redirect.ts` and passed 11 cases (`@evil.com`, `//evil.com`, `/\evil.com`, absolute URLs, query/hash preservation). A live run with a valid PKCE code is still pending.
+- [ ] Verify headers and cookie flags on the deployed URL.
+  - Local production build headers and nonce CSP verified 2026-11-06; deploy the changes, then verify the live headers and Supabase cookie flags.
+- [x] Run `npm ci` and `npm audit` in a clean environment; confirm no unexpected install scripts.
+  - **PASS 2026-11-06.** Clean `npm ci` installed 598 packages; `npm audit` reports 13 dev-only low/moderate advisories and **0 production vulnerabilities**; the only install script is `unrs-resolver` (ESLint's resolver). `npm run lint` and `npm run build` pass after the clean install.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:
@@ -1185,7 +1260,7 @@ npm run build
 ```
 Both commands must exit with code `0`.
 
-**Last verified**: 2026-11-02 — full REST/RLS smoke test passed 29/29 against the linked Supabase project (own reads, cross-user reads/writes, anonymous access, `contribute_to_goal`). Earlier, 2026-10-31: `npm run lint` and `npm run build` both exited `0` after the Final QA fixes (export API auth, `/transaksi` filtered totals + month validation + page clamping, category usage N+1 removal, revalidation gaps, and missing error boundaries). Production deployment at `https://new-money-management-app-vercel.vercel.app` returns `200` for public routes, `307` redirects for protected routes, and JSON `401` for export APIs when signed out; the earlier `500` is resolved. **2026-11-01:** logged-in OAuth and RLS read + write isolation verified; authenticated CRUD/exports remain.
+**Last verified**: 2026-11-02 — full REST/RLS smoke test passed 29/29 against the linked Supabase project (own reads, cross-user reads/writes, anonymous access, `contribute_to_goal`). Earlier, 2026-10-31: `npm run lint` and `npm run build` both exited `0` after the Final QA fixes (export API auth, `/transaksi` filtered totals + month validation + page clamping, category usage N+1 removal, revalidation gaps, and missing error boundaries). Production deployment at `https://new-money-management-app-vercel.vercel.app` returns `200` for public routes, `307` redirects for protected routes, and JSON `401` for export APIs when signed out; the earlier `500` is resolved. **2026-11-01:** logged-in OAuth and RLS read + write isolation verified; authenticated CRUD/exports remain. **2026-11-06:** Next.js upgraded to `16.4.5` (with `sharp` `0.35.5` and `zod` `4.6.7`); `npm run lint` and `npm run build` pass, `npm audit` has no high/critical findings (13 dev-only low/moderate), the OAuth callback open redirect is fixed, and the nonce-based CSP plus static security headers landed (verified with headless Edge; no CSP violations). Auth cookies are now `HttpOnly`/`Secure`, avatar uploads validate magic bytes, remote avatars are HTTPS-only, and the CSV formula guard ignores leading whitespace. Exports are capped at 10,000 rows and rate-limited per user (20/hour; avatar uploads 10/hour) via `0010_rate_limits.sql`. Verified after applying `0010`: rate limiting 7/7 (20 exports → `429`, per-user isolation, table hidden by RLS), RPC IDOR 7/7, and a clean `npm ci` + `npm run build`.
 
 Additional checks for database work:
 - Apply the migration to a fresh Supabase project and confirm no SQL errors.

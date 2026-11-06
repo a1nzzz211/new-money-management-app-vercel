@@ -108,7 +108,8 @@ Apply the SQL migration file to your Supabase project:
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
 4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
 5. Run `supabase/migrations/0004_debts.sql` to add debt tracking and its RLS policies (safe to re-run).
-6. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
+6. Run migrations `0005_product_feedback.sql` through `0010_rate_limits.sql` in order (all safe to re-run).
+7. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally
 
@@ -152,8 +153,13 @@ Before deploying, complete this checklist:
    - Atomic debt actions: run `supabase/migrations/0007_atomic_debt_actions.sql` (safe to re-run) after `0006` so reopening or deleting a debt is a single transaction and cannot leave payments or linked transactions partially updated.
    - Debt proceeds category: run `supabase/migrations/0008_debt_proceeds_category.sql` (safe to re-run) after `0007` to tag loan proceeds as Hutang/Tagihan.
    - Manual income posting: run `supabase/migrations/0009_manual_income_posting.sql` (safe to re-run) after `0008` so the manual posting action can include schedules with `auto_post = false`.
-5. **Export size limit**: Vercel caps Function request/response bodies at **4.5 MB**. CSV/XLSX exports build the whole file in memory, so very large date ranges can fail with `413 FUNCTION_PAYLOAD_TOO_LARGE`. Keep ranges reasonable or switch the export handlers to streaming if large exports are required.
-6. **Verify after deploy**:
+   - Rate limits: run `supabase/migrations/0010_rate_limits.sql` (safe to re-run) after `0009`; it adds the per-user fixed-window counter used by exports and avatar uploads.
+5. **Export size limit**: Vercel caps Function response bodies at **4.5 MB**. Exports are capped at **10,000 rows** (`EXPORT_ROW_LIMIT`); larger ranges return a `400` asking the user to narrow the dates instead of failing mid-download.
+6. **Rate limiting (free tier)**:
+   - Add one **Vercel WAF rate-limit rule** (Hobby allows one): Project → Firewall → Configure → New Rule. Match **Path contains** `/api/export`, action **Rate Limit**, fixed window **10 requests / 60 seconds** keyed by **IP**, respond with `429`. This blocks abusive traffic before it reaches the function.
+   - Authenticated actions are also limited per user in Postgres by `consume_rate_limit` (`20 exports/hour`, `10 avatar uploads/hour`). Extend other expensive actions with `consumeRateLimit()` from `lib/rate-limit.ts`.
+   - WAF counters are per region and IP-based; shared NATs can hit the edge limit. If that becomes a problem, upgrade the plan or move the per-user check to Upstash Redis.
+7. **Verify after deploy**:
    - Google sign-in, callback to `/auth/callback`, and logout.
    - Protected routes redirect to `/login` when signed out.
    - RLS with two separate users.

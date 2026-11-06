@@ -3,11 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { requireUser } from "@/lib/actions/helpers";
-import { AVATAR_BUCKET, removeAvatarObject } from "@/lib/supabase/storage";
+import { consumeRateLimit } from "@/lib/rate-limit";
+import {
+  AVATAR_BUCKET,
+  detectAvatarMime,
+  removeAvatarObject,
+} from "@/lib/supabase/storage";
 import type { AppLocale, Currency, ThemeMode } from "@/lib/types";
 import {
   AVATAR_MAX_BYTES,
-  AVATAR_MIME_TYPES,
   localeSchema,
   preferencesSchema,
   profileSchema,
@@ -193,6 +197,14 @@ export async function uploadAvatar(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rate = await consumeRateLimit(supabase, "avatar-upload", 10, 60 * 60);
+  if (!rate.ok) {
+    return {
+      ok: false,
+      error: "Terlalu banyak unggahan foto. Coba lagi nanti.",
+    };
+  }
+
   const file = formData.get("avatar");
   if (!file || typeof file === "string") {
     return { ok: false, error: "Pilih foto terlebih dahulu" };
@@ -200,19 +212,22 @@ export async function uploadAvatar(
 
   const upload = file as File;
 
-  if (!AVATAR_MIME_TYPES.includes(upload.type as (typeof AVATAR_MIME_TYPES)[number])) {
-    return {
-      ok: false,
-      error: "Format foto harus JPG, PNG, atau WebP",
-    };
-  }
-
   if (upload.size > AVATAR_MAX_BYTES) {
     return { ok: false, error: "Ukuran foto maksimal 2 MB" };
   }
 
   if (upload.size === 0) {
     return { ok: false, error: "File foto kosong" };
+  }
+
+  const header = new Uint8Array(await upload.slice(0, 12).arrayBuffer());
+  const detectedType = detectAvatarMime(header);
+
+  if (!detectedType) {
+    return {
+      ok: false,
+      error: "File harus berupa gambar JPG, PNG, atau WebP yang valid",
+    };
   }
 
   const { data: current, error: currentError } = await supabase
@@ -226,9 +241,9 @@ export async function uploadAvatar(
   }
 
   const extension =
-    upload.type === "image/jpeg"
+    detectedType === "image/jpeg"
       ? "jpg"
-      : upload.type === "image/png"
+      : detectedType === "image/png"
         ? "png"
         : "webp";
   const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
@@ -236,7 +251,7 @@ export async function uploadAvatar(
   const { error: uploadError } = await supabase.storage
     .from(AVATAR_BUCKET)
     .upload(path, upload, {
-      contentType: upload.type,
+      contentType: detectedType,
       cacheControl: "3600",
       upsert: false,
     });

@@ -6,6 +6,7 @@ import {
   roundForCurrency,
   type Rates,
 } from "@/lib/currency";
+import { escapeCsvCell } from "@/lib/csv";
 import { tanggalValid } from "@/lib/format";
 
 export const CSV_HEADERS = [
@@ -49,6 +50,12 @@ export function transactionTypeLabel(tx: {
 
 export type ExportRange = { from?: string; to?: string };
 
+/**
+ * Hard cap so a CSV/XLSX response stays well under Vercel's 4.5 MB function
+ * response limit. Users with larger ranges must narrow the dates.
+ */
+export const EXPORT_ROW_LIMIT = 10_000;
+
 export type ExportRangeResult =
   | { ok: true; range: ExportRange }
   | { ok: false; error: string };
@@ -75,25 +82,6 @@ export function parseExportRange(
   }
 
   return { ok: true, range: { from: from ?? undefined, to: to ?? undefined } };
-}
-
-/**
- * Escape a single CSV cell.
- * - Prefix values starting with `=`, `+`, `-`, or `@` to prevent formula injection.
- * - Quote cells containing quotes, commas, or line breaks.
- */
-export function escapeCsvCell(value: string): string {
-  let cell = value;
-
-  if (/^[=+\-@]/.test(cell)) {
-    cell = `'${cell}`;
-  }
-
-  if (/[",\r\n]/.test(cell)) {
-    cell = `"${cell.replace(/"/g, '""')}"`;
-  }
-
-  return cell;
 }
 
 /** Build a UTF-8 (BOM-prefixed) CSV document for the given transactions. */

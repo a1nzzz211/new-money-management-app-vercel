@@ -2,7 +2,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfile, listAllTransactions } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { hariIni } from "@/lib/format";
-import { parseExportRange, transactionsToCsv } from "@/lib/export";
+import {
+  EXPORT_ROW_LIMIT,
+  parseExportRange,
+  transactionsToCsv,
+} from "@/lib/export";
+import { consumeRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -26,18 +31,43 @@ export async function GET(request: Request) {
     );
   }
 
-  let rows: Awaited<ReturnType<typeof listAllTransactions>>;
+  const rate = await consumeRateLimit(supabase, "export", 20, 60 * 60);
+  if (!rate.ok) {
+    return Response.json(
+      { error: "Terlalu banyak ekspor. Coba lagi nanti." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfter) },
+      },
+    );
+  }
+
+  let result: Awaited<ReturnType<typeof listAllTransactions>>;
   try {
-    rows = await listAllTransactions(supabase, {
-      userId: user.id,
-      ...parsed.range,
-    });
+    result = await listAllTransactions(
+      supabase,
+      { userId: user.id, ...parsed.range },
+      EXPORT_ROW_LIMIT,
+    );
   } catch {
     return Response.json(
       { error: "Gagal mengekspor data transaksi, silakan coba lagi" },
       { status: 500 },
     );
   }
+
+  if (result.truncated) {
+    return Response.json(
+      {
+        error: `Ekspor dibatasi ${EXPORT_ROW_LIMIT.toLocaleString(
+          "id-ID",
+        )} transaksi. Persempit rentang tanggal lalu coba lagi.`,
+      },
+      { status: 400 },
+    );
+  }
+
+  const rows = result.rows;
 
   const [profile, rates] = await Promise.all([
     getProfile(supabase, user.id),

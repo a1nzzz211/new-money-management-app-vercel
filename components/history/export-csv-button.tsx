@@ -1,8 +1,7 @@
 "use client";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "cn";
 import { DownloadIcon } from "lucide-react";
+import { ExportDownloadButton } from "@/components/history/export-download-button";
 
 interface ExportCsvButtonProps {
   from?: string;
@@ -18,32 +17,13 @@ export function ExportCsvButton({ from, to, disabled }: ExportCsvButtonProps) {
   const query = params.toString();
   const href = `/api/export${query ? `?${query}` : ""}`;
 
-  if (disabled) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        disabled
-        className="gap-1.5"
-      >
-        <DownloadIcon className="size-4" />
-        Ekspor CSV
-      </Button>
-    );
-  }
-
   return (
-    <a
+    <ExportDownloadButton
       href={href}
-      download
-      className={cn(
-        buttonVariants({ variant: "outline", size: "sm" }),
-        "gap-1.5",
-      )}
-    >
-      <DownloadIcon className="size-4" />
-      Ekspor CSV
-    </a>
+      label="Ekspor CSV"
+      icon={DownloadIcon}
+      fallbackFilename="transaksi.csv"
+      disabled={disabled}
+    />
   );
 }

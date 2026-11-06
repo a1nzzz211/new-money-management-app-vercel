@@ -184,18 +184,34 @@ export async function listTransactions(
   };
 }
 
+export interface ListAllTransactionsResult {
+  rows: TransactionWithCategory[];
+  truncated: boolean;
+}
+
 /**
  * Every transaction matching the filters, paginated in 1,000-row chunks.
- * Used by CSV export so the Supabase default cap never truncates results.
+ * Used by the export routes so the Supabase default cap never truncates
+ * results. `maxRows` caps the read; `truncated` tells the caller to reject the
+ * export instead of returning a partial file.
  */
 export async function listAllTransactions(
   client: Client,
   filters: Omit<TxFilters, "page" | "pageSize" | "sort" | "dir"> = {},
-): Promise<TransactionWithCategory[]> {
+  maxRows = Number.POSITIVE_INFINITY,
+): Promise<ListAllTransactionsResult> {
   const CHUNK = 1000;
+  const cap = Math.max(1, Math.floor(maxRows));
   const rows: TransactionWithCategory[] = [];
 
   for (let offset = 0; ; offset += CHUNK) {
+    const remaining = cap + 1 - rows.length;
+    if (remaining <= 0) {
+      return { rows: rows.slice(0, cap), truncated: true };
+    }
+
+    const limit = Math.min(CHUNK, remaining);
+
     let query = client
       .from("transactions")
       .select(TX_SELECT)
@@ -217,15 +233,20 @@ export async function listAllTransactions(
       query = query.ilike("description", `%${filters.search}%`);
     }
 
-    const { data, error } = await query.range(offset, offset + CHUNK - 1);
+    const { data, error } = await query.range(offset, offset + limit - 1);
     if (error) throw new Error(error.message);
 
     const page = (data as unknown as TransactionWithCategory[]) ?? [];
     rows.push(...page);
-    if (page.length < CHUNK) break;
-  }
 
-  return rows;
+    if (page.length < limit) {
+      const truncated = rows.length > cap;
+      return {
+        rows: truncated ? rows.slice(0, cap) : rows,
+        truncated,
+      };
+    }
+  }
 }
 
 export interface TransactionTotals {
