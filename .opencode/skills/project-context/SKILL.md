@@ -89,7 +89,7 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 - `lib/currency-server.ts`: cached `getRates()` (6h, fallback snapshot).
 - `components/providers/currency-provider.tsx`: `useCurrency()` → `format`, `formatIdr`, `toBase`, `fromBase`.
 - `components/shared/money.tsx`: `<Money value={idr} />`.
-- `lib/format.ts`: `tanggal`, `tanggalPendek`, `namaBulan`, `namaBulanPendek`, `bulanIni`, `bulanValid`, `tanggalValid`, `awalBulan`, `akhirBulan`, `rentangBulan`, `hariIni`. All date helpers accept `locale`.
+- `lib/format.ts`: `tanggal`, `tanggalPendek`, `namaBulan`, `namaBulanPendek`, `bulanIni`, `bulanValid`, `tanggalValid`, `awalBulan`, `akhirBulan`, `rentangBulan`, `hariIni`. All date helpers accept `locale`; `hariIni`/`bulanIni` use `APP_TIME_ZONE` (`NEXT_PUBLIC_APP_TIMEZONE`, default `Asia/Jakarta`).
 - `lib/i18n/dictionaries.ts` (`id` canonical, `en` typed against it), `lib/i18n/server.ts` (`getServerI18n`), `components/providers/i18n-provider.tsx` (`useI18n`), `lib/i18n/action-errors.ts` + `components/providers/localized-toast.ts` (`toastError`).
 - Server actions read locale from the `locale` cookie; settings writes it. Dashboard layout overrides the provider with `profiles.locale`.
 - Dates/analytics helpers that take locale: `tanggal*`, `namaBulan*`, `byCategory`, `buildAnalyticsSnapshot`, `debtDueLabel`, export builders.
@@ -128,7 +128,12 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 
 ## Verification
 
-1. `npx tsc --noEmit && npm run lint && npm run build`.
+1. Static checks:
+   ```bash
+   npx tsc --noEmit
+   npm run lint
+   npm run build
+   ```
 2. English smoke test (only when copy changes): start `npx next dev -p 3100`, sign in user A via the password grant from `docs/api/.env`, PATCH `profiles.locale='en'`, then fetch a route with cookie `sb-<ref>-auth-token=base64-<base64url(session JSON)>; locale=en` and assert no Indonesian UI markers. Revert the profile locale afterwards.
 3. DB changes: apply migrations in order, then run the two-user RLS check.
 
