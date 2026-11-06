@@ -8,6 +8,7 @@ import {
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
 import { checkBudgetAllocation } from "@/lib/budget-guard";
+import { getServerLocale } from "@/lib/i18n/server";
 import { bulanValid } from "@/lib/format";
 import type { BudgetMode } from "@/lib/types";
 import {
@@ -77,6 +78,8 @@ export async function createBudget(
     user.id,
     month,
     parsed.data,
+    undefined,
+    await getServerLocale(),
   );
   if (!allocation.ok) return allocation;
 
@@ -143,6 +146,7 @@ export async function updateBudget(
     month,
     parsed.data,
     id,
+    await getServerLocale(),
   );
   if (!allocation.ok) return allocation;
 

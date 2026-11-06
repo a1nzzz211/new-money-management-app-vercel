@@ -1,10 +1,19 @@
 import type { createClient } from "@/lib/supabase/server";
 import { budgetAllocation, effectiveBudgetLimit } from "@/lib/analytics";
 import { getMonthIncomeBase, listBudgetsForMonth } from "@/lib/data";
-import { akhirBulan, awalBulan, rupiah } from "@/lib/format";
-import type { BudgetLimitMode, BudgetMode } from "@/lib/types";
+import { formatMoney, FALLBACK_RATES } from "@/lib/currency";
+import { akhirBulan, awalBulan } from "@/lib/format";
+import type { AppLocale, BudgetLimitMode, BudgetMode } from "@/lib/types";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+function formatIdr(amount: number, locale: AppLocale): string {
+  return formatMoney(amount, {
+    currency: "IDR",
+    rates: FALLBACK_RATES,
+    locale,
+  });
+}
 
 export type BudgetGuardResult =
   | { ok: true }
@@ -22,6 +31,7 @@ export async function checkBudgetLimit(
   month: string,
   amount: number,
   excludeTransactionId?: string,
+  locale: AppLocale = "id",
 ): Promise<BudgetGuardResult> {
   const { data: profile } = await supabase
     .from("profiles")
@@ -88,9 +98,10 @@ export async function checkBudgetLimit(
     const remaining = Math.max(limit - spent, 0);
     return {
       ok: false,
-      error: `Anggaran ketat aktif. Sisa anggaran kategori ini ${rupiah(
-        remaining,
-      )}; transaksi ${rupiah(amount)} akan melebihi batas.`,
+      error:
+        locale === "en"
+          ? `Strict budget is active. This category has ${formatIdr(remaining, locale)} left; a ${formatIdr(amount, locale)} transaction would exceed the limit.`
+          : `Anggaran ketat aktif. Sisa anggaran kategori ini ${formatIdr(remaining, locale)}; transaksi ${formatIdr(amount, locale)} akan melebihi batas.`,
     };
   }
 
@@ -114,6 +125,7 @@ export async function checkBudgetAllocation(
   month: string,
   candidate: BudgetAllocationInput,
   excludeBudgetId?: string,
+  locale: AppLocale = "id",
 ): Promise<BudgetGuardResult> {
   const income = await getMonthIncomeBase(supabase, month);
   const budgets = await listBudgetsForMonth(supabase, month);
@@ -137,7 +149,9 @@ export async function checkBudgetAllocation(
       return {
         ok: false,
         error:
-          "Catat pemasukan bulan ini terlebih dahulu sebelum menambahkan anggaran.",
+          locale === "en"
+            ? "Record this month's income before adding a budget."
+            : "Catat pemasukan bulan ini terlebih dahulu sebelum menambahkan anggaran.",
       };
     }
 
@@ -147,7 +161,9 @@ export async function checkBudgetAllocation(
       return {
         ok: false,
         error:
-          "Pemasukan bulan ini belum ada. Kurangi atau pertahankan anggaran, atau catat pemasukan terlebih dahulu.",
+          locale === "en"
+            ? "There is no income for this month yet. Reduce or keep the budget, or record income first."
+            : "Pemasukan bulan ini belum ada. Kurangi atau pertahankan anggaran, atau catat pemasukan terlebih dahulu.",
       };
     }
 
@@ -163,9 +179,10 @@ export async function checkBudgetAllocation(
   if (exceeds && increases) {
     return {
       ok: false,
-      error: `Total anggaran melebihi pemasukan bulan ini (${rupiah(
-        income.base,
-      )}). Sisa alokasi ${rupiah(Math.max(allocation.remaining, 0))}.`,
+      error:
+        locale === "en"
+          ? `Total budgets exceed this month's income (${formatIdr(income.base, locale)}). Remaining allocation ${formatIdr(Math.max(allocation.remaining, 0), locale)}.`
+          : `Total anggaran melebihi pemasukan bulan ini (${formatIdr(income.base, locale)}). Sisa alokasi ${formatIdr(Math.max(allocation.remaining, 0), locale)}.`,
     };
   }
 

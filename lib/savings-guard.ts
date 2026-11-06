@@ -1,8 +1,9 @@
 import { netCashFlow } from "@/lib/analytics";
 import { getTransactionTotals } from "@/lib/data";
-import { rupiah } from "@/lib/format";
+import { formatMoney, FALLBACK_RATES } from "@/lib/currency";
 import type { createClient } from "@/lib/supabase/server";
 import type {
+  AppLocale,
   DebtFlow,
   SavingsFlow,
   TransactionType,
@@ -10,6 +11,14 @@ import type {
 import type { ActionResult } from "@/lib/validation";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+function formatIdr(amount: number, locale: AppLocale): string {
+  return formatMoney(amount, {
+    currency: "IDR",
+    rates: FALLBACK_RATES,
+    locale,
+  });
+}
 
 export interface CashFlowExclusion {
   type: TransactionType;
@@ -51,6 +60,7 @@ export async function checkSavingsDeposit(
   occurredOn: string,
   amount: number,
   exclude?: CashFlowExclusion,
+  locale: AppLocale = "id",
 ): Promise<ActionResult> {
   const month = occurredOn.slice(0, 7);
   const totals = await getTransactionTotals(supabase, { month });
@@ -65,8 +75,12 @@ export async function checkSavingsDeposit(
       ok: false,
       error:
         available > 0
-          ? `Setoran melebihi arus kas bersih bulan ini (${rupiah(available)}).`
-          : "Arus kas bersih bulan ini belum tersedia untuk disetor.",
+          ? locale === "en"
+            ? `Deposit exceeds this month's net cash flow (${formatIdr(available, locale)}).`
+            : `Setoran melebihi arus kas bersih bulan ini (${formatIdr(available, locale)}).`
+          : locale === "en"
+            ? "This month's net cash flow is not available for deposits yet."
+            : "Arus kas bersih bulan ini belum tersedia untuk disetor.",
     };
   }
 

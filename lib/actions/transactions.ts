@@ -8,6 +8,7 @@ import {
 } from "@/lib/actions/helpers";
 import { checkBudgetLimit } from "@/lib/budget-guard";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
+import { getServerLocale } from "@/lib/i18n/server";
 import type { createClient } from "@/lib/supabase/server";
 import type { DebtFlow, SavingsFlow, TransactionType } from "@/lib/types";
 import {
@@ -135,6 +136,8 @@ export async function createTransaction(
       category.category.id,
       parsed.data.occurredOn.slice(0, 7),
       parsed.data.amount,
+      undefined,
+      await getServerLocale(),
     );
     if (!guard.ok) return guard;
   }
@@ -153,6 +156,8 @@ export async function createTransaction(
         supabase,
         parsed.data.occurredOn,
         parsed.data.amount,
+        undefined,
+        await getServerLocale(),
       );
       if (!guard.ok) return guard;
     }
@@ -259,6 +264,7 @@ export async function updateTransaction(
       parsed.data.occurredOn.slice(0, 7),
       parsed.data.amount,
       id,
+      await getServerLocale(),
     );
     if (!guard.ok) return guard;
   }
@@ -290,6 +296,7 @@ export async function updateTransaction(
           debtFlow: row.debt_flow,
           occurredOn: row.occurred_on,
         },
+        await getServerLocale(),
       );
       if (!guard.ok) return guard;
     }

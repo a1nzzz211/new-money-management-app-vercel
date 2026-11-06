@@ -6,6 +6,7 @@ import {
   revalidateFinance,
 } from "@/lib/actions/helpers";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
+import { getServerLocale } from "@/lib/i18n/server";
 import {
   savingsAccountSchema,
   savingsEntrySchema,
@@ -267,6 +268,8 @@ export async function recordSavingsEntry(
       supabase,
       parsed.data.occurredOn,
       parsed.data.amount,
+      undefined,
+      await getServerLocale(),
     );
     if (!guard.ok) return guard;
   }

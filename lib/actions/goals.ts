@@ -6,6 +6,7 @@ import {
   revalidateFinance,
 } from "@/lib/actions/helpers";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
+import { getServerLocale } from "@/lib/i18n/server";
 import type { GoalStatus } from "@/lib/types";
 import {
   GOAL_STATUSES,
@@ -176,6 +177,8 @@ export async function contributeToGoal(
     supabase,
     parsed.data.contributedOn,
     parsed.data.amount,
+    undefined,
+    await getServerLocale(),
   );
   if (!depositGuard.ok) return depositGuard;
 
