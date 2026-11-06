@@ -743,15 +743,18 @@ flowchart TD
 
 **Goal**: make the web app installable on Android/iOS home screens with an app-like shell. The existing UI is already responsive (`components/layout/dashboard-shell.tsx` uses a mobile drawer), so this is mostly metadata + caching work.
 
-- [ ] **Web app manifest**: add `app/manifest.ts` (Next.js 16 built-in) with `name`, `short_name`, `start_url: "/"`, `display: "standalone"`, `background_color`, `theme_color`, and Bahasa Indonesia description.
-- [ ] **Icons**: generate 192×192 and 512×512 PNGs (plus `apple-touch-icon` and maskable variant) into `public/`, referenced from the manifest and `metadata`.
-- [ ] **Viewport & theme color**: export `viewport` from `app/layout.tsx` (`themeColor`, `viewportFit: "cover"`) so the standalone window matches the app colors.
-- [ ] **Service worker**: minimal hand-written `public/sw.js` (or a small library) registered from a client component; precache the app shell and static assets only.
-- [ ] **Offline strategy**: do NOT cache Supabase API/auth responses. Cache-first for static assets, network-only for data; show an offline fallback page instead of stale financial data.
+- [x] **Web app manifest**: add `app/manifest.ts` (Next.js 16 built-in) with `name`, `short_name`, `start_url: "/"`, `display: "standalone"`, `background_color`, `theme_color`, and Bahasa Indonesia description.
+- [x] **Icons**: generate 192×192 and 512×512 PNGs (plus `apple-touch-icon` and maskable variant) into `public/`, referenced from the manifest and `metadata`.
+- [x] **Viewport & theme color**: export `viewport` from `app/layout.tsx` (`themeColor`, `viewportFit: "cover"`) so the standalone window matches the app colors.
+- [x] **Service worker**: minimal hand-written `public/sw.js` (or a small library) registered from a client component; precache the app shell and static assets only.
+- [x] **Offline strategy**: do NOT cache Supabase API/auth responses. Cache-first for static assets, network-only for data; show an offline fallback page instead of stale financial data.
 - [ ] **Install prompt**: optional custom "Pasang aplikasi" button using `beforeinstallprompt` (Android/desktop) with hidden fallback on iOS.
-- [ ] **Safe areas**: check `env(safe-area-inset-*)` padding on topbar and dialogs at 375 px in standalone mode.
+  - Intentionally skipped for now: Android/desktop use the native browser prompt and iOS uses Share → Add to Home Screen. Add a custom button later if installs need a nudge.
+- [x] **Safe areas**: check `env(safe-area-inset-*)` padding on topbar and dialogs at 375 px in standalone mode.
+  - Topbar and the mobile drawer now use `env(safe-area-inset-*)`; dialogs are centered with existing margins. The 375 px standalone pass is still worth repeating on a real device.
 - [ ] **Verify**: Lighthouse PWA audit passes, install works on Android + iOS Safari, deep links to `/dashboard` keep the session, `npm run lint` and `npm run build` exit `0`.
-- [ ] **Out of scope**: push notifications and background sync until there is a concrete use case.
+  - **2026-11-06 local verification:** `/manifest.webmanifest` returns `application/manifest+json`, headless Edge registers `/sw.js` (scope `/`), precaches the offline shell, and with the server stopped `/dashboard` renders the `Offline | Money Tracker` fallback. `npm run lint` and `npm run build` pass. Lighthouse and real Android/iOS install checks remain.
+- [x] **Out of scope**: push notifications and background sync until there is a concrete use case.
 
 #### 3.12.5 Profile Menu, Settings & Multi-Currency (requested 2026-10-31)
 
@@ -1215,8 +1218,8 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
   - **Verified 2026-11-06.** Unauthenticated both routes returned `401 application/json` locally and on the deployment. With user B's session cookie, `/api/export` returned 20 × `200 text/csv` and the 21st request returned `429` with `Retry-After: 3600`; the route always scopes rows by the authenticated `user.id`, and cross-user read isolation was covered by the 41-check suite above.
 - [ ] Attempt `/auth/callback?code=...&next=@evil.com` and `next=//evil.com`; expect a same-origin redirect only.
   - The fix now lives in `lib/auth/safe-redirect.ts` and passed 11 cases (`@evil.com`, `//evil.com`, `/\evil.com`, absolute URLs, query/hash preservation). A live run with a valid PKCE code is still pending.
-- [ ] Verify headers and cookie flags on the deployed URL.
-  - Local production build headers and nonce CSP verified 2026-11-06; deploy the changes, then verify the live headers and Supabase cookie flags.
+- [x] Verify headers and cookie flags on the deployed URL.
+  - **PASS 2026-11-06.** The live deployment returns `Content-Security-Policy` (nonce, `strict-dynamic`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy`, with no `X-Powered-By`. A forced session refresh on the deployed URL set `sb-…-auth-token` with `Secure; HttpOnly; SameSite=lax`.
 - [x] Run `npm ci` and `npm audit` in a clean environment; confirm no unexpected install scripts.
   - **PASS 2026-11-06.** Clean `npm ci` installed 598 packages; `npm audit` reports 13 dev-only low/moderate advisories and **0 production vulnerabilities**; the only install script is `unrs-resolver` (ESLint's resolver). `npm run lint` and `npm run build` pass after the clean install.
 

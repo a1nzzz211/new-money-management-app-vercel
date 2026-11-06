@@ -40,7 +40,10 @@ export function DashboardShell({
 
       {/* Mobile drawer */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 p-4 pt-6">
+        <SheetContent
+          side="left"
+          className="w-72 p-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
+        >
           <SheetHeader className="p-0 mb-4">
             <SheetTitle className="sr-only">Navigasi</SheetTitle>
             <SheetDescription className="sr-only">

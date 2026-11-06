@@ -165,11 +165,21 @@ Before deploying, complete this checklist:
    - RLS with two separate users.
    - CSV and XLSX export for small and large ranges.
    - `npm run lint` and `npm run build` pass locally before pushing.
+   - PWA: `/manifest.webmanifest` loads, the service worker activates, and the offline fallback appears when the network is unavailable.
 
 Notes:
 - `.env.local` is gitignored; never commit it or copy its tunnel URL into Vercel.
 - Node 22.x is recommended (Vercel default). Optionally pin it with `"engines": { "node": "22.x" }` in `package.json`.
 - The tunnel settings in `next.config.ts` (`allowedDevOrigins`, `experimental.serverActions.allowedOrigins`) are harmless in production.
+
+## PWA / install
+
+- `app/manifest.ts` serves `/manifest.webmanifest`; icons live in `public/icons/` (192, 512, and a maskable 512). The existing `app/icon.png` / `app/apple-icon.png` still provide the browser and Apple touch icons.
+- `public/sw.js` caches only static assets (`/_next/static/`, icons, fonts, images). It never caches `/api/*`, `/auth/*`, navigation responses, or financial data.
+- Navigations are network-first with `public/offline.html` as the fallback. The offline page deliberately shows no cached balances or transactions so stale numbers can never look current.
+- Registration is production-only (`components/pwa/service-worker-register.tsx`), so `npm run dev` and Turbopack updates are unaffected.
+- `viewportFit: "cover"` is set in the root layout, and the topbar/mobile drawer use `env(safe-area-inset-*)`.
+- No custom install button: Android/desktop use the browser's native prompt; iOS uses Share → **Add to Home Screen**.
 
 ## Scripts
 

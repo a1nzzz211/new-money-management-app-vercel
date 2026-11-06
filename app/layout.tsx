@@ -1,9 +1,10 @@
 // Watermark: © 2026 a1nzzz211 — https://github.com/a1nzzz211
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import {
   SITE_NAME,
   SITE_OWNER_URL,
@@ -34,6 +35,14 @@ export const metadata: Metadata = {
   publisher: SITE_OWNER_USERNAME,
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#171717" },
+  ],
+  viewportFit: "cover",
+};
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
 
@@ -59,6 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider defaultTheme={defaultTheme} nonce={nonce}>
           {children}
         </ThemeProvider>
+        <ServiceWorkerRegister />
         <Toaster richColors position="top-center" />
       </body>
     </html>

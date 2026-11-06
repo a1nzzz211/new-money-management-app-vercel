@@ -4,7 +4,16 @@ import { AUTH_COOKIE_OPTIONS } from "@/lib/supabase/cookie-options";
 
 // `/api` is public at the proxy level so route handlers can return their own
 // JSON 401 instead of an HTML redirect to /login.
-const PUBLIC_PATHS = ["/login", "/auth", "/fitur", "/", "/api"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/auth",
+  "/fitur",
+  "/",
+  "/api",
+  "/offline.html",
+  "/manifest.webmanifest",
+  "/sw.js",
+];
 
 /**
  * Nonce-based CSP. `style-src` still allows inline styles because charts and
