@@ -1,74 +1,70 @@
 ---
 name: general-token-efficient-workflow
-description: Use for every coding task in any repository to reduce token usage while keeping work consistent. Covers targeted discovery, batching, reuse, verification, documentation, and concise reporting.
+description: Keeps context and token usage low during coding sessions. Use proactively at the start of any non-trivial task, when exploring a codebase, reading files, running commands with long output, or when the session context is getting large.
+license: MIT
 ---
 
-# General Token-Efficient Workflow
+# Token Efficiency
 
-## Start small
+Every token read, written, or printed is paid for again on each later turn. Spend them where they change the outcome.
 
-1. Read the project's agent instructions, README, and relevant task/roadmap file.
-2. Identify the smallest set of files needed for the change.
-3. Use search tools to find exact files and line numbers before reading.
-4. Read a generous window instead of many tiny slices.
-5. Batch independent searches and reads in one message.
+## 1. Find before you read
 
-## Build a mental map
+- Use `grep` and `glob` to locate the exact symbol, file, or line range first.
+- Read with `offset` and `limit` once you know where to look. Do not read whole files "for context".
+- Never open: lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `bun.lock`, `composer.lock`), `node_modules/`, `vendor/`, `dist/`, `build/`, `.next/`, minified or generated files, binaries, large fixtures. Search them with `grep -c` or `grep -m` if truly needed.
+- Do not re-read a file already in context unless it may have changed. After an edit succeeds, do not read it back to verify.
 
-Find these once per task or session:
+## 2. Batch and parallelize
 
-- entry points and route/page structure
-- UI primitives and shared components
-- data/query layer and service layer
-- validation schemas and types
-- formatting, currency, i18n, and date helpers
-- auth/session and authorization helpers
-- test, lint, typecheck, and build commands
-- migrations, environment examples, and deployment docs
+- Issue independent tool calls (reads, greps, globs) in one turn, not one per turn.
+- Combine related shell steps into one command with `&&`.
+- Decide what you need before searching. Avoid trial-and-error search loops; narrow the query instead of widening it.
 
-## Reuse before creating
+## 3. Cap command output
 
-- Search for an existing helper, component, or pattern first.
-- Reuse the project's primitives, tokens, and conventions.
-- Do not add a dependency for something the project already solves.
-- Do not create a second pattern for the same problem.
-- When two call sites need the same logic, extract a small shared helper.
+Prefer the quiet or summarized form of a command:
 
-## Plan and execute
+| Instead of            | Use                                                       |
+| --------------------- | --------------------------------------------------------- |
+| `git diff`            | `git diff --stat`, then `git diff -- <path>` for one file |
+| `git log`             | `git log --oneline -n 10`                                 |
+| `ls -R`, `find .`     | `glob` with a specific pattern                            |
+| full test run         | run the single failing test or file, add a quiet flag     |
+| build or install logs | `... 2>&1 \| tail -n 30`                                  |
+| large JSON or logs    | `jq '<path>'`, `grep -m 20`, `head -n 50`                 |
 
-- Use a todo list for 3+ steps.
-- Keep one task in progress at a time.
-- Make narrow edits; avoid unrelated reformatting.
-- For framework-specific behavior, read the installed framework docs instead of guessing.
-- For configuration or skills, load the relevant configuration skill.
+If output was truncated and you need more, re-run with a narrower filter, not an unbounded one.
 
-## Verify once, late
+## 4. Edit surgically
 
-Run the project's verification commands after the code is complete:
+- Use targeted edits (replace a unique snippet). Do not rewrite a whole file to change a few lines.
+- Do not paste large code back into your reply. Refer to `path:line` instead.
+- Do not add comments, docs, or refactors that were not requested.
 
-```bash
-# examples; use what the project actually provides
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
+## 5. Keep your own output short
 
-For database changes, also verify migrations and multi-user isolation.
+- No preamble, no restating the request, no narrating each step.
+- Final reply: what changed, where (`path:line`), anything the user must do. Aim for under about 10 lines unless asked for more.
+- Ask a clarifying question only when a wrong guess is costly. Otherwise state the assumption in one line and proceed.
 
-## Documentation
+## 6. Protect the main context
 
-- Update the roadmap/task file when behavior or scope changes.
-- Update the README for user-facing routes, environment, or deployment changes.
-- Keep docs factual and short; do not paste large code blocks.
+- For broad exploration ("how does auth work?", "where is X used?"), delegate to a subagent such as `@explore` or `@general` so only the conclusion returns to the main thread.
+- Take notes of findings as short bullets, not copied code.
+- Plan once, then execute. Do not re-derive the plan every turn.
 
-## Reporting
+## 7. Context hygiene (tell the user)
 
-Final response should cover only:
+Suggest, in one sentence, when it applies:
 
-- what changed
-- verification result
-- blockers or manual steps
-- next action, if any
+- `/compact` when the session is long and the remaining work builds on earlier results.
+- `/new` when switching to an unrelated task, since old context is dead weight.
+- Moving stable, repeated instructions into `AGENTS.md` (kept short) instead of re-explaining them each session.
 
-Do not restate the diff, repeat the request, or explain obvious code. Use `file:line` references so the user can navigate directly.
+## Self-check before each tool call
+
+1. Is the answer already in context?
+2. Can a narrower query or line range do the job?
+3. Can this be batched with another call?
+4. Will the output be bounded?
