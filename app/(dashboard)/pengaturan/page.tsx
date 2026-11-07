@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CalendarIcon, MailIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { getNotificationPreferences } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -12,6 +13,7 @@ import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { GuideCard } from "@/components/settings/guide-card";
 import { DataExportCard } from "@/components/settings/data-export-card";
+import { NotificationSettingsCard } from "@/components/settings/notification-settings-card";
 import { PruneDataCard } from "@/components/settings/prune-data-card";
 import {
   Card,
@@ -58,9 +60,10 @@ export default async function PengaturanPage() {
     );
   }
 
-  const [avatarUrl, rates] = await Promise.all([
+  const [avatarUrl, rates, notificationPreferences] = await Promise.all([
     resolveAvatarUrl(supabase, profile.avatar_url),
     getRates(),
+    getNotificationPreferences(supabase, user.id),
   ]);
   const locale = profile.locale;
   const name = profile.display_name ?? t.guest;
@@ -133,6 +136,13 @@ export default async function PengaturanPage() {
             />
           </CardContent>
         </Card>
+      </div>
+
+      <div data-tour="pengaturan-notifications">
+        <NotificationSettingsCard
+          initialDebtReminders={notificationPreferences.debt_reminders}
+          initialLeadDays={notificationPreferences.debt_lead_days}
+        />
       </div>
 
       <div data-tour="pengaturan-data">

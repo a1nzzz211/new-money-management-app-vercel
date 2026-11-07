@@ -159,6 +159,38 @@ export type DebtPayment = {
   created_at: string;
 };
 
+export type DebtDigestItem = {
+  id: string;
+  counterparty: string;
+  amount: number;
+  due_date: string;
+  days: number;
+};
+
+export type DebtDigestPayload = {
+  count: number;
+  debts: DebtDigestItem[];
+};
+
+export type NotificationType = "debt_digest";
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  type: NotificationType;
+  dedupe_key: string;
+  payload: DebtDigestPayload;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type NotificationPreference = {
+  user_id: string;
+  debt_reminders: boolean;
+  debt_lead_days: number;
+  updated_at: string;
+};
+
 // Minimal Supabase Database generic shape used by createServerClient<Database>.
 export interface Database {
   public: {
@@ -221,6 +253,18 @@ export interface Database {
         Row: DebtPayment;
         Insert: Partial<DebtPayment>;
         Update: Partial<DebtPayment>;
+        Relationships: [];
+      };
+      notifications: {
+        Row: Notification;
+        Insert: Partial<Notification>;
+        Update: Partial<Notification>;
+        Relationships: [];
+      };
+      notification_preferences: {
+        Row: NotificationPreference;
+        Insert: Partial<NotificationPreference>;
+        Update: Partial<NotificationPreference>;
         Relationships: [];
       };
     };

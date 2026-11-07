@@ -18,12 +18,13 @@ A modern personal finance, budgeting, and reporting web application built with *
   - Recent transactions list.
   - Quick widgets for budget limits, savings goal targets, and the closest unpaid debt.
   - Report entry point for the analytics/reporting view.
-- 👤 **Profile & Settings**: Header profile menu with a logout confirmation, language switcher, display-name editing, private avatar upload, and theme/locale preferences on `/pengaturan`. Account deletion is temporarily on hold.
+- 👤 **Profile & Settings**: Header profile menu with a logout confirmation, language switcher, display-name editing, private avatar upload, theme/locale preferences, JSON data download, and in-app debt reminder settings on `/pengaturan`. Account deletion is temporarily on hold.
+- 🔔 **In-App Reminders**: A notification bell shows a daily debt/bill digest when an unpaid debt enters its reminder window (default 3 days before, including overdue), with unread badges, mark-as-read, and a configurable lead time. Reminders are generated when you open the app; no background push is sent.
 - 🧹 **Data Prune**: From `/pengaturan`, permanently delete all financial data (transactions, budgets, savings accounts, targets, income schedules, debts, payments, and custom categories) with a two-step confirmation and a typed code. Profile, avatar, and preferences are kept.
 - 🛡️ **Robust Security**: Full Row-Level Security (RLS) policies on Supabase tables to ensure users only access their own data.
 - 📱 **Responsive Design**: Modern dashboard layout with desktop sidebar and mobile drawer navigation.
 - 🌍 **Multi-Currency Display**: Choose IDR, MYR, USD, EUR, JPY, or CNY in Settings; amounts are converted for display and input using server-resolved exchange rates while the database keeps IDR as the base currency.
-- 🇮🇩 **Localized**: Indonesian app copy and localized dates.
+- 🌐 **Bilingual**: Indonesian and English UI copy with localized dates and number formats.
 
 ## Routes
 
@@ -112,7 +113,7 @@ Apply the SQL migration file to your Supabase project:
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
 4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
 5. Run `supabase/migrations/0004_debts.sql` to add debt tracking and its RLS policies (safe to re-run).
-6. Run migrations `0005_product_feedback.sql` through `0011_prune_financial_data.sql` in order (all safe to re-run).
+6. Run migrations `0005_product_feedback.sql` through `0012_notifications.sql` in order (all safe to re-run).
 7. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally

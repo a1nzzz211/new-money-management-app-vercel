@@ -961,6 +961,26 @@ const id = {
   dataExportFailed: "Gagal menyiapkan data. Coba lagi.",
   dataExportTooLarge:
     "Data terlalu besar untuk diunduh sekaligus. Gunakan ekspor CSV/XLSX dengan rentang tanggal.",
+  notifications: "Notifikasi",
+  notifOpen: "Buka notifikasi",
+  notifUnread: "belum dibaca",
+  notificationsEmpty: "Belum ada notifikasi",
+  notificationsEmptyDesc:
+    "Pengingat hutang/tagihan akan muncul di sini saat mendekati jatuh tempo.",
+  notifDebtTitle: "Pengingat Hutang/Tagihan",
+  notifDebtCountSuffix: "tagihan perlu perhatian",
+  notifMarkAllRead: "Tandai semua dibaca",
+  notifSettingsTitle: "Notifikasi",
+  notifSettingsDesc: "Atur pengingat dalam aplikasi.",
+  notifDebtToggle: "Pengingat hutang/tagihan",
+  notifDebtToggleDesc:
+    "Tampilkan pengingat di lonceng saat hutang/tagihan mendekati jatuh tempo.",
+  notifLeadDays: "Ingatkan sebelum jatuh tempo",
+  notifDaysBefore: "hari sebelumnya",
+  notifOnDueDay: "Pada hari jatuh tempo",
+  notifPrefsSaved: "Preferensi notifikasi disimpan",
+  notifInAppHint:
+    "Pengingat muncul saat Anda membuka aplikasi; pengingat ini tidak dikirim saat aplikasi tertutup.",
   invalidDateFormat: "Format tanggal tidak valid",
   fromAfterTo: "Tanggal awal tidak boleh melebihi tanggal akhir",
   siteDescription:
@@ -1917,6 +1937,26 @@ const en: Dictionary = {
   dataExportFailed: "Failed to prepare your data. Try again.",
   dataExportTooLarge:
     "The data is too large to download at once. Use the CSV/XLSX export with a date range.",
+  notifications: "Notifications",
+  notifOpen: "Open notifications",
+  notifUnread: "unread",
+  notificationsEmpty: "No notifications yet",
+  notificationsEmptyDesc:
+    "Debt/bill reminders will appear here as the due date approaches.",
+  notifDebtTitle: "Debt/Bill Reminder",
+  notifDebtCountSuffix: "bills need attention",
+  notifMarkAllRead: "Mark all as read",
+  notifSettingsTitle: "Notifications",
+  notifSettingsDesc: "Manage in-app reminders.",
+  notifDebtToggle: "Debt/bill reminders",
+  notifDebtToggleDesc:
+    "Show a bell reminder when a debt/bill is close to its due date.",
+  notifLeadDays: "Remind me before the due date",
+  notifDaysBefore: "days before",
+  notifOnDueDay: "On the due date",
+  notifPrefsSaved: "Notification preferences saved",
+  notifInAppHint:
+    "Reminders appear when you open the app; nothing is sent while the app is closed.",
   invalidDateFormat: "Invalid date format",
   fromAfterTo: "The start date cannot be after the end date",
   siteDescription:

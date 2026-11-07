@@ -107,6 +107,11 @@ const EN: Record<string, string> = {
   "Nominal penarikan melebihi saldo rekening tabungan":
     "The withdrawal amount exceeds the savings account balance",
   "Nominal terlalu besar": "Amount is too large",
+  "Notifikasi tidak ditemukan": "Notification not found",
+  "Gagal memperbarui notifikasi": "Failed to update the notification",
+  "Preferensi notifikasi tidak valid": "Invalid notification preferences",
+  "Gagal menyimpan preferensi notifikasi":
+    "Failed to save notification preferences",
   "Pemasukan bulanan tidak ditemukan": "Monthly income not found",
   "Pemasukan rutin dikelola dari halaman Pemasukan agar tidak diposting ulang otomatis.":
     "Recurring income is managed on the Income page to avoid being posted again automatically.",

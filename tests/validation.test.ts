@@ -4,6 +4,7 @@ import {
   categorySchema,
   debtSchema,
   deleteAccountSchema,
+  notificationPreferencesSchema,
   pruneDataSchema,
   transactionSchema,
 } from "@/lib/validation";
@@ -155,5 +156,33 @@ describe("destructive confirmation schemas", () => {
     expect(pruneDataSchema.safeParse({ challenge: "A1-B2" }).success).toBe(
       false,
     );
+  });
+});
+
+describe("notification preferences schema", () => {
+  it("accepts a lead window from 0 to 30 days", () => {
+    expect(
+      notificationPreferencesSchema.safeParse({
+        debtReminders: true,
+        debtLeadDays: 3,
+      }).success,
+    ).toBe(true);
+    expect(
+      notificationPreferencesSchema.safeParse({
+        debtReminders: false,
+        debtLeadDays: 0,
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects out-of-range or fractional lead days", () => {
+    for (const debtLeadDays of [-1, 31, 3.5]) {
+      expect(
+        notificationPreferencesSchema.safeParse({
+          debtReminders: true,
+          debtLeadDays,
+        }).success,
+      ).toBe(false);
+    }
   });
 });

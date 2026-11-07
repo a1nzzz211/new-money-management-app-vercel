@@ -7,6 +7,8 @@ import type {
   DebtStatus,
   GoalContribution,
   MonthlyIncome,
+  Notification,
+  NotificationPreference,
   Profile,
   SavingsAccountBalance,
   SavingsFlow,
@@ -813,4 +815,63 @@ export async function listDebtPayments(
   if (debtId) query = query.eq("debt_id", debtId);
   const { data } = await query;
   return (data as DebtPayment[]) ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_NOTIFICATION_PREFERENCES: Omit<
+  NotificationPreference,
+  "user_id"
+> = {
+  debt_reminders: true,
+  debt_lead_days: 3,
+  updated_at: new Date(0).toISOString(),
+};
+
+export async function getNotificationPreferences(
+  client: Client,
+  userId: string,
+): Promise<NotificationPreference> {
+  const { data } = await client
+    .from("notification_preferences")
+    .select("*")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  return (
+    (data as NotificationPreference) ?? {
+      user_id: userId,
+      ...DEFAULT_NOTIFICATION_PREFERENCES,
+    }
+  );
+}
+
+export async function listNotifications(
+  client: Client,
+  userId: string,
+  limit = 20,
+): Promise<Notification[]> {
+  const { data } = await client
+    .from("notifications")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  return (data as Notification[]) ?? [];
+}
+
+export async function countUnreadNotifications(
+  client: Client,
+  userId: string,
+): Promise<number> {
+  const { count } = await client
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("read_at", null);
+
+  return count ?? 0;
 }

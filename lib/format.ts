@@ -136,3 +136,15 @@ export function rentangBulan(monthKey: string, n: number): string[] {
 export function hariIni(): string {
   return appDateKey(new Date());
 }
+
+/** Short date for an instant/timestamp, rendered in the app timezone. */
+export function tanggalPendekWaktu(
+  iso: string,
+  locale: AppLocale = "id",
+): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "id-ID", {
+    day: "numeric",
+    month: "short",
+    timeZone: APP_TIME_ZONE,
+  }).format(new Date(iso));
+}

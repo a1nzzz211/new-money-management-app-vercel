@@ -15,11 +15,13 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { MenuIcon } from "lucide-react";
-import type { Profile } from "@/lib/types";
+import type { Notification, Profile } from "@/lib/types";
 
 interface DashboardShellProps {
   profile: Profile | null;
   avatarUrl: string | null;
+  notifications: Notification[];
+  unreadCount: number;
   children: React.ReactNode;
 }
 
@@ -30,6 +32,8 @@ const SWIPE_OPEN_DISTANCE = 56;
 export function DashboardShell({
   profile,
   avatarUrl,
+  notifications,
+  unreadCount,
   children,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -117,6 +121,8 @@ export function DashboardShell({
         <Topbar
           profile={profile}
           avatarUrl={avatarUrl}
+          notifications={notifications}
+          unreadCount={unreadCount}
           leftElement={
             <Button
               variant="ghost"

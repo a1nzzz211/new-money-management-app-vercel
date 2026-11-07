@@ -7,6 +7,7 @@ import {
   namaBulan,
   tanggal,
   tanggalPendek,
+  tanggalPendekWaktu,
   tanggalValid,
 } from "@/lib/format";
 
@@ -53,5 +54,11 @@ describe("app timezone boundaries", () => {
 
     expect(hariIni()).toBe("2026-11-01");
     expect(bulanIni()).toBe("2026-11");
+  });
+
+  it("formats notification timestamps in the app timezone", () => {
+    expect(
+      tanggalPendekWaktu("2026-10-31T18:30:00Z", "en"),
+    ).toBe("Nov 1");
   });
 });

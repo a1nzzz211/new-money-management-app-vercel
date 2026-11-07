@@ -160,7 +160,8 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
-| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences, JSON data export | Migrations applied; delete account on hold; bilingual `id`/`en` complete |
+| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences, JSON data export, notification settings | Migrations applied; delete account on hold; bilingual `id`/`en` complete |
+| Notifikasi (in-app) | Bell in topbar | 🟢 Built 2026-11-07 | Daily debt digest, unread badge, mark-as-read, lead-time preferences | Apply `0012_notifications.sql` |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
@@ -758,7 +759,7 @@ flowchart TD
   - Topbar and the mobile drawer now use `env(safe-area-inset-*)`; dialogs are centered with existing margins. The 375 px standalone pass is still worth repeating on a real device.
 - [ ] **Verify**: Lighthouse PWA audit passes, install works on Android + iOS Safari, deep links to `/dashboard` keep the session, `npm run lint` and `npm run build` exit `0`.
   - **2026-11-06 local verification:** `/manifest.webmanifest` returns `application/manifest+json`, headless Edge registers `/sw.js` (scope `/`), precaches the offline shell, and with the server stopped `/dashboard` renders the `Offline | Ainzz's Planner` fallback. `npm run lint` and `npm run build` pass. Lighthouse and real Android/iOS install checks remain.
-- [x] **Out of scope**: push notifications and background sync until there is a concrete use case.
+- [x] **Out of scope**: background Web Push and background sync. In-app debt reminders shipped in 3.24; real push remains out of scope because it needs a privileged cross-user dispatch path.
 
 #### 3.12.5 Profile Menu, Settings & Multi-Currency (requested 2026-10-31)
 
@@ -1265,6 +1266,21 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - Custom categories are deleted with the ledger; seeded defaults stay so the app remains immediately usable.
 - Rate limits: 10 challenge requests/hour and 3 prune attempts/hour per user.
 - The typed code is a confirmation step, not a password; the server still validates it against the HttpOnly cookie and scopes every delete by `auth.uid()`. Direct RPC callers can skip the code, but they can only affect their own data.
+
+---
+
+### 3.24 In-App Debt Notifications (2026-11-07)
+
+> **Migration**: `supabase/migrations/0012_notifications.sql` — apply after `0011` before using the bell or notification settings.
+
+- [x] **Migration + RLS**: `notifications` (one row per user/day via `dedupe_key`) and `notification_preferences` (debt toggle + 0–30 day lead window), both per-user select/insert/update; notifications are deletable by their owner.
+- [x] **Daily digest generation**: the dashboard layout runs `syncDebtNotifications()` as the signed-in user. It collects unpaid debts inside the reminder window (overdue included), builds a capped payload of the most urgent debts, and upserts one digest per day. Failures are non-fatal.
+- [x] **Bell UI**: topbar bell with unread count, popover list, per-item mark-as-read, “mark all as read”, and `/hutang` links. Text is rendered in the active locale with the selected display currency.
+- [x] **Preferences UI**: `/pengaturan` card with a debt-reminder toggle and lead-time select (due day or 1/2/3/5/7/14 days before).
+- [x] **Localization + errors**: all new copy is in `id`/`en`; new action errors are covered by `localizeActionError`.
+- [x] **Tests**: 9 new Vitest cases for the reminder window, digest key, remaining amount, urgency sorting, payload cap, and preference validation (55 total).
+- [ ] Apply `0012_notifications.sql` to the linked Supabase project before the bell or preferences can persist.
+- **Decision:** no Web Push and no service-role/cross-user path. Reminders appear when the app is opened; this is documented in the settings card.
 
 ---
 

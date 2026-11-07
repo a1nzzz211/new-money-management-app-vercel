@@ -347,6 +347,22 @@ export const pruneDataSchema = z.object({
 });
 export type PruneDataFormValues = z.infer<typeof pruneDataSchema>;
 
+export const notificationIdSchema = z
+  .string()
+  .uuid({ message: "Notifikasi tidak ditemukan" });
+
+export const notificationPreferencesSchema = z.object({
+  debtReminders: z.boolean(),
+  debtLeadDays: z.coerce
+    .number({ message: "Preferensi notifikasi tidak valid" })
+    .int("Preferensi notifikasi tidak valid")
+    .min(0, "Preferensi notifikasi tidak valid")
+    .max(30, "Preferensi notifikasi tidak valid"),
+});
+export type NotificationPreferencesValues = z.infer<
+  typeof notificationPreferencesSchema
+>;
+
 export function isPercentBudget(mode: BudgetLimitMode): boolean {
   return mode === "percent";
 }
