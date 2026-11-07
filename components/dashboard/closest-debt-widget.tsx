@@ -16,7 +16,7 @@ export function ClosestDebtWidget({ debt, locale }: ClosestDebtWidgetProps) {
 
   if (!debt) {
     return (
-      <div className="flex min-h-[140px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+      <div className="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
         <p>{t.noDebts}</p>
         <Link
           href="/hutang"
@@ -33,16 +33,16 @@ export function ClosestDebtWidget({ debt, locale }: ClosestDebtWidgetProps) {
 
   const tone =
     health === "overdue"
-      ? "text-red-600 dark:text-red-400"
+      ? "text-negative"
       : health === "dueSoon"
-        ? "text-amber-600 dark:text-amber-400"
+        ? "text-warning"
         : "text-muted-foreground";
 
   const badgeTone =
     health === "overdue"
-      ? "bg-red-500/10 text-red-600 dark:text-red-400"
+      ? "bg-negative/10 text-negative"
       : health === "dueSoon"
-        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+        ? "bg-warning/10 text-warning"
         : "bg-primary/10 text-primary";
 
   return (
@@ -70,7 +70,7 @@ export function ClosestDebtWidget({ debt, locale }: ClosestDebtWidgetProps) {
         </p>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-amber-500"
+            className="h-full rounded-full bg-warning"
             style={{ width: `${Math.round(debtPaidPct(debt) * 100)}%` }}
           />
         </div>

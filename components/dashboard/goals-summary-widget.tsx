@@ -18,7 +18,7 @@ export function GoalsSummaryWidget({
 
   if (!goals || goals.length === 0) {
     return (
-      <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
+      <div className="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
         <p>{t.noActiveGoals}</p>
         <Link
           href="/goals"
@@ -55,7 +55,7 @@ export function GoalsSummaryWidget({
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div
                   className={`h-full rounded-full transition-all ${
-                    isAchieved ? "bg-emerald-500" : "bg-primary"
+                    isAchieved ? "bg-positive" : "bg-primary"
                   }`}
                   style={{ width: `${pct}%` }}
                 />
@@ -68,7 +68,7 @@ export function GoalsSummaryWidget({
                 {goal.deadline ? (
                   <span>{t.deadline} {tanggalPendek(goal.deadline, locale)}</span>
                 ) : isAchieved ? (
-                  <span className="text-emerald-600 font-medium">
+                  <span className="text-positive font-medium">
                     {t.achieved}
                   </span>
                 ) : null}

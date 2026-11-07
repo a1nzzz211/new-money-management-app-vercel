@@ -68,14 +68,14 @@ export function TrendChart({ data }: TrendChartProps) {
           <Tooltip
             formatter={(value: unknown) => [format(Number(value)), ""]}
             contentStyle={{
-              backgroundColor: "#ffffff",
+              backgroundColor: "var(--popover)",
               borderColor: "var(--border)",
               borderRadius: "0.5rem",
               fontSize: "0.875rem",
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
-              color: "#0f172a",
+              boxShadow: "0 4px 12px rgb(0 0 0 / 0.12)",
+              color: "var(--popover-foreground)",
             }}
-            labelStyle={{ color: "#0f172a", fontWeight: 600 }}
+            labelStyle={{ color: "var(--popover-foreground)", fontWeight: 600 }}
           />
           <Legend
             verticalAlign="top"
@@ -84,15 +84,17 @@ export function TrendChart({ data }: TrendChartProps) {
           />
           <Bar
             dataKey={t.income}
-            fill="#10b981"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={36}
+            fill="var(--positive)"
+            radius={[6, 6, 2, 2]}
+            maxBarSize={32}
+            isAnimationActive={false}
           />
           <Bar
             dataKey={t.expense}
-            fill="#ef4444"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={36}
+            fill="var(--negative)"
+            radius={[6, 6, 2, 2]}
+            maxBarSize={32}
+            isAnimationActive={false}
           />
         </BarChart>
       </ResponsiveContainer>

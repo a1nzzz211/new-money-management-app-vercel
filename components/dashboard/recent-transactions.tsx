@@ -49,18 +49,18 @@ export function RecentTransactions({
         return (
           <div
             key={tx.id}
-            className="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+            className="-mx-2 flex items-center justify-between rounded-lg px-2 py-3 transition-colors first:pt-0 last:pb-0 hover:bg-muted/50"
           >
             <div className="flex items-center gap-3 min-w-0">
               <div
                 className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
                   isIncome
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    ? "bg-positive/10 text-positive"
                     : isSavings
-                      ? "bg-blue-500/10 text-blue-600 dark:text-blue-400"
+                      ? "bg-info/10 text-info"
                       : isDebt
-                        ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                        : "bg-red-500/10 text-red-600 dark:text-red-400"
+                        ? "bg-warning/10 text-warning"
+                        : "bg-negative/10 text-negative"
                 }`}
               >
                 {isIncome ? (
@@ -94,11 +94,11 @@ export function RecentTransactions({
               <p
                 className={`text-sm font-semibold tabular-nums ${
                   isIncome
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-positive"
                     : isSavings
-                      ? "text-blue-600 dark:text-blue-400"
+                      ? "text-info"
                       : isDebt
-                        ? "text-amber-600 dark:text-amber-400"
+                        ? "text-warning"
                         : "text-foreground"
                 }`}
               >

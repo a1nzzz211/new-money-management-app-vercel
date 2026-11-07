@@ -18,7 +18,7 @@ export function SavingsSummaryWidget({
 
   if (accounts.length === 0) {
     return (
-      <div className="flex h-[150px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+      <div className="flex min-h-[110px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
         <p>{t.noSavingsAccounts}</p>
         <Link
           href="/tabungan"
@@ -39,7 +39,7 @@ export function SavingsSummaryWidget({
     <div className="flex flex-col gap-3">
       <div>
         <p className="text-xs text-muted-foreground">{t.totalSavings}</p>
-        <p className="text-xl font-bold tabular-nums text-blue-600 dark:text-blue-400">
+        <p className="text-xl font-bold tabular-nums text-info">
           <Money value={total} />
         </p>
       </div>

@@ -73,7 +73,7 @@ export function GettingStartedCard({
   };
 
   return (
-    <Card className="shadow-xs">
+    <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div>
           <CardTitle className="text-sm font-semibold">
@@ -106,7 +106,7 @@ export function GettingStartedCard({
             >
               <span className="flex items-center gap-2">
                 {done ? (
-                  <CheckCircle2Icon className="size-4 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2Icon className="size-4 text-positive" />
                 ) : (
                   <CircleIcon className="size-4 text-muted-foreground" />
                 )}

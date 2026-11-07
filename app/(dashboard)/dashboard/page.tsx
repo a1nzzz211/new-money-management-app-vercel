@@ -90,6 +90,14 @@ export default async function DashboardPage() {
   // Aggregations
   const locale = profile?.locale ?? "id";
   const t = getDictionary(locale);
+  const percent1 = new Intl.NumberFormat(locale === "en" ? "en-US" : "id-ID", {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
+  const percent0 = new Intl.NumberFormat(locale === "en" ? "en-US" : "id-ID", {
+    style: "percent",
+    maximumFractionDigits: 0,
+  });
   const curTotals =
     totalsByMonth(currentMonthTxs)[currentMonth] ??
     emptyMonthTotals(currentMonth);
@@ -122,7 +130,7 @@ export default async function DashboardPage() {
       {/* Top Welcome / Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-tour="dashboard-header">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -147,7 +155,7 @@ export default async function DashboardPage() {
           </Link>
           <Link
             href="/transaksi"
-            className={cn(buttonVariants({ size: "sm" }), "gap-1.5 shadow-xs")}
+            className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
           >
             <PlusIcon className="size-4" />
             {t.dashRecord}
@@ -156,80 +164,80 @@ export default async function DashboardPage() {
       </div>
 
       {/* Metric Cards Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="dashboard-metrics">
-        {/* Card 1: Saldo Bersih */}
-        <Card className="shadow-xs">
+      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5" data-tour="dashboard-metrics">
+        {/* Focal: Net balance */}
+        <Card className="rounded-2xl border-0 bg-primary text-primary-foreground ring-0 sm:col-span-3 lg:col-span-2 dark:bg-card dark:text-card-foreground dark:ring-1 dark:ring-foreground/15">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs font-medium text-primary-foreground/70 dark:text-muted-foreground">
               {t.netBalance}
             </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
+            <div className="flex size-8 items-center justify-center rounded-md bg-primary-foreground/10 text-primary-foreground dark:bg-primary/10 dark:text-primary">
               <WalletMinimalIcon className="size-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight">
+            <div className="text-3xl font-semibold tracking-tight sm:text-4xl">
               <Money value={curTotals.net} />
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="mt-1 text-xs text-primary-foreground/70 dark:text-muted-foreground">
               {curTotals.net >= 0 ? t.cashSurplus : t.cashDeficit}
             </p>
           </CardContent>
         </Card>
 
-        {/* Card 2: Pemasukan */}
-        <Card className="shadow-xs">
+        {/* Pemasukan */}
+        <Card className="sm:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
               {t.totalIncome}
             </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex size-8 items-center justify-center rounded-md bg-positive/10 text-positive">
               <ArrowDownLeftIcon className="size-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <div className="text-xl font-semibold tracking-tight text-positive">
               <Money value={curTotals.income} />
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="mt-1 text-xs text-muted-foreground">
               {incomeTxCount} {t.incomeTxSuffix}
             </p>
           </CardContent>
         </Card>
 
-        {/* Card 3: Pengeluaran */}
-        <Card className="shadow-xs">
+        {/* Pengeluaran */}
+        <Card className="sm:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
               {t.totalExpense}
             </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-md bg-red-500/10 text-red-600 dark:text-red-400">
+            <div className="flex size-8 items-center justify-center rounded-md bg-negative/10 text-negative">
               <ArrowUpRightIcon className="size-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight text-foreground">
+            <div className="text-xl font-semibold tracking-tight text-foreground">
               <Money value={curTotals.expense} />
             </div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
+            <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
               {expenseMoM !== null ? (
                 <>
                   <span
                     className={`inline-flex items-center font-medium ${
                       expenseMoM > 0
-                        ? "text-red-600"
+                        ? "text-negative"
                         : expenseMoM < 0
-                          ? "text-emerald-600"
+                          ? "text-positive"
                           : "text-muted-foreground"
                     }`}
                   >
                     {expenseMoM > 0 ? (
-                      <TrendingUpIcon className="size-3.5 mr-0.5 inline" />
+                      <TrendingUpIcon className="mr-0.5 inline size-3.5" />
                     ) : expenseMoM < 0 ? (
-                      <TrendingDownIcon className="size-3.5 mr-0.5 inline" />
+                      <TrendingDownIcon className="mr-0.5 inline size-3.5" />
                     ) : null}
                     {expenseMoM > 0 ? "+" : ""}
-                    {(expenseMoM * 100).toFixed(1)}%
+                    {percent1.format(expenseMoM)}
                   </span>
                   <span>{t.vsLastMonth}</span>
                 </>
@@ -240,51 +248,39 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Card 4: Tabungan */}
-        <Card className="shadow-xs">
+        {/* Tabungan */}
+        <Card className="sm:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
               {t.savingsInvestments}
             </CardTitle>
-            <div className="flex size-8 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex size-8 items-center justify-center rounded-md bg-info/10 text-info">
               <PiggyBankIcon className="size-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold tracking-tight text-blue-600 dark:text-blue-400">
+            <div className="text-xl font-semibold tracking-tight text-info">
               <Money value={curTotals.savings} />
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
+            <p className="mt-1 text-xs text-muted-foreground">
               {t.savingsRate}{" "}
               <span className="font-semibold text-foreground">
-                {(curTotals.savingsRate * 100).toFixed(0)}%
+                {percent0.format(curTotals.savingsRate)}
               </span>
             </p>
           </CardContent>
         </Card>
       </div>
 
-      {!profile?.getting_started_dismissed_at && (
-        <div data-tour="dashboard-getting-started">
-          <GettingStartedCard
-            hasIncome={monthlyIncomes.length > 0 || curTotals.income > 0}
-            hasAccount={savingsAccounts.length > 0}
-            hasGoal={goals.length > 0}
-            hasBudget={budgets.length > 0}
-            hasTransaction={currentMonthTxs.length > 0 || recentTxs.length > 0}
-          />
-        </div>
-      )}
-
       {/* Row 2: Trend Chart + Category Breakdown */}
       <div className="grid gap-6 lg:grid-cols-7">
         {/* Trend Chart (4 cols on lg) */}
-        <Card className="lg:col-span-4 shadow-xs" data-tour="dashboard-trend">
+        <Card className="lg:col-span-4" data-tour="dashboard-trend">
           <CardHeader>
-            <CardTitle className="text-base font-semibold">
+            <CardTitle className="text-sm font-semibold">
               {t.trendTitle}
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs">
               {t.trendDesc}
             </CardDescription>
           </CardHeader>
@@ -294,13 +290,13 @@ export default async function DashboardPage() {
         </Card>
 
         {/* Category Breakdown (3 cols on lg) */}
-        <Card className="lg:col-span-3 shadow-xs" data-tour="dashboard-categories">
+        <Card className="lg:col-span-3" data-tour="dashboard-categories">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base font-semibold">
+              <CardTitle className="text-sm font-semibold">
                 {t.expenseCategories}
               </CardTitle>
-              <CardDescription>{t.monthPrefix} {namaBulan(currentMonth, locale)}</CardDescription>
+              <CardDescription className="text-xs">{t.monthPrefix} {namaBulan(currentMonth, locale)}</CardDescription>
             </div>
             <Link
               href="/analisis"
@@ -316,55 +312,46 @@ export default async function DashboardPage() {
       </div>
 
       {/* Row 3: Recent Transactions + Budget/Goals widgets */}
-      <div className="grid gap-6 lg:grid-cols-7">
-        {/* Recent Transactions (4 cols on lg) */}
-        <Card className="lg:col-span-4 shadow-xs" data-tour="dashboard-recent">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-base font-semibold">
-                {t.recentTransactions}
-              </CardTitle>
-              <CardDescription>{t.recentDesc}</CardDescription>
-            </div>
-            <Link
-              href="/transaksi"
-              className="text-xs font-medium text-primary hover:underline"
-            >
-              {t.viewAll} &rarr;
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <RecentTransactions transactions={recentTxs} locale={locale} />
-          </CardContent>
-        </Card>
-
-        {/* Quick Side Widgets (3 cols on lg) */}
-        <div className="flex flex-col gap-6 lg:col-span-3">
-          {/* Closest Debt Widget */}
-          <Card className="shadow-xs" data-tour="dashboard-debt">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+      <div className="grid items-start gap-6 lg:grid-cols-7">
+        <div className="flex flex-col gap-6 lg:col-span-4">
+          {/* Recent Transactions */}
+          <Card data-tour="dashboard-recent">
+            <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-sm font-semibold">
-                  {t.debtReminder}
+                  {t.recentTransactions}
                 </CardTitle>
-                <CardDescription className="text-xs">
-                  {t.debtReminderDesc}
-                </CardDescription>
+                <CardDescription className="text-xs">{t.recentDesc}</CardDescription>
               </div>
               <Link
-                href="/hutang"
+                href="/transaksi"
                 className="text-xs font-medium text-primary hover:underline"
               >
-                {t.manage}
+                {t.viewAll} &rarr;
               </Link>
             </CardHeader>
             <CardContent>
-              <ClosestDebtWidget debt={closestDebt} locale={locale} />
+              <RecentTransactions transactions={recentTxs} locale={locale} />
             </CardContent>
           </Card>
 
-          {/* Budget Widget */}
-          <Card className="shadow-xs" data-tour="dashboard-budget">
+          {!profile?.getting_started_dismissed_at && (
+            <div data-tour="dashboard-getting-started">
+              <GettingStartedCard
+                hasIncome={monthlyIncomes.length > 0 || curTotals.income > 0}
+                hasAccount={savingsAccounts.length > 0}
+                hasGoal={goals.length > 0}
+                hasBudget={budgets.length > 0}
+                hasTransaction={currentMonthTxs.length > 0 || recentTxs.length > 0}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Quick Side Widgets (3 cols on lg) */}
+        <div className="flex flex-col gap-4 lg:col-span-3 lg:content-start">
+          {/* Budget + Goals */}
+          <Card data-tour="dashboard-budget">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
@@ -384,50 +371,69 @@ export default async function DashboardPage() {
             <CardContent>
               <BudgetSummaryWidget budgets={budgetList} locale={locale} />
             </CardContent>
-          </Card>
 
-          {/* Goals Widget */}
-          <Card className="shadow-xs" data-tour="dashboard-goals">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
-              <div>
-                <CardTitle className="text-sm font-semibold">{t.goals}</CardTitle>
-                <CardDescription className="text-xs">
-                  {t.goalsProgressDesc}
-                </CardDescription>
+            <div data-tour="dashboard-goals" className="border-t px-4 py-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-sm font-semibold">
+                    {t.goals}
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    {t.goalsProgressDesc}
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/goals"
+                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                >
+                  {t.manage}
+                </Link>
               </div>
-              <Link
-                href="/goals"
-                className="text-xs font-medium text-primary hover:underline"
-              >
-                {t.manage}
-              </Link>
-            </CardHeader>
-            <CardContent>
               <GoalsSummaryWidget goals={goals} locale={locale} />
-            </CardContent>
+            </div>
           </Card>
 
-          {/* Savings Widget */}
-          <Card className="shadow-xs" data-tour="dashboard-savings">
+          {/* Debt + Savings */}
+          <Card data-tour="dashboard-debt">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
                 <CardTitle className="text-sm font-semibold">
-                  {t.savingsBalance}
+                  {t.debtReminder}
                 </CardTitle>
                 <CardDescription className="text-xs">
-                  {t.savingsBalanceDesc}
+                  {t.debtReminderDesc}
                 </CardDescription>
               </div>
               <Link
-                href="/tabungan"
+                href="/hutang"
                 className="text-xs font-medium text-primary hover:underline"
               >
                 {t.manage}
               </Link>
             </CardHeader>
             <CardContent>
-              <SavingsSummaryWidget accounts={savingsAccounts} locale={locale} />
+              <ClosestDebtWidget debt={closestDebt} locale={locale} />
             </CardContent>
+
+            <div data-tour="dashboard-savings" className="border-t px-4 py-4">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-sm font-semibold">
+                    {t.savingsBalance}
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    {t.savingsBalanceDesc}
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/tabungan"
+                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                >
+                  {t.manage}
+                </Link>
+              </div>
+              <SavingsSummaryWidget accounts={savingsAccounts} locale={locale} />
+            </div>
           </Card>
         </div>
       </div>

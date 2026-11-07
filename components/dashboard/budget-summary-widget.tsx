@@ -17,7 +17,7 @@ export function BudgetSummaryWidget({
 
   if (!budgets || budgets.length === 0) {
     return (
-      <div className="flex h-[180px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
+      <div className="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-sm text-muted-foreground p-4 text-center">
         <p>{t.noBudgets}</p>
         <Link
           href="/anggaran"
@@ -36,12 +36,12 @@ export function BudgetSummaryWidget({
         const limit = item.limit;
         const barColor =
           item.status === "over"
-            ? "bg-red-500"
+            ? "bg-negative"
             : item.status === "warning"
-              ? "bg-amber-500"
+              ? "bg-warning"
               : item.status === "unavailable"
                 ? "bg-muted-foreground"
-                : "bg-emerald-500";
+                : "bg-positive";
 
         return (
           <div key={item.budget.id} className="flex flex-col gap-1.5">
@@ -61,7 +61,7 @@ export function BudgetSummaryWidget({
                 <span
                   className={
                     item.status === "over"
-                      ? "text-red-600 font-semibold"
+                      ? "text-negative font-semibold"
                       : ""
                   }
                 >
@@ -88,14 +88,14 @@ export function BudgetSummaryWidget({
             </div>
 
             {item.status === "over" && (
-              <p className="text-xs text-red-600 font-medium">
+              <p className="text-xs text-negative font-medium">
                 {t.overBudgetBy}{" "}
                 <Money value={item.spent - limit} />
               </p>
             )}
 
             {item.status === "unavailable" && (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
+              <p className="text-xs text-warning">
                 {t.noIncomeForLimit}
               </p>
             )}

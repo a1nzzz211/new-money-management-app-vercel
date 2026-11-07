@@ -17,7 +17,7 @@ export function Topbar({
   leftElement?: React.ReactNode;
 }) {
   return (
-    <header className="flex min-h-14 shrink-0 items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] lg:px-6 bg-card/60 backdrop-blur">
+    <header className="flex min-h-14 shrink-0 items-center justify-between border-b bg-card px-4 pt-[env(safe-area-inset-top)] lg:px-6">
       <div className="flex items-center gap-2">{leftElement}</div>
       <div className="flex items-center gap-2" data-tour="nav-profile">
         <NotificationBell
