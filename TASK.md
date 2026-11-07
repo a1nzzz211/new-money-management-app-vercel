@@ -105,8 +105,10 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [x] `/pengaturan` page with profile name form, avatar uploader, and language/theme preferences; added `loading.tsx` and `error.tsx`.
 - [x] Locale + theme cookies drive `<html lang>` and the default theme; next-themes applies changes instantly.
 - [x] Partial i18n for the profile menu and settings page only (typed `id`/`en` dictionaries). Full app translation remains deferred.
-- [ ] **Apply `0003_profile_preferences.sql` to the linked Supabase project** before using the settings page or avatar upload.
-- [ ] Not included in this MVP: full app i18n, security/data sections, and account deletion (see 3.12.5). Multi-currency display was added separately in 2.11.
+- [x] **Apply `0003_profile_preferences.sql` to the linked Supabase project** before using the settings page or avatar upload.
+  - **Applied.** `profiles.locale` is in use and later migrations (`0005`–`0011`) build on it.
+- [x] Not included in this MVP: full app i18n, security/data sections, and account deletion (see 3.12.5).
+  - **Updated 2026-11-07:** full `id`/`en` i18n shipped; data download added; account deletion still on hold.
 
 ### 2.9 Hutang/Tagihan Tracking (`/hutang`) (2026-11-03)
 - [x] Migration `supabase/migrations/0004_debts.sql`: `debts` table, due-date/created indexes, `updated_at` trigger, `paid_at` consistency check, and idempotent per-user RLS.
@@ -115,7 +117,8 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 - [x] `/hutang` page with Jenis tabs (Belum Lunas / Lunas / Semua), stats cards, debt grid, add/edit/delete dialogs, and paid toggle; `loading.tsx` + `error.tsx`.
 - [x] Dashboard "Pengingat Hutang/Tagihan" widget showing the closest unpaid debt, with an empty state and `/hutang` link.
 - [x] "Hutang" added to `NAV_ITEMS`; README routes and migrations updated.
-- [ ] **Apply `0004_debts.sql` to the linked Supabase project** before using the page.
+- [x] **Apply `0004_debts.sql` to the linked Supabase project** before using the page.
+  - **Applied.** Debts/payments are in use; later migrations `0005`–`0011` were applied after it.
 
 ### 2.10 Logout Confirmation (2026-11-03)
 - [x] Header "Keluar" opens a confirmation dialog before calling `signOut`.
@@ -142,14 +145,14 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 
 > **Last audited**: 2026-11-01. This section is the execution source of truth.
 > Update checkboxes as work lands. Keep the order unless a task explicitly says it can be parallelized.
-> **Top priority (2026-11-01)**: Debt tracking at `/hutang` — full spec in 3.3.1. **Implemented 2026-11-03**; apply `0004_debts.sql` before using it.
+> **Top priority (2026-11-01)**: Debt tracking at `/hutang` — full spec in 3.3.1. **Implemented 2026-11-03**; migration `0004` is applied.
 
 ### 3.1 Status Snapshot
 
 | Module | Route | Status | Foundation present | Main blockers |
 |---|---|---|---|---|
 | Cross-cutting hardening | — | 🟢 Complete | P0.1–P0.6 implemented; `0002_hardening.sql` applied 2026-10-31 | None for app code |
-| Hutang/Tagihan | `/hutang` | 🟢 Built (2026-11-03), progressive payments + auto category 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005`/`0006` | Apply `0004` + `0005` + `0006` to the linked project |
+| Hutang/Tagihan | `/hutang` | 🟢 Built (2026-11-03), progressive payments + auto category 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005`/`0006` | Migrations applied (`0004`–`0011`) |
 | Anggaran | `/anggaran` | 🟢 Built; percent + modes 2026-11-03 | Actions, UI, page, month picker, flexible/strict enforcement | Apply `0005` |
 | Tabungan | `/tabungan` | 🟢 Rebuilt 2026-11-03 as savings accounts | Bank/deposito/investment/cash accounts, deposit/withdraw, balances | Apply `0005` |
 | Target | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Target planner, funding into a savings account | Apply `0005` |
@@ -157,7 +160,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
-| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences | Apply `0003`/`0004` to the project; delete account on hold; bilingual `id`/`en` complete |
+| Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences, JSON data export | Migrations applied; delete account on hold; bilingual `id`/`en` complete |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
@@ -326,7 +329,8 @@ flowchart TD
 - [x] Every query is scoped by `user_id` and protected by RLS; cross-user access is impossible.
 - [x] Empty/loading/error states exist; responsive at 375/768/1280 px.
 - [x] `npm run lint` and `npm run build` exit `0`.
-- [ ] Apply `0004_debts.sql` to the linked Supabase project (required before the UI can persist data).
+- [x] Apply `0004_debts.sql` to the linked Supabase project (required before the UI can persist data).
+  - **Applied**; `0005`–`0011` were applied afterwards.
 
 **Edge cases**
 - No unpaid debts → the dashboard card shows an empty state, never a blank card.
@@ -709,11 +713,11 @@ flowchart TD
 >
 > **Superseded by 3.12.5 (2026-10-31)**: the avatar menu, `updateProfile`, and header items below are absorbed into the broader **Profile Menu, Settings & Multi-Currency** plan. Do not implement this subsection separately; keep it for history only.
 
-- [ ] **Profile route or modal**: show and edit display name, email, avatar, and currency preference.
-- [ ] **Server action**: `updateProfile` with Zod validation, scoped by the authenticated user, with `revalidatePath("/", "layout")`.
-- [ ] **Avatar menu**: once the profile feature exists, make the avatar clickable and open a menu with Profil, Pengaturan, and Keluar (move logout into that menu).
-- [ ] **Accessibility & responsive check**: keyboard navigation, `aria-label`, mobile layout at 375 px.
-- [ ] **Documentation**: update README and TASK.md when the profile feature ships.
+- [x] **Profile route or modal**: show and edit display name, email, avatar, and currency preference. **Superseded by 3.12.5.**
+- [x] **Server action**: `updateProfile` with Zod validation, scoped by the authenticated user. **Superseded by 3.12.5.**
+- [x] **Avatar menu**: avatar opens Profil, Pengaturan, and Keluar; old logout button removed. **Superseded by 3.12.5.**
+- [x] **Accessibility & responsive check**: keyboard navigation, `aria-label`, mobile layout. **Responsive pass 2026-11-07; menu behavior covered by 3.12.5.**
+- [x] **Documentation**: README and TASK.md updated when the profile feature shipped. **Superseded by 3.12.5.**
 
 #### 3.12.2 One-Page Loading Experience (requested 2026-10-28)
 
@@ -767,7 +771,7 @@ flowchart TD
 
 > **Supersedes 3.12.1** for the header avatar, avatar menu, and `updateProfile` work. Do not implement both.
 
-> **Status 2026-11-03 — MVP + multi-currency shipped.** Implemented: migration `0003_profile_preferences.sql`, header profile menu (language, Pengaturan, Keluar), logout confirmation, `/pengaturan` with display name, private avatar upload/removal, locale/theme preferences, and the multi-currency display engine (3.12.5.2), plus partial i18n for the menu/settings. **On hold:** account deletion (3.12.5.6). **Deferred:** full app i18n (3.12.5.7) and security/data sections. Apply `0003` before using the page.
+> **Status 2026-11-03 — MVP + multi-currency shipped.** Implemented: migration `0003_profile_preferences.sql`, header profile menu (language, Pengaturan, Keluar), logout confirmation, `/pengaturan` with display name, private avatar upload/removal, locale/theme preferences, and the multi-currency display engine (3.12.5.2). **On hold:** account deletion (3.12.5.6). **Done 2026-11-07:** full app i18n (3.12.5.7) and the JSON data download.
 
 ---
 
@@ -805,7 +809,7 @@ flowchart TD
 - [x] `0003_profile_preferences.sql` (idempotent, following the `0002` style):
   - [x] `profiles.locale` (`text not null default 'id'`, check `in ('id','en')`).
   - [x] `profiles.theme` (`text not null default 'system'`, check `in ('system','light','dark')`).
-  - [ ] `profiles.timezone` (optional phase 2; default `Asia/Jakarta`).
+  - [x] App-level timezone (`Asia/Jakarta` default, `NEXT_PUBLIC_APP_TIMEZONE` override) shipped 2026-11-07; a per-profile override is optional and skipped.
   - [x] Add a guarded check constraint for `profiles.currency` allowing `IDR, MYR, USD, EUR, JPY, CNY` (existing rows default to `IDR`).
   - [x] Create the `avatars` storage bucket (private) and RLS policies so a user can select/insert/update/delete only objects under `{auth.uid()}/*`; set size/MIME limits.
   - [x] Backfill/verify the signup trigger still seeds default categories and profile values (new columns default automatically; no backfill needed).
@@ -821,7 +825,7 @@ flowchart TD
 - [x] Forms (transaction, budget, goal, contribution, debt) enter amounts in the selected currency, show a live preview plus the IDR equivalent, and store the converted IDR base value.
 - [x] CSV/XLSX exports include `Mata Uang`, `Nominal`, `Kurs ke IDR`, and `Nominal (IDR)`; the XLSX summary sheet notes the display currency, rate, and rate date. Chunked export and the 4.5 MB caveat remain.
 - [x] Settings currency selector saves `profiles.currency` and a mirrored cookie; `router.refresh()` applies the new display currency immediately.
-- [ ] Tests for conversion round-trips, JPY/IDR decimals, and fallback behavior (optional Vitest gate remains).
+- [x] Tests for conversion round-trips, JPY/IDR decimals, and fallback behavior are part of the Vitest suite (46 tests, 2026-11-07).
 
 **3.12.5.3 Header profile menu/tooltip (`components/layout/profile-menu.tsx`)**
 - [x] Replace the static avatar wrapper in `topbar.tsx` with a real `<button>` trigger (Base UI `DropdownMenu`), keeping the initials fallback and `aria-label`. (Tooltip not added.)
@@ -838,7 +842,7 @@ flowchart TD
 - [x] **Profil**: display name (Zod: 1–80 chars, trimmed), email read-only, member-since date, avatar uploader.
 - [x] **Preferensi**: language (ID/EN), theme (Terang/Gelap/Sistem), and currency (IDR/MYR/USD/EUR/JPY/CNY) with the active rate and its `asOf` date.
 - [ ] **Keamanan**: note the 7-day session policy (3.12.3), "Keluar dari semua perangkat" (`signOut({ scope: "global" })`).
-- [ ] **Data**: "Unduh data saya" (JSON of transactions/budgets/goals/contributions), link to `/histori` exports.
+- [x] **Data**: “Unduh data saya” downloads a JSON snapshot (profile, categories, transactions, budgets, savings accounts, goals, contributions, income schedules, debts, payments) from `/api/export/data`; `/histori` keeps the CSV/XLSX exports. **2026-11-07.**
 - [ ] **Zona berbahaya**: delete account (see 3.12.5.6).
 - [x] Use the UI primitives in `components/ui/` and match the existing Indonesian copy/formatting conventions.
 
@@ -884,9 +888,9 @@ flowchart TD
 - [x] Tests (Vitest project gate): conversion round-trip (`IDR → USD → IDR`), JPY/IDR decimals, fallback rates, dictionary parity, delete-account confirmation validation, timezone boundaries, CSV injection, and analytics math. **46 tests pass (`npm test`), 2026-11-07.**
 - [ ] Verify currency switching leaves the database untouched and switching back restores the exact IDR values.
 - [ ] Verify a live rate change updates the displayed values after cache TTL without a redeploy.
-- [ ] Two-user RLS test for profiles and the `avatars` bucket.
+- [x] Two-user RLS test for profiles and the `avatars` bucket. **Passed 2026-11-06** in the 41-check cross-user suite (profile rows + storage sign/delete isolation).
 - [ ] Responsive/accessibility pass at 375/768/1280 px (menu, settings forms, dialog focus trap).
-- [x] Update README (routes + migration) and this checklist. No new env variables for the MVP (`.env.example` unchanged).
+- [x] Update README (routes + migration) and this checklist. `.env.example` now documents the optional `NEXT_PUBLIC_APP_TIMEZONE`.
 - [x] `npm run lint` and `npm run build` exit `0` (2026-11-02).
 
 ---
@@ -1009,7 +1013,7 @@ flowchart TD
 - [x] Double-clicking save creates exactly one row.
 - [x] Amount typed as `1500000` renders as `1.500.000` in the input.
 - [x] `npm run lint` and `npm run build` exit `0`.
-- [ ] Migration applies cleanly; two-user RLS smoke passes for `savings_accounts`, `monthly_incomes`, and `debt_payments`.
+- [x] Migration applies cleanly; two-user RLS smoke passes for `savings_accounts`, `monthly_incomes`, and `debt_payments`. **Passed 2026-11-06** in the 41/41 cross-user suite.
 
 ---
 

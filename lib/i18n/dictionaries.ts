@@ -955,6 +955,12 @@ const id = {
   exportLimitAfter:
     "transaksi. Persempit rentang tanggal lalu coba lagi.",
   exportXlsxFailed: "Gagal membuat file XLSX, silakan coba lagi",
+  dataDownloadTitle: "Unduh data saya",
+  dataDownloadDesc:
+    "Unduh profil, kategori, transaksi, anggaran, tabungan, target, pemasukan, dan hutang/tagihan Anda sebagai file JSON.",
+  dataExportFailed: "Gagal menyiapkan data. Coba lagi.",
+  dataExportTooLarge:
+    "Data terlalu besar untuk diunduh sekaligus. Gunakan ekspor CSV/XLSX dengan rentang tanggal.",
   invalidDateFormat: "Format tanggal tidak valid",
   fromAfterTo: "Tanggal awal tidak boleh melebihi tanggal akhir",
   siteDescription:
@@ -1905,6 +1911,12 @@ const en: Dictionary = {
   exportLimitBefore: "Export is limited to",
   exportLimitAfter: "transactions. Narrow the date range and try again.",
   exportXlsxFailed: "Failed to create the XLSX file, please try again",
+  dataDownloadTitle: "Download my data",
+  dataDownloadDesc:
+    "Download your profile, categories, transactions, budgets, savings, goals, income, and debts/bills as a JSON file.",
+  dataExportFailed: "Failed to prepare your data. Try again.",
+  dataExportTooLarge:
+    "The data is too large to download at once. Use the CSV/XLSX export with a date range.",
   invalidDateFormat: "Invalid date format",
   fromAfterTo: "The start date cannot be after the end date",
   siteDescription:

@@ -11,6 +11,7 @@ import { AvatarUploader } from "@/components/settings/avatar-uploader";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { GuideCard } from "@/components/settings/guide-card";
+import { DataExportCard } from "@/components/settings/data-export-card";
 import { PruneDataCard } from "@/components/settings/prune-data-card";
 import {
   Card,
@@ -132,6 +133,10 @@ export default async function PengaturanPage() {
             />
           </CardContent>
         </Card>
+      </div>
+
+      <div data-tour="pengaturan-data">
+        <DataExportCard />
       </div>
 
       <div data-tour="pengaturan-danger">

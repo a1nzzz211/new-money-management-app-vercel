@@ -5,6 +5,7 @@ import type {
   Debt,
   DebtPayment,
   DebtStatus,
+  GoalContribution,
   MonthlyIncome,
   Profile,
   SavingsAccountBalance,
@@ -34,6 +35,35 @@ export type GoalWithProgress = SavingsGoal & {
   saved: number;
   unlinkedContributions: number;
 };
+
+/**
+ * Read every row of a user-owned table in 1,000-row chunks.
+ * Explicit `user_id` scoping is defense in depth on top of RLS.
+ */
+async function selectAllRows<T>(
+  client: Client,
+  userId: string,
+  table: string,
+  orderBy: string,
+): Promise<T[]> {
+  const CHUNK = 1000;
+  const rows: T[] = [];
+
+  for (let from = 0; ; from += CHUNK) {
+    const { data, error } = await client
+      .from(table)
+      .select("*")
+      .eq("user_id", userId)
+      .order(orderBy, { ascending: true })
+      .range(from, from + CHUNK - 1);
+
+    if (error) throw new Error(error.message);
+
+    const page = (data as T[]) ?? [];
+    rows.push(...page);
+    if (page.length < CHUNK) return rows;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Profile
@@ -493,6 +523,14 @@ export async function listBudgetsBetween(
   return (data as unknown as BudgetWithCategory[]) ?? [];
 }
 
+/** Every budget row for the current user, oldest month first. */
+export async function listAllBudgets(
+  client: Client,
+  userId: string,
+): Promise<Budget[]> {
+  return selectAllRows<Budget>(client, userId, "budgets", "month");
+}
+
 // ---------------------------------------------------------------------------
 // Monthly incomes
 // ---------------------------------------------------------------------------
@@ -637,6 +675,19 @@ export async function getGoalTotals(
   }
 
   return totals;
+}
+
+/** Every goal contribution for the current user, oldest first. */
+export async function listGoalContributions(
+  client: Client,
+  userId: string,
+): Promise<GoalContribution[]> {
+  return selectAllRows<GoalContribution>(
+    client,
+    userId,
+    "goal_contributions",
+    "contributed_on",
+  );
 }
 
 /**

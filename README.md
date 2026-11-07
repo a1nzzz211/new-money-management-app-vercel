@@ -45,6 +45,7 @@ A modern personal finance, budgeting, and reporting web application built with *
 | `/kategori` | Category management with protected defaults; savings are managed from `/tabungan` |
 | `/pengaturan` | Profile, avatar, language, and theme preferences |
 | `/api/export`, `/api/export/xlsx` | Authenticated CSV/XLSX downloads (`401` when signed out) |
+| `/api/export/data` | Authenticated JSON download of all user data (`401` when signed out) |
 
 All dashboard routes are protected by `proxy.ts` and redirect to `/login` when signed out.
 
