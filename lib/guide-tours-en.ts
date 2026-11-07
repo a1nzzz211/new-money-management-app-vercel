@@ -49,7 +49,7 @@ export const MAIN_GUIDE_STEPS_EN: MainGuideStep[] = [
   {
     title: "4. Set budgets",
     description:
-      "Choose a fixed limit or a percentage of income. Flexible mode warns you; Strict mode rejects transactions that exceed the limit.",
+      "Choose a fixed limit or a percentage of income. Flexible mode warns you, while Strict mode rejects transactions over the limit.",
     tourId: "anggaran",
     cta: "Open Budgets & start tour",
     icon: TargetIcon,
@@ -118,7 +118,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="dashboard-getting-started"]',
         title: "Getting-started checklist",
         description:
-          "This checklist shows steps you have not finished. Hide it when you no longer need it; the full guide remains available from the profile menu.",
+          "This checklist shows steps you have not finished. Hide it when you no longer need it. The full guide stays available from the profile menu.",
         optional: true,
       },
       {
@@ -200,7 +200,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="transaksi-table"]',
         title: "Transaction list",
         description:
-          "Each row shows the date, description, category, type, and amount. Income is positive; expenses are negative.",
+          "Each row shows the date, description, category, type, and amount. Income is positive. Expenses are negative.",
       },
       {
         target: '[data-tour="transaksi-row-actions"]',
@@ -369,7 +369,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="tabungan-list"]',
         title: "Account cards",
         description:
-          "Deposit adds to the balance; Withdraw reduces it. The pencil edits, the archive icon hides the account, and the trash icon deletes accounts with no transactions.",
+          "Deposit adds to the balance. Withdraw reduces it. The pencil edits, the archive icon hides the account, and the trash icon deletes accounts with no transactions.",
       },
     ],
   },
@@ -408,7 +408,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="goals-list"]',
         title: "Goal cards",
         description:
-          "Cards show progress, remaining, estimated monthly set-aside, and status. Use Add Deposit to record funds; deposits still follow this month's cash-flow limit.",
+          "Cards show progress, remaining, estimated monthly set-aside, and status. Use Add Deposit to record funds. Deposits still follow this month's cash-flow limit.",
       },
     ],
   },

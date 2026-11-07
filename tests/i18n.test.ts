@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { localizeActionError } from "@/lib/i18n/action-errors";
@@ -32,6 +33,17 @@ describe("dictionaries", () => {
       expect(dictionary.navSavings).toBeTruthy();
       expect(dictionary.netBalance).toBeTruthy();
       expect(dictionary.remainingLabel).toBeTruthy();
+    }
+  });
+});
+
+describe("guide tours", () => {
+  it("keeps guide-tour copy free of semicolons and em/en dashes", () => {
+    for (const file of ["../lib/guide-tours.ts", "../lib/guide-tours-en.ts"]) {
+      const source = readFileSync(new URL(file, import.meta.url), "utf8");
+      for (const value of source.match(/"([^"\\]|\\.)*"/g) ?? []) {
+        expect(value, file).not.toMatch(/[;—–]/);
+      }
     }
   });
 });

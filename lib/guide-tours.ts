@@ -105,7 +105,7 @@ export const MAIN_GUIDE_STEPS: MainGuideStep[] = [
   {
     title: "4. Atur anggaran",
     description:
-      "Pilih batas nominal atau persentase dari pemasukan. Mode Fleksibel memberi peringatan; mode Ketat menolak transaksi yang melebihi batas.",
+      "Pilih batas nominal atau persentase dari pemasukan. Mode Fleksibel memberi peringatan, sedangkan mode Ketat menolak transaksi yang melebihi batas.",
     tourId: "anggaran",
     cta: "Buka Anggaran & mulai tur",
     icon: TargetIcon,
@@ -174,7 +174,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="dashboard-getting-started"]',
         title: "Checklist langkah awal",
         description:
-          "Checklist ini menunjukkan langkah yang belum selesai. Sembunyikan jika tidak diperlukan; panduan lengkap tetap bisa dibuka dari menu profil.",
+          "Checklist ini menunjukkan langkah yang belum selesai. Sembunyikan jika tidak diperlukan. Panduan lengkap tetap bisa dibuka dari menu profil.",
         optional: true,
       },
       {
@@ -464,7 +464,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="goals-list"]',
         title: "Kartu Target",
         description:
-          "Kartu menunjukkan progres, sisa, estimasi sisihkan per bulan, dan status. Gunakan Tambah Setoran untuk mencatat dana; setoran tetap memakai batas arus kas bulan ini.",
+          "Kartu menunjukkan progres, sisa, estimasi sisihkan per bulan, dan status. Gunakan Tambah Setoran untuk mencatat dana. Setoran tetap memakai batas arus kas bulan ini.",
       },
     ],
   },

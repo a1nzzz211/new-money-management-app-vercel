@@ -1,6 +1,6 @@
 ---
 name: avoid-ai-writing
-description: Use when writing or reviewing user-facing UI copy (dictionary strings, hints, empty states, errors, dialogs, metadata) in this project. Keeps Indonesian and English copy plain and human, and removes semicolons, em dashes, and promotional filler.
+description: Use when writing or reviewing user-facing UI copy (dictionary strings, guide tours, hints, empty states, errors, dialogs, metadata) in this project, especially when the copy contains semicolons, em/en dashes, or promotional filler.
 ---
 
 # Avoid AI-Sounding UI Copy
@@ -73,7 +73,7 @@ Rewrite:
 
 ## Scan recipe
 
-Search the dictionary for `;`, `—`, `–`, `Tidak hanya`, `not just`, `seamless`, `robust`, `mari kita`, `bertujuan untuk`. Check both locale blocks. Every hit is a candidate, not an automatic edit: keep a semicolon only if it is part of code or a literal value the user sees.
+Search every file in scope for `;`, `—`, and `–`. Punctuation hits are always edits; the guard fails otherwise. Then search for the phrase tells in the two tables above ("Tidak hanya", "bukan sekadar", "not just", "mari kita", "bertujuan untuk", "seamless", "robust", "komprehensif", "optimal", "solusi"). Phrase hits are candidates, not automatic edits; read the sentence before changing it.
 
 ## Checklist
 
