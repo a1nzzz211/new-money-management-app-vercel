@@ -161,7 +161,7 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
 | Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
 | Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences, JSON data export, notification settings | Migrations applied; delete account on hold; bilingual `id`/`en` complete |
-| Notifikasi (in-app) | Bell in topbar | 🟢 Built 2026-11-07 | Daily debt digest, unread badge, mark-as-read, lead-time preferences | Apply `0012_notifications.sql` |
+| Notifikasi (in-app) | Bell in topbar | 🟢 Built + live 2026-11-07 | Daily debt digest, unread badge, mark-as-read, lead-time preferences | None; `0012_notifications.sql` applied and verified |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
@@ -1279,7 +1279,8 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] **Preferences UI**: `/pengaturan` card with a debt-reminder toggle and lead-time select (due day or 1/2/3/5/7/14 days before).
 - [x] **Localization + errors**: all new copy is in `id`/`en`; new action errors are covered by `localizeActionError`.
 - [x] **Tests**: 9 new Vitest cases for the reminder window, digest key, remaining amount, urgency sorting, payload cap, and preference validation (55 total).
-- [ ] Apply `0012_notifications.sql` to the linked Supabase project before the bell or preferences can persist.
+- [x] Apply `0012_notifications.sql` to the linked Supabase project before the bell or preferences can persist.
+  - **Applied and verified 2026-11-07.** Both tables return `200`; an anonymous read returns no rows. A real `/dashboard` render as user A created exactly one `debt_digest:2026-11-07` row (2 debts, overdue first, remaining amounts), and a second render did not duplicate it. Cross-user RLS: user B could not select, update, or delete user A's notification. Seed data for user A was restored (16 transactions, 5 budgets, 2 goals, 2 contributions) plus two `[seed]` debts for reminder testing.
 - **Decision:** no Web Push and no service-role/cross-user path. Reminders appear when the app is opened; this is documented in the settings card.
 
 ---
