@@ -184,7 +184,7 @@ export function LoginPanel({
         </div>
 
         {!agreed ? (
-          <p className="text-center text-[11px] text-muted-foreground">
+          <p className="text-center text-xs text-muted-foreground">
             {t.loginMustAgree}
           </p>
         ) : null}

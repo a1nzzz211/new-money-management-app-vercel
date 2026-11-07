@@ -137,7 +137,7 @@ export function NotificationSettingsCard({
           </Select>
         </div>
 
-        <p className="text-[11px] leading-snug text-muted-foreground">
+        <p className="text-xs leading-snug text-muted-foreground">
           {t.notifInAppHint}
         </p>
       </CardContent>

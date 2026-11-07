@@ -89,7 +89,7 @@ export function IncomeStats({
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
             {active.filter((income) => income.auto_post).length}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t.postedMonthly}
           </p>
         </CardContent>

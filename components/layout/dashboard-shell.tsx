@@ -140,8 +140,8 @@ export function DashboardShell({
           <div key={pathname} className="flex-1 animate-page-content">
             {children}
           </div>
-          <SiteFooter className="mt-8 border-t-0" />
         </main>
+        <SiteFooter variant="app" />
       </div>
     </div>
   );

@@ -146,7 +146,7 @@ export function OnboardingDialog({
         {tab === "flow" ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 {t.guideStep} {safeStep + 1} {t.guideOf} {mainSteps.length}
               </p>
               <div className="flex items-start gap-3">

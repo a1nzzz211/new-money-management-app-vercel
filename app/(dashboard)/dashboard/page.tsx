@@ -122,10 +122,10 @@ export default async function DashboardPage() {
       {/* Top Welcome / Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-tour="dashboard-header">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Dashboard
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {t.dashSubtitle}{" "}
             <span className="font-semibold text-foreground">
               {namaBulan(currentMonth, locale)}

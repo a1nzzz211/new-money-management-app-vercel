@@ -223,7 +223,7 @@ export function IncomeList({
                           {t.dayLabel} {income.day_of_month}
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {namaBulan(income.start_month.slice(0, 7), locale)}
                         {income.end_month
                           ? ` – ${namaBulan(income.end_month.slice(0, 7), locale)}`

@@ -88,14 +88,14 @@ export function BudgetSummaryWidget({
             </div>
 
             {item.status === "over" && (
-              <p className="text-[11px] text-red-600 font-medium">
+              <p className="text-xs text-red-600 font-medium">
                 {t.overBudgetBy}{" "}
                 <Money value={item.spent - limit} />
               </p>
             )}
 
             {item.status === "unavailable" && (
-              <p className="text-[11px] text-amber-600 dark:text-amber-400">
+              <p className="text-xs text-amber-600 dark:text-amber-400">
                 {t.noIncomeForLimit}
               </p>
             )}

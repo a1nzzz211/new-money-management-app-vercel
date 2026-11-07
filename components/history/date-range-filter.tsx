@@ -70,7 +70,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
         <div className="flex flex-col gap-1">
           <label
             htmlFor="history-from"
-            className="text-[11px] font-medium text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
             {t.historyFrom}
           </label>
@@ -87,7 +87,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
         <div className="flex flex-col gap-1">
           <label
             htmlFor="history-to"
-            className="text-[11px] font-medium text-muted-foreground"
+            className="text-xs font-medium text-muted-foreground"
           >
             {t.historyTo}
           </label>

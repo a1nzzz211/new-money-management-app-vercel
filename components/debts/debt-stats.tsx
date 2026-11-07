@@ -32,7 +32,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
             <Money value={totals.activeAmount} />
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {totals.activeCount} {t.unpaidCount}
           </p>
         </CardContent>
@@ -51,7 +51,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
             {totals.dueSoonCount} {t.dueSoonCount}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t.paySoon}
           </p>
         </CardContent>
@@ -82,7 +82,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
           >
             {totals.overdueCount} {t.overdueCount}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t.pastDue}
           </p>
         </CardContent>
@@ -101,7 +101,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
           <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
             {totals.counterpartyCount} {t.people}
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t.withActiveDebts}
           </p>
         </CardContent>

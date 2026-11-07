@@ -122,7 +122,7 @@ export function GoalCard({
           </p>
           <Badge
             variant="secondary"
-            className={`mt-1 border-transparent text-[11px] font-medium ${config.badge}`}
+            className={`mt-1 border-transparent text-xs font-medium ${config.badge}`}
           >
             {statusLabel}
           </Badge>
@@ -228,7 +228,7 @@ export function GoalCard({
         )}
 
         {goal.unlinkedContributions > 0 && (
-          <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-700 dark:text-amber-400">
+          <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-400">
             {goal.unlinkedContributions}{" "}
             {t.unlinkedContributionsSuffix}
           </p>

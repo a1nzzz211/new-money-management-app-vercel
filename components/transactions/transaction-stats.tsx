@@ -99,7 +99,7 @@ export function TransactionStats({
           <p className="mt-1.5 text-base font-bold tabular-nums text-blue-600 dark:text-blue-400 sm:text-lg">
             <Money value={savings} />
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             <Money value={savingsIn} /> {t.depositShort} · <Money value={savingsOut} /> {t.withdrawShort}
           </p>
         </CardContent>
@@ -118,7 +118,7 @@ export function TransactionStats({
           <p className="mt-1.5 text-base font-bold tabular-nums text-amber-600 dark:text-amber-400 sm:text-lg">
             <Money value={debtIn - debtOut} />
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             <Money value={debtIn} /> {t.debtInShort} · <Money value={debtOut} /> {t.debtPayShort}
           </p>
         </CardContent>

@@ -127,7 +127,7 @@ export function DebtPaymentHistory({
           </div>
         )}
 
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t.cancelPaymentNote}
         </p>
       </DialogContent>

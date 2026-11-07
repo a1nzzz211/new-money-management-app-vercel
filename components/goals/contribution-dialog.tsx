@@ -130,7 +130,7 @@ function ContributionFormContent({
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
             {format(saved)} {t.of} {format(target)}
           </span>

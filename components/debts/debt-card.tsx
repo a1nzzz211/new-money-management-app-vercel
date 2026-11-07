@@ -81,7 +81,7 @@ export function DebtCard({
           </p>
           <Badge
             variant="secondary"
-            className={`mt-1 border-transparent text-[11px] font-medium ${config.badge}`}
+            className={`mt-1 border-transparent text-xs font-medium ${config.badge}`}
           >
             {badgeLabel}
           </Badge>
@@ -161,7 +161,7 @@ export function DebtCard({
               style={{ width: `${progress}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {t.paidAmount} <Money value={Number(debt.paid_amount)} />
             </span>

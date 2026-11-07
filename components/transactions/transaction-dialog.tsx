@@ -665,14 +665,14 @@ function GoalPanel({
               style={{ width: `${progress}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {format(saved)} {t.of} {format(target)}
             </span>
             <span>{t.remainingLabel} {format(remaining)}</span>
           </div>
           {goal.deadline && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t.deadlineFull} {tanggalPendek(goal.deadline, locale)}
             </p>
           )}
@@ -1044,7 +1044,7 @@ function DebtPanel({
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span>{t.paidAmount} {format(Number(selectedDebt.paid_amount))}</span>
                 <span>{t.remainingLabel} {format(remaining)}</span>
               </div>
@@ -1152,7 +1152,7 @@ function DebtPanel({
         </div>
       )}
 
-      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <WalletIcon className="size-3.5" />
         {t.debtFlowNote}
       </p>

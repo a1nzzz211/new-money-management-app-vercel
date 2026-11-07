@@ -123,7 +123,7 @@ export function CategorySelect({
       {manageHref ? (
         <Link
           href={manageHref}
-          className="text-[11px] font-medium text-primary hover:underline"
+          className="text-xs font-medium text-primary hover:underline"
         >
           {t.manageCategories}
         </Link>

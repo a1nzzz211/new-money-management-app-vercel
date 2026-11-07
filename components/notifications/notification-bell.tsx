@@ -153,7 +153,7 @@ export function NotificationBell({
                       <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                         {first.counterparty} · {format(first.amount)}
                       </span>
-                      <span className="block truncate text-[11px] text-muted-foreground">
+                      <span className="block truncate text-xs text-muted-foreground">
                         {notification.payload.count > 1
                           ? `${notification.payload.count} ${t.notifDebtCountSuffix} · ${dueLabel}`
                           : dueLabel}
@@ -166,7 +166,7 @@ export function NotificationBell({
           </ul>
         )}
 
-        <p className="border-t px-3 py-2 text-[11px] leading-snug text-muted-foreground">
+        <p className="border-t px-3 py-2 text-xs leading-snug text-muted-foreground">
           {t.notifInAppHint}
         </p>
       </PopoverContent>

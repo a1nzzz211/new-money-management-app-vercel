@@ -130,10 +130,10 @@ export function SpendingBehaviorCard({
               </p>
               {hasBudgets && (
                 <>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {t.includesDebtPayments}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {t.pctUsesRecordedAndScheduledIncome}
                   </p>
                 </>

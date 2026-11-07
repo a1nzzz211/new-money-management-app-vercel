@@ -57,7 +57,7 @@ export function BudgetStats({
               <Money value={totalLimit} />
             </p>
             <p
-              className={`text-[11px] ${
+              className={`text-xs ${
                 allocationPct !== null && allocationPct > 100
                   ? "font-medium text-red-600 dark:text-red-400"
                   : "text-muted-foreground"
@@ -69,7 +69,7 @@ export function BudgetStats({
             </p>
             {incomeBase > 0 && (
               <p
-                className={`text-[11px] ${
+                className={`text-xs ${
                   allocationRemaining < 0
                     ? "font-medium text-red-600 dark:text-red-400"
                     : "text-muted-foreground"

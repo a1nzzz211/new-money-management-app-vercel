@@ -93,7 +93,7 @@ export function CategoryList({
                     : categoryKindDescription(kind, locale)}
                 </p>
               </div>
-              <Badge variant="secondary" className="shrink-0 text-[11px]">
+              <Badge variant="secondary" className="shrink-0 text-xs">
                 {items.length} {t.categoryCount}
               </Badge>
             </div>

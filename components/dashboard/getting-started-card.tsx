@@ -126,7 +126,7 @@ export function GettingStartedCard({
             </Link>
           );
         })}
-        <p className="pt-1 text-[11px] text-muted-foreground">
+        <p className="pt-1 text-xs text-muted-foreground">
           {t.gettingStartedHint}
         </p>
       </CardContent>

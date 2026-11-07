@@ -180,7 +180,7 @@ export function TransactionTable({
                   return (
                     <TableRow key={tx.id} className="hover:bg-muted/30">
                       {/* Date */}
-                      <TableCell className="text-xs text-muted-foreground font-medium">
+                      <TableCell className="text-sm text-muted-foreground font-medium">
                         {tanggal(tx.occurred_on, locale)}
                       </TableCell>
 
@@ -212,7 +212,7 @@ export function TransactionTable({
                         {isIncome ? (
                           <Badge
                             variant="secondary"
-                            className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-transparent text-[11px] gap-1 font-medium"
+                            className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-transparent text-xs gap-1 font-medium"
                           >
                             <ArrowDownLeftIcon className="size-3" />
                             {isRecurringIncome ? t.recurringIncome : t.typeIncome}
@@ -220,7 +220,7 @@ export function TransactionTable({
                         ) : isSavings ? (
                           <Badge
                             variant="secondary"
-                            className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-transparent text-[11px] gap-1 font-medium"
+                            className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-transparent text-xs gap-1 font-medium"
                           >
                             <PiggyBankIcon className="size-3" />
                             {isSavingsWithdrawal ? t.withdrawal : t.deposit}
@@ -228,7 +228,7 @@ export function TransactionTable({
                         ) : isDebt ? (
                           <Badge
                             variant="secondary"
-                            className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent text-[11px] gap-1 font-medium"
+                            className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-transparent text-xs gap-1 font-medium"
                           >
                             <HandCoinsIcon className="size-3" />
                             {isDebtPayment
@@ -238,7 +238,7 @@ export function TransactionTable({
                         ) : (
                           <Badge
                             variant="secondary"
-                            className="bg-red-500/10 text-red-600 dark:text-red-400 border-transparent text-[11px] gap-1 font-medium"
+                            className="bg-red-500/10 text-red-600 dark:text-red-400 border-transparent text-xs gap-1 font-medium"
                           >
                             <ArrowUpRightIcon className="size-3" />
                             {t.typeExpense}

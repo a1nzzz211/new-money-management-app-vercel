@@ -57,7 +57,7 @@ export function ClosestDebtWidget({ debt, locale }: ClosestDebtWidgetProps) {
           </p>
         </div>
         <span
-          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${badgeTone}`}
+          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${badgeTone}`}
         >
           {health === "overdue" ? t.overdue : health === "dueSoon" ? t.dueSoon : t.upcoming}
         </span>
@@ -74,7 +74,7 @@ export function ClosestDebtWidget({ debt, locale }: ClosestDebtWidgetProps) {
             style={{ width: `${Math.round(debtPaidPct(debt) * 100)}%` }}
           />
         </div>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           {Math.round(debtPaidPct(debt) * 100)}% {t.paidOf}{" "}
           <Money value={Number(debt.amount)} />
         </p>

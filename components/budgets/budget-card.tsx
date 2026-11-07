@@ -74,7 +74,7 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
         <div className="flex items-center gap-1">
           <Badge
             variant="secondary"
-            className={`border-transparent text-[11px] font-medium ${config.badge}`}
+            className={`border-transparent text-xs font-medium ${config.badge}`}
           >
             {healthLabel}
           </Badge>

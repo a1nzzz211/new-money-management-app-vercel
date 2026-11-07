@@ -646,7 +646,7 @@ export function GuideTourOverlay({
           }
           className="flex items-start justify-between gap-2 sm:cursor-grab sm:select-none sm:active:cursor-grabbing"
         >
-          <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
             <GripVerticalIcon
               aria-hidden="true"
               className="hidden size-3.5 shrink-0 text-muted-foreground/70 sm:block"
@@ -686,7 +686,7 @@ export function GuideTourOverlay({
             {current.description}
           </p>
           {missing && current.optional ? (
-            <p className="text-[11px] text-amber-600 dark:text-amber-400">
+            <p className="text-xs text-amber-600 dark:text-amber-400">
               {t.guideOptionalMissing}
             </p>
           ) : null}

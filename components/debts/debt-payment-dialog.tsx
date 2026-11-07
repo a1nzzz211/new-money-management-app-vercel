@@ -106,7 +106,7 @@ function PaymentFormContent({
             style={{ width: `${progress}%` }}
           />
         </div>
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
             {t.paidAmount} {format(Number(debt.paid_amount))} {t.of}{" "}
             {format(Number(debt.amount))}

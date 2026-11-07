@@ -111,7 +111,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
             type="text"
             placeholder={t.searchTransactions}
             defaultValue={currentSearch}
-            className="pl-8 text-xs"
+            className="pl-8 text-sm"
           />
         </form>
 
@@ -125,7 +125,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
               })
             }
           >
-            <SelectTrigger size="sm" className="w-full text-xs">
+            <SelectTrigger className="w-full">
               <SelectValue placeholder={t.allPeriods} />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} side="bottom">
@@ -147,7 +147,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
               updateFilters({ type: value, categoryId: null });
             }}
           >
-            <SelectTrigger size="sm" className="w-full text-xs">
+            <SelectTrigger className="w-full">
               <SelectValue placeholder={t.allTypes} />
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} side="bottom">

@@ -161,7 +161,7 @@ export function PruneDataDialog({
                 <p className="mt-1 font-mono text-2xl font-bold tracking-[0.35em] text-destructive">
                   {challenge}
                 </p>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t.pruneCodeExpiry}
                 </p>
               </div>

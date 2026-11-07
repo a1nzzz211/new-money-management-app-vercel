@@ -117,7 +117,7 @@ export function SavingsCard({
           <p className="text-xl font-bold tabular-nums text-foreground">
             <Money value={Number(account.balance)} />
           </p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t.openingBalanceShort} <Money value={Number(account.opening_balance)} />
             {account.last_movement_on
               ? ` · ${t.lastMovement} ${tanggalPendek(account.last_movement_on, locale)}`
