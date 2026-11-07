@@ -18,6 +18,14 @@ describe("dictionaries", () => {
     }
   });
 
+  it("keeps UI copy free of semicolons and em dashes", () => {
+    for (const [locale, dictionary] of Object.entries(dictionaries)) {
+      for (const [key, value] of Object.entries(dictionary)) {
+        expect(value, `${locale}.${key}`).not.toMatch(/[;—–]/);
+      }
+    }
+  });
+
   it("contains shared navigation and money labels", () => {
     for (const dictionary of Object.values(dictionaries)) {
       expect(dictionary.navDashboard).toBeTruthy();

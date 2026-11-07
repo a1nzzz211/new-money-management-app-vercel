@@ -875,6 +875,7 @@ flowchart TD
   - **Route states done 2026-11-07:** every dashboard `loading.tsx` skeleton label and `error.tsx` boundary (title, description, retry button) now follows the active locale.
   - **Analisis done 2026-11-07:** `/analisis` metadata/header/timeframe selector, stats, cash-flow chart (legend, tooltips, dates), category pie (including the uncategorized fallback), spending-behavior insights, and empty states are translated.
   - **Errors and export done 2026-11-07:** `localizeActionError()` + `toastError()` translate known server-action/Zod messages at display time; CSV/XLSX exports and their API error responses, filenames, settings guide card, shared category select, app/manifest metadata, and remaining date calls follow the locale too. Verified English: `/analisis`, `/pengaturan`, and a CSV export (`Date,Type,Category,...`, `transactions-*.csv`) with an English cookie.
+  - **UI copy pass 2026-11-08:** added the `avoid-ai-writing` skill (`.opencode/skills/avoid-ai-writing/`) and rewrote the flagged `id`/`en` strings: notification hint and empty state, budget income-missing, savings delete, landing free/features. Vitest now rejects semicolons and em/en dashes in dictionary values.
   - **Remaining:** none for the current i18n scope; new copy must add matching `id`/`en` dictionary keys.
 - [x] Keep the language choice per user (`profiles.locale`) and in a cookie so unauthenticated pages follow the last choice.
 - [x] Dictionary parity is enforced at the type level: the `en` object is typed as `Dictionary`, so a missing key fails TypeScript.

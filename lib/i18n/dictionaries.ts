@@ -117,9 +117,9 @@ const id = {
     "Ainzz's Planner membantu Anda mencatat arus kas, mengatur anggaran tanpa melebihi pemasukan, memantau tabungan dan hutang/tagihan, serta menyajikan laporan visual dalam satu tempat.",
   landingStart: "Mulai dengan Google",
   landingLearnMore: "Pelajari Lebih Lanjut",
-  landingFree: "Gratis, masuk dengan akun Google Anda.",
+  landingFree: "Gratis. Masuk dengan akun Google Anda.",
   landingFeaturesEyebrow: "Sekilas Fitur",
-  landingFeaturesTitle: "Kelola uang, bukan sekadar mencatat pengeluaran",
+  landingFeaturesTitle: "Semua uang Anda dalam satu tampilan",
   landingViewAllFeatures: "Lihat semua fitur",
   landingHighlightRecordTitle: "Catat dengan rapi",
   landingHighlightRecordDesc:
@@ -199,7 +199,7 @@ const id = {
   noLimit: "belum ada batas",
   overBudgetBy: "Melebihi anggaran sebesar",
   noIncomeForLimit:
-    "Pemasukan bulan ini belum ada; batas belum dapat dihitung.",
+    "Belum ada pemasukan bulan ini, jadi batasnya belum bisa dihitung.",
   viewAllBudgets: "Lihat semua anggaran",
   noActiveGoals: "Belum ada Target aktif.",
   createGoal: "Buat Target",
@@ -613,7 +613,7 @@ const id = {
   limitLabel: "Batas",
   noLimitValue: "Belum ada",
   unavailableBudgetDesc:
-    "Pemasukan bulan ini belum ada; batas persentase belum dapat dihitung.",
+    "Belum ada pemasukan bulan ini, jadi batas persentasenya belum bisa dihitung.",
   overBy: "Melebihi batas sebesar",
   remainingBudget: "Sisa anggaran",
   categoryExpense: "Kategori Pengeluaran",
@@ -773,7 +773,7 @@ const id = {
   archiveAccountTitle: "Arsipkan Rekening?",
   reactivateAccountTitle: "Aktifkan Rekening?",
   deleteSavingsAccountDesc:
-    "Rekening hanya dapat dihapus jika belum memiliki transaksi. Riwayat transaksi harus tetap tersimpan; gunakan arsip jika rekening sudah pernah dipakai.",
+    "Rekening hanya bisa dihapus kalau belum punya transaksi. Riwayat transaksi tetap tersimpan, jadi gunakan arsip kalau rekening sudah pernah dipakai.",
   archiveAccountDesc:
     "Rekening yang diarsipkan tidak muncul di daftar aktif, tetapi saldo dan riwayatnya tetap tersimpan.",
   reactivateAccountDesc: "Rekening akan muncul kembali di daftar aktif.",
@@ -966,7 +966,7 @@ const id = {
   notifUnread: "belum dibaca",
   notificationsEmpty: "Belum ada notifikasi",
   notificationsEmptyDesc:
-    "Pengingat hutang/tagihan akan muncul di sini saat mendekati jatuh tempo.",
+    "Pengingat hutang/tagihan muncul di sini saat jatuh tempo mendekat.",
   notifDebtTitle: "Pengingat Hutang/Tagihan",
   notifDebtCountSuffix: "tagihan perlu perhatian",
   notifMarkAllRead: "Tandai semua dibaca",
@@ -974,13 +974,13 @@ const id = {
   notifSettingsDesc: "Atur pengingat dalam aplikasi.",
   notifDebtToggle: "Pengingat hutang/tagihan",
   notifDebtToggleDesc:
-    "Tampilkan pengingat di lonceng saat hutang/tagihan mendekati jatuh tempo.",
+    "Tampilkan pengingat saat hutang/tagihan mendekati jatuh tempo.",
   notifLeadDays: "Ingatkan sebelum jatuh tempo",
   notifDaysBefore: "hari sebelumnya",
   notifOnDueDay: "Pada hari jatuh tempo",
   notifPrefsSaved: "Preferensi notifikasi disimpan",
   notifInAppHint:
-    "Pengingat muncul saat Anda membuka aplikasi; pengingat ini tidak dikirim saat aplikasi tertutup.",
+    "Pengingat muncul saat aplikasi dibuka. Tidak ada yang dikirim saat aplikasi tertutup.",
   invalidDateFormat: "Format tanggal tidak valid",
   fromAfterTo: "Tanggal awal tidak boleh melebihi tanggal akhir",
   siteDescription:
@@ -1104,9 +1104,9 @@ const en: Dictionary = {
     "Ainzz's Planner helps you record cash flow, plan budgets without overspending, track savings and debts/bills, and see visual reports in one place.",
   landingStart: "Start with Google",
   landingLearnMore: "Learn More",
-  landingFree: "Free — sign in with your Google account.",
+  landingFree: "Free. Sign in with your Google account.",
   landingFeaturesEyebrow: "Feature Overview",
-  landingFeaturesTitle: "Manage money, not just record expenses",
+  landingFeaturesTitle: "All your money in one view",
   landingViewAllFeatures: "View all features",
   landingHighlightRecordTitle: "Record neatly",
   landingHighlightRecordDesc:
@@ -1186,7 +1186,7 @@ const en: Dictionary = {
   noLimit: "no limit set",
   overBudgetBy: "Over budget by",
   noIncomeForLimit:
-    "This month has no income yet; the limit cannot be calculated.",
+    "There's no income this month yet, so the limit can't be calculated.",
   viewAllBudgets: "View all budgets",
   noActiveGoals: "No active goals yet.",
   createGoal: "Create Goal",
@@ -1595,7 +1595,7 @@ const en: Dictionary = {
   limitLabel: "Limit",
   noLimitValue: "None",
   unavailableBudgetDesc:
-    "This month has no income yet; the percentage limit cannot be calculated.",
+    "There's no income this month yet, so the percentage limit can't be calculated.",
   overBy: "Over the limit by",
   remainingBudget: "Remaining budget",
   categoryExpense: "Expense Category",
@@ -1754,7 +1754,7 @@ const en: Dictionary = {
   archiveAccountTitle: "Archive Account?",
   reactivateAccountTitle: "Reactivate Account?",
   deleteSavingsAccountDesc:
-    "An account can only be deleted if it has no transactions. Transaction history must be preserved; use archive if the account has been used.",
+    "You can only delete an account with no transactions. Transaction history stays, so use archive if the account has been used.",
   archiveAccountDesc:
     "Archived accounts are hidden from the active list, but their balance and history are kept.",
   reactivateAccountDesc: "The account will appear in the active list again.",
@@ -1942,7 +1942,7 @@ const en: Dictionary = {
   notifUnread: "unread",
   notificationsEmpty: "No notifications yet",
   notificationsEmptyDesc:
-    "Debt/bill reminders will appear here as the due date approaches.",
+    "Reminders show up here as the due date gets close.",
   notifDebtTitle: "Debt/Bill Reminder",
   notifDebtCountSuffix: "bills need attention",
   notifMarkAllRead: "Mark all as read",
@@ -1950,13 +1950,13 @@ const en: Dictionary = {
   notifSettingsDesc: "Manage in-app reminders.",
   notifDebtToggle: "Debt/bill reminders",
   notifDebtToggleDesc:
-    "Show a bell reminder when a debt/bill is close to its due date.",
+    "Show a reminder when a debt or bill is close to its due date.",
   notifLeadDays: "Remind me before the due date",
   notifDaysBefore: "days before",
   notifOnDueDay: "On the due date",
   notifPrefsSaved: "Notification preferences saved",
   notifInAppHint:
-    "Reminders appear when you open the app; nothing is sent while the app is closed.",
+    "Reminders appear when you open the app. Nothing is sent while it's closed.",
   invalidDateFormat: "Invalid date format",
   fromAfterTo: "The start date cannot be after the end date",
   siteDescription:
