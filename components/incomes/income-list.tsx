@@ -133,7 +133,7 @@ export function IncomeList({
                   income.start_month <= monthStart &&
                   (!income.end_month || income.end_month >= monthStart);
                 return (
-                  <Card key={income.id} className="shadow-xs">
+                  <Card key={income.id} className="">
                     <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground">
@@ -144,14 +144,14 @@ export function IncomeList({
                             variant="secondary"
                             className={
                               income.is_active
-                                ? "border-transparent bg-emerald-500/10 text-[10px] font-medium text-emerald-600 dark:text-emerald-400"
-                                : "text-[10px]"
+                                ? "border-transparent bg-positive/10 text-xs font-medium text-positive "
+                                : "text-xs"
                             }
                           >
                             {income.is_active ? t.active : t.paused}
                           </Badge>
                           {income.auto_post && (
-                            <Badge variant="secondary" className="gap-1 text-[10px]">
+                            <Badge variant="secondary" className="gap-1 text-xs">
                               <RepeatIcon className="size-3" />
                               {t.automatic}
                             </Badge>
@@ -161,10 +161,10 @@ export function IncomeList({
                               variant="secondary"
                               className={
                                 !appliesThisMonth
-                                  ? "border-transparent bg-muted text-[10px] font-medium text-muted-foreground"
+                                  ? "border-transparent bg-muted text-xs font-medium text-muted-foreground"
                                   : isPosted
-                                    ? "border-transparent bg-emerald-500/10 text-[10px] font-medium text-emerald-600 dark:text-emerald-400"
-                                    : "border-transparent bg-amber-500/10 text-[10px] font-medium text-amber-600 dark:text-amber-400"
+                                    ? "border-transparent bg-positive/10 text-xs font-medium text-positive "
+                                    : "border-transparent bg-warning/10 text-xs font-medium text-warning "
                               }
                             >
                               {!appliesThisMonth
@@ -205,7 +205,7 @@ export function IncomeList({
                       </div>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-2">
-                      <p className="text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <p className="text-xl font-bold tabular-nums text-positive ">
                         <Money value={Number(income.amount)} />
                       </p>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

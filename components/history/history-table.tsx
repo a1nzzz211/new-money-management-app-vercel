@@ -125,7 +125,7 @@ export function HistoryTable({
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+        <div className="overflow-hidden rounded-xl border bg-card ">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40">
@@ -191,7 +191,7 @@ export function HistoryTable({
                       {isIncome ? (
                         <Badge
                           variant="secondary"
-                          className="gap-1 border-transparent bg-emerald-500/10 text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                          className="gap-1 border-transparent bg-positive/10 text-xs font-medium text-positive "
                         >
                           <ArrowDownLeftIcon className="size-3" />
                           {t.typeIncome}
@@ -199,7 +199,7 @@ export function HistoryTable({
                       ) : isSavings ? (
                         <Badge
                           variant="secondary"
-                          className="gap-1 border-transparent bg-blue-500/10 text-xs font-medium text-blue-600 dark:text-blue-400"
+                          className="gap-1 border-transparent bg-info/10 text-xs font-medium text-info "
                         >
                           <PiggyBankIcon className="size-3" />
                           {isSavingsWithdrawal ? t.withdrawal : t.deposit}
@@ -207,7 +207,7 @@ export function HistoryTable({
                       ) : isDebt ? (
                         <Badge
                           variant="secondary"
-                          className="gap-1 border-transparent bg-amber-500/10 text-xs font-medium text-amber-600 dark:text-amber-400"
+                          className="gap-1 border-transparent bg-warning/10 text-xs font-medium text-warning "
                         >
                           <HandCoinsIcon className="size-3" />
                           {isDebtPayment ? t.debtPayment : t.loan}
@@ -215,7 +215,7 @@ export function HistoryTable({
                       ) : (
                         <Badge
                           variant="secondary"
-                          className="gap-1 border-transparent bg-red-500/10 text-xs font-medium text-red-600 dark:text-red-400"
+                          className="gap-1 border-transparent bg-negative/10 text-xs font-medium text-negative "
                         >
                           <ArrowUpRightIcon className="size-3" />
                           {t.typeExpense}
@@ -247,11 +247,11 @@ export function HistoryTable({
                       <span
                         className={`text-sm font-semibold tabular-nums ${
                           isIncome
-                            ? "text-emerald-600 dark:text-emerald-400"
+                            ? "text-positive "
                             : isSavings
-                              ? "text-blue-600 dark:text-blue-400"
+                              ? "text-info "
                               : isDebt
-                                ? "text-amber-600 dark:text-amber-400"
+                                ? "text-warning "
                                 : "text-foreground"
                         }`}
                       >

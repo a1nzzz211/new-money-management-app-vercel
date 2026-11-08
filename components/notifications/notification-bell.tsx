@@ -77,7 +77,7 @@ export function NotificationBell({
       >
         <BellIcon className="size-5" />
         {unreadCount > 0 ? (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold leading-none text-primary-foreground">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         ) : null}
@@ -143,7 +143,7 @@ export function NotificationBell({
                         <span className="truncate text-xs font-semibold text-foreground">
                           {t.notifDebtTitle}
                         </span>
-                        <span className="shrink-0 text-[10px] text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground">
                           {tanggalPendekWaktu(
                             notification.created_at,
                             locale,

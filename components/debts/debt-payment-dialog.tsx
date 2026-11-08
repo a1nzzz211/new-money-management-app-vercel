@@ -96,13 +96,13 @@ function PaymentFormContent({
       <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-foreground">{debt.counterparty}</span>
-          <span className="font-semibold text-amber-600 dark:text-amber-400">
+          <span className="font-semibold text-warning ">
             {progress}% {t.paidSuffix}
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-amber-500 transition-all"
+            className="h-full rounded-full bg-warning transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>

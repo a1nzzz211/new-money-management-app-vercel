@@ -182,7 +182,7 @@ function GoalFormContent({
       </div>
 
       {deadlinePast && (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
+        <p className="text-xs text-warning ">
           {t.deadlinePastWarning}
         </p>
       )}

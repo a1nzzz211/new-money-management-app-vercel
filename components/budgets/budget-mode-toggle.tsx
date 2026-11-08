@@ -36,13 +36,13 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-2.5">
         <div
           className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
             value === "strict"
-              ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-              : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              ? "bg-warning/10 text-warning "
+              : "bg-positive/10 text-positive "
           }`}
         >
           {value === "strict" ? (
@@ -72,7 +72,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
           disabled={isPending}
           className={`rounded-md px-2.5 py-1.5 transition-all ${
             value === "flexible"
-              ? "bg-background font-semibold text-emerald-600 shadow-xs dark:text-emerald-400"
+              ? "bg-background font-semibold text-positive "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -84,7 +84,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
           disabled={isPending}
           className={`rounded-md px-2.5 py-1.5 transition-all ${
             value === "strict"
-              ? "bg-background font-semibold text-amber-600 shadow-xs dark:text-amber-400"
+              ? "bg-background font-semibold text-warning "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >

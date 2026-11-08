@@ -41,8 +41,8 @@ export function SavingsCard({
     <Card
       className={
         archived
-          ? "flex h-full flex-col shadow-xs opacity-70"
-          : "flex h-full flex-col shadow-xs"
+          ? "flex h-full flex-col opacity-70"
+          : "flex h-full flex-col "
       }
     >
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
@@ -58,12 +58,12 @@ export function SavingsCard({
             <div className="mt-1 flex items-center gap-1.5">
               <Badge
                 variant="secondary"
-                className="border-transparent bg-blue-500/10 text-[10px] font-medium text-blue-600 dark:text-blue-400"
+                className="border-transparent bg-info/10 text-xs font-medium text-info "
               >
                 {savingsAccountTypeLabel(account.account_type, locale)}
               </Badge>
               {archived && (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-xs">
                   {t.archivedBadge}
                 </Badge>
               )}

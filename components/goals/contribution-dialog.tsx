@@ -163,7 +163,7 @@ function ContributionFormContent({
           className={
             netAvailable > 0
               ? "text-xs text-muted-foreground"
-              : "text-xs text-amber-600 dark:text-amber-400"
+              : "text-xs text-warning "
           }
         >
           {netAvailable > 0
@@ -171,7 +171,7 @@ function ContributionFormContent({
             : t.noCashFlowForDeposit}
         </p>
         {amountBase > remaining && remaining > 0 && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="text-xs text-warning ">
             {t.goalDepositExceedsRemaining}
           </p>
         )}

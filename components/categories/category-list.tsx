@@ -147,7 +147,7 @@ export function CategoryList({
                               {category.is_default && (
                                 <Badge
                                   variant="secondary"
-                                  className="gap-1 border-transparent bg-muted text-[10px] text-muted-foreground"
+                                  className="gap-1 border-transparent bg-muted text-xs text-muted-foreground"
                                 >
                                   <ShieldCheckIcon className="size-3" />
                                   {t.defaultBadge}

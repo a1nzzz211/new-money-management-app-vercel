@@ -55,7 +55,7 @@ export default async function TabunganPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="tabungan-header">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t.savingsTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -96,7 +96,7 @@ export default async function TabunganPage({
           )}
         >
           {t.tabActive}
-          <span className="rounded-full bg-foreground/10 px-1.5 text-[10px] font-semibold tabular-nums">
+          <span className="rounded-full bg-foreground/10 px-1.5 text-xs font-semibold tabular-nums">
             {activeAccounts.length}
           </span>
         </Link>
@@ -111,7 +111,7 @@ export default async function TabunganPage({
           )}
         >
           {t.tabArchived}
-          <span className="rounded-full bg-muted px-1.5 text-[10px] font-semibold tabular-nums">
+          <span className="rounded-full bg-muted px-1.5 text-xs font-semibold tabular-nums">
             {archivedAccounts.length}
           </span>
         </Link>

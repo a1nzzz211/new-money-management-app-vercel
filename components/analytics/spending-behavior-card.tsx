@@ -32,7 +32,7 @@ export function SpendingBehaviorCard({
   const overBudget = adherence.overCount > 0;
 
   return (
-    <Card className="shadow-xs">
+    <Card className="">
       <CardHeader>
         <CardTitle className="text-base font-semibold">
           {t.spendingBehavior}
@@ -44,7 +44,7 @@ export function SpendingBehaviorCard({
       <CardContent>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-red-500/10 text-red-600 dark:text-red-400">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-negative/10 text-negative ">
               <TrendingDownIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
@@ -63,7 +63,7 @@ export function SpendingBehaviorCard({
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-warning/10 text-warning ">
               <CalendarIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
@@ -80,7 +80,7 @@ export function SpendingBehaviorCard({
           </div>
 
           <div className="flex items-start gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-info/10 text-info ">
               <PiggyBankIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
@@ -100,8 +100,8 @@ export function SpendingBehaviorCard({
             <div
               className={`flex size-9 shrink-0 items-center justify-center rounded-md ${
                 overBudget
-                  ? "bg-red-500/10 text-red-600 dark:text-red-400"
-                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  ? "bg-negative/10 text-negative "
+                  : "bg-positive/10 text-positive "
               }`}
             >
               <TargetIcon className="size-4" />
@@ -113,7 +113,7 @@ export function SpendingBehaviorCard({
               <p
                 className={`truncate text-sm font-semibold ${
                   overBudget
-                    ? "text-red-600 dark:text-red-400"
+                    ? "text-negative "
                     : "text-foreground"
                 }`}
               >

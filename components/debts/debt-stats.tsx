@@ -19,7 +19,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
   const t = getDictionary(locale);
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
@@ -38,13 +38,13 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t.sevenDays}
             </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex size-7 items-center justify-center rounded-md bg-warning/10 text-warning ">
               <CalendarClockIcon className="size-3.5" />
             </div>
           </div>
@@ -57,7 +57,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
@@ -66,7 +66,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
             <div
               className={`flex size-7 items-center justify-center rounded-md ${
                 totals.overdueCount > 0
-                  ? "bg-red-500/10 text-red-600 dark:text-red-400"
+                  ? "bg-negative/10 text-negative "
                   : "bg-muted text-muted-foreground"
               }`}
             >
@@ -76,7 +76,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
           <p
             className={`mt-1.5 text-base font-bold tabular-nums sm:text-lg ${
               totals.overdueCount > 0
-                ? "text-red-600 dark:text-red-400"
+                ? "text-negative "
                 : "text-foreground"
             }`}
           >
@@ -88,7 +88,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">

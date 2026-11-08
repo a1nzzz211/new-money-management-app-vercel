@@ -55,7 +55,7 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <div data-tour="hutang-header">
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {t.debtTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -90,7 +90,7 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
               {t[tab.labelKey]}
               <span
                 className={cn(
-                  "rounded-full px-1.5 text-[10px] font-semibold tabular-nums",
+                  "rounded-full px-1.5 text-xs font-semibold tabular-nums",
                   isActive
                     ? "bg-foreground/10 text-foreground"
                     : "bg-muted text-muted-foreground",

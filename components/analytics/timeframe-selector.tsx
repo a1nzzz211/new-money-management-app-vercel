@@ -38,7 +38,7 @@ export function TimeframeSelector({ value, onChange }: TimeframeSelectorProps) {
             className={cn(
               "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
               active
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground "
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >

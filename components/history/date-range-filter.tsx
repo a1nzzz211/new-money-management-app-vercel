@@ -61,7 +61,7 @@ export function DateRangeFilter({ from, to }: DateRangeFilterProps) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border bg-card p-3.5 shadow-xs">
+    <div className="flex flex-col gap-2 rounded-xl border bg-card p-3.5 ">
       <form
         key={`${from}-${to}`}
         onSubmit={handleSubmit}

@@ -80,14 +80,14 @@ export function MonthlyTrendChart({
           <Tooltip
             formatter={(value: unknown) => [format(Number(value)), ""]}
             contentStyle={{
-              backgroundColor: "#ffffff",
+              backgroundColor: "var(--popover)",
               borderColor: "var(--border)",
               borderRadius: "0.5rem",
               fontSize: "0.875rem",
-              boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
-              color: "#0f172a",
+              boxShadow: "0 4px 12px rgb(0 0 0 / 0.12)",
+              color: "var(--popover-foreground)",
             }}
-            labelStyle={{ color: "#0f172a", fontWeight: 600 }}
+            labelStyle={{ color: "var(--popover-foreground)", fontWeight: 600 }}
           />
           <Legend
             verticalAlign="top"
@@ -96,22 +96,22 @@ export function MonthlyTrendChart({
           />
           <Bar
             dataKey={t.income}
-            fill="#10b981"
-            radius={[4, 4, 0, 0]}
+            fill="var(--positive)"
+            radius={[6, 6, 2, 2]}
             maxBarSize={isDaily ? 14 : 32}
             isAnimationActive={false}
           />
           <Bar
             dataKey={t.expense}
-            fill="#ef4444"
-            radius={[4, 4, 0, 0]}
+            fill="var(--negative)"
+            radius={[6, 6, 2, 2]}
             maxBarSize={isDaily ? 14 : 32}
             isAnimationActive={false}
           />
           <Line
             type="monotone"
             dataKey={t.typeSavings}
-            stroke="#3b82f6"
+            stroke="var(--info)"
             strokeWidth={2}
             dot={isDaily ? false : { r: 3 }}
             activeDot={isDaily ? false : { r: 5 }}
@@ -120,7 +120,7 @@ export function MonthlyTrendChart({
           <Line
             type="monotone"
             dataKey={t.netBalance}
-            stroke="#8b5cf6"
+            stroke="var(--muted-foreground)"
             strokeWidth={2}
             strokeDasharray="5 4"
             dot={false}

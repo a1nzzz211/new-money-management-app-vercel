@@ -52,7 +52,7 @@ export default async function AnggaranPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="anggaran-header">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t.budgetTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -76,7 +76,7 @@ export default async function AnggaranPage({
             </p>
           )}
           {income.base <= 0 && (
-            <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
+            <p className="mt-1 text-xs text-warning ">
               {t.noIncomeThisMonth}
             </p>
           )}

@@ -98,7 +98,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
   }, [categories, currentType]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 shadow-xs">
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3.5 ">
       <div className="flex flex-wrap items-center gap-2">
         <form
           key={currentSearch}

@@ -37,7 +37,7 @@ const STATUS_CONFIG = {
     badge: "bg-primary/10 text-primary",
   },
   achieved: {
-    badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    badge: "bg-positive/10 text-positive ",
   },
   archived: {
     badge: "bg-muted text-muted-foreground",
@@ -108,13 +108,13 @@ export function GoalCard({
   const canContribute = goal.status === "active" && !isAchieved;
   const StatusActionIcon = statusAction.icon;
   const progressColor = isAchieved
-    ? "bg-emerald-500"
+    ? "bg-positive"
     : goal.status === "archived"
       ? "bg-muted-foreground"
       : "bg-primary";
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className="flex h-full flex-col ">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -208,7 +208,7 @@ export function GoalCard({
             <span
               className={
                 deadlinePast && !isAchieved
-                  ? "font-medium text-red-600 dark:text-red-400"
+                  ? "font-medium text-negative "
                   : "font-medium text-foreground"
               }
             >
@@ -228,7 +228,7 @@ export function GoalCard({
         )}
 
         {goal.unlinkedContributions > 0 && (
-          <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-400">
+          <p className="rounded-md bg-warning/10 px-2 py-1.5 text-xs text-warning ">
             {goal.unlinkedContributions}{" "}
             {t.unlinkedContributionsSuffix}
           </p>

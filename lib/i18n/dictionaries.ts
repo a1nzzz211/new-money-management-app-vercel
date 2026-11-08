@@ -567,7 +567,7 @@ const id = {
   budgetDesc: "Atur batas pengeluaran bulanan per kategori.",
   budgetPageDescBefore: "Kelola batas pengeluaran Anda untuk bulan",
   budgetPageDescAfter:
-    "Total anggaran tidak dapat melebihi dasar pemasukan bulan ini",
+    "Total anggaran tidak bisa lebih besar dari pemasukan bulan ini",
   includedScheduledIncome:
     "Termasuk pemasukan terjadwal yang belum tercatat.",
   noIncomeThisMonth:
@@ -1549,7 +1549,7 @@ const en: Dictionary = {
   budgetDesc: "Set monthly spending limits per category.",
   budgetPageDescBefore: "Manage your spending limits for",
   budgetPageDescAfter:
-    "Total budgets cannot exceed this month's income base",
+    "Total budgets can't exceed this month's income",
   includedScheduledIncome:
     "Includes scheduled income that has not been recorded yet.",
   noIncomeThisMonth:

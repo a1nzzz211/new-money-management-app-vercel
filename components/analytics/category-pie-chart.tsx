@@ -17,7 +17,10 @@ interface CategoryPieChartProps {
 
 export function CategoryPieChart({ data }: CategoryPieChartProps) {
   const { format } = useCurrency();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const percent = new Intl.NumberFormat(locale === "en" ? "en-US" : "id-ID", {
+    maximumFractionDigits: 1,
+  });
 
   if (!data || data.length === 0) {
     return (
@@ -55,17 +58,17 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
                 const amount = Number(value);
                 const pct = total > 0 ? (amount / total) * 100 : 0;
                 return [
-                  `${format(amount)} (${pct.toFixed(1)}%)`,
+                  `${format(amount)} (${percent.format(pct)}%)`,
                   String(name),
                 ];
               }}
               contentStyle={{
-                backgroundColor: "#ffffff",
+                backgroundColor: "var(--popover)",
                 borderColor: "var(--border)",
                 borderRadius: "0.5rem",
                 fontSize: "0.875rem",
-                boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
-                color: "#0f172a",
+                boxShadow: "0 4px 12px rgb(0 0 0 / 0.12)",
+                color: "var(--popover-foreground)",
               }}
             />
           </PieChart>
@@ -91,7 +94,7 @@ export function CategoryPieChart({ data }: CategoryPieChartProps) {
               </div>
               <div className="flex shrink-0 items-center gap-2 tabular-nums">
                 <span className="text-muted-foreground">
-                  {pct.toFixed(1)}%
+                  {percent.format(pct)}%
                 </span>
                 <span className="font-medium text-foreground">
                   {format(slice.total)}

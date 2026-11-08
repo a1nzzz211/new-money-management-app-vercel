@@ -76,7 +76,7 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start" data-tour="histori-header">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t.historyTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -16,16 +16,16 @@ interface BudgetCardProps {
 
 const HEALTH_CONFIG = {
   safe: {
-    badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    bar: "bg-emerald-500",
+    badge: "bg-positive/10 text-positive ",
+    bar: "bg-positive",
   },
   warning: {
-    badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    bar: "bg-amber-500",
+    badge: "bg-warning/10 text-warning ",
+    bar: "bg-warning",
   },
   over: {
-    badge: "bg-red-500/10 text-red-600 dark:text-red-400",
-    bar: "bg-red-500",
+    badge: "bg-negative/10 text-negative ",
+    bar: "bg-negative",
   },
   unavailable: {
     badge: "bg-muted text-muted-foreground",
@@ -50,7 +50,7 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
   const percentMode = budget.limit_mode === "percent";
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className="flex h-full flex-col ">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -132,11 +132,11 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
 
         <div className="mt-auto">
           {status.status === "unavailable" ? (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
+            <p className="text-xs text-warning ">
               {t.unavailableBudgetDesc}
             </p>
           ) : status.status === "over" ? (
-            <p className="text-xs font-medium text-red-600 dark:text-red-400">
+            <p className="text-xs font-medium text-negative ">
               {t.overBy} <Money value={spent - limit} />
             </p>
           ) : (

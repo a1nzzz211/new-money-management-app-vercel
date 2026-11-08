@@ -686,7 +686,7 @@ export function GuideTourOverlay({
             {current.description}
           </p>
           {missing && current.optional ? (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
+            <p className="text-xs text-warning ">
               {t.guideOptionalMissing}
             </p>
           ) : null}

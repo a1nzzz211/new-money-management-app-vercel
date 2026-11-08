@@ -262,15 +262,15 @@ function BudgetFormContent({
           <span
             className={`font-semibold tabular-nums ${
               allocation.remaining < 0
-                ? "text-red-600 dark:text-red-400"
-                : "text-emerald-600 dark:text-emerald-400"
+                ? "text-negative "
+                : "text-positive "
             }`}
           >
             {format(allocation.remaining)}
           </span>
         </div>
         {incomeBase <= 0 && (
-          <p className="text-amber-600 dark:text-amber-400">
+          <p className="text-warning ">
             {isEditing ? t.noIncomeKeepReduce : t.noIncomeAddFirst}
           </p>
         )}
@@ -287,7 +287,7 @@ function BudgetFormContent({
             disabled={isPending}
             className={`rounded-md py-1.5 transition-all ${
               limitMode === "fixed"
-                ? "bg-background font-semibold text-primary shadow-xs"
+                ? "bg-background font-semibold text-primary "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -299,7 +299,7 @@ function BudgetFormContent({
             disabled={isPending}
             className={`rounded-md py-1.5 transition-all ${
               limitMode === "percent"
-                ? "bg-background font-semibold text-primary shadow-xs"
+                ? "bg-background font-semibold text-primary "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -360,7 +360,7 @@ function BudgetFormContent({
             .
           </p>
           {incomeBase <= 0 && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
+            <p className="text-xs text-warning ">
               {isEditing ? t.noIncomePercentKeep : t.noIncomePercentAdd}
             </p>
           )}
@@ -371,7 +371,7 @@ function BudgetFormContent({
         <p
           className={
             blockedByAllocation
-              ? "text-xs font-medium text-red-600 dark:text-red-400"
+              ? "text-xs font-medium text-negative "
               : "text-xs text-muted-foreground"
           }
         >

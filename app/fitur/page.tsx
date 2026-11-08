@@ -35,25 +35,25 @@ export default async function FiturPage() {
       title: t.fiturFeature1Title,
       description: t.fiturFeature1Desc,
       icon: ArrowLeftRightIcon,
-      tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      tone: "bg-positive/10 text-positive",
     },
     {
       title: t.fiturFeature2Title,
       description: t.fiturFeature2Desc,
       icon: TargetIcon,
-      tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+      tone: "bg-info/10 text-info",
     },
     {
       title: t.fiturFeature3Title,
       description: t.fiturFeature3Desc,
       icon: PiggyBankIcon,
-      tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      tone: "bg-warning/10 text-warning",
     },
     {
       title: t.fiturFeature4Title,
       description: t.fiturFeature4Desc,
       icon: HandCoinsIcon,
-      tone: "bg-red-500/10 text-red-600 dark:text-red-400",
+      tone: "bg-negative/10 text-negative",
     },
     {
       title: t.fiturFeature5Title,
@@ -195,8 +195,8 @@ export default async function FiturPage() {
         </section>
 
         <section className="mx-auto mt-12 w-full max-w-4xl">
-          <div className="flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 sm:flex-row sm:items-start">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning/5 p-5 sm:flex-row sm:items-start">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning">
               <AlertTriangleIcon className="size-4" />
             </div>
             <div className="space-y-1 text-left">

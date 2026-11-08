@@ -34,19 +34,19 @@ export default async function HomePage() {
       title: t.landingHighlightRecordTitle,
       description: t.landingHighlightRecordDesc,
       icon: ArrowLeftRightIcon,
-      tone: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      tone: "bg-positive/10 text-positive",
     },
     {
       title: t.landingHighlightBudgetTitle,
       description: t.landingHighlightBudgetDesc,
       icon: TargetIcon,
-      tone: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+      tone: "bg-info/10 text-info",
     },
     {
       title: t.landingHighlightProgressTitle,
       description: t.landingHighlightProgressDesc,
       icon: PiggyBankIcon,
-      tone: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      tone: "bg-warning/10 text-warning",
     },
     {
       title: t.landingHighlightReportsTitle,

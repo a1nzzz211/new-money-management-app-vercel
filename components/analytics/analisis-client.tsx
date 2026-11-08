@@ -64,7 +64,7 @@ export function AnalisisClient({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="analisis-header">
         <div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t.reportsTitle}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -114,7 +114,7 @@ export function AnalisisClient({
           </div>
 
           <div className="grid gap-6 lg:grid-cols-7">
-            <Card className="shadow-xs lg:col-span-4" data-tour="analisis-trend">
+            <Card className="lg:col-span-4" data-tour="analisis-trend">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
                   {t.cashFlowTrend}
@@ -133,7 +133,7 @@ export function AnalisisClient({
               </CardContent>
             </Card>
 
-            <Card className="shadow-xs lg:col-span-3" data-tour="analisis-category">
+            <Card className="lg:col-span-3" data-tour="analisis-category">
               <CardHeader>
                 <CardTitle className="text-base font-semibold">
                   {t.expenseDistribution}

@@ -104,7 +104,7 @@ function EntryFormContent({
       <div className="space-y-1 rounded-lg border bg-muted/30 p-3 text-xs">
         <div className="flex items-center justify-between">
           <span className="font-medium text-foreground">{account.name}</span>
-          <span className="font-semibold text-blue-600 dark:text-blue-400">
+          <span className="font-semibold text-info ">
             {format(account.balance)}
           </span>
         </div>
@@ -134,7 +134,7 @@ function EntryFormContent({
             </div>
           )}
           {netAvailable <= 0 && (
-            <p className="text-amber-600 dark:text-amber-400">
+            <p className="text-warning ">
               {t.noCashFlowForDeposit}
             </p>
           )}

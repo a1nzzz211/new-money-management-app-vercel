@@ -48,7 +48,7 @@ function TermsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-warning/10 text-warning">
             <AlertTriangleIcon className="size-5" />
           </div>
           <DialogTitle>{t.termsTitle}</DialogTitle>
@@ -56,7 +56,7 @@ function TermsDialog({
         </DialogHeader>
 
         <div className="space-y-4 text-sm text-muted-foreground">
-          <p className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed text-amber-700 dark:text-amber-400">
+          <p className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs leading-relaxed text-warning">
             {t.termsWarning}
           </p>
 
@@ -125,7 +125,7 @@ export function LoginPanel({
   return (
     <>
       {deleted ? (
-        <p className="w-full max-w-xs rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-center text-xs text-emerald-700 dark:text-emerald-400">
+        <p className="w-full max-w-xs rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-center text-xs text-positive">
           {t.loginDeleted}
         </p>
       ) : null}

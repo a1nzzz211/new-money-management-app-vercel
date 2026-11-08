@@ -34,7 +34,7 @@ export function TransactionStats({
         </p>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
@@ -46,7 +46,7 @@ export function TransactionStats({
           </div>
           <p
             className={`mt-1.5 text-base font-bold tabular-nums sm:text-lg ${
-              net >= 0 ? "text-foreground" : "text-red-600 dark:text-red-400"
+              net >= 0 ? "text-foreground" : "text-negative "
             }`}
           >
             <Money value={net} />
@@ -54,49 +54,49 @@ export function TransactionStats({
         </CardContent>
       </Card>
 
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t.typeIncome}
             </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex size-7 items-center justify-center rounded-md bg-positive/10 text-positive ">
               <ArrowDownLeftIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400 sm:text-lg">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-positive  sm:text-lg">
             <Money value={income} />
           </p>
         </CardContent>
       </Card>
 
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t.typeExpense}
             </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-red-500/10 text-red-600 dark:text-red-400">
+            <div className="flex size-7 items-center justify-center rounded-md bg-negative/10 text-negative ">
               <ArrowUpRightIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-red-600 dark:text-red-400 sm:text-lg">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-negative  sm:text-lg">
             <Money value={expense} />
           </p>
         </CardContent>
       </Card>
 
-      <Card className="shadow-xs">
+      <Card className="">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t.savingsNet}
             </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex size-7 items-center justify-center rounded-md bg-info/10 text-info ">
               <PiggyBankIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-blue-600 dark:text-blue-400 sm:text-lg">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-info  sm:text-lg">
             <Money value={savings} />
           </p>
           <p className="text-xs text-muted-foreground">
@@ -105,17 +105,17 @@ export function TransactionStats({
         </CardContent>
       </Card>
 
-      <Card className="col-span-2 shadow-xs lg:col-span-1">
+      <Card className="col-span-2 lg:col-span-1">
         <CardContent className="p-3.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">
               {t.debtFlow}
             </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex size-7 items-center justify-center rounded-md bg-warning/10 text-warning ">
               <HandCoinsIcon className="size-3.5" />
             </div>
           </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-amber-600 dark:text-amber-400 sm:text-lg">
+          <p className="mt-1.5 text-base font-bold tabular-nums text-warning  sm:text-lg">
             <Money value={debtIn - debtOut} />
           </p>
           <p className="text-xs text-muted-foreground">

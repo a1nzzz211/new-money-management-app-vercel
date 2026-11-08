@@ -49,7 +49,7 @@ function tourStatus(
     return {
       label: t.guideStatusDone,
       action: t.guideActionRepeat,
-      badge: "border-transparent bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      badge: "border-transparent bg-positive/10 text-positive ",
       Icon: CheckCircle2Icon,
     };
   }
@@ -58,7 +58,7 @@ function tourStatus(
     return {
       label: t.guideStatusLearning,
       action: t.guideActionContinue,
-      badge: "border-transparent bg-amber-500/10 text-amber-600 dark:text-amber-400",
+      badge: "border-transparent bg-warning/10 text-warning ",
       Icon: CircleIcon,
     };
   }
@@ -124,7 +124,7 @@ export function OnboardingDialog({
             onClick={() => setTab("flow")}
             className={`flex-1 rounded-md px-2.5 py-1.5 transition-colors ${
               tab === "flow"
-                ? "bg-background font-semibold text-foreground shadow-xs"
+                ? "bg-background font-semibold text-foreground "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -135,7 +135,7 @@ export function OnboardingDialog({
             onClick={() => setTab("features")}
             className={`flex-1 rounded-md px-2.5 py-1.5 transition-colors ${
               tab === "features"
-                ? "bg-background font-semibold text-foreground shadow-xs"
+                ? "bg-background font-semibold text-foreground "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -252,7 +252,7 @@ export function OnboardingDialog({
                           </p>
                           <Badge
                             variant="secondary"
-                            className={`gap-1 text-[10px] font-medium ${status.badge}`}
+                            className={`gap-1 text-xs font-medium ${status.badge}`}
                           >
                             <StatusIcon className="size-3" />
                             {status.label}

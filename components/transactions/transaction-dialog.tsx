@@ -91,31 +91,31 @@ const TABS: Array<{
     value: "expense",
     labelKey: "typeExpense",
     icon: ArrowUpRightIcon,
-    activeClass: "text-red-600 dark:text-red-400",
+    activeClass: "text-negative ",
   },
   {
     value: "income",
     labelKey: "typeIncome",
     icon: ArrowDownLeftIcon,
-    activeClass: "text-emerald-600 dark:text-emerald-400",
+    activeClass: "text-positive ",
   },
   {
     value: "savings",
     labelKey: "typeSavings",
     icon: PiggyBankIcon,
-    activeClass: "text-blue-600 dark:text-blue-400",
+    activeClass: "text-info ",
   },
   {
     value: "goals",
     labelKey: "typeGoal",
     icon: TargetIcon,
-    activeClass: "text-violet-600 dark:text-violet-400",
+    activeClass: "text-primary",
   },
   {
     value: "debt",
     labelKey: "typeDebt",
     icon: HandCoinsIcon,
-    activeClass: "text-amber-600 dark:text-amber-400",
+    activeClass: "text-warning ",
   },
 ];
 
@@ -276,7 +276,7 @@ function TransactionFormContent({
         <Label className="text-xs font-medium text-muted-foreground">
           {t.entryType}
         </Label>
-        <div className="grid grid-cols-5 gap-1 rounded-lg bg-muted p-1 text-[10px] font-medium sm:text-[11px]">
+        <div className="grid grid-cols-5 gap-1 rounded-lg bg-muted p-1 text-[10px] font-medium sm:text-xs">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.value;
@@ -292,7 +292,7 @@ function TransactionFormContent({
                 }
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center leading-tight transition-all sm:flex-row ${
                   active
-                    ? `bg-background shadow-xs font-semibold ${item.activeClass}`
+                    ? `bg-background font-semibold ${item.activeClass}`
                     : "text-muted-foreground hover:text-foreground"
                 } disabled:opacity-40`}
               >
@@ -367,7 +367,7 @@ function TransactionFormContent({
                 className={
                   netAvailable > 0 || isEditingSavingsDeposit
                     ? "text-xs text-muted-foreground"
-                    : "text-xs text-amber-600 dark:text-amber-400"
+                    : "text-xs text-warning "
                 }
               >
                 {isEditingSavingsDeposit
@@ -391,7 +391,7 @@ function TransactionFormContent({
                   disabled={isPending}
                   className={`rounded-md py-1.5 transition-all ${
                     savingsFlow === "deposit"
-                      ? "bg-background font-semibold text-blue-600 shadow-xs dark:text-blue-400"
+                      ? "bg-background font-semibold text-info "
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -403,7 +403,7 @@ function TransactionFormContent({
                   disabled={isPending}
                   className={`rounded-md py-1.5 transition-all ${
                     savingsFlow === "withdrawal"
-                      ? "bg-background font-semibold text-blue-600 shadow-xs dark:text-blue-400"
+                      ? "bg-background font-semibold text-info "
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -655,13 +655,13 @@ function GoalPanel({
             <span className="truncate font-medium text-foreground">
               {goal.name}
             </span>
-            <span className="shrink-0 font-semibold text-violet-600 dark:text-violet-400">
+            <span className="shrink-0 font-semibold text-primary">
               {progress}% {t.achievedSuffix}
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-violet-500 transition-all"
+              className="h-full rounded-full bg-primary transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -704,7 +704,7 @@ function GoalPanel({
           className={
             netAvailable > 0
               ? "text-xs text-muted-foreground"
-              : "text-xs text-amber-600 dark:text-amber-400"
+              : "text-xs text-warning "
           }
         >
           {netAvailable > 0
@@ -712,7 +712,7 @@ function GoalPanel({
             : t.noCashFlowForDeposit}
         </p>
         {amountBase > remaining && remaining > 0 && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="text-xs text-warning ">
             {t.goalDepositExceedsRemaining}
           </p>
         )}
@@ -893,7 +893,7 @@ function DebtPanel({
           disabled={isPending}
           className={`rounded-md py-1.5 transition-all ${
             mode === "create"
-              ? "bg-background font-semibold text-amber-600 shadow-xs dark:text-amber-400"
+              ? "bg-background font-semibold text-warning "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -905,7 +905,7 @@ function DebtPanel({
           disabled={isPending || unpaid.length === 0}
           className={`rounded-md py-1.5 transition-all disabled:opacity-40 ${
             mode === "pay"
-              ? "bg-background font-semibold text-amber-600 shadow-xs dark:text-amber-400"
+              ? "bg-background font-semibold text-warning "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -1034,13 +1034,13 @@ function DebtPanel({
                 <span className="font-medium text-foreground">
                   {selectedDebt.counterparty}
                 </span>
-                <span className="font-semibold text-amber-600 dark:text-amber-400">
+                <span className="font-semibold text-warning ">
                   {progress}% {t.paidSuffix}
                 </span>
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-amber-500 transition-all"
+                  className="h-full rounded-full bg-warning transition-all"
                   style={{ width: `${progress}%` }}
                 />
               </div>

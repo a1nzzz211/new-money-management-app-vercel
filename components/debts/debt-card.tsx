@@ -34,16 +34,16 @@ interface DebtCardProps {
 
 const HEALTH_CONFIG = {
   overdue: {
-    badge: "bg-red-500/10 text-red-600 dark:text-red-400",
+    badge: "bg-negative/10 text-negative ",
   },
   dueSoon: {
-    badge: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    badge: "bg-warning/10 text-warning ",
   },
   upcoming: {
     badge: "bg-primary/10 text-primary",
   },
   paid: {
-    badge: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    badge: "bg-positive/10 text-positive ",
   },
 } as const;
 
@@ -73,7 +73,7 @@ export function DebtCard({
   const progress = Math.round(debtPaidPct(debt) * 100);
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className="flex h-full flex-col ">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -156,7 +156,7 @@ export function DebtCard({
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
               className={`h-full rounded-full transition-all ${
-                isPaid ? "bg-emerald-500" : "bg-amber-500"
+                isPaid ? "bg-positive" : "bg-warning"
               }`}
               style={{ width: `${progress}%` }}
             />
@@ -172,11 +172,11 @@ export function DebtCard({
         <p
           className={
             health === "overdue"
-              ? "text-xs font-medium text-red-600 dark:text-red-400"
+              ? "text-xs font-medium text-negative "
               : health === "dueSoon"
-                ? "text-xs font-medium text-amber-600 dark:text-amber-400"
+                ? "text-xs font-medium text-warning "
                 : health === "paid"
-                  ? "text-xs font-medium text-emerald-600 dark:text-emerald-400"
+                  ? "text-xs font-medium text-positive "
                   : "text-xs text-muted-foreground"
           }
         >
