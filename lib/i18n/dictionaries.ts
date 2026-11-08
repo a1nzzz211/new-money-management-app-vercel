@@ -325,7 +325,7 @@ const id = {
   exportXlsx: "Ekspor XLSX",
   categoriesTitle: "Kategori",
   categoriesDesc:
-    "Kelola kategori pemasukan dan pengeluaran. Kategori tabungan dibuat otomatis dari rekening di halaman Tabungan. Kategori default tidak dapat dihapus atau diganti namanya.",
+    "Kelola kategori pemasukan dan pengeluaran. Kategori default tidak dapat dihapus atau diganti namanya.",
   categoriesAvailable: "kategori tersedia",
   addCategory: "Tambah Kategori",
   categoryCount: "kategori",
@@ -506,8 +506,6 @@ const id = {
   incomeDesc:
     "Atur pemasukan bulanan yang otomatis tercatat setiap bulan.",
   incomePageDescBefore: "Atur pemasukan rutin untuk",
-  incomePageDescAfter:
-    "Pemasukan otomatis ditambahkan satu kali per bulan.",
   plannedIncome: "Pemasukan Direncanakan",
   recordedThisMonth: "Tercatat Bulan Ini",
   activeSchedules: "Jadwal Aktif",
@@ -515,7 +513,7 @@ const id = {
   postedMonthly: "diposting tiap bulan",
   noIncomeSchedules: "Belum ada pemasukan bulanan",
   noIncomeDesc:
-    "Tambahkan gaji atau pemasukan rutin agar otomatis tercatat dan bisa dipakai sebagai dasar anggaran persentase.",
+    "Tambahkan gaji atau pemasukan rutin agar bisa dipakai sebagai dasar anggaran persentase.",
   addIncome: "Tambah Pemasukan",
   incomeScheduleCount: "jadwal pemasukan",
   postThisMonth: "Posting Bulan Ini",
@@ -765,7 +763,7 @@ const id = {
   emptyArchivedAccountsDesc: "Rekening yang Anda arsipkan akan muncul di sini.",
   emptyAccountsTitle: "Belum ada rekening tabungan",
   emptyAccountsDesc:
-    "Tambahkan rekening bank, deposito, atau investasi agar saldo tabungan terlacak.",
+    "Tambahkan rekening pertama Anda agar saldo tabungan terlacak.",
   addAccount: "Tambah Rekening",
   accountsArchivedCount: "rekening diarsipkan",
   accountsActiveCount: "rekening aktif",
@@ -1310,7 +1308,7 @@ const en: Dictionary = {
   exportXlsx: "Export XLSX",
   categoriesTitle: "Categories",
   categoriesDesc:
-    "Manage income and expense categories. Savings categories are created automatically from accounts on the Savings page. Default categories cannot be deleted or renamed.",
+    "Manage income and expense categories. Default categories cannot be deleted or renamed.",
   categoriesAvailable: "categories available",
   addCategory: "Add Category",
   categoryCount: "categories",
@@ -1489,7 +1487,6 @@ const en: Dictionary = {
   incomeDesc:
     "Manage monthly income that is posted automatically every month.",
   incomePageDescBefore: "Set up recurring income for",
-  incomePageDescAfter: "Income is posted automatically once per month.",
   plannedIncome: "Planned Income",
   recordedThisMonth: "Recorded This Month",
   activeSchedules: "Active Schedules",
@@ -1497,7 +1494,7 @@ const en: Dictionary = {
   postedMonthly: "posted every month",
   noIncomeSchedules: "No monthly income yet",
   noIncomeDesc:
-    "Add your salary or recurring income so it is recorded automatically and can be used as the base for percentage budgets.",
+    "Add your salary or recurring income so it can be used as the base for percentage budgets.",
   addIncome: "Add Income",
   incomeScheduleCount: "income schedules",
   postThisMonth: "Post This Month",
@@ -1746,7 +1743,7 @@ const en: Dictionary = {
   emptyArchivedAccountsDesc: "Accounts you archive will appear here.",
   emptyAccountsTitle: "No savings accounts yet",
   emptyAccountsDesc:
-    "Add a bank account, time deposit, or investment so your savings balance is tracked.",
+    "Add your first account so your savings balance is tracked.",
   addAccount: "Add Account",
   accountsArchivedCount: "archived accounts",
   accountsActiveCount: "active accounts",

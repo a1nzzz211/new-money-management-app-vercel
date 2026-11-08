@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { CategoryDialog } from "@/components/categories/category-dialog";
 import { DeleteCategoryDialog } from "@/components/categories/delete-category-dialog";
 import {
-  categoryKindDescription,
   categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
@@ -87,11 +86,11 @@ export function CategoryList({
                 <h2 className="font-heading text-base font-semibold text-foreground">
                   {categoryKindLabel(kind, locale)}
                 </h2>
-                <p className="text-xs text-muted-foreground">
-                  {kind === "savings"
-                    ? t.savingsCategoryAuto
-                    : categoryKindDescription(kind, locale)}
-                </p>
+                {kind === "savings" && (
+                  <p className="text-xs text-muted-foreground">
+                    {t.savingsCategoryAuto}
+                  </p>
+                )}
               </div>
               <Badge variant="secondary" className="shrink-0 text-xs">
                 {items.length} {t.categoryCount}

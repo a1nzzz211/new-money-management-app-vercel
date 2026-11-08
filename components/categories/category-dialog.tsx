@@ -21,7 +21,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  categoryKindDescription,
   categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
@@ -162,11 +161,11 @@ function CategoryFormContent({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-xs text-muted-foreground">
-          {isEditing
-            ? t.categoryKindLocked
-            : categoryKindDescription(kind, locale)}
-        </p>
+        {isEditing && (
+          <p className="text-xs text-muted-foreground">
+            {t.categoryKindLocked}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

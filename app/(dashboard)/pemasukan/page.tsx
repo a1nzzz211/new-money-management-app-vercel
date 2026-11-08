@@ -46,7 +46,7 @@ export default async function PemasukanPage() {
           {t.incomeTitle}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {t.incomePageDescBefore} {namaBulan(month, locale)}. {t.incomePageDescAfter}
+          {t.incomePageDescBefore} {namaBulan(month, locale)}.
         </p>
       </div>
 
