@@ -115,7 +115,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
           />
         </form>
 
-        <div className="min-w-[150px]">
+        <div className="w-full sm:w-[180px]">
           <Select
             items={monthOptions}
             value={bulanValid(currentMonth) ?? ALL}
@@ -138,7 +138,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
           </Select>
         </div>
 
-        <div className="min-w-[140px]">
+        <div className="w-full sm:w-[180px]">
           <Select
             items={TYPE_OPTIONS}
             value={currentType || ALL}
@@ -160,7 +160,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
           </Select>
         </div>
 
-        <div className="min-w-[160px]">
+        <div className="w-full sm:w-[180px]">
           <CategorySelect
             categories={availableCategories}
             value={currentCategory}
