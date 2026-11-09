@@ -954,6 +954,19 @@ flowchart TD
 
 ---
 
+#### 3.12.6 Landing Dashboard Screenshot & Motion Showcase (requested 2026-11-09)
+
+> **Status**: deferred until every feature in the app is updated, so the screenshot does not go stale. The hand-built preview on `/` reads as a different product from the real dashboard.
+
+- [ ] Capture the real `/dashboard` as a light and dark screenshot pair from the test account. Use representative data, keep personal identifiers out of frame, and store the assets under `public/`.
+- [ ] Replace the hand-built `AppPreview` mock on `/` with the real screenshot in the existing framed card. Swap the pair with the site theme.
+- [ ] Move the interactive `AppPreview` motion demo to `/fitur` as a "See it in motion" showcase. Keep the click-only pill, reduced-motion behavior, and bilingual labels.
+- [ ] Keep the current hero reveal, color scheme, HUD accents, and lazy Motion chunk.
+- [ ] Verify both locales, 375/768/1280, light/dark, and that the screenshot matches the shipped dashboard.
+- [ ] Recapture the screenshots after the last feature change, not before.
+
+---
+
 ### 3.13 Product Feedback Batch (2026-11-03) — Savings/Target, Income, Budgets, Debts & UX
 
 > **Status**: implemented in code 2026-11-03; **migration pending application** to the linked Supabase project. **Migration**: `supabase/migrations/0005_product_feedback.sql` — apply before manual UI testing.
