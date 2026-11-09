@@ -239,6 +239,56 @@ export function netCashFlow(totals: {
   );
 }
 
+export interface SafeToSpendInput {
+  month: string; // yyyy-MM
+  income: number; // received income only
+  expense: number;
+  savings: number; // net: deposits - withdrawals
+  debtIn: number;
+  debtOut: number;
+  upcomingDebt: number; // unpaid bills due on or before the end of `month`
+  upcomingCount: number;
+}
+
+export interface SafeToSpend extends SafeToSpendInput {
+  available: boolean;
+  amount: number;
+  cashFlow: number;
+  daysLeft: number;
+  perDay: number;
+}
+
+/**
+ * Cash left for the rest of the month after bills that are already known.
+ * Uses received income, not the planned income base: counting salary that has
+ * not arrived would suggest spending money the account does not hold yet.
+ * A negative result is returned as-is instead of clamped, so over-commitment
+ * stays visible.
+ */
+export function safeToSpend(
+  input: SafeToSpendInput,
+  today: string = hariIni(),
+): SafeToSpend {
+  const cashFlow = netCashFlow(input);
+  const amount = cashFlow - input.upcomingDebt;
+  const monthKey = today.slice(0, 7);
+  const daysLeft =
+    input.month < monthKey
+      ? 0
+      : input.month === monthKey
+        ? hariDalamBulan(monthKey).filter((day) => day >= today).length
+        : hariDalamBulan(input.month).length;
+
+  return {
+    ...input,
+    available: input.income > 0 || input.debtIn > 0,
+    amount,
+    cashFlow,
+    daysLeft,
+    perDay: daysLeft > 0 ? amount / daysLeft : 0,
+  };
+}
+
 export interface BudgetAllocation {
   incomeBase: number;
   allocated: number;

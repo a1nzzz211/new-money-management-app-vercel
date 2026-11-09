@@ -5,6 +5,7 @@ import {
   debtHealth,
   effectiveBudgetLimit,
   netCashFlow,
+  safeToSpend,
   totalsByMonth,
 } from "@/lib/analytics";
 import { makeCategory, makeTransaction } from "./fixtures";
@@ -26,6 +27,59 @@ describe("netCashFlow", () => {
     expect(
       netCashFlow({ ...totals, income: 100_000 }),
     ).toBe(-100_000);
+  });
+});
+
+describe("safeToSpend", () => {
+  const base = {
+    month: "2026-11",
+    income: 10_000_000,
+    expense: 2_000_000,
+    savings: 1_000_000,
+    debtIn: 0,
+    debtOut: 500_000,
+    upcomingDebt: 1_500_000,
+    upcomingCount: 2,
+  };
+
+  it("subtracts known bills from the month cash flow", () => {
+    const result = safeToSpend(base, "2026-11-10");
+    expect(result.cashFlow).toBe(6_500_000);
+    expect(result.amount).toBe(5_000_000);
+    expect(result.daysLeft).toBe(21);
+    expect(result.perDay).toBeCloseTo(5_000_000 / 21);
+  });
+
+  it("subtracts savings once, even when goals funded part of it", () => {
+    const result = safeToSpend(base, "2026-11-10");
+    expect(result.amount).toBe(result.cashFlow - base.upcomingDebt);
+  });
+
+  it("keeps over-commitment visible instead of clamping to zero", () => {
+    const result = safeToSpend({ ...base, expense: 9_000_000 }, "2026-11-10");
+    expect(result.amount).toBe(-2_000_000);
+  });
+
+  it("has nothing to show before any income arrives", () => {
+    const result = safeToSpend(
+      { ...base, income: 0, expense: 0, savings: 0, debtOut: 0 },
+      "2026-11-10",
+    );
+    expect(result.available).toBe(false);
+  });
+
+  it("counts loan proceeds as available cash", () => {
+    const result = safeToSpend(
+      { ...base, income: 0, debtIn: 3_000_000 },
+      "2026-11-10",
+    );
+    expect(result.available).toBe(true);
+  });
+
+  it("does not divide by zero after the month ends", () => {
+    const result = safeToSpend(base, "2026-12-02");
+    expect(result.daysLeft).toBe(0);
+    expect(result.perDay).toBe(0);
   });
 });
 

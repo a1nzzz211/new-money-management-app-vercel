@@ -158,10 +158,11 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Target | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Target planner, funding into a savings account | Apply `0005` |
 | Pemasukan | `/pemasukan` | 🟢 Built 2026-11-03 | Monthly income schedules + idempotent posting | Apply `0005` |
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
-| Histori, CSV & XLSX | `/histori` | 🟢 Built | Sortable range queries, CSV/XLSX helpers, export routes | None |
-| Kategori | `/kategori` | 🟢 Built | Actions, grouped UI, usage counts, fallback reassignment | None |
+| Histori, CSV & XLSX | `/histori` | 🟢 Built; merge into `/transaksi` planned (3.30.3) | Sortable range queries, CSV/XLSX helpers, export routes | None |
+| Kategori | `/kategori` | 🟢 Built; move into `/pengaturan` planned (3.30.4) | Actions, grouped UI, usage counts, fallback reassignment | None |
 | Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences, JSON data export, notification settings | Migrations applied; delete account on hold; bilingual `id`/`en` complete |
 | Notifikasi (in-app) | Bell in topbar | 🟢 Built + live 2026-11-07 | Daily debt digest, unread badge, mark-as-read, lead-time preferences | None; `0012_notifications.sql` applied and verified |
+| Product direction (3.30) | `/dashboard`, `/hutang`, `/transaksi`, `/pengaturan` | 🟡 In progress: 3.30.1 shipped 2026-11-10 | `safeToSpend` helper + dashboard strip live; debt direction, merge/move plan written | 3.30.2–3.30.4 not started; `0013_debt_direction.sql` not written |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
@@ -1385,6 +1386,133 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] **Ledger**: desktop table plus mobile transaction cards, compact pagination, and a lab empty state.
 - [x] **Delete surface**: lab alert-dialog surface and transaction summary.
 - [x] **Verify**: 390/1280, light/dark, filtered and empty states, add/edit/delete flows, no overflow, no behavior diff; then tsc, 67 tests, lint, build.
+
+---
+
+### 3.30 Product Direction — Daily Hook, Debt Direction, Navigation Compression (requested 2026-11-10)
+
+> **Status**: 3.30.1 shipped 2026-11-10. 3.30.2 to 3.30.4 not started. Order matters: 3.30.1 first, it sets the daily surface the rest has to keep clean.
+> **Non-goals**: offline transaction entry, CSV import, real push notifications, payday-cycle budgeting.
+> 3.12.6 (landing screenshots) stays blocked until this section ships.
+
+**Why**: the app already covers the hard parts (partial debt payments, savings capped by real cash flow, budgets that follow income). The gaps are that nothing on the dashboard is a daily reason to open the app, and that recording a day and finding an old row both take more navigation than they should.
+
+---
+
+#### 3.30.1 Make — "Sisa aman" safe-to-spend
+
+> **Status 2026-11-10**: helper (`safeToSpend`), dashboard strip, `id`/`en` copy, and 6 tests shipped. Browser check at 375/768/1280 in both locales still manual.
+
+**Goal**: one number at the top of `/dashboard` that answers "how much can I still spend before the next income".
+
+```
+Sisa aman sampai 25 Nov        Rp 1.840.000
+≈ Rp 115.000 / hari · 7 tagihan sudah dipotong
+```
+
+**Formula** (derived only, no schema change):
+
+```
+sisaAman = income received this month    // posted income + loan proceeds
+         − expense transactions (month)
+         − unpaid payable debt remaining, due on/before month end
+         − debt payment transactions (month)
+         − net savings (deposits − withdrawals)
+```
+
+- **Decision 2026-11-10: received income only, not `getMonthIncomeBase()`.** Counting salary that has not arrived would suggest spending money the account does not hold yet. The dashboard already posts due recurring income, so the number is correct on payday.
+- Equivalent to `netCashFlow()` minus upcoming obligations.
+- **Do not subtract goal contributions separately.** They already exist as savings transactions and would double count. Guarded by a test.
+- The daily figure divides by remaining days in the month from `APP_TIME_ZONE`, today included.
+
+**Files**
+- `lib/analytics.ts`: pure `safeToSpend({ incomeBase, expense, debtDue, debtPaid, savings })` plus a `perDay` helper.
+- `lib/data.ts`: reuse the existing reads; add `listUnpaidDebtsDueBy(client, monthEnd)` if the current `listDebts({ status })` fetch is too wide.
+- `components/dashboard/dashboard-overview.tsx`: hero strip above the balance card, with a disclosure listing the five subtraction lines.
+- `lib/i18n/dictionaries.ts`, `tests/analytics.test.ts`.
+
+**Edge cases**
+- No income base → show `Belum ada pemasukan tercatat` and a link to `/pemasukan`. Never render a number.
+- Negative result → show it negative with warning copy. Do not clamp to 0, that hides over-commitment.
+- Last day of the month → divide by 1, never 0 or `NaN`.
+- Amounts stay IDR in the database; render through `useCurrency()`.
+
+**Acceptance**
+- [ ] The number equals `netCashFlow() − unpaid payable due this month` for the test account, verified in the browser.
+- [ ] The breakdown shows each subtraction with the category or debt it came from, checked visually.
+- [ ] Refreshes after transaction, debt, savings, goal, and income mutations.
+- [x] `id`/`en` copy, no hardcoded currency, tests for the double-count guard and the negative case. **6 tests, 73 passing 2026-11-10.**
+
+---
+
+#### 3.30.2 Change — debt direction (`hutang` / `piutang`)
+
+**Goal**: track money I lent, not only money I owe, without a second app.
+
+**Migration**: `supabase/migrations/0013_debt_direction.sql`
+
+- `debts.direction text not null default 'payable' check (direction in ('payable','receivable'))`.
+- Backfill is a no-op; the default covers existing rows.
+- Extend the index to `(user_id, direction, status, due_date)`.
+- `pay_debt` / `reopen_debt` / `delete_debt` keep their mechanics; only the copy changes by direction.
+
+**Decisions**
+- `getClosestUnpaidDebt()` and the daily digest in `lib/notifications.ts` consider `direction = 'payable'` only. Reminders must never nag about money owed *to* me.
+- Money coming back on a receivable is a `type = 'debt'`, `debt_flow = 'payment'` transaction. It is excluded from income and expense and included in net cash flow, matching how debt payments work today. **A returned loan is not income.**
+- `/hutang` keeps its route. Tabs become `Hutang | Piutang` at the top level, with the existing Belum Lunas / Lunas / Semua filter inside each. Reversible decision; say so if it should be the other way round.
+- The dashboard next-bill widget stays payable-only in v1.
+
+**Files**: migration, `lib/types.ts`, `lib/validation.ts` (`debtSchema` + direction), `lib/actions/debts.ts`, `lib/data.ts`, `lib/analytics.ts` (`debtDueLabel`, `getDebtTotals` scoped by direction), `components/debts/*`, `app/(dashboard)/hutang/page.tsx`, `components/dashboard/dashboard-overview.tsx`, `lib/notifications.ts`, exports, dictionaries, `README.md`.
+
+**Acceptance**
+- [ ] A receivable shows under Piutang, never in next-bill or notifications.
+- [ ] Receiving payment reduces the receivable and creates one linked transaction.
+- [ ] Receivables never appear in income, expense, budget, or savings-rate metrics.
+- [ ] Two-user RLS re-check passes for the new column.
+
+---
+
+#### 3.30.3 Remove — merge `/histori` into `/transaksi`
+
+**Goal**: one ledger instead of two tables that must stay in sync.
+
+- `/transaksi` header gets a range control: `Bulan ini` (default) / `Rentang tanggal`. Range mode reveals the existing from/to inputs and resets pagination.
+- Port `/histori`'s server-side `sort`/`dir` into `/transaksi`; keep page clamping (3.18).
+- Export CSV/XLSX buttons move to the ledger header and keep the 10k row cap, 20/hour limit, and disabled-when-empty behavior.
+- Delete `app/(dashboard)/histori/**`; keep `components/history/date-range-filter.tsx` if `/transaksi` reuses it, move the rest into `components/transactions/`.
+- Add a permanent redirect `/histori` → `/transaksi` in `next.config.ts` so bookmarks do not 404.
+- Update `REVALIDATE_PATHS` in `lib/actions/helpers.ts` (drop `/histori`), `components/nav.ts`, guide tours, dictionaries, `proxy` protected paths if present, `README.md`, and any `/fitur` copy.
+
+**Acceptance**
+- [ ] One table handles month mode, range mode, search, type, category, sort, pagination, and both exports.
+- [ ] Filters survive refresh and pagination; reversed ranges normalize.
+- [ ] No route, nav item, tour step, or revalidation entry still references `/histori`.
+
+---
+
+#### 3.30.4 Remove — move `/kategori` into `/pengaturan`
+
+- New "Kategori" card on `/pengaturan` reusing `components/categories/*` unchanged.
+- Delete `app/(dashboard)/kategori/**`; redirect `/kategori` → `/pengaturan#kategori`.
+- Update the `categories` revalidation scope to `/pengaturan`, remove the nav item and its page tour.
+- Keep every rule: default categories protected, rename rules, fallback reassignment, usage counts.
+
+**Acceptance**
+- [ ] Category CRUD and all protections behave exactly as before, from settings.
+- [ ] Sidebar has 8 items: Dashboard, Transaksi, Pemasukan, Anggaran, Hutang, Tabungan, Target, Laporan.
+- [ ] No dead links, no orphaned tour steps, dictionary parity passes.
+
+---
+
+#### 3.30.5 Deferred — payday-cycle budgeting
+
+Recorded so it is a decision, not a side effect: budgets key off `budgets.month = YYYY-MM-01`, and every helper (`getMonthIncomeBase`, `listBudgetsForMonth`, `MonthPicker`, analytics ranges, exports) assumes calendar months. A gajian anchor needs a period concept across data, analytics, exports, and UI. **Revisit only after 3.30.1 proves the daily number gets used.**
+
+#### 3.30.6 Docs & verification
+
+- [ ] `npx tsc --noEmit`, `npm test`, `npm run lint`, `npm run build`.
+- [ ] Update the 3.1 status snapshot and the route list in `README.md`.
+- [ ] Re-run the two-user RLS check for `debts.direction`.
 
 ---
 

@@ -39,6 +39,7 @@ import {
   type BudgetStatus,
   type CategorySlice,
   type MonthTotals,
+  type SafeToSpend,
 } from "@/lib/analytics";
 import type {
   GoalWithProgress,
@@ -61,6 +62,8 @@ interface DashboardOverviewProps {
   goals: GoalWithProgress[];
   accounts: SavingsAccountBalance[];
   debt: Debt | null;
+  safeToSpend: SafeToSpend;
+  monthEnd: string;
   recentTxs: TransactionWithCategory[];
   gettingStarted: {
     dismissed: boolean;
@@ -192,6 +195,8 @@ export function DashboardOverview({
   goals,
   accounts,
   debt,
+  safeToSpend,
+  monthEnd,
   recentTxs,
   gettingStarted,
 }: DashboardOverviewProps) {
@@ -389,6 +394,123 @@ export function DashboardOverview({
             <PlusIcon className="size-3.5" />
             {t.dashRecord}
           </Link>
+        </div>
+      </m.div>
+
+      <m.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.03 }}
+      >
+        <div
+          className={cn(
+            "overflow-hidden rounded-xl border bg-card",
+            safeToSpend.available && safeToSpend.amount < 0
+              ? "border-negative/30"
+              : "border-border",
+          )}
+        >
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                {t.safeToSpend} · {t.safeToSpendUntil}{" "}
+                {tanggalPendek(monthEnd, locale)}
+              </p>
+              {safeToSpend.available ? (
+                <>
+                  <p
+                    className={cn(
+                      "mt-1.5 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl",
+                      safeToSpend.amount < 0
+                        ? "text-negative"
+                        : "text-foreground",
+                    )}
+                  >
+                    {format(safeToSpend.amount)}
+                  </p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                    {safeToSpend.daysLeft > 0 ? (
+                      <>
+                        <span>
+                          ≈ {format(safeToSpend.perDay)}{" "}
+                          {t.safeToSpendPerDay}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span>
+                          {safeToSpend.upcomingCount}{" "}
+                          {t.safeToSpendBillsDeducted}
+                        </span>
+                      </>
+                    ) : (
+                      <span>{t.safeToSpendMonthOver}</span>
+                    )}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-1.5 text-lg font-semibold">
+                    {t.safeToSpendNoIncome}
+                  </p>
+                  <Link
+                    href="/pemasukan"
+                    className="mt-1 inline-block text-xs font-medium text-brand hover:underline"
+                  >
+                    {t.safeToSpendAddIncome}
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {safeToSpend.available ? (
+              <details className="shrink-0">
+                <summary className="cursor-pointer list-none rounded-md border px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+                  {t.safeToSpendDetails}
+                </summary>
+                <div className="mt-3 grid gap-1.5 text-xs sm:w-60">
+                  {[
+                    {
+                      label: t.safeToSpendIncome,
+                      value: safeToSpend.income + safeToSpend.debtIn,
+                    },
+                    { label: t.totalExpense, value: -safeToSpend.expense },
+                    {
+                      label: t.safeToSpendDebtPaid,
+                      value: -safeToSpend.debtOut,
+                    },
+                    { label: t.navSavings, value: -safeToSpend.savings },
+                    {
+                      label: t.safeToSpendBills,
+                      value: -safeToSpend.upcomingDebt,
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <span className="text-muted-foreground">
+                        {row.label}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-mono tabular-nums",
+                          row.value < 0 ? "text-negative" : "text-positive",
+                        )}
+                      >
+                        {row.value > 0 ? "+" : ""}
+                        {format(row.value)}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="mt-1 flex items-center justify-between gap-3 border-t pt-1.5 font-medium">
+                    <span>{t.safeToSpend}</span>
+                    <span className="font-mono tabular-nums">
+                      {format(safeToSpend.amount)}
+                    </span>
+                  </div>
+                </div>
+              </details>
+            ) : null}
+          </div>
         </div>
       </m.div>
 

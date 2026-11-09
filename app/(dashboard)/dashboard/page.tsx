@@ -6,7 +6,7 @@ import {
   listBudgetsForMonth,
   listGoalsWithProgress,
   listSavingsAccounts,
-  getClosestUnpaidDebt,
+  listDebts,
   getMonthIncomeBase,
   getProfile,
   listMonthlyIncomes,
@@ -17,10 +17,12 @@ import {
   totalsFromSummary,
   byCategory,
   budgetStatuses,
+  debtRemaining,
   emptyMonthTotals,
+  safeToSpend,
   type MonthTotals,
 } from "@/lib/analytics";
-import { bulanIni, rentangBulan } from "@/lib/format";
+import { akhirBulan, bulanIni, rentangBulan } from "@/lib/format";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 
 export default async function DashboardPage() {
@@ -39,7 +41,7 @@ export default async function DashboardPage() {
     budgets,
     goals,
     savingsAccounts,
-    closestDebt,
+    unpaidDebts,
     incomeBase,
     profile,
     monthlyIncomes,
@@ -51,7 +53,7 @@ export default async function DashboardPage() {
     listBudgetsForMonth(supabase, currentMonth),
     listGoalsWithProgress(supabase),
     listSavingsAccounts(supabase),
-    getClosestUnpaidDebt(supabase),
+    listDebts(supabase, { status: "unpaid" }),
     getMonthIncomeBase(supabase, currentMonth),
     getProfile(supabase),
     listMonthlyIncomes(supabase),
@@ -71,6 +73,24 @@ export default async function DashboardPage() {
     profile?.budget_mode ?? "flexible",
   );
 
+  const monthEnd = akhirBulan(currentMonth);
+  const billsDueThisMonth = unpaidDebts.filter(
+    (item) => item.due_date <= monthEnd,
+  );
+  const safe = safeToSpend({
+    month: currentMonth,
+    income: curTotals.income,
+    expense: curTotals.expense,
+    savings: curTotals.savings,
+    debtIn: curTotals.debtIn,
+    debtOut: curTotals.debtOut,
+    upcomingDebt: billsDueThisMonth.reduce(
+      (sum, item) => sum + debtRemaining(item),
+      0,
+    ),
+    upcomingCount: billsDueThisMonth.length,
+  });
+
   const summaryMap = totalsFromSummary(summaryRows);
   const last6Months = rentangBulan(currentMonth, 6);
   const trendData: MonthTotals[] = last6Months.map(
@@ -87,7 +107,9 @@ export default async function DashboardPage() {
       budgetList={budgetList}
       goals={goals}
       accounts={savingsAccounts}
-      debt={closestDebt}
+      debt={unpaidDebts[0] ?? null}
+      safeToSpend={safe}
+      monthEnd={monthEnd}
       recentTxs={recentTxs}
       gettingStarted={{
         dismissed: Boolean(profile?.getting_started_dismissed_at),
