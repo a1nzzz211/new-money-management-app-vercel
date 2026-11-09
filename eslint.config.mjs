@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local backups are not source: they are snapshots under /backup.
+    "backup/**",
   ]),
 ]);
 

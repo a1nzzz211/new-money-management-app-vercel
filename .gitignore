@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# local backups (never committed)
+/backup/
+
 # local AI assistant configuration
 AGENTS.md
 CLAUDE.md
