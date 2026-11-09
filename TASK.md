@@ -908,8 +908,8 @@ flowchart TD
 - [x] Changing the currency immediately converts every displayed amount (dashboard, transactions, budgets, goals, analytics, charts, dialogs, tables, exports) using server-resolved rates; no financial row is rewritten.
 - [x] Switching currency back to IDR restores the exact original amounts.
 - [x] Forms accept input in the selected currency, show the converted IDR equivalent, and store the correct base amount.
-- [ ] Name, avatar, and preferences changes persist and refresh the header without a full page reload. **Partial 2026-11-09:** name, language, and currency persist after reload; avatar upload remains.
-- [ ] Avatar upload enforces type/size, replaces/deletes the old object, and falls back to initials on removal.
+- [x] Name, avatar, and preferences changes persist and refresh the header without a full page reload. **Verified 2026-11-09:** name, language, currency, and avatar persist after reload.
+- [x] Avatar upload enforces type/size, replaces/deletes the old object, and falls back to initials on removal. **Verified 2026-11-09:** a fake PNG was rejected with the localized error, a valid JPG uploaded, the Remove photo action cleared the avatar and storage object, and the initials fallback returned. Replacement uses the same old-object cleanup path.
 - [ ] Delete account requires typed confirmation + recent session, removes the auth user and all app rows/avatar, signs out globally, and leaves no accessible data.
 - [x] `SUPABASE_SERVICE_ROLE_KEY` is server-only and absent from client bundles. **Verified in 3.22.1.**
 - [x] Empty/loading/error states exist for the settings page; responsive at 375/768/1280 px. **Responsive pass 2026-11-07; states present.**
