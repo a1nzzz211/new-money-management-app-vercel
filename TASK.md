@@ -962,7 +962,7 @@ flowchart TD
 
 #### 3.12.6 Landing Dashboard Screenshot & Motion Showcase (requested 2026-11-09)
 
-> **Status**: deferred until every feature in the app is updated, so the screenshot does not go stale. The hand-built preview on `/` reads as a different product from the real dashboard.
+> **Status**: blocked by the full design rework in 3.25. Do not capture or place the screenshot until every feature page has its final design. Capture is the last step, not a parallel task. The hand-built preview on `/` reads as a different product from the real dashboard.
 
 - [ ] Capture the real `/dashboard` as a light and dark screenshot pair from the test account. Use representative data, keep personal identifiers out of frame, and store the assets under `public/`.
 - [ ] Replace the hand-built `AppPreview` mock on `/` with the real screenshot in the existing framed card. Swap the pair with the site theme.
@@ -1302,6 +1302,35 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] Apply `0012_notifications.sql` to the linked Supabase project before the bell or preferences can persist.
   - **Applied and verified 2026-11-07.** Both tables return `200`; an anonymous read returns no rows. A real `/dashboard` render as user A created exactly one `debt_digest:2026-11-07` row (2 debts, overdue first, remaining amounts), and a second render did not duplicate it. Cross-user RLS: user B could not select, update, or delete user A's notification. Seed data for user A was restored (16 transactions, 5 budgets, 2 goals, 2 contributions) plus two `[seed]` debts for reminder testing.
 - **Decision:** no Web Push and no service-role/cross-user path. Reminders appear when the app is opened; this is documented in the settings card.
+
+---
+
+### 3.25 Design Rework — All Feature Pages (requested 2026-11-09)
+
+> **Status**: next priority. The landing screenshot in 3.12.6 is blocked until this is complete. Do not change business logic, Supabase queries, server actions, or data shape.
+
+- [ ] **Audit** every page at 375/768/1280 in light and dark. Record hierarchy, density, token drift, contrast, focus, and motion gaps. A quick pass is done on dashboard, transaksi, and anggaran; the full page audit is next.
+- [x] **Direction chosen (2026-11-09): Precision Brand + semantic status colors.**
+  - Brand red is identity: logo, active/selected states, focus accents, large fills.
+  - Green = income; red = expense/overdue/destructive; blue = savings; amber = warning/due soon. These informational colors stay.
+  - Light theme uses darker text variants for AA; the bright `#ff2c33` is for fills, large text, and dark surfaces.
+  - Color is never the only signal; pair it with an icon, label, or sign.
+
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `brand` | `#ff2c33` | `#ff2c33` | logo, active pill fill, large accents |
+| `brand-strong` | `#c81e24` | `#ff6b70` | brand text/icons at small sizes |
+| `brand-soft` | `#fff1f1` | `#2a1517` | active nav tint, selected rows |
+| `positive` | existing `--positive` | existing `--positive` | income, positive deltas |
+| `negative` | existing `--negative` | existing `--negative` | expense, over budget, overdue |
+| `warning` | existing `--warning` | existing `--warning` | due soon, budget warning |
+| `info` | existing `--info` | existing `--info` | savings, neutral info |
+| `chart-1..5` | positive / negative / info / warning / muted | same | charts only |
+- [ ] **Tokens and primitives**: update `app/globals.css` and `components/ui/*` once so every page inherits the direction.
+- [ ] **Shell**: sidebar active pill, topbar, mobile drawer, and route transitions.
+- [ ] **Pages in order**: dashboard → transaksi/histori → anggaran/tabungan/goals/hutang/pemasukan/kategori → analisis/pengaturan/login/landing/fitur.
+- [ ] **Per-page checks**: 375/768/1280, light/dark, `id`/`en`, empty/loading/error states, keyboard focus, no behavior diff.
+- [ ] **Screenshot handoff**: only after the last page is final, run 3.12.6.
 
 ---
 
