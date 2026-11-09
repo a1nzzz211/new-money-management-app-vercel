@@ -39,7 +39,13 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+  const mainRef = React.useRef<HTMLElement | null>(null);
   const touchStart = React.useRef<{ x: number; y: number } | null>(null);
+
+  // The shell scrolls inside <main>, so route changes need to reset that box.
+  React.useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   React.useEffect(() => {
     if (mobileOpen) return;
@@ -96,9 +102,9 @@ export function DashboardShell({
 
   return (
     <MotionProvider>
-      <div className="flex min-h-screen w-full bg-muted/20">
+      <div className="flex h-dvh w-full overflow-hidden bg-muted/20">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-60 flex-col border-r bg-card px-4 py-6 shrink-0" data-tour="nav-sidebar">
+      <aside className="hidden md:flex w-60 flex-col overflow-y-auto border-r bg-card px-4 py-6 shrink-0" data-tour="nav-sidebar">
         <SidebarNav layoutId="app-sidebar-desktop" />
       </aside>
 
@@ -122,7 +128,7 @@ export function DashboardShell({
       </Sheet>
 
       {/* Content wrapper */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 min-h-0">
         <Topbar
           profile={profile}
           avatarUrl={avatarUrl}
@@ -141,12 +147,18 @@ export function DashboardShell({
             </Button>
           }
         />
-        <main className="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
-          <div key={pathname} className="flex-1 animate-page-content">
+        <main
+          ref={mainRef}
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+        >
+          <div
+            key={pathname}
+            className="flex-1 animate-page-content p-4 sm:p-6 lg:p-8"
+          >
             {children}
           </div>
+          <SiteFooter variant="app" />
         </main>
-        <SiteFooter variant="app" />
       </div>
       </div>
     </MotionProvider>
