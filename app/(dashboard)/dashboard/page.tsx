@@ -167,14 +167,16 @@ export default async function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5" data-tour="dashboard-metrics">
         {/* Focal: Net balance */}
         <Card className="relative overflow-hidden rounded-2xl border-0 bg-primary text-primary-foreground ring-0 sm:col-span-3 lg:col-span-2 dark:bg-brand-soft dark:text-foreground dark:ring-1 dark:ring-brand/20">
-          <div
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-0.5 bg-brand-bright dark:bg-brand"
-          />
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70 dark:text-muted-foreground">
-              {t.netBalance}
-            </CardTitle>
+          <CardHeader className="flex flex-row items-start justify-between pb-2">
+            <div>
+              <CardTitle className="text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70 dark:text-muted-foreground">
+                {t.netBalance}
+              </CardTitle>
+              <div
+                aria-hidden
+                className="mt-2 h-0.5 w-7 rounded-full bg-brand-bright dark:bg-brand"
+              />
+            </div>
             <div className="flex size-8 items-center justify-center rounded-md bg-primary-foreground/10 text-primary-foreground dark:bg-primary/10 dark:text-primary">
               <WalletMinimalIcon className="size-4" />
             </div>

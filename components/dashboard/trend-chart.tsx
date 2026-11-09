@@ -10,6 +10,7 @@ import {
   Legend,
   CartesianGrid,
 } from "recharts";
+import { useReducedMotion } from "motion/react";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { namaBulanPendek } from "@/lib/format";
@@ -22,6 +23,7 @@ interface TrendChartProps {
 export function TrendChart({ data }: TrendChartProps) {
   const { format, formatShort } = useCurrency();
   const { locale, t } = useI18n();
+  const reduceMotion = useReducedMotion();
 
   if (
     !data ||
@@ -87,14 +89,20 @@ export function TrendChart({ data }: TrendChartProps) {
             fill="var(--positive)"
             radius={[6, 6, 2, 2]}
             maxBarSize={32}
-            isAnimationActive={false}
+            isAnimationActive={!reduceMotion}
+            animationBegin={0}
+            animationDuration={600}
+            animationEasing="ease-out"
           />
           <Bar
             dataKey={t.expense}
             fill="var(--negative)"
             radius={[6, 6, 2, 2]}
             maxBarSize={32}
-            isAnimationActive={false}
+            isAnimationActive={!reduceMotion}
+            animationBegin={0}
+            animationDuration={600}
+            animationEasing="ease-out"
           />
         </BarChart>
       </ResponsiveContainer>

@@ -35,15 +35,17 @@ export function TransactionStats({
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
       <Card className="relative col-span-2 overflow-hidden bg-primary text-primary-foreground ring-0 lg:col-span-1 dark:bg-brand-soft dark:text-foreground dark:ring-1 dark:ring-brand/20">
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-0.5 bg-brand-bright dark:bg-brand"
-        />
         <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70 dark:text-muted-foreground">
-              {t.netCashFlow}
-            </span>
+          <div className="flex items-start justify-between">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70 dark:text-muted-foreground">
+                {t.netCashFlow}
+              </span>
+              <div
+                aria-hidden
+                className="h-0.5 w-6 rounded-full bg-brand-bright dark:bg-brand"
+              />
+            </div>
             <div className="flex size-7 items-center justify-center rounded-md bg-primary-foreground/10 text-primary-foreground dark:bg-brand/15 dark:text-brand">
               <WalletIcon className="size-3.5" />
             </div>
