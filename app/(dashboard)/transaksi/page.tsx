@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { BarChart3Icon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
   ensureMonthlyIncomePosted,
@@ -12,7 +14,9 @@ import {
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni, bulanValid } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
+import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
+import { cn } from "@/lib/utils";
 import { TransactionStats } from "@/components/transactions/transaction-stats";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionTable } from "@/components/transactions/transaction-table";
@@ -122,6 +126,18 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
         title={t.transactionsTitle}
         description={t.transactionsDesc}
         tour="transaksi-header"
+        actions={
+          <Link
+            href="/analisis"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "gap-1.5",
+            )}
+          >
+            <BarChart3Icon className="size-3.5" />
+            {t.dashViewReport}
+          </Link>
+        }
       />
 
       {/* Summary Stats */}

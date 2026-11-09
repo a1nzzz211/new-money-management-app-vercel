@@ -55,7 +55,7 @@ export function DeleteTransactionDialog({
     <AlertDialog open={open} onOpenChange={(next) => { if (!next && isPending) return; onOpenChange(next); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive mb-1">
+          <div className="mb-1 flex size-10 items-center justify-center rounded-xl bg-negative/10 text-negative">
             <Trash2Icon className="size-5" />
           </div>
           <AlertDialogTitle>{t.deleteTransactionTitle}</AlertDialogTitle>
@@ -71,7 +71,7 @@ export function DeleteTransactionDialog({
                 transaction.category?.name ||
                 t.transactionFallback}
             </span>
-            <span className="tabular-nums font-semibold">
+            <span className="font-mono tabular-nums font-semibold">
               <Money value={Number(transaction.amount)} />
             </span>
           </div>

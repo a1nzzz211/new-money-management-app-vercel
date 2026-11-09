@@ -1376,6 +1376,18 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 ---
 
+### 3.29 Transaction Feature Redesign (requested 2026-11-10)
+
+> **Status**: complete (2026-11-10). The whole `/transaksi` feature now uses the lab system. Filters, pagination, add/edit/delete, and savings/goal/debt flows are unchanged.
+
+- [x] **Summary band**: focal net cash flow card plus a 2x2 income, expense, savings, and debt rail.
+- [x] **Filter toolbar**: search with clear, month and category controls, and a type segmented track with reset.
+- [x] **Ledger**: desktop table plus mobile transaction cards, compact pagination, and a lab empty state.
+- [x] **Delete surface**: lab alert-dialog surface and transaction summary.
+- [x] **Verify**: 390/1280, light/dark, filtered and empty states, add/edit/delete flows, no overflow, no behavior diff; then tsc, 67 tests, lint, build.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

@@ -396,9 +396,11 @@ const id = {
   categoryBudgetsCascade:
     "Anggaran yang terkait kategori ini juga akan ikut terhapus.",
   transactionsTitle: "Transaksi",
+  ledgerEyebrow: "Buku besar",
   transactionsDesc:
     "Catat, pantau, dan kelola semua arus kas keuangan Anda.",
   netCashFlow: "Arus Kas Bersih",
+  netCashFlowFormula: "Pemasukan - pengeluaran - tabungan - hutang",
   savingsNet: "Tabungan (Net)",
   debtFlow: "Arus Hutang/Tagihan",
   depositShort: "setor",
@@ -1407,8 +1409,10 @@ const en: Dictionary = {
   categoryBudgetsCascade:
     "Budgets linked to this category will also be removed.",
   transactionsTitle: "Transactions",
+  ledgerEyebrow: "Ledger",
   transactionsDesc: "Record, track, and manage all of your cash flow.",
   netCashFlow: "Net Cash Flow",
+  netCashFlowFormula: "Income - expenses - savings - debt",
   savingsNet: "Savings (Net)",
   debtFlow: "Debt/Bill Flow",
   depositShort: "in",

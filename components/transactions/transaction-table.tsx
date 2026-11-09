@@ -15,11 +15,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TransactionDialog } from "@/components/transactions/transaction-dialog";
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
+import { HudCorners } from "@/components/public/hud-corners";
 import type { Category, Debt, SavingsAccountBalance } from "@/lib/types";
 import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Money } from "@/components/shared/money";
-import { tanggal } from "@/lib/format";
+import { tanggalPendek } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
@@ -44,6 +47,228 @@ interface TransactionTableProps {
   totalCount: number;
   currentPage: number;
   pageSize: number;
+}
+
+function TypeIcon({ tx }: { tx: TransactionWithCategory }) {
+  const isIncome = tx.type === "income";
+  const isSavings = tx.type === "savings";
+  const isDebt = tx.type === "debt";
+  const Icon = isIncome
+    ? ArrowDownLeftIcon
+    : isSavings
+      ? PiggyBankIcon
+      : isDebt
+        ? HandCoinsIcon
+        : ArrowUpRightIcon;
+  const tone = isIncome
+    ? "bg-positive/10 text-positive"
+    : isSavings
+      ? "bg-info/10 text-info"
+      : isDebt
+        ? "bg-warning/10 text-warning"
+        : "bg-negative/10 text-negative";
+
+  return (
+    <div
+      className={cn(
+        "flex size-8 shrink-0 items-center justify-center rounded-lg",
+        tone,
+      )}
+    >
+      <Icon className="size-4" />
+    </div>
+  );
+}
+
+function TypeBadge({
+  tx,
+  t,
+}: {
+  tx: TransactionWithCategory;
+  t: Dictionary;
+}) {
+  const isIncome = tx.type === "income";
+  const isSavings = tx.type === "savings";
+  const isDebt = tx.type === "debt";
+  const isSavingsWithdrawal = isSavings && tx.savings_flow === "withdrawal";
+  const isDebtPayment = isDebt && tx.debt_flow === "payment";
+  const isRecurringIncome = isIncome && Boolean(tx.recurring_income_id);
+
+  if (isIncome) {
+    return (
+      <Badge
+        variant="secondary"
+        className="gap-1 border-transparent bg-positive/10 text-xs font-medium text-positive"
+      >
+        <ArrowDownLeftIcon className="size-3" />
+        {isRecurringIncome ? t.recurringIncome : t.typeIncome}
+      </Badge>
+    );
+  }
+
+  if (isSavings) {
+    return (
+      <Badge
+        variant="secondary"
+        className="gap-1 border-transparent bg-info/10 text-xs font-medium text-info"
+      >
+        <PiggyBankIcon className="size-3" />
+        {isSavingsWithdrawal ? t.withdrawal : t.deposit}
+      </Badge>
+    );
+  }
+
+  if (isDebt) {
+    return (
+      <Badge
+        variant="secondary"
+        className="gap-1 border-transparent bg-warning/10 text-xs font-medium text-warning"
+      >
+        <HandCoinsIcon className="size-3" />
+        {isDebtPayment ? t.debtPayment : t.loan}
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge
+      variant="secondary"
+      className="gap-1 border-transparent bg-negative/10 text-xs font-medium text-negative"
+    >
+      <ArrowUpRightIcon className="size-3" />
+      {t.typeExpense}
+    </Badge>
+  );
+}
+
+function Amount({
+  tx,
+  className,
+}: {
+  tx: TransactionWithCategory;
+  className?: string;
+}) {
+  const isIncome = tx.type === "income";
+  const isSavings = tx.type === "savings";
+  const isDebt = tx.type === "debt";
+  const isSavingsWithdrawal = isSavings && tx.savings_flow === "withdrawal";
+  const isDebtPayment = isDebt && tx.debt_flow === "payment";
+  const positive =
+    isIncome || isSavingsWithdrawal || (isDebt && !isDebtPayment);
+  const tone = isIncome
+    ? "text-positive"
+    : isSavings
+      ? "text-info"
+      : isDebt
+        ? "text-warning"
+        : "text-foreground";
+
+  return (
+    <span
+      className={cn(
+        "font-mono text-sm font-semibold tabular-nums",
+        tone,
+        className,
+      )}
+    >
+      {positive ? "+" : "-"}
+      <Money value={Number(tx.amount)} />
+    </span>
+  );
+}
+
+function RowActions({
+  tx,
+  t,
+  onEdit,
+  onDelete,
+}: {
+  tx: TransactionWithCategory;
+  t: Dictionary;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const isDebt = tx.type === "debt";
+  const isRecurringIncome =
+    tx.type === "income" && Boolean(tx.recurring_income_id);
+
+  if (isDebt) {
+    return (
+      <Link
+        href="/hutang"
+        className="text-xs font-medium text-brand hover:underline"
+      >
+        {t.manage}
+      </Link>
+    );
+  }
+
+  if (isRecurringIncome) {
+    return (
+      <div className="flex items-center justify-end gap-1">
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          onClick={onEdit}
+          title={t.correctTransaction}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <PencilIcon className="size-3.5" />
+          <span className="sr-only">{t.correct}</span>
+        </Button>
+        <Link
+          href="/pemasukan"
+          title={t.manageSchedule}
+          className="text-xs font-medium text-brand hover:underline"
+        >
+          {t.schedule}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center justify-end gap-1">
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        onClick={onEdit}
+        title={t.editTransaction}
+        className="text-muted-foreground hover:text-foreground"
+      >
+        <PencilIcon className="size-3.5" />
+        <span className="sr-only">{t.editTransaction}</span>
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        onClick={onDelete}
+        title={t.deleteTransaction}
+        className="text-muted-foreground hover:text-destructive"
+      >
+        <Trash2Icon className="size-3.5" />
+        <span className="sr-only">{t.deleteTransaction}</span>
+      </Button>
+    </div>
+  );
+}
+
+function CategoryLine({
+  tx,
+  t,
+}: {
+  tx: TransactionWithCategory;
+  t: Dictionary;
+}) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span
+        className="size-1.5 shrink-0 rounded-full"
+        style={{ backgroundColor: tx.category?.color ?? "#94a3b8" }}
+      />
+      <span className="truncate">{tx.category?.name ?? t.noCategory}</span>
+    </span>
+  );
 }
 
 export function TransactionTable({
@@ -98,24 +323,28 @@ export function TransactionTable({
   return (
     <>
       <div className="flex flex-col gap-4">
-        {/* Quick Add Bar & Counter */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="text-xs text-muted-foreground">
-            {totalCount > 0 ? (
-              <span>
-                {t.showingRecords}{" "}
-                <span className="font-semibold text-foreground">
-                  {fromRecord}–{toRecord}
-                </span>{" "}
-                {t.recordsOf}{" "}
-                <span className="font-semibold text-foreground">
-                  {totalCount}
-                </span>{" "}
-                {t.historyTransactions}
-              </span>
-            ) : (
-              <span>{t.noMatchingTransactions}</span>
-            )}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-brand">
+              {t.ledgerEyebrow}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {totalCount > 0 ? (
+                <>
+                  {t.showingRecords}{" "}
+                  <span className="font-semibold text-foreground">
+                    {fromRecord}–{toRecord}
+                  </span>{" "}
+                  {t.recordsOf}{" "}
+                  <span className="font-semibold text-foreground">
+                    {totalCount}
+                  </span>{" "}
+                  {t.historyTransactions}
+                </>
+              ) : (
+                t.noMatchingTransactions
+              )}
+            </p>
           </div>
 
           <Button
@@ -129,17 +358,20 @@ export function TransactionTable({
           </Button>
         </div>
 
-        {/* Transaction Table / Cards */}
         {transactions.length === 0 ? (
-          <div className="flex min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-8 text-center bg-card/50" data-tour="transaksi-table">
-            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <div
+            className="relative flex min-h-[320px] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-dashed bg-card/50 p-8 text-center"
+            data-tour="transaksi-table"
+          >
+            <HudCorners className="opacity-40" />
+            <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
               <ReceiptIcon className="size-6" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
                 {t.noTransactionsTitle}
               </p>
-              <p className="text-xs text-muted-foreground max-w-sm">
+              <p className="max-w-sm text-xs text-muted-foreground">
                 {t.noTransactionsDesc}
               </p>
             </div>
@@ -149,224 +381,169 @@ export function TransactionTable({
             </Button>
           </div>
         ) : (
-          <div className="rounded-xl border bg-card overflow-hidden" data-tour="transaksi-table">
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-muted/40">
-                  <TableHead className="w-[120px] font-mono text-[10px] uppercase tracking-[0.12em]">
-                    {t.dateColumn}
-                  </TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-[0.12em]">
-                    {t.descriptionCategory}
-                  </TableHead>
-                  <TableHead className="w-[110px] font-mono text-[10px] uppercase tracking-[0.12em]">
-                    {t.typeColumn}
-                  </TableHead>
-                  <TableHead className="w-[150px] text-right font-mono text-[10px] uppercase tracking-[0.12em]">
-                    {t.amountColumn}
-                  </TableHead>
-                  <TableHead className="w-[120px] text-right font-mono text-[10px] uppercase tracking-[0.12em]">
-                    {t.actionsColumn}
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+          <>
+            <div data-tour="transaksi-table">
+              <div className="hidden overflow-hidden rounded-xl border bg-card md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/30">
+                      <TableHead className="w-[110px] font-mono text-[10px] uppercase tracking-[0.12em]">
+                        {t.dateColumn}
+                      </TableHead>
+                      <TableHead className="font-mono text-[10px] uppercase tracking-[0.12em]">
+                        {t.descriptionCategory}
+                      </TableHead>
+                      <TableHead className="w-[120px] font-mono text-[10px] uppercase tracking-[0.12em]">
+                        {t.typeColumn}
+                      </TableHead>
+                      <TableHead className="w-[150px] text-right font-mono text-[10px] uppercase tracking-[0.12em]">
+                        {t.amountColumn}
+                      </TableHead>
+                      <TableHead className="w-[100px] text-right font-mono text-[10px] uppercase tracking-[0.12em]">
+                        {t.actionsColumn}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {transactions.map((tx) => {
+                      const name =
+                        tx.description?.trim() ||
+                        tx.category?.name ||
+                        t.noDescription;
+
+                      return (
+                        <TableRow
+                          key={tx.id}
+                          className="group hover:bg-muted/30"
+                        >
+                          <TableCell className="font-mono text-xs text-muted-foreground">
+                            {tanggalPendek(tx.occurred_on, locale)}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex max-w-[360px] items-center gap-3">
+                              <TypeIcon tx={tx} />
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-medium">
+                                  {name}
+                                </p>
+                                <p className="text-[11px] text-muted-foreground">
+                                  <CategoryLine tx={tx} t={t} />
+                                </p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <TypeBadge tx={tx} t={t} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Amount tx={tx} />
+                          </TableCell>
+                          <TableCell
+                            className="text-right"
+                            data-tour="transaksi-row-actions"
+                          >
+                            <div className="flex items-center justify-end gap-1 md:opacity-60 md:transition-opacity md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+                              <RowActions
+                                tx={tx}
+                                t={t}
+                                onEdit={() => openEdit(tx)}
+                                onDelete={() => openDelete(tx)}
+                              />
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+
+              <div className="flex flex-col gap-2 md:hidden">
                 {transactions.map((tx) => {
-                  const isIncome = tx.type === "income";
-                  const isSavings = tx.type === "savings";
-                  const isDebt = tx.type === "debt";
-                  const isSavingsWithdrawal =
-                    isSavings && tx.savings_flow === "withdrawal";
-                  const isDebtPayment = isDebt && tx.debt_flow === "payment";
-                  const isRecurringIncome =
-                    isIncome && Boolean(tx.recurring_income_id);
+                  const name =
+                    tx.description?.trim() ||
+                    tx.category?.name ||
+                    t.noDescription;
 
                   return (
-                    <TableRow key={tx.id} className="hover:bg-muted/30">
-                      {/* Date */}
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {tanggal(tx.occurred_on, locale)}
-                      </TableCell>
-
-                      {/* Description & Category */}
-                      <TableCell>
-                        <div className="flex flex-col gap-1 max-w-[300px]">
-                          <span className="font-medium text-foreground truncate text-sm">
-                            {tx.description?.trim() ||
-                              tx.category?.name ||
-                              t.noDescription}
-                          </span>
-                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span
-                              className="size-2 rounded-full shrink-0"
-                              style={{
-                                backgroundColor:
-                                  tx.category?.color ?? "#94a3b8",
-                              }}
-                            />
-                            <span className="truncate">
-                              {tx.category?.name ?? t.noCategory}
+                    <article
+                      key={tx.id}
+                      className="rounded-xl border bg-card p-3"
+                    >
+                      <div className="flex items-start gap-3">
+                        <TypeIcon tx={tx} />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="truncate text-sm font-medium">
+                              {name}
+                            </p>
+                            <Amount tx={tx} className="shrink-0" />
+                          </div>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                            <CategoryLine tx={tx} t={t} />
+                            <span className="font-mono">
+                              {tanggalPendek(tx.occurred_on, locale)}
                             </span>
+                            <TypeBadge tx={tx} t={t} />
                           </div>
                         </div>
-                      </TableCell>
-
-                      {/* Type Badge */}
-                      <TableCell>
-                        {isIncome ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-positive/10 text-positive  border-transparent text-xs gap-1 font-medium"
-                          >
-                            <ArrowDownLeftIcon className="size-3" />
-                            {isRecurringIncome ? t.recurringIncome : t.typeIncome}
-                          </Badge>
-                        ) : isSavings ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-info/10 text-info  border-transparent text-xs gap-1 font-medium"
-                          >
-                            <PiggyBankIcon className="size-3" />
-                            {isSavingsWithdrawal ? t.withdrawal : t.deposit}
-                          </Badge>
-                        ) : isDebt ? (
-                          <Badge
-                            variant="secondary"
-                            className="bg-warning/10 text-warning  border-transparent text-xs gap-1 font-medium"
-                          >
-                            <HandCoinsIcon className="size-3" />
-                            {isDebtPayment
-                              ? t.debtPayment
-                              : t.loan}
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant="secondary"
-                            className="bg-negative/10 text-negative  border-transparent text-xs gap-1 font-medium"
-                          >
-                            <ArrowUpRightIcon className="size-3" />
-                            {t.typeExpense}
-                          </Badge>
-                        )}
-                      </TableCell>
-
-                      {/* Amount */}
-                      <TableCell className="text-right">
-                        <span
-                          className={`font-semibold tabular-nums text-sm ${
-                            isIncome
-                              ? "text-positive "
-                              : isSavings
-                                ? "text-info "
-                                : isDebt
-                                  ? "text-warning "
-                                  : "text-foreground"
-                          }`}
-                        >
-                          {isIncome ||
-                          isSavingsWithdrawal ||
-                          (isDebt && !isDebtPayment)
-                            ? "+"
-                            : "-"}
-                          <Money value={Number(tx.amount)} />
-                        </span>
-                      </TableCell>
-
-                      {/* Actions */}
-                      <TableCell className="text-right" data-tour="transaksi-row-actions">
-                        {isDebt ? (
-                          <Link
-                            href="/hutang"
-                            className="text-xs font-medium text-brand hover:underline"
-                          >
-                            {t.manage}
-                          </Link>
-                        ) : isRecurringIncome ? (
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => openEdit(tx)}
-                              title={t.correctTransaction}
-                              className="text-muted-foreground hover:text-foreground"
-                            >
-                              <PencilIcon className="size-3.5" />
-                              <span className="sr-only">{t.correct}</span>
-                            </Button>
-                            <Link
-                              href="/pemasukan"
-                              title={t.manageSchedule}
-                              className="text-xs font-medium text-brand hover:underline"
-                            >
-                              {t.schedule}
-                            </Link>
-                          </div>
-                        ) : (
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => openEdit(tx)}
-                              title={t.editTransaction}
-                              className="text-muted-foreground hover:text-foreground"
-                            >
-                              <PencilIcon className="size-3.5" />
-                              <span className="sr-only">{t.editTransaction}</span>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon-xs"
-                              onClick={() => openDelete(tx)}
-                              title={t.deleteTransaction}
-                              className="text-muted-foreground hover:text-destructive"
-                            >
-                              <Trash2Icon className="size-3.5" />
-                              <span className="sr-only">{t.deleteTransaction}</span>
-                            </Button>
-                          </div>
-                        )}
-                      </TableCell>
-                    </TableRow>
+                      </div>
+                      <div
+                        className="mt-3 flex items-center justify-end border-t pt-2"
+                        data-tour="transaksi-row-actions"
+                      >
+                        <RowActions
+                          tx={tx}
+                          t={t}
+                          onEdit={() => openEdit(tx)}
+                          onDelete={() => openDelete(tx)}
+                        />
+                      </div>
+                    </article>
                   );
                 })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-
-        {/* Pagination Bar */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t pt-3" data-tour="transaksi-pagination">
-            <p className="text-xs text-muted-foreground">
-              {t.pageLabel} {currentPage} {t.recordsOf} {totalPages}
-            </p>
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage <= 1}
-                onClick={() => handlePageChange(currentPage - 1)}
-                className="gap-1 text-xs"
-              >
-                <ChevronLeftIcon className="size-3.5" />
-                {t.previous}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={currentPage >= totalPages}
-                onClick={() => handlePageChange(currentPage + 1)}
-                className="gap-1 text-xs"
-              >
-                {t.next}
-                <ChevronRightIcon className="size-3.5" />
-              </Button>
+              </div>
             </div>
-          </div>
+
+            {totalPages > 1 && (
+              <div
+                className="flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-center sm:justify-between"
+                data-tour="transaksi-pagination"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  {t.pageLabel} {currentPage} {t.recordsOf} {totalPages}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage <= 1}
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    className="gap-1 text-xs"
+                  >
+                    <ChevronLeftIcon className="size-3.5" />
+                    {t.previous}
+                  </Button>
+                  <span className="px-2 font-mono text-xs text-muted-foreground">
+                    {currentPage} / {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    className="gap-1 text-xs"
+                  >
+                    {t.next}
+                    <ChevronRightIcon className="size-3.5" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
-      {/* Add / Edit Dialog */}
       <TransactionDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
@@ -379,7 +556,6 @@ export function TransactionTable({
         initialData={editingTx}
       />
 
-      {/* Delete Dialog */}
       <DeleteTransactionDialog
         open={Boolean(deletingTx)}
         onOpenChange={(open) => {
