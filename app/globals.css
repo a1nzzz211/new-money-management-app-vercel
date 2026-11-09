@@ -214,3 +214,20 @@
     animation: none;
   }
 }
+
+@utility bg-hud-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    var(--border) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+}
+
+/* Keep reveal content visible when JavaScript never runs. */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

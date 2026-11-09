@@ -122,16 +122,16 @@ export function AppPreview({
 
               <div
                 aria-hidden
-                className="mt-auto flex h-20 items-end gap-1.5"
+                className="mt-auto flex h-24 items-end gap-1.5 sm:gap-2"
               >
                 {active.bars.map((bar, index) => (
                   <m.span
                     key={`${active.id}-${index}`}
-                    className="h-full w-full rounded-sm bg-brand/70"
+                    className="h-full w-full rounded-t-sm bg-brand/70"
                     style={{ transformOrigin: "bottom" }}
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: bar / 100 }}
-                    transition={{ ...SPRING, delay: index * 0.03 }}
+                    transition={{ ...SPRING, delay: index * 0.025 }}
                   />
                 ))}
               </div>

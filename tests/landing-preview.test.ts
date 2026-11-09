@@ -21,9 +21,9 @@ describe("buildPreviewSections", () => {
     expect(first.value).toMatch(/[0-9]/);
   });
 
-  it("keeps every bar chart seven values between 0 and 100", () => {
+  it("keeps every bar chart twelve values between 0 and 100", () => {
     for (const section of buildPreviewSections(dictionaries.id, "id")) {
-      expect(section.bars).toHaveLength(7);
+      expect(section.bars).toHaveLength(12);
       for (const bar of section.bars) {
         expect(bar).toBeGreaterThanOrEqual(0);
         expect(bar).toBeLessThanOrEqual(100);
