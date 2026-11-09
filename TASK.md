@@ -1318,18 +1318,19 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| `brand` | `#ff2c33` | `#ff2c33` | logo, active pill fill, large accents |
-| `brand-strong` | `#c81e24` | `#ff6b70` | brand text/icons at small sizes |
+| `brand` | `#c81e24` | `#ff2c33` | brand text/icons, fills |
+| `brand-bright` | `#ff2c33` | `#ff2c33` | large fills, top rails, preview bars |
+| `brand-strong` | `#a8181d` | `#ff6b70` | hover/emphasis |
 | `brand-soft` | `#fff1f1` | `#2a1517` | active nav tint, selected rows |
 | `positive` | existing `--positive` | existing `--positive` | income, positive deltas |
 | `negative` | existing `--negative` | existing `--negative` | expense, over budget, overdue |
 | `warning` | existing `--warning` | existing `--warning` | due soon, budget warning |
 | `info` | existing `--info` | existing `--info` | savings, neutral info |
 | `chart-1..5` | positive / negative / info / warning / muted | same | charts only |
-- [ ] **Tokens and primitives**: update `app/globals.css` and `components/ui/*` once so every page inherits the direction.
-- [ ] **Shell**: sidebar active pill, topbar, mobile drawer, and route transitions.
-- [ ] **Pages in order**: dashboard → transaksi/histori → anggaran/tabungan/goals/hutang/pemasukan/kategori → analisis/pengaturan/login/landing/fitur.
-- [ ] **Per-page checks**: 375/768/1280, light/dark, `id`/`en`, empty/loading/error states, keyboard focus, no behavior diff.
+- [x] **Tokens and primitives**: update `app/globals.css` and `components/ui/*` once so every page inherits the direction. **First slice 2026-11-09:** brand-strong/soft/bright, accessible light brand, card elevation, denser table headers/cells.
+- [x] **Shell**: sidebar active pill, topbar, mobile drawer, and route transitions. **First slice 2026-11-09:** sliding brand pill with Motion, 240px sidebar, page fade retained.
+- [ ] **Pages in order**: dashboard → transaksi/histori → anggaran/tabungan/goals/hutang/pemasukan/kategori → analisis/pengaturan/login/landing/fitur. **First slice 2026-11-09:** dashboard and transaksi done; the rest inherit tokens/primitives and still need their page pass.
+- [ ] **Per-page checks**: 375/768/1280, light/dark, `id`/`en`, empty/loading/error states, keyboard focus, no behavior diff. **First slice:** dashboard and transaksi checked at 1280 light/dark and 375 dark; full matrix pending.
 - [ ] **Screenshot handoff**: only after the last page is final, run 3.12.6.
 
 ---

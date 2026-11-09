@@ -166,9 +166,13 @@ export default async function DashboardPage() {
       {/* Metric Cards Grid */}
       <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5" data-tour="dashboard-metrics">
         {/* Focal: Net balance */}
-        <Card className="rounded-2xl border-0 bg-primary text-primary-foreground ring-0 sm:col-span-3 lg:col-span-2 dark:bg-card dark:text-card-foreground dark:ring-1 dark:ring-foreground/15">
+        <Card className="relative overflow-hidden rounded-2xl border-0 bg-primary text-primary-foreground ring-0 sm:col-span-3 lg:col-span-2 dark:bg-brand-soft dark:text-foreground dark:ring-1 dark:ring-brand/20">
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-0.5 bg-brand-bright dark:bg-brand"
+          />
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-primary-foreground/70 dark:text-muted-foreground">
+            <CardTitle className="text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70 dark:text-muted-foreground">
               {t.netBalance}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-primary-foreground/10 text-primary-foreground dark:bg-primary/10 dark:text-primary">
@@ -188,7 +192,7 @@ export default async function DashboardPage() {
         {/* Pemasukan */}
         <Card className="sm:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+            <CardTitle className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               {t.totalIncome}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-positive/10 text-positive">
@@ -196,7 +200,7 @@ export default async function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-semibold tracking-tight text-positive">
+            <div className="text-2xl font-semibold tracking-tight text-positive">
               <Money value={curTotals.income} />
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -208,7 +212,7 @@ export default async function DashboardPage() {
         {/* Pengeluaran */}
         <Card className="sm:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+            <CardTitle className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               {t.totalExpense}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-negative/10 text-negative">
@@ -216,7 +220,7 @@ export default async function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-semibold tracking-tight text-foreground">
+            <div className="text-2xl font-semibold tracking-tight text-negative">
               <Money value={curTotals.expense} />
             </div>
             <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -251,7 +255,7 @@ export default async function DashboardPage() {
         {/* Tabungan */}
         <Card className="sm:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
+            <CardTitle className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               {t.savingsInvestments}
             </CardTitle>
             <div className="flex size-8 items-center justify-center rounded-md bg-info/10 text-info">
@@ -259,7 +263,7 @@ export default async function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-semibold tracking-tight text-info">
+            <div className="text-2xl font-semibold tracking-tight text-info">
               <Money value={curTotals.savings} />
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -300,7 +304,7 @@ export default async function DashboardPage() {
             </div>
             <Link
               href="/analisis"
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-brand hover:underline"
             >
               {t.dashViewReport} &rarr;
             </Link>
@@ -325,7 +329,7 @@ export default async function DashboardPage() {
               </div>
               <Link
                 href="/transaksi"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-brand hover:underline"
               >
                 {t.viewAll} &rarr;
               </Link>
@@ -363,7 +367,7 @@ export default async function DashboardPage() {
               </div>
               <Link
                 href="/anggaran"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-brand hover:underline"
               >
                 {t.manage}
               </Link>
@@ -384,7 +388,7 @@ export default async function DashboardPage() {
                 </div>
                 <Link
                   href="/goals"
-                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  className="shrink-0 text-xs font-medium text-brand hover:underline"
                 >
                   {t.manage}
                 </Link>
@@ -406,7 +410,7 @@ export default async function DashboardPage() {
               </div>
               <Link
                 href="/hutang"
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-xs font-medium text-brand hover:underline"
               >
                 {t.manage}
               </Link>
@@ -427,7 +431,7 @@ export default async function DashboardPage() {
                 </div>
                 <Link
                   href="/tabungan"
-                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                  className="shrink-0 text-xs font-medium text-brand hover:underline"
                 >
                   {t.manage}
                 </Link>

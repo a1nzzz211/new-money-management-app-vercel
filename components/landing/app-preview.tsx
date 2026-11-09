@@ -32,10 +32,10 @@ const ICONS: Record<PreviewSectionId, LucideIcon> = {
 function HudCorners() {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0">
-      <span className="absolute left-2 top-2 size-2 border-l border-t border-brand/40" />
-      <span className="absolute right-2 top-2 size-2 border-r border-t border-brand/40" />
-      <span className="absolute bottom-2 left-2 size-2 border-b border-l border-brand/40" />
-      <span className="absolute bottom-2 right-2 size-2 border-b border-r border-brand/40" />
+      <span className="absolute left-2 top-2 size-2 border-l border-t border-brand-bright/40" />
+      <span className="absolute right-2 top-2 size-2 border-r border-t border-brand-bright/40" />
+      <span className="absolute bottom-2 left-2 size-2 border-b border-l border-brand-bright/40" />
+      <span className="absolute bottom-2 right-2 size-2 border-b border-r border-brand-bright/40" />
     </span>
   );
 }
@@ -57,7 +57,7 @@ export function AppPreview({
         aria-label={label}
         className="relative overflow-hidden rounded-2xl border bg-card shadow-sm"
       >
-      <div aria-hidden className="h-0.5 w-full bg-brand" />
+      <div aria-hidden className="h-0.5 w-full bg-brand-bright" />
 
       <div className="grid sm:grid-cols-[160px_1fr]">
         <div className="flex gap-1 overflow-x-auto border-b p-2 sm:flex-col sm:overflow-visible sm:border-b-0 sm:border-r sm:p-3">
@@ -81,7 +81,10 @@ export function AppPreview({
                 )}
               >
                 {isActive ? (
-                  <SlidingPill layoutId="landing-preview-pill" />
+                  <SlidingPill
+                    layoutId="landing-preview-pill"
+                    className="bg-brand-bright/10"
+                  />
                 ) : null}
                 <Icon
                   className={cn(
@@ -140,7 +143,7 @@ export function AppPreview({
                 {active.bars.map((bar, index) => (
                   <m.span
                     key={`${active.id}-${index}`}
-                    className="h-full w-full rounded-t-sm bg-brand/70"
+                    className="h-full w-full rounded-t-sm bg-brand-bright/70"
                     style={{ transformOrigin: "bottom" }}
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: bar / 100 }}

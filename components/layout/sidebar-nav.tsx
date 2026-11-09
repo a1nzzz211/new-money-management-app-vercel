@@ -8,8 +8,15 @@ import { useCurrency } from "@/components/providers/currency-provider";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LinkProgress } from "@/components/layout/link-progress";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { SlidingPill } from "@/components/motion/sliding-pill";
 
-export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+export function SidebarNav({
+  onNavigate,
+  layoutId = "app-sidebar",
+}: {
+  onNavigate?: () => void;
+  layoutId?: string;
+}) {
   const pathname = usePathname();
   const { locale } = useCurrency();
   const t = getDictionary(locale);
@@ -33,14 +40,20 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
+              "relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors",
               active
-                ? "bg-primary/10 text-primary"
+                ? "text-brand"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            <Icon className="size-4" />
-            {t[item.labelKey]}
+            {active ? (
+              <SlidingPill
+                layoutId={layoutId}
+                className="bg-brand-soft dark:bg-brand/15"
+              />
+            ) : null}
+            <Icon className="relative z-10 size-4" />
+            <span className="relative z-10">{t[item.labelKey]}</span>
             <LinkProgress />
           </Link>
         );

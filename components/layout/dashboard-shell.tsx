@@ -5,6 +5,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { Topbar } from "@/components/layout/topbar";
 import {
   Sheet,
@@ -94,10 +95,11 @@ export function DashboardShell({
   }, [mobileOpen]);
 
   return (
-    <div className="flex min-h-screen w-full bg-muted/20">
+    <MotionProvider>
+      <div className="flex min-h-screen w-full bg-muted/20">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 flex-col border-r bg-card px-4 py-6 shrink-0" data-tour="nav-sidebar">
-        <SidebarNav />
+      <aside className="hidden md:flex w-60 flex-col border-r bg-card px-4 py-6 shrink-0" data-tour="nav-sidebar">
+        <SidebarNav layoutId="app-sidebar-desktop" />
       </aside>
 
       {/* Mobile drawer */}
@@ -112,7 +114,10 @@ export function DashboardShell({
               Menu navigasi aplikasi Ainzz&apos;s Planner
             </SheetDescription>
           </SheetHeader>
-          <SidebarNav onNavigate={() => setMobileOpen(false)} />
+          <SidebarNav
+            onNavigate={() => setMobileOpen(false)}
+            layoutId="app-sidebar-mobile"
+          />
         </SheetContent>
       </Sheet>
 
@@ -143,6 +148,7 @@ export function DashboardShell({
         </main>
         <SiteFooter variant="app" />
       </div>
-    </div>
+      </div>
+    </MotionProvider>
   );
 }
