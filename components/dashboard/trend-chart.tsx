@@ -37,8 +37,8 @@ function ChartCursor({
       y={y}
       width={width}
       height={height}
-      rx={6}
-      ry={6}
+      rx={8}
+      ry={8}
       fill="var(--chart-cursor)"
       stroke="var(--chart-cursor-stroke)"
       strokeWidth={1}

@@ -91,7 +91,7 @@
   --chart-4: var(--warning);
   --chart-5: var(--muted-foreground);
   --chart-cursor: oklch(0.922 0 0 / 0.7);
-  --chart-cursor-stroke: transparent;
+  --chart-cursor-stroke: oklch(0.87 0 0 / 0.8);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -136,8 +136,8 @@
   --chart-3: var(--info);
   --chart-4: var(--warning);
   --chart-5: var(--muted-foreground);
-  --chart-cursor: color-mix(in oklab, var(--brand) 10%, transparent);
-  --chart-cursor-stroke: color-mix(in oklab, var(--brand) 24%, transparent);
+  --chart-cursor: oklch(1 0 0 / 0.06);
+  --chart-cursor-stroke: oklch(1 0 0 / 0.14);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: #fafafa;
   --sidebar-primary: #fafafa;
