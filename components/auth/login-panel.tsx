@@ -8,7 +8,7 @@ import {
   Loader2Icon,
 } from "lucide-react";
 import { signInWithGoogle } from "@/lib/auth/actions";
-import { BrandLogo } from "@/components/layout/brand-logo";
+import { HudCorners } from "@/components/public/hud-corners";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -124,71 +124,76 @@ export function LoginPanel({
 
   return (
     <>
-      {deleted ? (
-        <p className="w-full max-w-xs rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-center text-xs text-positive">
-          {t.loginDeleted}
-        </p>
-      ) : null}
+      <div className="relative overflow-hidden rounded-2xl border bg-card p-6 shadow-xl sm:p-7">
+        <HudCorners />
 
-      <div className="flex flex-col items-center gap-3 text-center">
-        <BrandLogo className="size-14 rounded-2xl shadow-sm ring-1 ring-border" priority />
-        <h1 className="text-2xl font-semibold tracking-tight">Ainzz&apos;s Planner</h1>
-        <p className="max-w-xs text-sm text-muted-foreground">
-          {t.loginTagline}
-        </p>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-full max-w-xs flex-col gap-3"
-      >
-        <Button
-          type="submit"
-          className="w-full gap-2"
-          size="lg"
-          disabled={!agreed || isPending}
-        >
-          {isPending ? (
-            <Loader2Icon className="size-4 animate-spin" />
-          ) : (
-            <GoogleIcon />
-          )}
-          {isPending ? t.loginRedirecting : t.loginContinue}
-        </Button>
-
-        <div className="flex items-start gap-2 text-left">
-          <input
-            id="login-terms"
-            type="checkbox"
-            checked={agreed}
-            onChange={(event) => setAgreed(event.target.checked)}
-            disabled={isPending}
-            className="mt-0.5 size-4 shrink-0 rounded border-input accent-brand"
-          />
-          <div className="space-y-1">
-            <Label
-              htmlFor="login-terms"
-              className="text-xs font-normal leading-relaxed text-muted-foreground"
-            >
-              {t.loginAgree}
-            </Label>
-            <button
-              type="button"
-              onClick={() => setTermsOpen(true)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline"
-            >
-              <FileTextIcon className="size-3" />
-              {t.loginReadTerms}
-            </button>
-          </div>
-        </div>
-
-        {!agreed ? (
-          <p className="text-center text-xs text-muted-foreground">
-            {t.loginMustAgree}
+        <div className="relative">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+            Ainzz&apos;s Planner
           </p>
-        ) : null}
-    </form>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+            {t.loginHeadline}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground lg:hidden">
+            {t.loginTagline}
+          </p>
+
+          {deleted ? (
+            <p className="mt-4 rounded-lg border border-positive/30 bg-positive/10 px-3 py-2 text-xs text-positive">
+              {t.loginDeleted}
+            </p>
+          ) : null}
+
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
+            <Button
+              type="submit"
+              className="w-full gap-2"
+              size="lg"
+              disabled={!agreed || isPending}
+            >
+              {isPending ? (
+                <Loader2Icon className="size-4 animate-spin" />
+              ) : (
+                <GoogleIcon />
+              )}
+              {isPending ? t.loginRedirecting : t.loginContinue}
+            </Button>
+
+            <div className="flex items-start gap-2 text-left">
+              <input
+                id="login-terms"
+                type="checkbox"
+                checked={agreed}
+                onChange={(event) => setAgreed(event.target.checked)}
+                disabled={isPending}
+                className="mt-0.5 size-4 shrink-0 rounded border-input accent-brand"
+              />
+              <div className="space-y-1">
+                <Label
+                  htmlFor="login-terms"
+                  className="text-xs font-normal leading-relaxed text-muted-foreground"
+                >
+                  {t.loginAgree}
+                </Label>
+                <button
+                  type="button"
+                  onClick={() => setTermsOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline"
+                >
+                  <FileTextIcon className="size-3" />
+                  {t.loginReadTerms}
+                </button>
+              </div>
+            </div>
+
+            {!agreed ? (
+              <p className="text-center text-xs text-muted-foreground">
+                {t.loginMustAgree}
+              </p>
+            ) : null}
+          </form>
+        </div>
+      </div>
 
       <TermsDialog
         open={termsOpen}

@@ -1337,6 +1337,19 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 ---
 
+### 3.26 Public Pages Redesign — Home, Fitur, Login (requested 2026-11-09)
+
+> **Status**: complete (2026-11-09). The previous public layout was replaced with the Precision Brand + lab language from 3.25. The 3.12.6 screenshot task stays blocked until every app page is final.
+
+- [x] **Shared public shell**: sticky translucent header, logo, Features link, theme toggle, sign in, and the existing footer.
+- [x] **Dashboard preview**: compact lab-style app window with dummy data, sliding nav pill, mini chart, and metric rows. Click-only, no auto-play.
+- [x] **Home**: asymmetric hero with the preview, a 2x2 feature grid, a three-step band, and a final CTA.
+- [x] **Fitur**: hero with the preview, a six-feature bento grid, the three steps, the development notice, and a final CTA.
+- [x] **Login**: split brand panel and auth panel; keep Google OAuth, terms, deleted state, and the terms dialog.
+- [x] **Verify**: 390/768/1280, light/dark, `id`/`en`, deleted state, terms dialog, keyboard-visible focus, and no behavior diff; then lint/build.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

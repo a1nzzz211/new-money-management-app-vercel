@@ -114,6 +114,17 @@ const id = {
   signIn: "Masuk",
   monthPrefix: "Bulan",
   landingBadge: "Pengelolaan Keuangan Cerdas & Mandiri",
+  publicFeatures: "Fitur",
+  publicEyebrow: "Keuangan pribadi, tanpa teka-teki",
+  publicCtaTitle: "Mulai dari satu transaksi",
+  publicCtaDesc:
+    "Catat, atur, dan lihat perkembangannya. Gratis dengan akun Google.",
+  publicStatCurrencyLabel: "Mata uang",
+  publicStatCurrency: "6 mata uang",
+  publicStatRangeLabel: "Rentang laporan",
+  publicStatRange: "1, 3, 6, 12 bulan",
+  publicStatExportLabel: "Ekspor",
+  publicStatExport: "CSV & XLSX",
   landingTitle: "Kendalikan Arus Kas & Wujudkan Target Finansial Anda",
   landingDesc:
     "Ainzz's Planner membantu Anda mencatat arus kas, mengatur anggaran tanpa melebihi pemasukan, memantau tabungan dan hutang/tagihan, serta menyajikan laporan visual dalam satu tempat.",
@@ -138,6 +149,7 @@ const id = {
     "Lihat tren, kategori terbesar, ketaatan anggaran, dan ekspor laporan kapan saja.",
   loginTagline:
     "Lacak pengeluaran, atur anggaran, dan capai target tabunganmu dalam satu tempat.",
+  loginHeadline: "Masuk ke akun Anda",
   loginContinue: "Lanjut dengan Google",
   loginRedirecting: "Mengalihkan...",
   loginAgree: "Saya telah membaca dan menyetujui Syarat & Ketentuan.",
@@ -1115,6 +1127,17 @@ const en: Dictionary = {
   signIn: "Sign in",
   monthPrefix: "Month",
   landingBadge: "Smart & Independent Money Management",
+  publicFeatures: "Features",
+  publicEyebrow: "Personal finance, without the guesswork",
+  publicCtaTitle: "Start with one transaction",
+  publicCtaDesc:
+    "Record, plan, and watch it grow. Free with a Google account.",
+  publicStatCurrencyLabel: "Currencies",
+  publicStatCurrency: "6 currencies",
+  publicStatRangeLabel: "Report range",
+  publicStatRange: "1, 3, 6, 12 months",
+  publicStatExportLabel: "Export",
+  publicStatExport: "CSV & XLSX",
   landingTitle: "Take Control of Your Cash Flow & Reach Your Financial Goals",
   landingDesc:
     "Ainzz's Planner helps you record cash flow, plan budgets without overspending, track savings and debts/bills, and see visual reports in one place.",
@@ -1139,6 +1162,7 @@ const en: Dictionary = {
     "See trends, top categories, budget adherence, and export reports anytime.",
   loginTagline:
     "Track expenses, manage budgets, and reach your savings goals in one place.",
+  loginHeadline: "Sign in to your account",
   loginContinue: "Continue with Google",
   loginRedirecting: "Redirecting...",
   loginAgree: "I have read and agree to the Terms & Conditions.",
