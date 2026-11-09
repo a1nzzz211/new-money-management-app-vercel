@@ -657,7 +657,7 @@ export function DashboardLab() {
                     }}
                   >
                     <Card>
-                      <CardHeader className="flex flex-row items-start justify-between gap-3">
+                      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                           <CardTitle className="text-sm font-semibold">
                             Arus kas
@@ -666,7 +666,7 @@ export function DashboardLab() {
                             Pemasukan vs pengeluaran
                           </CardDescription>
                         </div>
-                        <div className="flex rounded-lg bg-muted p-0.5">
+                        <div className="flex self-start rounded-lg bg-muted p-0.5">
                           {RANGES.map((item) => (
                             <button
                               key={item.id}
@@ -694,7 +694,12 @@ export function DashboardLab() {
                         </div>
                       </CardHeader>
                       <CardContent>
-                        <LabChart key={range} data={rangeData} />
+                        <LabChart
+                          key={range}
+                          data={rangeData}
+                          formatValue={money}
+                          formatShort={short}
+                        />
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-[11px] text-muted-foreground">
                           <span>
                             Total {rangeLabel} ·{" "}

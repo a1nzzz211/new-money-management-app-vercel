@@ -6,11 +6,6 @@ import {
   EASE_OUT,
   SPRING,
 } from "@/components/motion/motion-tokens";
-import {
-  FALLBACK_RATES,
-  formatMoney,
-  formatMoneyShort,
-} from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
 export interface MonthPoint {
@@ -19,21 +14,15 @@ export interface MonthPoint {
   expense: number;
 }
 
-const money = (value: number) =>
-  formatMoney(value, {
-    currency: "IDR",
-    locale: "id",
-    rates: FALLBACK_RATES,
-  });
-
-const short = (value: number) =>
-  formatMoneyShort(value, {
-    currency: "IDR",
-    locale: "id",
-    rates: FALLBACK_RATES,
-  });
-
-export function LabChart({ data }: { data: MonthPoint[] }) {
+export function LabChart({
+  data,
+  formatValue,
+  formatShort,
+}: {
+  data: MonthPoint[];
+  formatValue: (value: number) => string;
+  formatShort: (value: number) => string;
+}) {
   const [hovered, setHovered] = useState<number | null>(null);
   const active =
     hovered !== null && data[hovered] ? data[hovered] : data[data.length - 1];
@@ -48,14 +37,14 @@ export function LabChart({ data }: { data: MonthPoint[] }) {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            {active.label} 2026
+            {active.label}
           </p>
           <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <span className="text-lg font-semibold tabular-nums text-positive">
-              {money(active.income)}
+              {formatValue(active.income)}
             </span>
             <span className="text-lg font-semibold tabular-nums text-negative">
-              {money(active.expense)}
+              {formatValue(active.expense)}
             </span>
           </div>
         </div>
@@ -79,7 +68,7 @@ export function LabChart({ data }: { data: MonthPoint[] }) {
               className="absolute right-0 -translate-y-1/2 font-mono text-[9px] tabular-nums text-muted-foreground"
               style={{ top: `${(1 - tick) * 100}%` }}
             >
-              {short(max * tick)}
+              {formatShort(max * tick)}
             </span>
           ))}
         </div>
