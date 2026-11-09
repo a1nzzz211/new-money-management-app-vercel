@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useTheme } from "next-themes";
 import { m } from "motion/react";
 import {
   ArrowDownLeftIcon,
@@ -15,17 +14,16 @@ import {
   ClapperboardIcon,
   CoffeeIcon,
   DownloadIcon,
-  MoonIcon,
   PiggyBankIcon,
   PlusIcon,
   ShoppingBagIcon,
-  SunIcon,
   TargetIcon,
   TrendingUpIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { LabChart, type MonthPoint } from "@/components/lab/lab-chart";
 import { ProgressRing } from "@/components/lab/lab-ring";
 import { MotionProvider } from "@/components/motion/motion-provider";
@@ -254,7 +252,6 @@ function LabCorners() {
 
 export function DashboardLab() {
   const t = getDictionary("id");
-  const { resolvedTheme, setTheme } = useTheme();
   const [activeNav, setActiveNav] = useState("/dashboard");
   const [range, setRange] = useState<RangeId>("6m");
 
@@ -268,8 +265,6 @@ export function DashboardLab() {
   const totalExpense = rangeData.reduce((sum, point) => sum + point.expense, 0);
   const rangeLabel =
     RANGES.find((item) => item.id === range)?.label ?? "6 bln";
-  const toggleTheme = () =>
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
   return (
     <MotionProvider>
@@ -346,16 +341,7 @@ export function DashboardLab() {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={toggleTheme}
-                  aria-label="Ganti tema"
-                >
-                  <SunIcon className="hidden size-4 dark:block" />
-                  <MoonIcon className="size-4 dark:hidden" />
-                </Button>
+                <ThemeToggle />
                 <span className="flex size-8 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
                   R
                 </span>
@@ -368,16 +354,7 @@ export function DashboardLab() {
                 <span className="text-sm font-semibold">Design lab</span>
               </div>
               <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={toggleTheme}
-                  aria-label="Ganti tema"
-                >
-                  <SunIcon className="hidden size-4 dark:block" />
-                  <MoonIcon className="size-4 dark:hidden" />
-                </Button>
+                <ThemeToggle />
                 <span className="flex size-7 items-center justify-center rounded-full bg-brand text-[10px] font-semibold text-brand-foreground">
                   R
                 </span>

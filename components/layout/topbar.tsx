@@ -1,4 +1,6 @@
 import { ProfileMenu } from "@/components/layout/profile-menu";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { TopbarBreadcrumb } from "@/components/layout/topbar-breadcrumb";
 import { GuideHelpButton } from "@/components/onboarding/guide-help-button";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import type { Notification, Profile } from "@/lib/types";
@@ -17,9 +19,13 @@ export function Topbar({
   leftElement?: React.ReactNode;
 }) {
   return (
-    <header className="flex min-h-14 shrink-0 items-center justify-between border-b bg-card px-4 pt-[env(safe-area-inset-top)] lg:px-6">
-      <div className="flex items-center gap-2">{leftElement}</div>
+    <header className="sticky top-0 z-30 flex min-h-14 shrink-0 items-center justify-between border-b bg-card/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur lg:px-6">
+      <div className="flex items-center gap-2">
+        {leftElement}
+        <TopbarBreadcrumb />
+      </div>
       <div className="flex items-center gap-2" data-tour="nav-profile">
+        <ThemeToggle />
         <NotificationBell
           notifications={notifications}
           unreadCount={unreadCount}
