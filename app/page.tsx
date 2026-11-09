@@ -116,7 +116,7 @@ export default async function HomePage() {
                   href="/login"
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "w-full gap-2 px-8 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto",
+                    "w-full gap-2 px-8 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-auto",
                   )}
                 >
                   {t.landingStart}
@@ -125,7 +125,7 @@ export default async function HomePage() {
                   href="/fitur"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "lg" }),
-                    "w-full gap-2 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto",
+                    "w-full gap-2 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 sm:w-auto",
                   )}
                 >
                   {t.landingLearnMore}
@@ -178,7 +178,7 @@ export default async function HomePage() {
                 const Icon = item.icon;
                 return (
                   <Reveal key={item.title} delay={index * REVEAL_STAGGER}>
-                    <Card className="relative h-full shadow-xs">
+                    <Card className="relative h-full shadow-xs transition-transform duration-150 ease-out hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                       <span
                         aria-hidden
                         className="absolute right-4 top-4 font-mono text-[10px] font-medium text-muted-foreground/60"
