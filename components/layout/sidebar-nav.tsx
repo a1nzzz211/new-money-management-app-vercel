@@ -22,11 +22,19 @@ export function SidebarNav({
   const t = getDictionary(locale);
 
   return (
-    <nav className="flex flex-col gap-1">
-      <div className="mb-4 flex items-center gap-2 px-2">
-        <BrandLogo className="size-8" />
-        <span className="text-sm font-semibold">Ainzz&apos;s Planner</span>
+    <nav className="flex flex-col gap-1" aria-label={t.workspace}>
+      <div className="mb-3 flex flex-col gap-2 px-2">
+        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+          {t.workspace}
+        </p>
+        <div className="flex items-center gap-2">
+          <BrandLogo className="size-8" />
+          <span className="text-sm font-semibold tracking-tight">
+            Ainzz&apos;s Planner
+          </span>
+        </div>
       </div>
+      <div className="mb-2 h-px bg-border" />
 
       {NAV_ITEMS.map((item) => {
         const active =

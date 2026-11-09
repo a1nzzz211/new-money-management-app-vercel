@@ -109,7 +109,7 @@ const TABS: Array<{
     value: "goals",
     labelKey: "typeGoal",
     icon: TargetIcon,
-    activeClass: "text-primary",
+    activeClass: "text-brand",
   },
   {
     value: "debt",
@@ -276,7 +276,7 @@ function TransactionFormContent({
         <Label className="text-xs font-medium text-muted-foreground">
           {t.entryType}
         </Label>
-        <div className="grid grid-cols-5 gap-1 rounded-lg bg-muted p-1 text-[10px] font-medium sm:text-xs">
+        <div className="grid grid-cols-5 gap-1 rounded-lg border bg-muted/40 p-0.5 text-[10px] font-medium sm:text-xs">
           {TABS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.value;
@@ -292,7 +292,7 @@ function TransactionFormContent({
                 }
                 className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-center leading-tight transition-all sm:flex-row ${
                   active
-                    ? `bg-background font-semibold ${item.activeClass}`
+                    ? `bg-card font-semibold shadow-xs ${item.activeClass}`
                     : "text-muted-foreground hover:text-foreground"
                 } disabled:opacity-40`}
               >
@@ -384,14 +384,14 @@ function TransactionFormContent({
               <Label className="text-xs font-medium text-muted-foreground">
                 {t.savingsFlow}
               </Label>
-              <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
+              <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
                 <button
                   type="button"
                   onClick={() => setSavingsFlow("deposit")}
                   disabled={isPending}
                   className={`rounded-md py-1.5 transition-all ${
                     savingsFlow === "deposit"
-                      ? "bg-background font-semibold text-info "
+                      ? "bg-card font-semibold shadow-xs text-info "
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -403,7 +403,7 @@ function TransactionFormContent({
                   disabled={isPending}
                   className={`rounded-md py-1.5 transition-all ${
                     savingsFlow === "withdrawal"
-                      ? "bg-background font-semibold text-info "
+                      ? "bg-card font-semibold shadow-xs text-info "
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -655,13 +655,13 @@ function GoalPanel({
             <span className="truncate font-medium text-foreground">
               {goal.name}
             </span>
-            <span className="shrink-0 font-semibold text-primary">
+            <span className="shrink-0 font-semibold text-brand">
               {progress}% {t.achievedSuffix}
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full rounded-full bg-primary transition-all"
+              className="h-full rounded-full bg-brand transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -750,7 +750,7 @@ function GoalPanel({
             {t.noSavingsAccount}{" "}
             <Link
               href="/tabungan"
-              className="font-medium text-primary hover:underline"
+              className="font-medium text-brand hover:underline"
             >
               {t.createAccountFirstLink}
             </Link>{" "}
@@ -886,14 +886,14 @@ function DebtPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
+      <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
         <button
           type="button"
           onClick={() => setMode("create")}
           disabled={isPending}
           className={`rounded-md py-1.5 transition-all ${
             mode === "create"
-              ? "bg-background font-semibold text-warning "
+              ? "bg-card font-semibold shadow-xs text-warning "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -905,7 +905,7 @@ function DebtPanel({
           disabled={isPending || unpaid.length === 0}
           className={`rounded-md py-1.5 transition-all disabled:opacity-40 ${
             mode === "pay"
-              ? "bg-background font-semibold text-warning "
+              ? "bg-card font-semibold shadow-xs text-warning "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -978,7 +978,7 @@ function DebtPanel({
               checked={cashIn}
               onChange={(event) => setCashIn(event.target.checked)}
               disabled={isPending}
-              className="mt-0.5 size-3.5 accent-amber-600"
+              className="mt-0.5 size-3.5 accent-brand"
             />
             <span>
               <span className="font-medium text-foreground">

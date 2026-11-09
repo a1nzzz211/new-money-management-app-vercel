@@ -85,10 +85,11 @@ export function NotificationSettingsCard({
   }));
 
   return (
-    <Card>
+    <Card className="relative overflow-hidden">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-info" />
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <BellRingIcon className="size-4 text-muted-foreground" />
+          <BellRingIcon className="size-4 text-info" />
           {t.notifSettingsTitle}
         </CardTitle>
         <CardDescription>{t.notifSettingsDesc}</CardDescription>

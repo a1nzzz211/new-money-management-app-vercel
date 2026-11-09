@@ -1,39 +1,9 @@
 "use client";
 
 import { useI18n } from "@/components/providers/i18n-provider";
+import { PageLoading } from "@/components/shared/page-loading";
 
 export default function AnggaranLoading() {
   const { t } = useI18n();
-  return (
-    <div
-      aria-label={t.loadingBudgets}
-      className="flex animate-pulse flex-col gap-6"
-    >
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-        <div className="space-y-2">
-          <div className="h-8 w-40 rounded-md bg-muted" />
-          <div className="h-4 w-72 rounded-md bg-muted" />
-        </div>
-        <div className="h-8 w-48 rounded-lg bg-muted" />
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-[86px] rounded-xl bg-card ring-1 ring-foreground/10"
-          />
-        ))}
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-[190px] rounded-xl bg-card ring-1 ring-foreground/10"
-          />
-        ))}
-      </div>
-    </div>
-  );
+  return <PageLoading label={t.loadingBudgets} variant="cards" />;
 }

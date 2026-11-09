@@ -120,13 +120,13 @@ function ContributionFormContent({
       <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-foreground">{goal.name}</span>
-          <span className="font-semibold text-primary">
+          <span className="font-semibold text-brand">
             {Math.round(progress)}%
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
           <div
-            className="h-full rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-brand transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -203,7 +203,7 @@ function ContributionFormContent({
             <div className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
               <Link
                 href="/tabungan"
-                className="font-medium text-primary hover:underline"
+                className="font-medium text-brand hover:underline"
               >
                 {t.createAccountFirst}
               </Link>{" "}

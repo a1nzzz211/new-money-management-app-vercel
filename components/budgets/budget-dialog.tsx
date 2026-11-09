@@ -280,14 +280,14 @@ function BudgetFormContent({
         <Label className="text-xs font-medium text-muted-foreground">
           {t.limitType}
         </Label>
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-xs font-medium">
+        <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
           <button
             type="button"
             onClick={() => setLimitMode("fixed")}
             disabled={isPending}
             className={`rounded-md py-1.5 transition-all ${
               limitMode === "fixed"
-                ? "bg-background font-semibold text-primary "
+                ? "bg-card font-semibold shadow-xs text-brand "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -299,7 +299,7 @@ function BudgetFormContent({
             disabled={isPending}
             className={`rounded-md py-1.5 transition-all ${
               limitMode === "percent"
-                ? "bg-background font-semibold text-primary "
+                ? "bg-card font-semibold shadow-xs text-brand "
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >

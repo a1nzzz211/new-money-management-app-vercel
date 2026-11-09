@@ -87,7 +87,8 @@ export default async function PengaturanPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card data-tour="pengaturan-profile">
+        <Card className="relative overflow-hidden" data-tour="pengaturan-profile">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
           <CardHeader>
             <CardTitle>{t.profile}</CardTitle>
             <CardDescription>{t.profileDesc}</CardDescription>
@@ -123,7 +124,8 @@ export default async function PengaturanPage() {
           </CardContent>
         </Card>
 
-        <Card data-tour="pengaturan-preferences">
+        <Card className="relative overflow-hidden" data-tour="pengaturan-preferences">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-info" />
           <CardHeader>
             <CardTitle>{t.preferences}</CardTitle>
             <CardDescription>{t.preferencesDesc}</CardDescription>

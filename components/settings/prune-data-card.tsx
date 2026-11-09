@@ -19,9 +19,10 @@ export function PruneDataCard({ locale }: { locale: AppLocale }) {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <Card className="border-destructive/30">
+    <Card className="relative overflow-hidden border-negative/30">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-negative" />
       <CardHeader>
-        <CardTitle className="text-destructive">{t.pruneData}</CardTitle>
+        <CardTitle className="text-negative">{t.pruneData}</CardTitle>
         <CardDescription>{t.pruneDataDesc}</CardDescription>
       </CardHeader>
       <CardContent>

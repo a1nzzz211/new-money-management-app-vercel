@@ -277,7 +277,7 @@ export function TransactionTable({
                         {isDebt ? (
                           <Link
                             href="/hutang"
-                            className="text-xs font-medium text-primary hover:underline"
+                            className="text-xs font-medium text-brand hover:underline"
                           >
                             {t.manage}
                           </Link>
@@ -296,7 +296,7 @@ export function TransactionTable({
                             <Link
                               href="/pemasukan"
                               title={t.manageSchedule}
-                              className="text-xs font-medium text-primary hover:underline"
+                              className="text-xs font-medium text-brand hover:underline"
                             >
                               {t.schedule}
                             </Link>

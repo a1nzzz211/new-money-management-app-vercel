@@ -27,9 +27,10 @@ export function GuideCard() {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="relative flex flex-col gap-3 overflow-hidden rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
       <div className="flex items-start gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-brand/10 text-brand">
           <BookOpenIcon className="size-4" />
         </div>
         <div>

@@ -25,9 +25,10 @@ export function DangerZone({
   const [open, setOpen] = React.useState(false);
 
   return (
-    <Card className="border-destructive/30">
+    <Card className="relative overflow-hidden border-negative/30">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-negative" />
       <CardHeader>
-        <CardTitle className="text-destructive">{t.dangerZone}</CardTitle>
+        <CardTitle className="text-negative">{t.dangerZone}</CardTitle>
         <CardDescription>{t.dangerZoneDesc}</CardDescription>
       </CardHeader>
       <CardContent>

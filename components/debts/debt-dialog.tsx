@@ -180,7 +180,7 @@ function DebtFormContent({
             checked={cashIn}
             onChange={(event) => setCashIn(event.target.checked)}
             disabled={isPending}
-            className="mt-0.5 size-3.5 accent-amber-600"
+            className="mt-0.5 size-3.5 accent-brand"
           />
           <span>
             <span className="font-medium text-foreground">

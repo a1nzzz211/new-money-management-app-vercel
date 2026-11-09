@@ -1363,6 +1363,19 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 ---
 
+### 3.28 Dialog, State, and Settings Finish (requested 2026-11-10)
+
+> **Status**: complete (2026-11-10). The remaining dialog, form, state, settings, and sidebar surfaces now use the lab system. Every mutation, validation rule, and dialog behavior is unchanged.
+
+- [x] **Shared primitives**: dialog card surface with brand rail and blurred overlay, brand focus rings, compact labels, brand switch and progress, lab tab track.
+- [x] **Inline dialog controls**: segmented tracks, active pills, brand links and accents in transaction, budget, goal, debt, and category flows.
+- [x] **Loading and error states**: shared `PageLoading` and `PageError` across every dashboard route.
+- [x] **Settings surfaces**: guide, notifications, export, prune, danger zone, profile, and preferences cards.
+- [x] **Sidebar**: workspace label, divider, and lab navigation treatment.
+- [x] **Verify**: dialogs at 390/1280, light/dark, settings page, loading/error components compile, keyboard focus, no behavior diff; then tsc, 67 tests, lint, build.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

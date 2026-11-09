@@ -194,7 +194,7 @@ function GoalFormContent({
         {savingsAccounts.length === 0 ? (
           <div className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
             {t.noSavingsAccount}{" "}
-            <Link href="/tabungan" className="font-medium text-primary hover:underline">
+            <Link href="/tabungan" className="font-medium text-brand hover:underline">
               {t.createAccountFirstLink}
             </Link>{" "}
             {t.goalDepositRecordedSuffix}

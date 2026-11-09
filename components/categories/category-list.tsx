@@ -163,7 +163,7 @@ export function CategoryList({
                           {kind === "savings" ? (
                             <Link
                               href="/tabungan"
-                              className="text-xs font-medium text-primary hover:underline"
+                              className="text-xs font-medium text-brand hover:underline"
                             >
                               {t.manage}
                             </Link>

@@ -65,14 +65,14 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 self-start rounded-lg bg-muted p-1 text-xs font-medium sm:self-auto">
+      <div className="flex shrink-0 items-center gap-1 self-start rounded-lg border bg-muted/40 p-0.5 text-xs font-medium sm:self-auto">
         <button
           type="button"
           onClick={() => change("flexible")}
           disabled={isPending}
           className={`rounded-md px-2.5 py-1.5 transition-all ${
             value === "flexible"
-              ? "bg-background font-semibold text-positive "
+              ? "bg-card font-semibold shadow-xs text-positive "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -84,7 +84,7 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
           disabled={isPending}
           className={`rounded-md px-2.5 py-1.5 transition-all ${
             value === "strict"
-              ? "bg-background font-semibold text-warning "
+              ? "bg-card font-semibold shadow-xs text-warning "
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
