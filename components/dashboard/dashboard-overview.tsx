@@ -12,8 +12,6 @@ import {
   PiggyBankIcon,
   PlusIcon,
   TargetIcon,
-  TrendingDownIcon,
-  TrendingUpIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -205,7 +203,6 @@ export function DashboardOverview({
   const [range, setRange] = useState<RangeId>("6m");
   const monthLabel = namaBulan(currentMonth, locale);
 
-  const netChange = momChange(curTotals.net, prevTotals.net);
   const incomeChange = momChange(curTotals.income, prevTotals.income);
   const expenseChange = momChange(curTotals.expense, prevTotals.expense);
 
@@ -343,10 +340,6 @@ export function DashboardOverview({
       }
     : null;
 
-  const netChangeLabel =
-    netChange === null
-      ? "—"
-      : `${netChange > 0 ? "+" : ""}${percent1.format(netChange)}`;
   const incomeChangeLabel =
     incomeChange === null
       ? "—"
@@ -397,123 +390,6 @@ export function DashboardOverview({
         </div>
       </m.div>
 
-      <m.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.03 }}
-      >
-        <div
-          className={cn(
-            "overflow-hidden rounded-xl border bg-card",
-            safeToSpend.available && safeToSpend.amount < 0
-              ? "border-negative/30"
-              : "border-border",
-          )}
-        >
-          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
-            <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {t.safeToSpend} · {t.safeToSpendUntil}{" "}
-                {tanggalPendek(monthEnd, locale)}
-              </p>
-              {safeToSpend.available ? (
-                <>
-                  <p
-                    className={cn(
-                      "mt-1.5 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl",
-                      safeToSpend.amount < 0
-                        ? "text-negative"
-                        : "text-foreground",
-                    )}
-                  >
-                    {format(safeToSpend.amount)}
-                  </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-                    {safeToSpend.daysLeft > 0 ? (
-                      <>
-                        <span>
-                          ≈ {format(safeToSpend.perDay)}{" "}
-                          {t.safeToSpendPerDay}
-                        </span>
-                        <span aria-hidden>·</span>
-                        <span>
-                          {safeToSpend.upcomingCount}{" "}
-                          {t.safeToSpendBillsDeducted}
-                        </span>
-                      </>
-                    ) : (
-                      <span>{t.safeToSpendMonthOver}</span>
-                    )}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="mt-1.5 text-lg font-semibold">
-                    {t.safeToSpendNoIncome}
-                  </p>
-                  <Link
-                    href="/pemasukan"
-                    className="mt-1 inline-block text-xs font-medium text-brand hover:underline"
-                  >
-                    {t.safeToSpendAddIncome}
-                  </Link>
-                </>
-              )}
-            </div>
-
-            {safeToSpend.available ? (
-              <details className="shrink-0">
-                <summary className="cursor-pointer list-none rounded-md border px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
-                  {t.safeToSpendDetails}
-                </summary>
-                <div className="mt-3 grid gap-1.5 text-xs sm:w-60">
-                  {[
-                    {
-                      label: t.safeToSpendIncome,
-                      value: safeToSpend.income + safeToSpend.debtIn,
-                    },
-                    { label: t.totalExpense, value: -safeToSpend.expense },
-                    {
-                      label: t.safeToSpendDebtPaid,
-                      value: -safeToSpend.debtOut,
-                    },
-                    { label: t.navSavings, value: -safeToSpend.savings },
-                    {
-                      label: t.safeToSpendBills,
-                      value: -safeToSpend.upcomingDebt,
-                    },
-                  ].map((row) => (
-                    <div
-                      key={row.label}
-                      className="flex items-center justify-between gap-3"
-                    >
-                      <span className="text-muted-foreground">
-                        {row.label}
-                      </span>
-                      <span
-                        className={cn(
-                          "font-mono tabular-nums",
-                          row.value < 0 ? "text-negative" : "text-positive",
-                        )}
-                      >
-                        {row.value > 0 ? "+" : ""}
-                        {format(row.value)}
-                      </span>
-                    </div>
-                  ))}
-                  <div className="mt-1 flex items-center justify-between gap-3 border-t pt-1.5 font-medium">
-                    <span>{t.safeToSpend}</span>
-                    <span className="font-mono tabular-nums">
-                      {format(safeToSpend.amount)}
-                    </span>
-                  </div>
-                </div>
-              </details>
-            ) : null}
-          </div>
-        </div>
-      </m.div>
-
       <div className="grid gap-4 lg:grid-cols-3">
         <m.div
           initial={{ opacity: 0, y: 10 }}
@@ -536,7 +412,8 @@ export function DashboardOverview({
               <div className="flex items-start justify-between">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground/60 dark:text-muted-foreground">
-                    {t.netBalance}
+                    {t.safeToSpend} · {t.safeToSpendUntil}{" "}
+                    {tanggalPendek(monthEnd, locale)}
                   </p>
                   <div className="mt-2 h-0.5 w-8 rounded-full bg-brand-bright dark:bg-brand" />
                 </div>
@@ -545,30 +422,108 @@ export function DashboardOverview({
                 </div>
               </div>
 
-              <p className="mt-4 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
-                {format(curTotals.net)}
-              </p>
+              {safeToSpend.available ? (
+                <>
+                  <p
+                    className={cn(
+                      "mt-4 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl",
+                      safeToSpend.amount < 0 && "text-negative",
+                    )}
+                  >
+                    {format(safeToSpend.amount)}
+                  </p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-primary-foreground/70 dark:text-muted-foreground">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full bg-positive/15 px-2 py-0.5 font-mono text-[10px] font-semibold",
-                    netChange !== null && netChange < 0
-                      ? "text-negative"
-                      : "text-positive",
-                  )}
-                >
-                  {netChange !== null && netChange < 0 ? (
-                    <TrendingDownIcon className="size-3" />
-                  ) : (
-                    <TrendingUpIcon className="size-3" />
-                  )}
-                  {netChangeLabel}
-                </span>
-                <span>{t.vsLastMonth}</span>
-              </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-primary-foreground/70 dark:text-muted-foreground">
+                    {safeToSpend.daysLeft > 0 ? (
+                      <>
+                        <span>
+                          ≈ {format(safeToSpend.perDay)}{" "}
+                          {t.safeToSpendPerDay}
+                        </span>
+                        <span aria-hidden>·</span>
+                        <span>
+                          {safeToSpend.upcomingCount}{" "}
+                          {t.safeToSpendBillsDeducted}
+                        </span>
+                      </>
+                    ) : (
+                      <span>{t.safeToSpendMonthOver}</span>
+                    )}
+                  </div>
 
-              <div className="mt-6 flex items-end justify-between gap-4">
+                  <details className="mt-4">
+                    <summary className="w-fit cursor-pointer list-none font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground/60 transition-colors hover:text-primary-foreground dark:text-muted-foreground dark:hover:text-foreground [&::-webkit-details-marker]:hidden">
+                      {t.safeToSpendDetails}
+                    </summary>
+                    <div className="mt-2 grid gap-1.5 rounded-lg bg-primary-foreground/5 p-3 text-xs dark:bg-muted/50">
+                      {[
+                        {
+                          label: t.safeToSpendIncome,
+                          value: safeToSpend.income + safeToSpend.debtIn,
+                        },
+                        { label: t.totalExpense, value: -safeToSpend.expense },
+                        {
+                          label: t.safeToSpendDebtPaid,
+                          value: -safeToSpend.debtOut,
+                        },
+                        { label: t.navSavings, value: -safeToSpend.savings },
+                      ].map((row) => (
+                        <div
+                          key={row.label}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <span className="text-primary-foreground/70 dark:text-muted-foreground">
+                            {row.label}
+                          </span>
+                          <span
+                            className={cn(
+                              "font-mono tabular-nums",
+                              row.value < 0 ? "text-negative" : "text-positive",
+                            )}
+                          >
+                            {row.value > 0 ? "+" : ""}
+                            {format(row.value)}
+                          </span>
+                        </div>
+                      ))}
+                      <div className="flex items-center justify-between gap-3 border-t border-primary-foreground/15 pt-1.5 font-medium dark:border-border">
+                        <span>{t.netBalance}</span>
+                        <span className="font-mono tabular-nums">
+                          {format(safeToSpend.cashFlow)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-primary-foreground/70 dark:text-muted-foreground">
+                          {t.safeToSpendBills}
+                        </span>
+                        <span className="font-mono tabular-nums text-negative">
+                          −{format(safeToSpend.upcomingDebt)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 border-t border-primary-foreground/15 pt-1.5 font-semibold dark:border-border">
+                        <span>{t.safeToSpend}</span>
+                        <span className="font-mono tabular-nums">
+                          {format(safeToSpend.amount)}
+                        </span>
+                      </div>
+                    </div>
+                  </details>
+                </>
+              ) : (
+                <>
+                  <p className="mt-4 text-2xl font-semibold tracking-tight">
+                    {t.safeToSpendNoIncome}
+                  </p>
+                  <Link
+                    href="/pemasukan"
+                    className="mt-2 inline-block text-xs font-medium text-brand-bright hover:underline dark:text-brand"
+                  >
+                    {t.safeToSpendAddIncome}
+                  </Link>
+                </>
+              )}
+
+              <div className="mt-auto flex items-end justify-between gap-4 pt-6">
                 <div className="flex gap-5 text-xs">
                   <div>
                     <p className="text-primary-foreground/60 dark:text-muted-foreground">
