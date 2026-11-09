@@ -1528,15 +1528,19 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 **Fix**: one viewport-height shell with a single inner scroller.
 
-- Shell: `h-dvh overflow-hidden`, so the page no longer scrolls.
+- Shell: `fixed inset-0 overflow-hidden`, so it is out of flow and the document has no scrollable area.
 - Sidebar: fixed 240 px column with `overflow-y-auto`, outside the scroller, always visible.
 - Topbar: static flex child above `<main>`; the `sticky` class was removed because it no longer applies.
 - `<main>`: `flex-1 min-h-0 overflow-y-auto`; the footer moved inside it so it still sits at the end of the content.
 - Route changes reset `main.scrollTop`, because the window no longer scrolls.
 
-**Verified 2026-11-10**: headless Edge against the production build and the real app stylesheet, at 1440 and 375 px. After scrolling the content box 900 px, the header and sidebar stay at `top: 0` and `document.scrollingElement.scrollTop` remains 0.
+**Correction 2026-11-10**: `h-dvh overflow-hidden` fixed the sidebar but `/dashboard` still scrolled the window. Measured at 1440×900: the document reported `scrollHeight` 1855 against a 900 px viewport, so `window.scrollTo` moved the header and sidebar even though every box was clipped at 900. `position: fixed; inset: 0` removes the shell from flow and drops `scrollHeight` to exactly 900.
 
-**Not verified**: a signed-in session, so the guide overlay, dialogs, and table scroll behavior on the real dashboard are still a manual pass.
+**Verified 2026-11-10**: signed-in session, headless Edge, production build, 1440×900.
+- `/dashboard`: document `scrollHeight` 900, `window.scrollTo(0, 500)` stays at 0, `main` scrolls 600 px with the header and sidebar at `top: 0`.
+- `/transaksi`: same result.
+
+**Not verified**: 375 px with a real device, the guide overlay, and dialog scroll behavior.
 
 ---
 

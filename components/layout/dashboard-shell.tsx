@@ -102,7 +102,7 @@ export function DashboardShell({
 
   return (
     <MotionProvider>
-      <div className="flex h-dvh w-full overflow-hidden bg-muted/20">
+      <div className="fixed inset-0 flex overflow-hidden bg-muted/20">
       {/* Desktop sidebar */}
       <aside className="hidden md:flex w-60 flex-col overflow-y-auto border-r bg-card px-4 py-6 shrink-0" data-tour="nav-sidebar">
         <SidebarNav layoutId="app-sidebar-desktop" />
