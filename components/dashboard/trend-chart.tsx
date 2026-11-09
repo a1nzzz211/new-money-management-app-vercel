@@ -68,6 +68,7 @@ export function TrendChart({ data }: TrendChartProps) {
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
+            cursor={{ fill: "var(--chart-cursor)", stroke: "transparent" }}
             formatter={(value: unknown) => [format(Number(value)), ""]}
             contentStyle={{
               backgroundColor: "var(--popover)",

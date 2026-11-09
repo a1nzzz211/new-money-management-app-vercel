@@ -90,6 +90,7 @@
   --chart-3: var(--info);
   --chart-4: var(--warning);
   --chart-5: var(--muted-foreground);
+  --chart-cursor: oklch(0.922 0 0 / 0.7);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -134,6 +135,7 @@
   --chart-3: var(--info);
   --chart-4: var(--warning);
   --chart-5: var(--muted-foreground);
+  --chart-cursor: transparent;
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: #fafafa;
   --sidebar-primary: #fafafa;
