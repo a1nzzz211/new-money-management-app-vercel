@@ -9,6 +9,7 @@ import {
   TargetIcon,
   type LucideIcon,
 } from "lucide-react";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { SlidingPill } from "@/components/motion/sliding-pill";
 import {
   EASE_OUT,
@@ -51,10 +52,11 @@ export function AppPreview({
     sections.find((section) => section.id === activeId) ?? sections[0];
 
   return (
-    <section
-      aria-label={label}
-      className="relative overflow-hidden rounded-2xl border bg-card shadow-sm"
-    >
+    <MotionProvider>
+      <section
+        aria-label={label}
+        className="relative overflow-hidden rounded-2xl border bg-card shadow-sm"
+      >
       <div aria-hidden className="h-0.5 w-full bg-brand" />
 
       <div className="grid sm:grid-cols-[160px_1fr]">
@@ -69,18 +71,24 @@ export function AppPreview({
                 type="button"
                 aria-pressed={isActive}
                 aria-label={section.label}
+                aria-controls="landing-preview-panel"
                 onClick={() => setActiveId(section.id)}
                 className={cn(
                   "group relative flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:w-full",
                   isActive
-                    ? "text-brand"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {isActive ? (
                   <SlidingPill layoutId="landing-preview-pill" />
                 ) : null}
-                <Icon className="relative z-10 size-4" />
+                <Icon
+                  className={cn(
+                    "relative z-10 size-4",
+                    isActive && "text-brand",
+                  )}
+                />
                 <span className="relative z-10 hidden sm:inline">
                   {section.label}
                 </span>
@@ -89,8 +97,13 @@ export function AppPreview({
           })}
         </div>
 
-        <div className="flex min-h-[220px] flex-1 flex-col p-4 sm:p-6">
-          <AnimatePresence mode="wait" initial={false}>
+        <div
+          id="landing-preview-panel"
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex min-h-[220px] flex-1 flex-col p-4 sm:p-6"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
             <m.div
               key={active.id}
               initial={{ opacity: 0, y: 6 }}
@@ -140,7 +153,8 @@ export function AppPreview({
         </div>
       </div>
 
-      <HudCorners />
-    </section>
+        <HudCorners />
+      </section>
+    </MotionProvider>
   );
 }

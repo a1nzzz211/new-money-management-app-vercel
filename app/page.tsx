@@ -7,11 +7,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { MotionProvider } from "@/components/motion/motion-provider";
 import { Reveal } from "@/components/motion/reveal";
-import { HoverLift } from "@/components/motion/hover-lift";
+import { RevealCss } from "@/components/motion/reveal-css";
 import { REVEAL_STAGGER } from "@/components/motion/motion-tokens";
-import { AppPreview } from "@/components/landing/app-preview";
+import { AppPreviewLazy } from "@/components/landing/app-preview-lazy";
 import { buildPreviewSections } from "@/lib/landing-preview";
 import { cn } from "@/lib/utils";
 import {
@@ -64,8 +63,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <MotionProvider>
-      <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
         <header className="flex h-16 items-center justify-between border-b bg-card/50 px-6 backdrop-blur lg:px-12">
           <Link href="/" className="flex items-center gap-2.5">
             <BrandLogo className="size-9" priority />
@@ -86,63 +84,59 @@ export default async function HomePage() {
 
         <main className="flex flex-1 flex-col items-center px-6 py-16 text-center lg:py-24">
           <section className="mx-auto flex max-w-3xl flex-col items-center gap-6">
-            <Reveal>
+            <RevealCss>
               <BrandLogo
                 className="size-20 rounded-2xl shadow-sm ring-1 ring-border"
                 priority
               />
-            </Reveal>
+            </RevealCss>
 
-            <Reveal delay={0.05}>
+            <RevealCss delay={0.05}>
               <div className="inline-flex items-center gap-2 rounded-full border bg-muted/50 px-3.5 py-1 text-xs font-medium text-muted-foreground">
                 <CheckCircle2Icon className="size-3.5 text-brand" />
                 {t.landingBadge}
               </div>
-            </Reveal>
+            </RevealCss>
 
-            <Reveal delay={0.1}>
+            <RevealCss delay={0.1}>
               <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
                 {t.landingTitle}
               </h1>
-            </Reveal>
+            </RevealCss>
 
-            <Reveal delay={0.15}>
+            <RevealCss delay={0.15}>
               <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
                 {t.landingDesc}
               </p>
-            </Reveal>
+            </RevealCss>
 
-            <Reveal delay={0.2}>
+            <RevealCss delay={0.2}>
               <div className="flex flex-col items-center gap-3 pt-2 sm:flex-row">
-                <HoverLift className="w-full sm:w-auto">
-                  <Link
-                    href="/login"
-                    className={cn(
-                      buttonVariants({ size: "lg" }),
-                      "w-full gap-2 px-8 sm:w-auto",
-                    )}
-                  >
-                    {t.landingStart}
-                  </Link>
-                </HoverLift>
-                <HoverLift className="w-full sm:w-auto">
-                  <Link
-                    href="/fitur"
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "lg" }),
-                      "w-full gap-2 sm:w-auto",
-                    )}
-                  >
-                    {t.landingLearnMore}
-                    <ArrowRightIcon className="size-4" />
-                  </Link>
-                </HoverLift>
+                <Link
+                  href="/login"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "w-full gap-2 px-8 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto",
+                  )}
+                >
+                  {t.landingStart}
+                </Link>
+                <Link
+                  href="/fitur"
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "lg" }),
+                    "w-full gap-2 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] sm:w-auto",
+                  )}
+                >
+                  {t.landingLearnMore}
+                  <ArrowRightIcon className="size-4" />
+                </Link>
               </div>
-            </Reveal>
+            </RevealCss>
 
-            <Reveal delay={0.25}>
+            <RevealCss delay={0.25}>
               <p className="text-xs text-muted-foreground">{t.landingFree}</p>
-            </Reveal>
+            </RevealCss>
           </section>
 
           <section className="relative isolate mx-auto mt-12 w-full max-w-4xl text-left">
@@ -150,12 +144,12 @@ export default async function HomePage() {
               aria-hidden
               className="pointer-events-none absolute -inset-6 -z-10 bg-hud-grid [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
             />
-            <Reveal delay={0.3} y={20}>
-              <AppPreview
+            <RevealCss delay={0.3}>
+              <AppPreviewLazy
                 sections={previewSections}
                 label={t.landingPreviewLabel}
               />
-            </Reveal>
+            </RevealCss>
           </section>
 
           <section className="mx-auto mt-20 w-full max-w-5xl text-left">
@@ -184,32 +178,30 @@ export default async function HomePage() {
                 const Icon = item.icon;
                 return (
                   <Reveal key={item.title} delay={index * REVEAL_STAGGER}>
-                    <HoverLift className="h-full">
-                      <Card className="relative h-full shadow-xs">
-                        <span
-                          aria-hidden
-                          className="absolute right-4 top-4 font-mono text-[10px] font-medium text-muted-foreground/60"
+                    <Card className="relative h-full shadow-xs">
+                      <span
+                        aria-hidden
+                        className="absolute right-4 top-4 font-mono text-[10px] font-medium text-muted-foreground/60"
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <CardContent className="flex flex-col gap-2 pt-6">
+                        <div
+                          className={cn(
+                            "flex size-10 items-center justify-center rounded-lg",
+                            item.tone,
+                          )}
                         >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <CardContent className="flex flex-col gap-2 pt-6">
-                          <div
-                            className={cn(
-                              "flex size-10 items-center justify-center rounded-lg",
-                              item.tone,
-                            )}
-                          >
-                            <Icon className="size-5" />
-                          </div>
-                          <h3 className="font-semibold text-foreground">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs leading-relaxed text-muted-foreground">
-                            {item.description}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </HoverLift>
+                          <Icon className="size-5" />
+                        </div>
+                        <h3 className="font-semibold text-foreground">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {item.description}
+                        </p>
+                      </CardContent>
+                    </Card>
                   </Reveal>
                 );
               })}
@@ -218,7 +210,6 @@ export default async function HomePage() {
         </main>
 
         <SiteFooter />
-      </div>
-    </MotionProvider>
+    </div>
   );
 }
