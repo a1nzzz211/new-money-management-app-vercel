@@ -48,7 +48,7 @@ Dashboard routes live in `app/(dashboard)/<name>/page.tsx`. Each has `loading.ts
 | --- | --- |
 | `profiles` | 1:1 `auth.users`; `locale`, `theme`, `currency`, `budget_mode`, avatar path, onboarding flags |
 | `categories` | per-user `income`/`expense`/`savings`; default categories protected; color |
-| `transactions` | `type` + positive `amount`; `occurred_on`; optional `savings_flow`, `debt_flow`, `goal_id`, `recurring_income_id`, `request_id` |
+| `transactions` | `type` + positive `amount`; `occurred_on`; optional `savings_flow`, `debt_flow`, `recurring_income_id`, `request_id`. No `goal_id`; goal links live in `goal_contributions`. |
 | `budgets` | unique `(user_id, category_id, month)`; month is `YYYY-MM-01`; expense only; `limit_mode`/amount/percent; `enforcement` override |
 | `savings_accounts` | bank/deposito/investment/cash; opening balance; archived; one auto savings category each |
 | `savings_goals` + `goal_contributions` | contribution RPC inserts a linked savings transaction |

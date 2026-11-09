@@ -303,6 +303,7 @@ const id = {
   guideOptionalMissing:
     "Fitur ini belum tampil pada data Anda saat ini. Penjelasan tetap ditampilkan.",
   guideOpen: "Buka panduan",
+  guideMenu: "Panduan",
   historyTitle: "Histori",
   historyDesc:
     "Telusuri seluruh transaksi dan ekspor data ke CSV atau XLSX.",
@@ -1289,6 +1290,7 @@ const en: Dictionary = {
   guideOptionalMissing:
     "This feature is not visible in your data yet. The explanation is still shown.",
   guideOpen: "Open guide",
+  guideMenu: "Guide",
   historyTitle: "History",
   historyDesc: "Browse all transactions and export to CSV or XLSX.",
   historyFrom: "From date",

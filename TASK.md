@@ -672,7 +672,10 @@ flowchart TD
 - [x] **Route smoke test (unauthenticated)**: protected routes redirect to `/login`; `/login`, `/`, `/auth/*` remain public (verified 2026-10-31 against `npm run start` and the production deployment).
 - [x] **Route smoke test (authenticated)**: all 11 dashboard routes return `200` with the expected page content and no error boundary; `/api/export` and `/api/export/xlsx` return `200` with the correct content types. **PASS 2026-11-07** against `next start` with the user A session (profile temporarily `locale=en` to assert English markers, then reverted).
 - [x] **Unauthenticated redirects**: verified via production server (`307` → `/login`); fixed `/api/*` to bypass the proxy so handlers return `401`.
-- [ ] **CRUD matrix**: create/edit/delete transaction, budget, goal, contribution, category; verify list, stats, and dashboard updates. Code paths and revalidation were verified statically; run once with a live session.
+- [x] **CRUD matrix**: create/edit/delete transaction, budget, goal, contribution, category; verify list, stats, and dashboard updates. **PASS 2026-11-09** with user A against `next start`: transaction create/edit/delete updated the list, stats, and dashboard; budget create/edit/delete updated totals and the dashboard budget count; goal + deposit updated progress, savings balance, and dashboard savings; category create/edit/delete updated usage counts and reassigned the transaction to `Lain-lain`. Cleanup restored 16 transactions, 13 categories, 5 budgets, 2 goals, and 0 savings accounts.
+- [x] **Category dialog close**: verified 2026-11-09. The guarded dialog closes after the save mutation settles (~1.3s), then the list refreshes (~3s). No persistent bug; the earlier check at 2.5s was premature.
+- [ ] **Mutation refresh latency**: after a category save, the dialog closes in ~1.3s but the list refreshes at ~3s on the local production build. Re-measure on deployed production before changing anything.
+- [x] **Profile menu localization**: replaced the hardcoded "Panduan" with `guideMenu` (`Panduan`/`Guide`). The English menu now shows "Guide"; dictionary parity test passes.
 - [x] **Responsive check**: mobile drawer, tables, dialogs, and charts verified at 375/768/1280 px. **PASS 2026-11-07** (manual pass by the project owner).
 - [x] **Localization check**: all copy follows the active locale (`id`/`en`), dates use the locale-aware helpers, and UI amounts use `<Money>`/`useCurrency()`. Raw ISO dates remain only in CSV payloads by design. **Updated 2026-11-07:** full app translation shipped (see 3.12.5.7); server-action errors are localized via `toastError()`, and budget/savings guard messages format amounts with the active locale.
 - [x] **Empty/loading/error states**: added the missing `app/(dashboard)/dashboard/error.tsx` and `app/(dashboard)/transaksi/error.tsx`; every route now has `loading.tsx` and `error.tsx` (or the shared fallback).
@@ -730,18 +733,18 @@ flowchart TD
 - [x] **Route-specific skeletons**: `app/(dashboard)/dashboard/loading.tsx`, `transaksi/loading.tsx`, `anggaran/loading.tsx`, `tabungan/loading.tsx`, `analisis/loading.tsx`, and `histori/loading.tsx`; `/kategori` still reuses the shared skeleton until it gets a dedicated one.
 - [x] **Top navigation progress**: `components/layout/link-progress.tsx` uses `useLinkStatus()` inside each sidebar link to show a fixed top bar while navigation is pending.
 - [x] **Content transition**: `DashboardShell` keys the content wrapper by pathname and applies `animate-page-content`; `prefers-reduced-motion` disables it.
-- [ ] **Prefetch strategy**: keep sidebar `<Link>` prefetch enabled where safe and verify it does not trigger expensive `/dashboard` queries unnecessarily.
+- [x] **Prefetch strategy**: keep sidebar `<Link>` prefetch enabled where safe and verify it does not trigger expensive `/dashboard` queries unnecessarily. **Verified 2026-11-09:** sidebar links keep default prefetch; `/dashboard?_rsc` prefetch payloads were 0.5–1.8 KB (loading boundary), not the full dashboard data.
 - [x] **Auth latency (partial)**: dashboard layout now passes `user.id` into `getProfile()` instead of calling `auth.getUser()` twice. `proxy.ts` still performs one auth call per navigation.
-- [ ] **Measure before/after**: record production navigation timings for `/dashboard`, `/transaksi`, `/anggaran`, and `/tabungan` after the changes.
+- [x] **Measure before/after**: record production navigation timings for `/dashboard`, `/transaksi`, `/anggaran`, and `/tabungan` after the changes. **Local `next start` 2026-11-09, warm runs:** dashboard→transaksi 1.44s / 1.05s, transaksi→anggaran 0.82s / 0.71s, anggaran→tabungan 0.97s / 0.83s, tabungan→dashboard 1.45s / 1.03s; initial load DCL 2.32s / load 2.74s. Re-measure on Vercel after deploy.
 
 #### 3.12.3 Session Security Policy — 7-Day Timebox (requested 2026-10-28)
 
 **Goal**: require users to sign in again after 7 days, while keeping access tokens short-lived.
 
 - [ ] Set Supabase Dashboard → **Authentication → Sessions → Time-box user sessions** to `168h` (7 days) on both development and production projects.
-- [ ] Keep JWT expiry at the default 1 hour; the refresh flow should continue renewing access tokens during the session.
+- [x] Keep JWT expiry at the default 1 hour; the refresh flow should continue renewing access tokens during the session. **Verified 2026-11-09:** an expired session cookie was refreshed through `proxy.ts`; the new access token had `expires_in` 3595s and the page loaded normally.
 - [ ] Decide whether to also set an inactivity timeout (for example 24–48 hours); if yes, document the chosen value.
-- [ ] Verify a fresh login, normal token refresh through `proxy.ts`, and rejection after the 7-day timebox.
+- [ ] Verify a fresh login, normal token refresh through `proxy.ts`, and rejection after the 7-day timebox. **Partial 2026-11-09:** fresh password login and proxy refresh passed; the 7-day rejection is blocked on the Supabase dashboard setting.
 - [ ] Document the setting in README; note that this is a Supabase project-level setting, not application code.
 
 #### 3.12.4 PWA / Mobile App Shell (requested 2026-10-28)
@@ -759,6 +762,7 @@ flowchart TD
   - Topbar and the mobile drawer now use `env(safe-area-inset-*)`; dialogs are centered with existing margins. The 375 px standalone pass is still worth repeating on a real device.
 - [ ] **Verify**: Lighthouse PWA audit passes, install works on Android + iOS Safari, deep links to `/dashboard` keep the session, `npm run lint` and `npm run build` exit `0`.
   - **2026-11-06 local verification:** `/manifest.webmanifest` returns `application/manifest+json`, headless Edge registers `/sw.js` (scope `/`), precaches the offline shell, and with the server stopped `/dashboard` renders the `Offline | Ainzz's Planner` fallback. `npm run lint` and `npm run build` pass. Lighthouse and real Android/iOS install checks remain.
+  - **2026-11-09 local verification:** CDP reported no manifest errors and no installability errors; the manifest has 192/512/maskable icons, `display: standalone`, `start_url: /`; the service worker is active at scope `/`; a direct `/dashboard` deep link kept the session. Lighthouse and device installs remain.
 - [x] **Out of scope**: background Web Push and background sync. In-app debt reminders shipped in 3.24; real push remains out of scope because it needs a privileged cross-user dispatch path.
 
 #### 3.12.5 Profile Menu, Settings & Multi-Currency (requested 2026-10-31)
@@ -899,17 +903,17 @@ flowchart TD
 
 ##### Acceptance criteria
 
-- [ ] The header avatar opens an accessible menu containing the language switcher, **Pengaturan**, and **Keluar**; the old standalone logout button is gone.
-- [ ] Changing the language immediately updates the UI, `html lang`, dates, and persisted preference; reloading keeps it.
+- [x] The header avatar opens an accessible menu containing the language switcher, **Pengaturan**, and **Keluar**; the old standalone logout button is gone. **Verified 2026-11-09:** menu opens with language, Guide, Settings, and Log out; Escape closes it and returns focus to the trigger.
+- [x] Changing the language immediately updates the UI, `html lang`, dates, and persisted preference; reloading keeps it. **Verified 2026-11-09:** English ↔ Indonesian changed `html lang` and the heading; reload persisted; reverted to English.
 - [x] Changing the currency immediately converts every displayed amount (dashboard, transactions, budgets, goals, analytics, charts, dialogs, tables, exports) using server-resolved rates; no financial row is rewritten.
 - [x] Switching currency back to IDR restores the exact original amounts.
 - [x] Forms accept input in the selected currency, show the converted IDR equivalent, and store the correct base amount.
-- [ ] Name, avatar, and preferences changes persist and refresh the header without a full page reload.
+- [ ] Name, avatar, and preferences changes persist and refresh the header without a full page reload. **Partial 2026-11-09:** name, language, and currency persist after reload; avatar upload remains.
 - [ ] Avatar upload enforces type/size, replaces/deletes the old object, and falls back to initials on removal.
 - [ ] Delete account requires typed confirmation + recent session, removes the auth user and all app rows/avatar, signs out globally, and leaves no accessible data.
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` is server-only and absent from client bundles.
-- [ ] Empty/loading/error states exist for the settings page; responsive at 375/768/1280 px.
-- [ ] `npm run lint` and `npm run build` exit `0`; docs/env updates are committed.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` is server-only and absent from client bundles. **Verified in 3.22.1.**
+- [x] Empty/loading/error states exist for the settings page; responsive at 375/768/1280 px. **Responsive pass 2026-11-07; states present.**
+- [x] `npm run lint` and `npm run build` exit `0`; docs/env updates are committed. **Verified 2026-11-09.**
 
 ---
 

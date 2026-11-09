@@ -160,7 +160,7 @@ export function ProfileMenu({
 
         <DropdownMenuItem render={<Link href="/dashboard?panduan=1" />}>
           <BookOpenIcon />
-          Panduan
+          {t.guideMenu}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/pengaturan" />}>
           <SettingsIcon />
