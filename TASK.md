@@ -1401,7 +1401,7 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 #### 3.30.1 Make — "Sisa aman" safe-to-spend
 
-> **Status 2026-11-10**: helper (`safeToSpend`), dashboard strip, `id`/`en` copy, and 6 tests shipped. Browser check at 375/768/1280 in both locales still manual.
+> **Status 2026-11-10**: helper (`safeToSpend`), dashboard hero, `id`/`en` copy, and 6 tests shipped. Net Balance is no longer a second headline; it is the subtotal inside the breakdown. Browser check at 375/768/1280 in both locales still manual.
 
 **Goal**: one number at the top of `/dashboard` that answers "how much can I still spend before the next income".
 
@@ -1428,7 +1428,8 @@ sisaAman = income received this month    // posted income + loan proceeds
 **Files**
 - `lib/analytics.ts`: pure `safeToSpend({ incomeBase, expense, debtDue, debtPaid, savings })` plus a `perDay` helper.
 - `lib/data.ts`: reuse the existing reads; add `listUnpaidDebtsDueBy(client, monthEnd)` if the current `listDebts({ status })` fetch is too wide.
-- `components/dashboard/dashboard-overview.tsx`: hero strip above the balance card, with a disclosure listing the five subtraction lines.
+- **Decision 2026-11-10: merged into the existing hero.** A separate strip next to the Net Balance card showed two near-identical numbers (net cash flow, and net cash flow minus bills); on a month with no unpaid bills they were identical. One headline now, with `net cash flow → bills → sisa aman` as its breakdown, so the relationship is visible instead of duplicated.
+- `components/dashboard/dashboard-overview.tsx`: the hero shows Sisa aman with its per-day figure and the receipt breakdown below it.
 - `lib/i18n/dictionaries.ts`, `tests/analytics.test.ts`.
 
 **Edge cases**
@@ -1442,6 +1443,7 @@ sisaAman = income received this month    // posted income + loan proceeds
 - [ ] The breakdown shows each subtraction with the category or debt it came from, checked visually.
 - [ ] Refreshes after transaction, debt, savings, goal, and income mutations.
 - [x] `id`/`en` copy, no hardcoded currency, tests for the double-count guard and the negative case. **6 tests, 73 passing 2026-11-10.**
+- [x] One headline number: net cash flow renders once, as the breakdown subtotal. **2026-11-10.**
 
 ---
 
@@ -1513,6 +1515,28 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - [ ] `npx tsc --noEmit`, `npm test`, `npm run lint`, `npm run build`.
 - [ ] Update the 3.1 status snapshot and the route list in `README.md`.
 - [ ] Re-run the two-user RLS check for `debts.direction`.
+
+---
+
+### 3.31 App Shell Scroll Container (2026-11-10)
+
+> **Status**: fixed 2026-11-10. Navigation no longer requires scrolling back to the top.
+
+**Problem**: on desktop the sidebar and the topbar scrolled away with the page, so changing pages meant scrolling up first.
+
+**Root cause**: the document itself was the scroll container (`min-h-screen` shell) and the `<aside>` had no height constraint or positioning, so it stretched with the page content and left the viewport. The topbar relied on `position: sticky` inside that same document scroll.
+
+**Fix**: one viewport-height shell with a single inner scroller.
+
+- Shell: `h-dvh overflow-hidden`, so the page no longer scrolls.
+- Sidebar: fixed 240 px column with `overflow-y-auto`, outside the scroller, always visible.
+- Topbar: static flex child above `<main>`; the `sticky` class was removed because it no longer applies.
+- `<main>`: `flex-1 min-h-0 overflow-y-auto`; the footer moved inside it so it still sits at the end of the content.
+- Route changes reset `main.scrollTop`, because the window no longer scrolls.
+
+**Verified 2026-11-10**: headless Edge against the production build and the real app stylesheet, at 1440 and 375 px. After scrolling the content box 900 px, the header and sidebar stay at `top: 0` and `document.scrollingElement.scrollTop` remains 0.
+
+**Not verified**: a signed-in session, so the guide overlay, dialogs, and table scroll behavior on the real dashboard are still a manual pass.
 
 ---
 
