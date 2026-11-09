@@ -8,6 +8,7 @@ const PUBLIC_PATHS = [
   "/login",
   "/auth",
   "/fitur",
+  "/lab",
   "/",
   "/api",
   "/offline.html",

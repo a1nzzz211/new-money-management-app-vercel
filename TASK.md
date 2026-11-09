@@ -1331,6 +1331,7 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] **Shell**: sidebar active pill, topbar, mobile drawer, and route transitions. **First slice 2026-11-09:** sliding brand pill with Motion, 240px sidebar, page fade retained.
 - [ ] **Pages in order**: dashboard → transaksi/histori → anggaran/tabungan/goals/hutang/pemasukan/kategori → analisis/pengaturan/login/landing/fitur. **First slice 2026-11-09:** dashboard and transaksi done; the rest inherit tokens/primitives and still need their page pass.
 - [ ] **Per-page checks**: 375/768/1280, light/dark, `id`/`en`, empty/loading/error states, keyboard focus, no behavior diff. **First slice:** dashboard and transaksi checked at 1280 light/dark and 375 dark; full matrix pending.
+- [x] **Design lab preview (2026-11-09)**: public `/lab/dashboard` with dummy data, an asymmetric layout, the brand system, and landing motion. Prototype only; the real dashboard and Supabase data are untouched. `/lab` was added to the public proxy paths.
 - [ ] **Screenshot handoff**: only after the last page is final, run 3.12.6.
 
 ---
