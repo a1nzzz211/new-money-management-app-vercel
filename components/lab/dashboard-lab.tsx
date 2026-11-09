@@ -257,7 +257,6 @@ export function DashboardLab() {
   const { resolvedTheme, setTheme } = useTheme();
   const [activeNav, setActiveNav] = useState("/dashboard");
   const [range, setRange] = useState<RangeId>("6m");
-  const isDark = resolvedTheme === "dark";
 
   const rangeData =
     range === "1m"
@@ -269,7 +268,8 @@ export function DashboardLab() {
   const totalExpense = rangeData.reduce((sum, point) => sum + point.expense, 0);
   const rangeLabel =
     RANGES.find((item) => item.id === range)?.label ?? "6 bln";
-  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const toggleTheme = () =>
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
 
   return (
     <MotionProvider>
@@ -353,11 +353,8 @@ export function DashboardLab() {
                   onClick={toggleTheme}
                   aria-label="Ganti tema"
                 >
-                  {isDark ? (
-                    <SunIcon className="size-4" />
-                  ) : (
-                    <MoonIcon className="size-4" />
-                  )}
+                  <SunIcon className="hidden size-4 dark:block" />
+                  <MoonIcon className="size-4 dark:hidden" />
                 </Button>
                 <span className="flex size-8 items-center justify-center rounded-full bg-brand text-xs font-semibold text-brand-foreground">
                   R
@@ -378,11 +375,8 @@ export function DashboardLab() {
                   onClick={toggleTheme}
                   aria-label="Ganti tema"
                 >
-                  {isDark ? (
-                    <SunIcon className="size-4" />
-                  ) : (
-                    <MoonIcon className="size-4" />
-                  )}
+                  <SunIcon className="hidden size-4 dark:block" />
+                  <MoonIcon className="size-4 dark:hidden" />
                 </Button>
                 <span className="flex size-7 items-center justify-center rounded-full bg-brand text-[10px] font-semibold text-brand-foreground">
                   R
