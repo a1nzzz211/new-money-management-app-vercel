@@ -20,6 +20,32 @@ interface TrendChartProps {
   data: MonthTotals[];
 }
 
+function ChartCursor({
+  x = 0,
+  y = 0,
+  width = 0,
+  height = 0,
+}: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}) {
+  return (
+    <rect
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      rx={6}
+      ry={6}
+      fill="var(--chart-cursor)"
+      stroke="var(--chart-cursor-stroke)"
+      strokeWidth={1}
+    />
+  );
+}
+
 export function TrendChart({ data }: TrendChartProps) {
   const { format, formatShort } = useCurrency();
   const { locale, t } = useI18n();
@@ -68,7 +94,7 @@ export function TrendChart({ data }: TrendChartProps) {
             tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
           />
           <Tooltip
-            cursor={{ fill: "var(--chart-cursor)", stroke: "transparent" }}
+            cursor={<ChartCursor />}
             formatter={(value: unknown) => [format(Number(value)), ""]}
             contentStyle={{
               backgroundColor: "var(--popover)",
