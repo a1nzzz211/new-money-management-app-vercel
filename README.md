@@ -148,6 +148,7 @@ Before deploying, complete this checklist:
    - Set **Site URL** to `https://your-app.vercel.app`.
    - Add `https://your-app.vercel.app/auth/callback` to **Redirect URLs**.
    - For preview deployments, also add a preview pattern such as `https://*-<team-slug>.vercel.app/**`, or set `NEXT_PUBLIC_SITE_URL` per preview environment.
+   - **Session lifetime (Free tier):** Supabase session time-box, inactivity timeout, and single-session enforcement are Pro-only. On Free, sessions last until sign-out; access tokens still expire in 1 hour and refresh tokens rotate through `proxy.ts`. For a hard 7-day cap, upgrade to Pro or add an app-level session cap.
 3. **Google OAuth**: keep the Supabase callback `https://<project-ref>.supabase.co/auth/v1/callback` in Google Cloud Console → Credentials → Authorized redirect URIs. The Vercel domain is configured only in Supabase, not in Google Cloud.
 4. **Database migrations**:
    - Fresh project: run `supabase/migrations/0001_init.sql`.

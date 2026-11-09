@@ -741,11 +741,13 @@ flowchart TD
 
 **Goal**: require users to sign in again after 7 days, while keeping access tokens short-lived.
 
-- [ ] Set Supabase Dashboard → **Authentication → Sessions → Time-box user sessions** to `168h` (7 days) on both development and production projects.
+> **Free-tier constraint (2026-11-09):** Supabase session time-box, inactivity timeout, and single-session enforcement are Pro-only. Free-tier sessions last until sign-out. Access tokens still expire in 1 hour and refresh tokens still rotate. **Decision 2026-11-09:** accept and document the limitation; revisit on Pro or add an app-level cap if a hard 7-day limit becomes required.
+
+- [x] Set Supabase Dashboard → **Authentication → Sessions → Time-box user sessions** to `168h` (7 days) on both development and production projects. **Not available on the Free tier; accepted 2026-11-09.**
 - [x] Keep JWT expiry at the default 1 hour; the refresh flow should continue renewing access tokens during the session. **Verified 2026-11-09:** an expired session cookie was refreshed through `proxy.ts`; the new access token had `expires_in` 3595s and the page loaded normally.
-- [ ] Decide whether to also set an inactivity timeout (for example 24–48 hours); if yes, document the chosen value.
-- [ ] Verify a fresh login, normal token refresh through `proxy.ts`, and rejection after the 7-day timebox. **Partial 2026-11-09:** fresh password login and proxy refresh passed; the 7-day rejection is blocked on the Supabase dashboard setting.
-- [ ] Document the setting in README; note that this is a Supabase project-level setting, not application code.
+- [x] Decide whether to also set an inactivity timeout (for example 24–48 hours); if yes, document the chosen value. **Not available on the Free tier; accepted 2026-11-09.**
+- [x] Verify a fresh login, normal token refresh through `proxy.ts`, and rejection after the 7-day timebox. **Fresh login and proxy refresh passed 2026-11-09. The 7-day rejection is not applicable on Free; revisit on Pro or with an app-level cap.**
+- [x] Document the setting in README; note that this is a Supabase project-level setting, not application code. **Documented in README → Deployment → Supabase Auth.**
 
 #### 3.12.4 PWA / Mobile App Shell (requested 2026-10-28)
 
