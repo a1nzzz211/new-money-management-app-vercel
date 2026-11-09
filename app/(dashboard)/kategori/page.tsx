@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getCategoryUsageCounts, listCategories } from "@/lib/data";
 import { getServerI18n } from "@/lib/i18n/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { CategoryList } from "@/components/categories/category-list";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,14 +25,12 @@ export default async function KategoriPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div data-tour="kategori-header">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {t.categoriesTitle}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t.categoriesDesc}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={t.navCategories}
+        title={t.categoriesTitle}
+        description={t.categoriesDesc}
+        tour="kategori-header"
+      />
 
       <div data-tour="kategori-list">
         <CategoryList

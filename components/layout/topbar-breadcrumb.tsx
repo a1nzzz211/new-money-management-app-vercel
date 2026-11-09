@@ -16,7 +16,11 @@ export function TopbarBreadcrumb() {
       ? pathname === "/dashboard"
       : pathname.startsWith(item.href),
   );
-  const label = active ? t[active.labelKey] : t.navDashboard;
+  const label = pathname.startsWith("/pengaturan")
+    ? t.settingsTitle
+    : active
+      ? t[active.labelKey]
+      : t.navDashboard;
 
   return (
     <div className="hidden items-center gap-2 text-xs text-muted-foreground md:flex">

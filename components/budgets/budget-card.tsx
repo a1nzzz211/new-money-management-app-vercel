@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetStatus } from "@/lib/analytics";
+import { cn } from "@/lib/utils";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
 interface BudgetCardProps {
@@ -50,7 +51,11 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
   const percentMode = budget.limit_mode === "percent";
 
   return (
-    <Card className="flex h-full flex-col ">
+    <Card className="relative flex h-full flex-col overflow-hidden">
+      <span
+        aria-hidden
+        className={cn("absolute inset-x-0 top-0 h-0.5", config.bar)}
+      />
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -61,7 +66,7 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
             <p className="truncate text-sm font-semibold text-foreground">
               {budget.category?.name ?? t.noCategory}
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
               {limitAvailable
                 ? `${usedPctDisplay}% ${t.usedPercent}`
                 : t.limitUnavailable}
@@ -104,13 +109,17 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">{t.spentLabel}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t.spentLabel}
+            </p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={spent} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">{t.limitLabel}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t.limitLabel}
+            </p>
             <p className="text-base font-bold tabular-nums text-foreground">
               {limitAvailable ? (
                 <Money value={limit} />

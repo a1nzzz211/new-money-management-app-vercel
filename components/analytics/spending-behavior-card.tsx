@@ -48,7 +48,7 @@ export function SpendingBehaviorCard({
               <TrendingDownIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 {t.largestExpense}
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
@@ -67,7 +67,7 @@ export function SpendingBehaviorCard({
               <CalendarIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 {t.dailyAverageExpense}
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
@@ -84,7 +84,7 @@ export function SpendingBehaviorCard({
               <PiggyBankIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 {t.savingsRatio}
               </p>
               <p className="truncate text-sm font-semibold text-foreground">
@@ -107,7 +107,7 @@ export function SpendingBehaviorCard({
               <TargetIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                 {t.budgetAdherence}
               </p>
               <p

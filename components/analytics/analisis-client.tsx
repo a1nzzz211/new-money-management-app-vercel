@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/page-header";
 import { TimeframeSelector } from "@/components/analytics/timeframe-selector";
 import { AnalyticsStats } from "@/components/analytics/analytics-stats";
 import { MonthlyTrendChart } from "@/components/analytics/monthly-trend-chart";
@@ -62,23 +63,25 @@ export function AnalisisClient({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="analisis-header">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.reportsTitle}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <PageHeader
+        eyebrow={t.navReports}
+        title={t.reportsTitle}
+        tour="analisis-header"
+        description={
+          <>
             {t.reportsSummaryBefore}{" "}
             <span className="font-semibold text-foreground">
               {range} {t.monthsSuffix}
             </span>
             .
-          </p>
-        </div>
-        <div data-tour="analisis-range">
-          <TimeframeSelector value={range} onChange={selectRange} />
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <div data-tour="analisis-range">
+            <TimeframeSelector value={range} onChange={selectRange} />
+          </div>
+        }
+      />
 
       {!snapshot.hasTransactions ? (
         <div className="flex min-h-[360px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 p-8 text-center">

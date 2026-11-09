@@ -14,6 +14,7 @@ import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus } from "@/lib/types";
 import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { cn } from "@/lib/utils";
 import { tanggal, hariIni } from "@/lib/format";
 import {
   ArchiveIcon,
@@ -34,7 +35,7 @@ interface GoalCardProps {
 
 const STATUS_CONFIG = {
   active: {
-    badge: "bg-primary/10 text-primary",
+    badge: "bg-brand/10 text-brand",
   },
   achieved: {
     badge: "bg-positive/10 text-positive ",
@@ -111,10 +112,14 @@ export function GoalCard({
     ? "bg-positive"
     : goal.status === "archived"
       ? "bg-muted-foreground"
-      : "bg-primary";
+      : "bg-brand";
 
   return (
-    <Card className="flex h-full flex-col ">
+    <Card className="relative flex h-full flex-col overflow-hidden">
+      <span
+        aria-hidden
+        className={cn("absolute inset-x-0 top-0 h-0.5", progressColor)}
+      />
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -166,13 +171,17 @@ export function GoalCard({
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">{t.collected}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t.collected}
+            </p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={saved} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">{t.goalTargetLabel}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t.goalTargetLabel}
+            </p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={target} />
             </p>
@@ -196,7 +205,9 @@ export function GoalCard({
                 </>
               )}
             </span>
-            <span className="font-semibold text-foreground">{progress}%</span>
+            <span className="font-mono text-xs font-semibold text-foreground">
+              {progress}%
+            </span>
           </div>
         </div>
 

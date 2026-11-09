@@ -12,6 +12,7 @@ import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
 import { Money } from "@/components/shared/money";
 import { MonthPicker } from "@/components/shared/month-picker";
+import { PageHeader } from "@/components/shared/page-header";
 import { BudgetStats } from "@/components/budgets/budget-stats";
 import { BudgetList } from "@/components/budgets/budget-list";
 import { BudgetModeToggle } from "@/components/budgets/budget-mode-toggle";
@@ -50,12 +51,13 @@ export default async function AnggaranPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="anggaran-header">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.budgetTitle}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <PageHeader
+        eyebrow={t.navBudgets}
+        title={t.budgetTitle}
+        tour="anggaran-header"
+        actions={<MonthPicker />}
+        description={
+          <>
             {t.budgetPageDescBefore}{" "}
             <span className="font-semibold text-foreground">
               {namaBulan(month, locale)}
@@ -65,27 +67,26 @@ export default async function AnggaranPage({
               <Money value={income.base} />
             </span>
             ).
-          </p>
-          {income.base > income.actual && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t.includedScheduledIncome}{" "}
-              <span className="font-medium text-foreground">
-                <Money value={income.base - income.actual} />
+            {income.base > income.actual && (
+              <span className="mt-1 block text-xs">
+                {t.includedScheduledIncome}{" "}
+                <span className="font-medium text-foreground">
+                  <Money value={income.base - income.actual} />
+                </span>
+                .
               </span>
-              .
-            </p>
-          )}
-          {income.base <= 0 && (
-            <p className="mt-1 text-xs text-warning ">
-              {t.noIncomeThisMonth}
-            </p>
-          )}
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t.debtPaymentsBudgetNote}
-          </p>
-        </div>
-        <MonthPicker />
-      </div>
+            )}
+            {income.base <= 0 && (
+              <span className="mt-1 block text-xs text-warning">
+                {t.noIncomeThisMonth}
+              </span>
+            )}
+            <span className="mt-1 block text-xs">
+              {t.debtPaymentsBudgetNote}
+            </span>
+          </>
+        }
+      />
 
       <div data-tour="anggaran-mode">
         <BudgetModeToggle mode={globalMode} />

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ensureMonthlyIncomePosted, listTransactions } from "@/lib/data";
 import { bulanIni, tanggalValid } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { DateRangeFilter } from "@/components/history/date-range-filter";
 import { ExportCsvButton } from "@/components/history/export-csv-button";
 import { ExportXlsxButton } from "@/components/history/export-xlsx-button";
@@ -74,21 +75,21 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start" data-tour="histori-header">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.historyTitle}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t.historyDesc}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2" data-tour="histori-export">
-          <ExportCsvButton from={from} to={to} disabled={count === 0} />
-          <ExportXlsxButton from={from} to={to} disabled={count === 0} />
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={t.navHistory}
+        title={t.historyTitle}
+        description={t.historyDesc}
+        tour="histori-header"
+        actions={
+          <div
+            className="flex flex-wrap items-center gap-2"
+            data-tour="histori-export"
+          >
+            <ExportCsvButton from={from} to={to} disabled={count === 0} />
+            <ExportXlsxButton from={from} to={to} disabled={count === 0} />
+          </div>
+        }
+      />
 
       <div data-tour="histori-filter">
         <DateRangeFilter from={from ?? ""} to={to ?? ""} />

@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { MetricCard } from "@/components/shared/metric-card";
 import { Money } from "@/components/shared/money";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { DebtTotals } from "@/lib/analytics";
@@ -18,94 +18,35 @@ interface DebtStatsProps {
 export function DebtStats({ totals, locale }: DebtStatsProps) {
   const t = getDictionary(locale);
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.totalActiveDebt}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <HandCoinsIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            <Money value={totals.activeAmount} />
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {totals.activeCount} {t.unpaidCount}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.sevenDays}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-warning/10 text-warning ">
-              <CalendarClockIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {totals.dueSoonCount} {t.dueSoonCount}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t.paySoon}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.overdueStats}
-            </span>
-            <div
-              className={`flex size-7 items-center justify-center rounded-md ${
-                totals.overdueCount > 0
-                  ? "bg-negative/10 text-negative "
-                  : "bg-muted text-muted-foreground"
-              }`}
-            >
-              <AlertTriangleIcon className="size-3.5" />
-            </div>
-          </div>
-          <p
-            className={`mt-1.5 text-base font-bold tabular-nums sm:text-lg ${
-              totals.overdueCount > 0
-                ? "text-negative "
-                : "text-foreground"
-            }`}
-          >
-            {totals.overdueCount} {t.overdueCount}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t.pastDue}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.counterparties}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
-              <UsersIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {totals.counterpartyCount} {t.people}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t.withActiveDebts}
-          </p>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <MetricCard
+        label={t.totalActiveDebt}
+        value={<Money value={totals.activeAmount} />}
+        note={`${totals.activeCount} ${t.unpaidCount}`}
+        icon={HandCoinsIcon}
+        tone="brand"
+      />
+      <MetricCard
+        label={t.sevenDays}
+        value={`${totals.dueSoonCount} ${t.dueSoonCount}`}
+        note={t.paySoon}
+        icon={CalendarClockIcon}
+        tone="warning"
+      />
+      <MetricCard
+        label={t.overdueStats}
+        value={`${totals.overdueCount} ${t.overdueCount}`}
+        note={t.pastDue}
+        icon={AlertTriangleIcon}
+        tone={totals.overdueCount > 0 ? "negative" : "neutral"}
+      />
+      <MetricCard
+        label={t.counterparties}
+        value={`${totals.counterpartyCount} ${t.people}`}
+        note={t.withActiveDebts}
+        icon={UsersIcon}
+        tone="neutral"
+      />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import {
   debtRemaining,
 } from "@/lib/analytics";
 import { tanggal } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Debt } from "@/lib/types";
 import {
   CheckIcon,
@@ -35,15 +36,19 @@ interface DebtCardProps {
 const HEALTH_CONFIG = {
   overdue: {
     badge: "bg-negative/10 text-negative ",
+    rail: "bg-negative",
   },
   dueSoon: {
     badge: "bg-warning/10 text-warning ",
+    rail: "bg-warning",
   },
   upcoming: {
-    badge: "bg-primary/10 text-primary",
+    badge: "bg-brand/10 text-brand",
+    rail: "bg-brand",
   },
   paid: {
     badge: "bg-positive/10 text-positive ",
+    rail: "bg-positive",
   },
 } as const;
 
@@ -73,7 +78,11 @@ export function DebtCard({
   const progress = Math.round(debtPaidPct(debt) * 100);
 
   return (
-    <Card className="flex h-full flex-col ">
+    <Card className="relative flex h-full flex-col overflow-hidden">
+      <span
+        aria-hidden
+        className={cn("absolute inset-x-0 top-0 h-0.5", config.rail)}
+      />
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">
@@ -139,13 +148,17 @@ export function DebtCard({
       <CardContent className="flex flex-1 flex-col gap-3">
         <div className="flex items-end justify-between gap-2">
           <div>
-            <p className="text-xs text-muted-foreground">{t.remainingDebt}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t.remainingDebt}
+            </p>
             <p className="text-base font-bold tabular-nums text-foreground">
               <Money value={remaining} />
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">{t.totalDebt}</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+              {t.totalDebt}
+            </p>
             <p className="text-sm font-semibold text-foreground">
               <Money value={Number(debt.amount)} />
             </p>
@@ -165,7 +178,9 @@ export function DebtCard({
             <span>
               {t.paidAmount} <Money value={Number(debt.paid_amount)} />
             </span>
-            <span className="font-semibold text-foreground">{progress}%</span>
+            <span className="font-mono text-xs font-semibold text-foreground">
+              {progress}%
+            </span>
           </div>
         </div>
 

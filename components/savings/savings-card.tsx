@@ -7,6 +7,7 @@ import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { savingsAccountTypeLabel } from "@/lib/savings-labels";
 import { tanggalPendek } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { SavingsAccountBalance } from "@/lib/types";
 import {
   ArchiveIcon,
@@ -39,12 +40,16 @@ export function SavingsCard({
 
   return (
     <Card
-      className={
-        archived
-          ? "flex h-full flex-col opacity-70"
-          : "flex h-full flex-col "
-      }
+      className={cn(
+        "relative flex h-full flex-col overflow-hidden",
+        archived && "opacity-70",
+      )}
     >
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-0.5"
+        style={{ backgroundColor: account.color }}
+      />
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="flex min-w-0 items-center gap-2">
           <span
@@ -113,7 +118,9 @@ export function SavingsCard({
 
       <CardContent className="flex flex-1 flex-col gap-3">
         <div>
-          <p className="text-xs text-muted-foreground">{t.currentBalance}</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            {t.currentBalance}
+          </p>
           <p className="text-xl font-bold tabular-nums text-foreground">
             <Money value={Number(account.balance)} />
           </p>

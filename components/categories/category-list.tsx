@@ -153,7 +153,7 @@ export function CategoryList({
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
                               {usage} {t.usageCountSuffix}
                             </p>
                           </div>

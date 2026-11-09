@@ -11,6 +11,8 @@ import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/shared/page-header";
+import { TabNav } from "@/components/shared/tab-nav";
 import { GoalStats } from "@/components/goals/goal-stats";
 import { GoalList } from "@/components/goals/goal-list";
 import { GOAL_STATUSES } from "@/lib/validation";
@@ -65,61 +67,40 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-tour="goals-header">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.goalsTitle}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t.goalsPageDesc}
-          </p>
-        </div>
-        <Link
-          href="/tabungan"
-          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-1.5")}
-        >
-          <PiggyBankIcon className="size-4" />
-          {t.viewSavings}
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow={t.navGoals}
+        title={t.goalsTitle}
+        description={t.goalsPageDesc}
+        tour="goals-header"
+        actions={
+          <Link
+            href="/tabungan"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "gap-1.5",
+            )}
+          >
+            <PiggyBankIcon className="size-4" />
+            {t.viewSavings}
+          </Link>
+        }
+      />
 
       <div data-tour="goals-stats">
         <GoalStats goals={goals} locale={locale} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1" data-tour="goals-tabs">
-        {TABS.map((tab) => {
-          const count = goals.filter((goal) => goal.status === tab.value).length;
-          const isActive = status === tab.value;
-
-          return (
-            <Link
-              key={tab.value}
-              href={
-                tab.value === "active" ? "/goals" : `/goals?status=${tab.value}`
-              }
-              className={cn(
-                buttonVariants({
-                  variant: isActive ? "secondary" : "ghost",
-                  size: "sm",
-                }),
-                "gap-1.5",
-              )}
-            >
-              {t[tab.labelKey]}
-              <span
-                className={cn(
-                  "rounded-full px-1.5 text-xs font-semibold tabular-nums",
-                  isActive
-                    ? "bg-foreground/10 text-foreground"
-                    : "bg-muted text-muted-foreground",
-                )}
-              >
-                {count}
-              </span>
-            </Link>
-          );
-        })}
+      <div data-tour="goals-tabs">
+        <TabNav
+          label={t.goalsTitle}
+          items={TABS.map((tab) => ({
+            href:
+              tab.value === "active" ? "/goals" : `/goals?status=${tab.value}`,
+            label: t[tab.labelKey],
+            count: goals.filter((goal) => goal.status === tab.value).length,
+            active: status === tab.value,
+          }))}
+        />
       </div>
 
       <div data-tour="goals-list">

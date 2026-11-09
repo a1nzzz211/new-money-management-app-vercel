@@ -153,15 +153,19 @@ export function TransactionTable({
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/40">
-                  <TableHead className="w-[120px] text-xs">{t.dateColumn}</TableHead>
-                  <TableHead className="text-xs">
+                  <TableHead className="w-[120px] font-mono text-[10px] uppercase tracking-[0.12em]">
+                    {t.dateColumn}
+                  </TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-[0.12em]">
                     {t.descriptionCategory}
                   </TableHead>
-                  <TableHead className="w-[110px] text-xs">{t.typeColumn}</TableHead>
-                  <TableHead className="w-[150px] text-right text-xs">
+                  <TableHead className="w-[110px] font-mono text-[10px] uppercase tracking-[0.12em]">
+                    {t.typeColumn}
+                  </TableHead>
+                  <TableHead className="w-[150px] text-right font-mono text-[10px] uppercase tracking-[0.12em]">
                     {t.amountColumn}
                   </TableHead>
-                  <TableHead className="w-[120px] text-right text-xs">
+                  <TableHead className="w-[120px] text-right font-mono text-[10px] uppercase tracking-[0.12em]">
                     {t.actionsColumn}
                   </TableHead>
                 </TableRow>
@@ -180,7 +184,7 @@ export function TransactionTable({
                   return (
                     <TableRow key={tx.id} className="hover:bg-muted/30">
                       {/* Date */}
-                      <TableCell className="text-sm text-muted-foreground font-medium">
+                      <TableCell className="font-mono text-xs text-muted-foreground">
                         {tanggal(tx.occurred_on, locale)}
                       </TableCell>
 

@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { MetricCard } from "@/components/shared/metric-card";
 import { Money } from "@/components/shared/money";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { MonthlyIncome } from "@/lib/types";
@@ -27,73 +27,32 @@ export function IncomeStats({
   const active = incomes.filter((income) => income.is_active);
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.plannedIncome}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-positive/10 text-positive ">
-              <BanknoteIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-positive  sm:text-lg">
-            <Money value={plannedTotal} />
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.recordedThisMonth}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <CheckCircle2Icon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            <Money value={actualThisMonth} />
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.activeSchedules}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-info/10 text-info ">
-              <RepeatIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {active.length}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.automatic}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-warning/10 text-warning ">
-              <CalendarClockIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            {active.filter((income) => income.auto_post).length}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t.postedMonthly}
-          </p>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <MetricCard
+        label={t.plannedIncome}
+        value={<Money value={plannedTotal} />}
+        icon={BanknoteIcon}
+        tone="positive"
+      />
+      <MetricCard
+        label={t.recordedThisMonth}
+        value={<Money value={actualThisMonth} />}
+        icon={CheckCircle2Icon}
+        tone="brand"
+      />
+      <MetricCard
+        label={t.activeSchedules}
+        value={active.length}
+        icon={RepeatIcon}
+        tone="info"
+      />
+      <MetricCard
+        label={t.automatic}
+        value={active.filter((income) => income.auto_post).length}
+        note={t.postedMonthly}
+        icon={CalendarClockIcon}
+        tone="warning"
+      />
     </div>
   );
 }

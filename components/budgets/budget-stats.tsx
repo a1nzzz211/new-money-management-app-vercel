@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { MetricCard } from "@/components/shared/metric-card";
 import { Money } from "@/components/shared/money";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { BudgetStatus } from "@/lib/analytics";
@@ -42,114 +42,64 @@ export function BudgetStats({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Card className="">
-          <CardContent className="p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t.totalBudget}
-              </span>
-              <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-                <TargetIcon className="size-3.5" />
-              </div>
-            </div>
-            <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-              <Money value={totalLimit} />
-            </p>
-            <p
-              className={`text-xs ${
-                allocationPct !== null && allocationPct > 100
-                  ? "font-medium text-negative "
-                  : "text-muted-foreground"
-              }`}
-            >
-              {allocationPct === null
-                ? t.noIncome
-                : `${allocationPct}% ${t.percentOfIncome}`}
-            </p>
-            {incomeBase > 0 && (
-              <p
-                className={`text-xs ${
-                  allocationRemaining < 0
-                    ? "font-medium text-negative "
-                    : "text-muted-foreground"
-                }`}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <MetricCard
+          label={t.totalBudget}
+          value={<Money value={totalLimit} />}
+          note={
+            <>
+              <span
+                className={
+                  allocationPct !== null && allocationPct > 100
+                    ? "font-medium text-negative"
+                    : undefined
+                }
               >
-                {t.remainingAllocation} <Money value={allocationRemaining} />
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="">
-          <CardContent className="p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t.totalSpent}
+                {allocationPct === null
+                  ? t.noIncome
+                  : `${allocationPct}% ${t.percentOfIncome}`}
               </span>
-              <div className="flex size-7 items-center justify-center rounded-md bg-warning/10 text-warning ">
-                <WalletIcon className="size-3.5" />
-              </div>
-            </div>
-            <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-              <Money value={totalSpent} />
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="">
-          <CardContent className="p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t.remainingBudgetLabel}
-              </span>
-              <div className="flex size-7 items-center justify-center rounded-md bg-positive/10 text-positive ">
-                <PiggyBankIcon className="size-3.5" />
-              </div>
-            </div>
-            <p
-              className={`mt-1.5 text-base font-bold tabular-nums sm:text-lg ${
-                remaining < 0
-                  ? "text-negative "
-                  : "text-positive "
-              }`}
-            >
-              <Money value={remaining} />
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="">
-          <CardContent className="p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t.overLimit}
-              </span>
-              <div
-                className={`flex size-7 items-center justify-center rounded-md ${
-                  overCount > 0
-                    ? "bg-negative/10 text-negative "
-                    : "bg-muted text-muted-foreground"
-                }`}
-              >
-                <AlertTriangleIcon className="size-3.5" />
-              </div>
-            </div>
-            <p
-              className={`mt-1.5 text-base font-bold tabular-nums sm:text-lg ${
-                overCount > 0
-                  ? "text-negative "
-                  : "text-foreground"
-              }`}
-            >
-              {overCount} {t.categoryCount}
-            </p>
-          </CardContent>
-        </Card>
+              {incomeBase > 0 ? (
+                <span className="mt-0.5 block">
+                  {t.remainingAllocation}{" "}
+                  <span
+                    className={
+                      allocationRemaining < 0
+                        ? "font-medium text-negative"
+                        : "text-foreground"
+                    }
+                  >
+                    <Money value={allocationRemaining} />
+                  </span>
+                </span>
+              ) : null}
+            </>
+          }
+          icon={TargetIcon}
+          tone="brand"
+        />
+        <MetricCard
+          label={t.totalSpent}
+          value={<Money value={totalSpent} />}
+          icon={WalletIcon}
+          tone="warning"
+        />
+        <MetricCard
+          label={t.remainingBudgetLabel}
+          value={<Money value={remaining} />}
+          icon={PiggyBankIcon}
+          tone={remaining < 0 ? "negative" : "positive"}
+        />
+        <MetricCard
+          label={t.overLimit}
+          value={`${overCount} ${t.categoryCount}`}
+          icon={AlertTriangleIcon}
+          tone={overCount > 0 ? "negative" : "neutral"}
+        />
       </div>
 
       {unavailableCount > 0 && (
-        <p className="text-xs text-warning ">
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-warning">
           {unavailableCount} {t.unavailableBudgetsNote}
         </p>
       )}

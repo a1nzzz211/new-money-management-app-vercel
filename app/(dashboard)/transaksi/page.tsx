@@ -12,6 +12,7 @@ import {
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni, bulanValid } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { TransactionStats } from "@/components/transactions/transaction-stats";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionTable } from "@/components/transactions/transaction-table";
@@ -116,15 +117,12 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Page Header */}
-      <div data-tour="transaksi-header">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {t.transactionsTitle}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t.transactionsDesc}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={t.navTransactions}
+        title={t.transactionsTitle}
+        description={t.transactionsDesc}
+        tour="transaksi-header"
+      />
 
       {/* Summary Stats */}
       <div data-tour="transaksi-stats">

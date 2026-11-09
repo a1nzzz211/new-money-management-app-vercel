@@ -8,6 +8,7 @@ import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerI18n } from "@/lib/i18n/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { AvatarUploader } from "@/components/settings/avatar-uploader";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
@@ -48,11 +49,11 @@ export default async function PengaturanPage() {
   if (!profile) {
     return (
       <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            {t.settingsTitle}
-          </h1>
-        </div>
+        <PageHeader
+          eyebrow={t.settingsEyebrow}
+          title={t.settingsTitle}
+          tour="pengaturan-header"
+        />
         <div className="rounded-xl border border-dashed bg-card/50 p-8 text-center text-sm text-muted-foreground">
           {t.profileNotFound}
         </div>
@@ -74,12 +75,12 @@ export default async function PengaturanPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div data-tour="pengaturan-header">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {t.settingsTitle}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t.settingsDesc}</p>
-      </div>
+      <PageHeader
+        eyebrow={t.settingsEyebrow}
+        title={t.settingsTitle}
+        description={t.settingsDesc}
+        tour="pengaturan-header"
+      />
 
       <div data-tour="pengaturan-guide">
         <GuideCard />

@@ -1,4 +1,4 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { MetricCard } from "@/components/shared/metric-card";
 import { Money } from "@/components/shared/money";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { GoalWithProgress } from "@/lib/data";
@@ -28,54 +28,26 @@ export function GoalStats({ goals, locale }: GoalStatsProps) {
       : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.totalCollected}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-positive/10 text-positive ">
-              <PiggyBankIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-positive  sm:text-lg">
-            <Money value={totalSaved} />
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.goalTargetLabel}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-              <TargetIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-foreground sm:text-lg">
-            <Money value={activeTarget} />
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card className="col-span-2 sm:col-span-1">
-        <CardContent className="p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">
-              {t.averageProgress}
-            </span>
-            <div className="flex size-7 items-center justify-center rounded-md bg-info/10 text-info ">
-              <TrendingUpIcon className="size-3.5" />
-            </div>
-          </div>
-          <p className="mt-1.5 text-base font-bold tabular-nums text-info  sm:text-lg">
-            {averageProgress.toFixed(0)}%
-          </p>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <MetricCard
+        label={t.totalCollected}
+        value={<Money value={totalSaved} />}
+        icon={PiggyBankIcon}
+        tone="positive"
+      />
+      <MetricCard
+        label={t.goalTargetLabel}
+        value={<Money value={activeTarget} />}
+        icon={TargetIcon}
+        tone="brand"
+      />
+      <MetricCard
+        className="col-span-2 sm:col-span-1"
+        label={t.averageProgress}
+        value={`${averageProgress.toFixed(0)}%`}
+        icon={TrendingUpIcon}
+        tone="info"
+      />
     </div>
   );
 }

@@ -130,7 +130,7 @@ export function HistoryTable({
             <TableHeader>
               <TableRow className="bg-muted/40">
                 <TableHead
-                  className="w-[120px] text-xs"
+                  className="w-[120px] font-mono text-[10px] uppercase tracking-[0.12em]"
                   aria-sort={
                     sort === "date"
                       ? dir === "asc"
@@ -148,11 +148,17 @@ export function HistoryTable({
                     {renderSortIcon("date")}
                   </button>
                 </TableHead>
-                <TableHead className="w-[110px] text-xs">{t.historyType}</TableHead>
-                <TableHead className="text-xs">{t.historyCategory}</TableHead>
-                <TableHead className="text-xs">{t.historyNotes}</TableHead>
+                <TableHead className="w-[110px] font-mono text-[10px] uppercase tracking-[0.12em]">
+                  {t.historyType}
+                </TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.12em]">
+                  {t.historyCategory}
+                </TableHead>
+                <TableHead className="font-mono text-[10px] uppercase tracking-[0.12em]">
+                  {t.historyNotes}
+                </TableHead>
                 <TableHead
-                  className="w-[150px] text-right text-xs"
+                  className="w-[150px] text-right font-mono text-[10px] uppercase tracking-[0.12em]"
                   aria-sort={
                     sort === "amount"
                       ? dir === "asc"
@@ -183,7 +189,7 @@ export function HistoryTable({
 
                 return (
                   <TableRow key={tx.id} className="hover:bg-muted/30">
-                    <TableCell className="text-sm font-medium text-muted-foreground">
+                    <TableCell className="font-mono text-xs text-muted-foreground">
                       {tanggal(tx.occurred_on, locale)}
                     </TableCell>
 

@@ -133,7 +133,11 @@ export function IncomeList({
                   income.start_month <= monthStart &&
                   (!income.end_month || income.end_month >= monthStart);
                 return (
-                  <Card key={income.id} className="">
+                  <Card key={income.id} className="relative overflow-hidden">
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 top-0 h-0.5 bg-positive"
+                    />
                     <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground">

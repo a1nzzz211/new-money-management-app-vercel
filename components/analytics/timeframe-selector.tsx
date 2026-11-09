@@ -25,7 +25,7 @@ export function TimeframeSelector({ value, onChange }: TimeframeSelectorProps) {
     <div
       role="group"
       aria-label={t.analysisTimeframeAria}
-      className="inline-flex items-center gap-1 self-start rounded-lg border bg-card p-1"
+      className="inline-flex items-center gap-0.5 self-start rounded-lg border bg-muted/40 p-0.5"
     >
       {ANALYTICS_RANGES.map((range) => {
         const active = range === value;
@@ -36,10 +36,10 @@ export function TimeframeSelector({ value, onChange }: TimeframeSelectorProps) {
             aria-pressed={active}
             onClick={() => onChange(range)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+              "rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               active
-                ? "bg-primary text-primary-foreground "
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "bg-card text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {rangeLabels[range]}

@@ -10,6 +10,7 @@ import {
 } from "@/lib/data";
 import { bulanIni, namaBulan } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
+import { PageHeader } from "@/components/shared/page-header";
 import { IncomeStats } from "@/components/incomes/income-stats";
 import { IncomeList } from "@/components/incomes/income-list";
 
@@ -41,14 +42,12 @@ export default async function PemasukanPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div data-tour="pemasukan-header">
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          {t.incomeTitle}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t.incomePageDescBefore} {namaBulan(month, locale)}.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={t.navIncome}
+        title={t.incomeTitle}
+        description={`${t.incomePageDescBefore} ${namaBulan(month, locale)}.`}
+        tour="pemasukan-header"
+      />
 
       <div data-tour="pemasukan-stats">
         <IncomeStats

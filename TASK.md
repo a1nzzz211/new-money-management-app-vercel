@@ -1350,6 +1350,19 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 
 ---
 
+### 3.27 App Pages Lab Pass — Transactions, Planning, Reports, Settings (requested 2026-11-10)
+
+> **Status**: complete (2026-11-10). The approved dashboard-lab system is applied to the remaining app pages. Queries, actions, dialogs, forms, filters, and empty/loading/error states are unchanged. The 3.12.6 screenshot task stays blocked until the last page is final.
+
+- [x] **Shared primitives**: `PageHeader` (mono eyebrow, title, actions), `MetricCard` (focal and standard), and `TabNav` for link tabs.
+- [x] **Transactions**: `/transaksi` and `/histori` headers, stat rail, table headers, and money alignment.
+- [x] **Planning**: `/anggaran`, `/tabungan`, and `/goals` headers, stat rails, tab tracks, and card labels.
+- [x] **Obligations**: `/hutang`, `/pemasukan`, and `/kategori` headers, stat rails, card labels, and group headers.
+- [x] **Reports and settings**: `/analisis` header, timeframe control, chart cards, and `/pengaturan` header and surfaces.
+- [x] **Verify**: 390/768/1024/1280, light/dark, `id`, dialogs unchanged, keyboard focus, no horizontal overflow, no money clipping, no behavior diff; then tsc, 67 tests, lint, build.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:
