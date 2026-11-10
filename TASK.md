@@ -1654,12 +1654,12 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 **Problem**: native `input[type=date]` and `input[type=month]` render in the browser's locale. An Indonesian user saw `11/10/2026`, English month names in the calendar, and `November 2026` in month fields, no matter the app language.
 
 **Fix**: two shared fields in `components/ui/`:
-- `DateField`: a button that shows `dd-MM-yyyy` in Indonesian and `MMM d, yyyy` in English, opening a `Calendar` popover with the matching date-fns locale. Optional clearing for fields like a goal deadline.
+- `DateField`: a button that shows `11-Nov-2026` in both locales (the month abbreviation is localized), opening a `Calendar` popover with the matching date-fns locale. One rule instead of a per-locale order, so the same field never reads differently between languages. Optional clearing for fields like a goal deadline.
 - `MonthField`: a `Select` of months labelled through `namaBulan`, so the month name and order are the app's, not the browser's.
 
 Replaced all 13 native date/month inputs: transaction date, goal contribution date, debt due date, debt payment date, savings entry date, goal deadline, ledger range filter (two), income start and end months.
 
-**Verified 2026-11-11**: in Indonesian the transaction date showed `11-11-2026` and the calendar rendered Indonesian month and day names. The profile locale was restored to English afterwards. `tsc`, 73 tests, `lint`, `build` pass.
+**Verified 2026-11-11**: the transaction date showed `11-Nov-2026` in both Indonesian and English, each with its own calendar locale. The profile locale was restored to English afterwards. `tsc`, 73 tests, `lint`, `build` pass.
 
 ---
 

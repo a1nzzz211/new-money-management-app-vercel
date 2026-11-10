@@ -30,8 +30,8 @@ interface DateFieldProps {
 /**
  * Date input that follows the app locale instead of the browser's. Native
  * `input[type=date]` renders in the OS locale, so an Indonesian user saw
- * 11/10/2026. This shows `dd-MM-yyyy` for Indonesian and `MMM d, yyyy` for
- * English, and always stores ISO.
+ * 11/10/2026. This shows `11-Nov-2026` in both languages (the month name is
+ * localized) and always stores ISO.
  */
 export function DateField({
   id,
@@ -50,10 +50,11 @@ export function DateField({
 
   const parsed = value ? parseISO(value) : null;
   const selected = parsed && isValid(parsed) ? parsed : undefined;
+  // One rule for both locales: day, short month, year. A bare numeric month was
+  // ambiguous, and switching order per locale made the same field read
+  // differently in the two languages.
   const display = selected
-    ? format(selected, locale === "en" ? "MMM d, yyyy" : "dd-MM-yyyy", {
-        locale: dateLocale,
-      })
+    ? format(selected, "dd-MMM-yyyy", { locale: dateLocale })
     : null;
 
   return (
