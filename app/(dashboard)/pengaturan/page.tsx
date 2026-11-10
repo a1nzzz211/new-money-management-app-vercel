@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CalendarIcon, MailIcon } from "lucide-react";
+import {
+  BellIcon,
+  DatabaseIcon,
+  SlidersHorizontalIcon,
+  TagsIcon,
+  UserIcon,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { getCategoryUsageCounts, listCategories } from "@/lib/data";
@@ -87,12 +94,51 @@ export default async function PengaturanPage() {
         tour="pengaturan-header"
       />
 
+      <div className="grid gap-6 lg:grid-cols-[190px_minmax(0,1fr)] lg:items-start">
+        <nav
+          aria-label={t.settingsTitle}
+          className="flex gap-1 overflow-x-auto rounded-xl border bg-card p-1 lg:sticky lg:top-4 lg:flex-col lg:overflow-visible"
+        >
+          {[
+            { href: "#profile", label: t.profile, icon: UserIcon },
+            {
+              href: "#preferences",
+              label: t.preferences,
+              icon: SlidersHorizontalIcon,
+            },
+            {
+              href: "#notifications",
+              label: t.notifSettingsTitle,
+              icon: BellIcon,
+            },
+            { href: "#kategori", label: t.categoriesTitle, icon: TagsIcon },
+            { href: "#data", label: t.dataDownloadTitle, icon: DatabaseIcon },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className="flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Icon className="size-3.5" />
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="flex min-w-0 flex-col gap-6">
       <div data-tour="pengaturan-guide">
         <GuideCard />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card className="relative overflow-hidden" data-tour="pengaturan-profile">
+        <Card
+          id="profile"
+          className="relative scroll-mt-6 overflow-hidden"
+          data-tour="pengaturan-profile"
+        >
           <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
           <CardHeader>
             <CardTitle>{t.profile}</CardTitle>
@@ -129,7 +175,11 @@ export default async function PengaturanPage() {
           </CardContent>
         </Card>
 
-        <Card className="relative overflow-hidden" data-tour="pengaturan-preferences">
+        <Card
+          id="preferences"
+          className="relative scroll-mt-6 overflow-hidden"
+          data-tour="pengaturan-preferences"
+        >
           <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-info" />
           <CardHeader>
             <CardTitle>{t.preferences}</CardTitle>
@@ -146,7 +196,7 @@ export default async function PengaturanPage() {
         </Card>
       </div>
 
-      <div data-tour="pengaturan-notifications">
+      <div id="notifications" className="scroll-mt-6" data-tour="pengaturan-notifications">
         <NotificationSettingsCard
           initialDebtReminders={notificationPreferences.debt_reminders}
           initialLeadDays={notificationPreferences.debt_lead_days}
@@ -170,12 +220,14 @@ export default async function PengaturanPage() {
         </Card>
       </div>
 
-      <div data-tour="pengaturan-data">
+      <div id="data" className="scroll-mt-6" data-tour="pengaturan-data">
         <DataExportCard />
       </div>
 
       <div data-tour="pengaturan-danger">
         <PruneDataCard locale={locale} />
+      </div>
+        </div>
       </div>
     </div>
   );

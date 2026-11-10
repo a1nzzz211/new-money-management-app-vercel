@@ -1568,7 +1568,8 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - [x] `/histori` 2026-11-10: merged into `/transaksi`. The ledger has a Month / Range switch, sort controls in range mode, date inputs, and both export buttons in the header. `/histori` permanently redirects to `/transaksi`; the route, nav item, and guide tour are gone.
 - [x] `/kategori` 2026-11-10: moved into `/pengaturan#kategori` as a card, reusing the list and dialogs. `/kategori` permanently redirects there; the route, nav item, and guide tour are gone.
 - [x] `/analisis` 2026-11-10: the report opens with its conclusion — top category and share, daily average, savings rate, budget adherence — then one full-width trend chart and a ranked category list instead of a pie. A Print report action renders the page without the app shell.
-- [ ] `/pengaturan` page pass.
+- [x] `/pengaturan` 2026-11-10: a sticky section index (Profile, Preferences, Notifications, Categories, Download my data) sits beside the cards on desktop and becomes a scrollable chip row on mobile, so the page can grow without becoming a single long scroll.
+- [x] App page pass complete. Public pages (`/`, `/fitur`, `/login`) keep their existing look by decision.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 
