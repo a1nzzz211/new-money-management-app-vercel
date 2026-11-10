@@ -1451,26 +1451,21 @@ sisaAman = income received this month    // posted income + loan proceeds
 
 **Goal**: track money I lent, not only money I owe, without a second app.
 
-**Migration**: `supabase/migrations/0013_debt_direction.sql` (written and **applied** 2026-11-10)
+**Migrations**: `supabase/migrations/0013_debt_direction.sql` (applied 2026-11-10) and `supabase/migrations/0014_receivable_payments.sql` (**written 2026-11-10, apply before using Receive**).
 
-- `debts.direction text not null default 'payable' check (direction in ('payable','receivable'))`.
-- Backfill is a no-op; the default covers existing rows.
-- New index `(user_id, direction, status, due_date)`; the old `(user_id, status, due_date)` stays until the direction-aware reads ship, then it can be dropped.
-- `pay_debt` / `reopen_debt` / `delete_debt` keep their mechanics; only the copy changes by direction.
-
-**Decisions**
-- `getClosestUnpaidDebt()` and the daily digest in `lib/notifications.ts` consider `direction = 'payable'` only. Reminders must never nag about money owed *to* me.
-- Money coming back on a receivable is a `type = 'debt'`, `debt_flow = 'payment'` transaction. It is excluded from income and expense and included in net cash flow, matching how debt payments work today. **A returned loan is not income.**
-- `/hutang` keeps its route. Tabs become `Hutang | Piutang` at the top level, with the existing Belum Lunas / Lunas / Semua filter inside each. Reversible decision; say so if it should be the other way round.
-- The dashboard next-bill widget stays payable-only in v1.
-
-**Files**: migration, `lib/types.ts`, `lib/validation.ts` (`debtSchema` + direction), `lib/actions/debts.ts`, `lib/data.ts`, `lib/analytics.ts` (`debtDueLabel`, `getDebtTotals` scoped by direction), `components/debts/*`, `app/(dashboard)/hutang/page.tsx`, `components/dashboard/dashboard-overview.tsx`, `lib/notifications.ts`, exports, dictionaries, `README.md`.
+**Shipped 2026-11-10**
+- Direction column, guarded check, index, and RLS re-asserted in `0013`.
+- `/hutang` has a `Payable | Receivable` switch; totals, table copy, empty state, and the ledger follow it.
+- The debt dialog asks for the type on create and hides the cash-in option for receivables. Editing keeps the original direction.
+- Ledger copy switches to "Remaining receivable", "Received", and "Receive".
+- Dashboard next-bill and the notification digest are payable-only.
+- `0014` makes `pay_debt` write `debt_flow = 'proceeds'` (cash in, outside the expense budget) for receivables, with a receivable description. Until it is applied, receiving a receivable records an outflow.
 
 **Acceptance**
-- [ ] A receivable shows under Piutang, never in next-bill or notifications.
-- [ ] Receiving payment reduces the receivable and creates one linked transaction.
-- [ ] Receivables never appear in income, expense, budget, or savings-rate metrics.
-- [ ] Two-user RLS re-check passes for the new column.
+- [x] A receivable shows under Receivable, never in next-bill or notifications.
+- [x] Receiving payment reduces the receivable and creates one linked transaction. *(Row behavior verified with temporary data; the cash-flow sign needs `0014`.)*
+- [ ] Receivables never appear in income, expense, budget, or savings-rate metrics. *(Depends on `0014`.)*
+- [ ] Two-user RLS re-check for the new column.
 
 ---
 
