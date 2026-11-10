@@ -136,6 +136,7 @@ const id = {
   landingFeaturesTitle: "Semua uang Anda dalam satu tampilan",
   landingViewAllFeatures: "Lihat semua fitur",
   landingPreviewLabel: "Pratinjau aplikasi",
+  fiturMotionTitle: "Lihat dalam gerak",
   landingHighlightRecordTitle: "Catat dengan rapi",
   landingHighlightRecordDesc:
     "Pemasukan, pengeluaran, dan tabungan dalam satu catatan yang mudah dicari dan difilter.",
@@ -1235,6 +1236,7 @@ const en: Dictionary = {
   landingFeaturesTitle: "All your money in one view",
   landingViewAllFeatures: "View all features",
   landingPreviewLabel: "App preview",
+  fiturMotionTitle: "See it in motion",
   landingHighlightRecordTitle: "Record neatly",
   landingHighlightRecordDesc:
     "Income, expenses, and savings in one searchable, filterable ledger.",

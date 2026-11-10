@@ -14,10 +14,9 @@ import { getServerI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { RevealCss } from "@/components/motion/reveal-css";
 import { PublicShell } from "@/components/public/public-shell";
-import { DashboardPreview } from "@/components/public/dashboard-preview";
+import { DashboardShot } from "@/components/public/dashboard-shot";
 import { PublicCta } from "@/components/public/public-cta";
 import { HudCorners } from "@/components/public/hud-corners";
-import { buildPreviewSections } from "@/lib/landing-preview";
 import { cn } from "@/lib/utils";
 
 export default async function HomePage() {
@@ -30,8 +29,7 @@ export default async function HomePage() {
     redirect("/dashboard");
   }
 
-  const { t, locale } = await getServerI18n();
-  const previewSections = buildPreviewSections(t, locale);
+  const { t } = await getServerI18n();
 
   const highlights = [
     {
@@ -147,10 +145,7 @@ export default async function HomePage() {
           </div>
 
           <RevealCss delay={0.18}>
-            <DashboardPreview
-              sections={previewSections}
-              label={t.landingPreviewLabel}
-            />
+            <DashboardShot label={t.landingPreviewLabel} />
           </RevealCss>
         </div>
       </section>

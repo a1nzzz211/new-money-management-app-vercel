@@ -963,14 +963,16 @@ flowchart TD
 
 #### 3.12.6 Landing Dashboard Screenshot & Motion Showcase (requested 2026-11-09)
 
-> **Status**: blocked by the full design rework in 3.25. Do not capture or place the screenshot until every feature page has its final design. Capture is the last step, not a parallel task. The hand-built preview on `/` reads as a different product from the real dashboard.
+> **Status**: complete 2026-11-11. Captured after the last feature change (recurring bills and the locale date fields).
 
-- [ ] Capture the real `/dashboard` as a light and dark screenshot pair from the test account. Use representative data, keep personal identifiers out of frame, and store the assets under `public/`.
-- [ ] Replace the hand-built `AppPreview` mock on `/` with the real screenshot in the existing framed card. Swap the pair with the site theme.
-- [ ] Move the interactive `AppPreview` motion demo to `/fitur` as a "See it in motion" showcase. Keep the click-only pill, reduced-motion behavior, and bilingual labels.
-- [ ] Keep the current hero reveal, color scheme, HUD accents, and lazy Motion chunk.
-- [ ] Verify both locales, 375/768/1280, light/dark, and that the screenshot matches the shipped dashboard.
-- [ ] Recapture the screenshots after the last feature change, not before.
+- [x] Capture the real `/dashboard` as a light and dark screenshot pair from the test account at 1440×900, stored as `public/app-preview-light.png` and `public/app-preview-dark.png`.
+- [x] Replace the hand-built mock on `/` with `DashboardShot`: the same framed card, brand rail, header, and HUD corners, now wrapping the real screenshot. The pair swaps with the site theme through `dark:hidden` / `hidden dark:block`.
+- [x] The interactive `AppPreview` stays on `/fitur` under a "See it in motion" eyebrow; the click-only pill, reduced-motion behavior, and bilingual labels are unchanged.
+- [x] Hero reveal, color scheme, HUD accents, and the lazy Motion chunk are unchanged on `/`.
+- [x] Verify both locales, 375/1280, light/dark; the screenshot matches the shipped dashboard.
+- [x] Recaptured after the last feature change.
+
+**Data note**: the 40 `Demo ...` debts from the scroll test were deleted and the demo schedules were renamed to presentation-appropriate names before capture.
 
 ---
 

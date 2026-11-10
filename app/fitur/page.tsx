@@ -146,6 +146,9 @@ export default async function FiturPage() {
           </div>
 
           <RevealCss delay={0.15}>
+            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+              {t.fiturMotionTitle}
+            </p>
             <DashboardPreview
               sections={previewSections}
               label={t.landingPreviewLabel}
