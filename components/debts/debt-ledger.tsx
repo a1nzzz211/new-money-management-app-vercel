@@ -60,7 +60,7 @@ export function DebtLedger({
           : "text-muted-foreground";
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="grid gap-5 2xl:grid-cols-2 2xl:items-start">
       {SECTIONS.map(({ direction, dot }) => {
         const items = debts.filter((debt) => debt.direction === direction);
         const total = items.reduce((sum, debt) => sum + debtRemaining(debt), 0);
@@ -75,7 +75,7 @@ export function DebtLedger({
               <div className="flex items-center gap-2">
                 <span aria-hidden className={`size-2 rounded-full ${dot}`} />
                 <h2 className="text-sm font-semibold text-foreground">
-                  {receivable ? t.debtReceivable : t.debtPayable}
+                  {receivable ? t.debtSectionReceivable : t.debtSectionPayable}
                 </h2>
                 <span className="text-xs text-muted-foreground">
                   {items.length} {t.debtCountActive}
@@ -126,7 +126,7 @@ export function DebtLedger({
                           </span>
                         </div>
 
-                        <p className="mt-0.5 text-xs text-muted-foreground">
+                        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                           {isPaid && debt.paid_at
                             ? tanggal(debt.paid_at.slice(0, 10), locale)
                             : `${t.duePrefix} ${tanggal(debt.due_date, locale)}`}

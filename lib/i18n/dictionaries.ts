@@ -744,6 +744,8 @@ const id = {
   receivedAmount: "Diterima",
   debtEmptyReceivableTitle: "Belum ada piutang",
   debtEmptyPayableTitle: "Belum ada hutang",
+  debtSectionPayable: "Hutang",
+  debtSectionReceivable: "Piutang",
   debtEmptyReceivableDesc:
     "Catat uang yang Anda pinjamkan agar tidak lupa menagihnya.",
   debtDesc: "Catat hutang dan piutang, lalu pantau jatuh temponya.",
@@ -1800,6 +1802,8 @@ const en: Dictionary = {
   receivedAmount: "Received",
   debtEmptyReceivableTitle: "No money lent yet",
   debtEmptyPayableTitle: "No payables yet",
+  debtSectionPayable: "Payables",
+  debtSectionReceivable: "Receivables",
   debtEmptyReceivableDesc:
     "Record money you lent so you do not forget to collect it.",
   debtDesc: "Track what you owe and what you are owed, with due dates.",

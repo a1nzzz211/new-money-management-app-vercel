@@ -40,7 +40,9 @@ function PaymentFormContent({
 }) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const { t } = useI18n();
-  const [amount, setAmount] = React.useState("");
+  const [amount, setAmount] = React.useState(() =>
+    String(roundForCurrency(fromBase(debtRemaining(debt)), currency)),
+  );
   const [paidOn, setPaidOn] = React.useState(hariIni());
   const [notes, setNotes] = React.useState("");
   const { isPending, run } = useSubmitGuard();

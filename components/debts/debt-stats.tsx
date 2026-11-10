@@ -1,20 +1,17 @@
-import { MetricCard } from "@/components/shared/metric-card";
 import { Money } from "@/components/shared/money";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { debtHealth, debtRemaining } from "@/lib/analytics";
 import type { AppLocale, Debt } from "@/lib/types";
-import {
-  ArrowDownLeftIcon,
-  CalendarClockIcon,
-  HandCoinsIcon,
-  ScaleIcon,
-} from "lucide-react";
 
 interface DebtStatsProps {
   debts: Debt[];
   locale: AppLocale;
 }
 
+/**
+ * One strip instead of a four-card rail: the three numbers that matter sit on
+ * a single line so the tables below get the screen.
+ */
 export function DebtStats({ debts, locale }: DebtStatsProps) {
   const t = getDictionary(locale);
   const active = debts.filter((debt) => debt.status === "unpaid");
@@ -31,35 +28,53 @@ export function DebtStats({ debts, locale }: DebtStatsProps) {
   const overdue = active.filter((debt) => debtHealth(debt) === "overdue").length;
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <MetricCard
-        label={t.totalPayable}
-        value={<Money value={payable} />}
-        note={`${active.filter((debt) => debt.direction === "payable").length} ${t.unpaidCount}`}
-        icon={HandCoinsIcon}
-        tone="negative"
-      />
-      <MetricCard
-        label={t.totalReceivableLabel}
-        value={<Money value={receivable} />}
-        note={`${active.filter((debt) => debt.direction === "receivable").length} ${t.receivableCount}`}
-        icon={ArrowDownLeftIcon}
-        tone="info"
-      />
-      <MetricCard
-        label={t.netPosition}
-        value={<Money value={net} />}
-        note={t.netPositionNote}
-        icon={ScaleIcon}
-        tone={net >= 0 ? "positive" : "negative"}
-      />
-      <MetricCard
-        label={t.sevenDays}
-        value={`${dueSoon} ${t.dueSoonCount}`}
-        note={overdue > 0 ? `${overdue} ${t.overdueCount} · ${t.pastDue}` : t.paySoon}
-        icon={CalendarClockIcon}
-        tone={overdue > 0 ? "negative" : "warning"}
-      />
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3">
+      <div className="flex items-baseline gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {t.totalPayable}
+        </span>
+        <span className="text-sm font-semibold tabular-nums text-negative">
+          <Money value={payable} />
+        </span>
+      </div>
+
+      <div className="flex items-baseline gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {t.totalReceivableLabel}
+        </span>
+        <span className="text-sm font-semibold tabular-nums text-info">
+          <Money value={receivable} />
+        </span>
+      </div>
+
+      <div className="flex items-baseline gap-2">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+          {t.netPosition}
+        </span>
+        <span
+          className={`text-sm font-semibold tabular-nums ${
+            net >= 0 ? "text-foreground" : "text-negative"
+          }`}
+        >
+          <Money value={net} />
+        </span>
+      </div>
+
+      <div className="ml-auto flex items-center gap-2 text-xs">
+        <span className="text-muted-foreground">{t.sevenDays}</span>
+        <span
+          className={`font-semibold tabular-nums ${
+            overdue > 0 ? "text-negative" : "text-foreground"
+          }`}
+        >
+          {dueSoon}
+        </span>
+        {overdue > 0 ? (
+          <span className="text-negative">
+            · {overdue} {t.overdue}
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

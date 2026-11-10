@@ -1456,7 +1456,9 @@ sisaAman = income received this month    // posted income + loan proceeds
 **Shipped 2026-11-10**
 - Direction column, guarded check, index, and RLS re-asserted in `0013`.
 - `/hutang` is one page with **two tables**: Hutang on top, Piutang below. Each has its own header, count, and subtotal, so a row's side is obvious without a chip or a filter step. Each table shows three rows and scrolls inside itself, so the page stays short regardless of how many records exist.
-- Stats are a cross-direction summary: Total Hutang, Total Piutang, Posisi Bersih (receivable minus payable), and the near-due count.
+- Stats are a single strip (Total Hutang, Total Piutang, Posisi Bersih, near-due count) instead of a four-card rail, which frees the screen for the tables.
+- Desktop shows both tables side by side at 2xl and stacks below that, so the page fits one screen at common laptop widths.
+- The payment dialog opens with the full remaining amount pre-filled, so settling a bill is one confirmation instead of typing the number.
 - The debt dialog asks for the type on create and hides the cash-in option for receivables. Editing keeps the original direction.
 - Row copy follows the side: "Remaining receivable", "Received", "Receive".
 - Dashboard next-bill and the notification digest are payable-only.
