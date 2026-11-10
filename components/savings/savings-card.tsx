@@ -50,33 +50,28 @@ export function SavingsCard({
         className="absolute inset-x-0 top-0 h-0.5"
         style={{ backgroundColor: account.color }}
       />
-      <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="size-3 shrink-0 rounded-full"
-            style={{ backgroundColor: account.color }}
-          />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">
-              {account.name}
-            </p>
-            <div className="mt-1 flex items-center gap-1.5">
-              <Badge
-                variant="secondary"
-                className="border-transparent bg-info/10 text-xs font-medium text-info "
-              >
-                {savingsAccountTypeLabel(account.account_type, locale)}
+
+      <CardHeader className="flex flex-row items-start justify-between gap-3 pb-0">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-foreground">
+            {account.name}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <Badge
+              variant="secondary"
+              className="border-transparent bg-muted text-[10px] font-medium text-muted-foreground"
+            >
+              {savingsAccountTypeLabel(account.account_type, locale)}
+            </Badge>
+            {archived && (
+              <Badge variant="secondary" className="text-[10px]">
+                {t.archivedBadge}
               </Badge>
-              {archived && (
-                <Badge variant="secondary" className="text-xs">
-                  {t.archivedBadge}
-                </Badge>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           <Button
             variant="ghost"
             size="icon-xs"
@@ -116,29 +111,41 @@ export function SavingsCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col gap-3">
-        <div>
+      <CardContent className="flex flex-1 flex-col">
+        <div className="mt-4">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
             {t.currentBalance}
           </p>
-          <p className="text-xl font-bold tabular-nums text-foreground">
+          <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
             <Money value={Number(account.balance)} />
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t.openingBalanceShort} <Money value={Number(account.opening_balance)} />
-            {account.last_movement_on
-              ? ` · ${t.lastMovement} ${tanggalPendek(account.last_movement_on, locale)}`
-              : ""}
           </p>
         </div>
 
         {account.notes && (
-          <p className="rounded-md bg-muted/40 px-2 py-1.5 text-xs text-muted-foreground">
+          <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
             {account.notes}
           </p>
         )}
 
-        <div className="mt-auto grid grid-cols-2 gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-[11px] text-muted-foreground">
+          <span>
+            {t.openingBalanceShort}{" "}
+            <span className="font-medium text-foreground">
+              <Money value={Number(account.opening_balance)} />
+            </span>
+          </span>
+          {account.last_movement_on ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>
+                {t.lastMovement}{" "}
+                {tanggalPendek(account.last_movement_on, locale)}
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
           <Button
             onClick={onDeposit}
             size="sm"
