@@ -836,6 +836,7 @@ function DebtPanel({
         dueDate,
         notes,
         cashIn,
+        direction: "payable",
         requestId: requestId.get(),
       });
 

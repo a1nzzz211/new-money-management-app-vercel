@@ -20,7 +20,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
-import type { Debt } from "@/lib/types";
+import type { Debt, DebtDirection } from "@/lib/types";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
 
@@ -28,13 +28,16 @@ interface DebtDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialData?: Debt | null;
+  defaultDirection?: DebtDirection;
 }
 
 function DebtFormContent({
   initialData,
+  defaultDirection = "payable",
   onClose,
 }: {
   initialData?: Debt | null;
+  defaultDirection?: DebtDirection;
   onClose: () => void;
 }) {
   const { currency, formatIdr, toBase, fromBase } = useCurrency();
@@ -43,6 +46,9 @@ function DebtFormContent({
 
   const [counterparty, setCounterparty] = React.useState(
     initialData?.counterparty ?? "",
+  );
+  const [direction, setDirection] = React.useState<DebtDirection>(
+    initialData?.direction ?? defaultDirection,
   );
   const [amount, setAmount] = React.useState(() =>
     initialData
@@ -79,11 +85,12 @@ function DebtFormContent({
 
     run(async () => {
       const payload = {
+        direction,
         counterparty: counterparty.trim(),
         amount: toBase(parsedAmount),
         dueDate,
         notes,
-        cashIn,
+        cashIn: direction === "payable" ? cashIn : false,
         requestId: requestId.get(),
       };
 
@@ -107,6 +114,45 @@ function DebtFormContent({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 py-1">
+      {!isEditing && (
+        <div className="flex flex-col gap-1.5">
+          <Label className="text-xs font-medium text-muted-foreground">
+            {t.debtDirectionLabel}
+          </Label>
+          <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setDirection("payable")}
+              disabled={isPending}
+              className={`rounded-md px-2.5 py-1.5 transition-all ${
+                direction === "payable"
+                  ? "bg-card font-semibold text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t.debtPayable}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDirection("receivable")}
+              disabled={isPending}
+              className={`rounded-md px-2.5 py-1.5 transition-all ${
+                direction === "receivable"
+                  ? "bg-card font-semibold text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t.debtReceivable}
+            </button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {direction === "receivable"
+              ? t.debtReceivableDesc
+              : t.debtPayableDesc}
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-1.5">
         <Label
           htmlFor="debt-counterparty"
@@ -173,7 +219,7 @@ function DebtFormContent({
         </div>
       </div>
 
-      {!isEditing && (
+      {!isEditing && direction === "payable" && (
         <label className="flex items-start gap-2 rounded-lg border bg-muted/30 p-3 text-xs">
           <input
             type="checkbox"
@@ -233,6 +279,7 @@ export function DebtDialog({
   open,
   onOpenChange,
   initialData,
+  defaultDirection = "payable",
 }: DebtDialogProps) {
   const { t } = useI18n();
   const isEditing = Boolean(initialData);
@@ -251,8 +298,9 @@ export function DebtDialog({
 
         {open && (
           <DebtFormContent
-            key={initialData?.id ?? "new-debt"}
+            key={initialData?.id ?? `new-debt-${defaultDirection}`}
             initialData={initialData}
+            defaultDirection={defaultDirection}
             onClose={() => onOpenChange(false)}
           />
         )}

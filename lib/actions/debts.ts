@@ -35,9 +35,9 @@ export async function createDebt(
 
   const auth = await requireUser();
   if (!auth.ok) return auth;
-  const { supabase } = auth;
+  const { supabase, user } = auth;
 
-  const { error } = await supabase.rpc("record_debt", {
+  const { data: createdId, error } = await supabase.rpc("record_debt", {
     p_counterparty: parsed.data.counterparty,
     p_amount: parsed.data.amount,
     p_due_date: dueDate,
@@ -51,6 +51,19 @@ export async function createDebt(
       return { ok: true };
     }
     return { ok: false, error: error.message };
+  }
+
+  // record_debt predates the direction column and always writes 'payable'.
+  if (parsed.data.direction === "receivable" && typeof createdId === "string") {
+    const { error: directionError } = await supabase
+      .from("debts")
+      .update({ direction: "receivable" })
+      .eq("id", createdId)
+      .eq("user_id", user.id);
+
+    if (directionError) {
+      return { ok: false, error: "Gagal menyimpan jenis piutang" };
+    }
   }
 
   revalidateFinance("debts");

@@ -3,6 +3,7 @@ import type {
   Budget,
   Category,
   Debt,
+  DebtDirection,
   DebtPayment,
   DebtStatus,
   GoalContribution,
@@ -764,6 +765,7 @@ export async function listSavingsAccounts(
 // ---------------------------------------------------------------------------
 export interface DebtFilters {
   status?: DebtStatus;
+  direction?: DebtDirection;
   userId?: string;
 }
 
@@ -781,6 +783,7 @@ export async function listDebts(
 
   if (filters.userId) query = query.eq("user_id", filters.userId);
   if (filters.status) query = query.eq("status", filters.status);
+  if (filters.direction) query = query.eq("direction", filters.direction);
 
   const { data } = await query;
   return (data as Debt[]) ?? [];
@@ -794,6 +797,7 @@ export async function getClosestUnpaidDebt(
     .from("debts")
     .select("*")
     .eq("status", "unpaid")
+    .eq("direction", "payable")
     .order("due_date", { ascending: true })
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })

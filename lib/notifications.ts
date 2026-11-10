@@ -83,6 +83,7 @@ export async function syncDebtNotifications(
     const debts = await listDebts(client, {
       userId,
       status: "unpaid",
+      direction: "payable",
     });
     const due = debts.filter((debt) =>
       isWithinDebtReminderWindow(

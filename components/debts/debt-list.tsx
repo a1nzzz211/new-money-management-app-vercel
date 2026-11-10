@@ -11,7 +11,7 @@ import { reopenDebt, settleDebt } from "@/lib/actions/debts";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
-import type { Debt, DebtPayment } from "@/lib/types";
+import type { Debt, DebtPayment, DebtDirection } from "@/lib/types";
 import { CheckCircle2Icon, HandCoinsIcon, PlusIcon } from "lucide-react";
 
 export type DebtTab = "unpaid" | "paid" | "all";
@@ -20,6 +20,7 @@ interface DebtListProps {
   debts: Debt[];
   payments: DebtPayment[];
   status: DebtTab;
+  direction: DebtDirection;
 }
 
 const EMPTY_CONFIG = {
@@ -28,7 +29,12 @@ const EMPTY_CONFIG = {
   all: { icon: HandCoinsIcon },
 } as const;
 
-export function DebtList({ debts, payments, status }: DebtListProps) {
+export function DebtList({
+  debts,
+  payments,
+  status,
+  direction,
+}: DebtListProps) {
   const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingDebt, setEditingDebt] = React.useState<Debt | null>(null);
@@ -40,9 +46,17 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
   const emptyConfig = EMPTY_CONFIG[status];
   const EmptyIcon = emptyConfig.icon;
   const emptyTitle =
-    status === "paid" ? t.debtEmptyPaidTitle : t.debtEmptyUnpaidTitle;
+    direction === "receivable"
+      ? t.debtEmptyReceivableTitle
+      : status === "paid"
+        ? t.debtEmptyPaidTitle
+        : t.debtEmptyUnpaidTitle;
   const emptyDescription =
-    status === "paid" ? t.debtEmptyPaidDesc : t.debtEmptyUnpaidDesc;
+    direction === "receivable"
+      ? t.debtEmptyReceivableDesc
+      : status === "paid"
+        ? t.debtEmptyPaidDesc
+        : t.debtEmptyUnpaidDesc;
 
   const openAdd = () => {
     setEditingDebt(null);
@@ -125,6 +139,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
 
             <DebtLedger
               debts={debts}
+              direction={direction}
               isStatusPending={isStatusPending}
               onEdit={openEdit}
               onDelete={setDeletingDebt}
@@ -140,6 +155,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialData={editingDebt}
+        defaultDirection={direction}
       />
 
       <DebtPaymentDialog

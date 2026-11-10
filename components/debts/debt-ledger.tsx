@@ -11,7 +11,7 @@ import {
   type DebtHealth,
 } from "@/lib/analytics";
 import { bulanPendek, hariAngka, tanggal } from "@/lib/format";
-import type { Debt } from "@/lib/types";
+import type { Debt, DebtDirection } from "@/lib/types";
 import {
   CheckIcon,
   HistoryIcon,
@@ -23,6 +23,7 @@ import {
 
 interface DebtLedgerProps {
   debts: Debt[];
+  direction: DebtDirection;
   isStatusPending: boolean;
   onEdit: (debt: Debt) => void;
   onDelete: (debt: Debt) => void;
@@ -42,6 +43,7 @@ const HEALTH_DOT: Record<DebtHealth, string> = {
 
 export function DebtLedger({
   debts,
+  direction,
   isStatusPending,
   onEdit,
   onDelete,
@@ -142,8 +144,10 @@ export function DebtLedger({
                         />
                       </div>
                       <span className="shrink-0 text-[11px] text-muted-foreground">
-                        {t.paidAmount} <Money value={Number(debt.paid_amount)} />{" "}
-                        · {progress}%
+                        {direction === "receivable"
+                          ? t.receivedAmount
+                          : t.paidAmount}{" "}
+                        <Money value={Number(debt.paid_amount)} /> · {progress}%
                       </span>
                     </div>
                   </div>
@@ -151,7 +155,9 @@ export function DebtLedger({
                   <div className="flex shrink-0 items-end justify-between gap-3 sm:flex-col sm:items-end">
                     <div className="text-right">
                       <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                        {t.remainingDebt}
+                        {direction === "receivable"
+                          ? t.remainingReceivable
+                          : t.remainingDebt}
                       </p>
                       <p className="text-base font-semibold tabular-nums text-foreground">
                         <Money value={remaining} />
@@ -177,7 +183,7 @@ export function DebtLedger({
                           className="gap-1.5"
                         >
                           <WalletIcon className="size-3.5" />
-                          {t.pay}
+                          {direction === "receivable" ? t.receive : t.pay}
                         </Button>
                       )}
 

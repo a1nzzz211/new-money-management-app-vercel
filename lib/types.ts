@@ -2,6 +2,7 @@ export type TransactionType = "income" | "expense" | "savings" | "debt";
 export type CategoryKind = "income" | "expense" | "savings";
 export type GoalStatus = "active" | "achieved" | "archived";
 export type DebtStatus = "unpaid" | "paid";
+export type DebtDirection = "payable" | "receivable";
 export type SavingsFlow = "deposit" | "withdrawal";
 export type DebtFlow = "proceeds" | "payment";
 export type SavingsAccountType =
@@ -139,6 +140,7 @@ export type Debt = {
   counterparty: string;
   amount: number;
   paid_amount: number;
+  direction: DebtDirection;
   due_date: string; // ISO date (YYYY-MM-DD)
   notes: string | null;
   status: DebtStatus;

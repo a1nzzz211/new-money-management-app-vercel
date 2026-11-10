@@ -18,6 +18,7 @@ export const TRANSACTION_FILTER_TYPES = [
 export const CATEGORY_KINDS = ["income", "expense", "savings"] as const;
 export const GOAL_STATUSES = ["active", "achieved", "archived"] as const;
 export const DEBT_STATUSES = ["unpaid", "paid"] as const;
+export const DEBT_DIRECTIONS = ["payable", "receivable"] as const;
 export const SAVINGS_ACCOUNT_TYPES = [
   "bank",
   "deposito",
@@ -175,6 +176,7 @@ export type GoalFormValues = z.infer<typeof goalSchema>;
 
 export const debtSchema = z.object({
   id: z.string().uuid().optional(),
+  direction: z.enum(DEBT_DIRECTIONS).default("payable"),
   counterparty: z
     .string()
     .trim()
