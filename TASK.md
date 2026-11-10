@@ -1604,6 +1604,21 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 ---
 
+### 3.35 Capture From Anywhere (2026-11-11)
+
+> **Status**: shipped 2026-11-11.
+
+**Why**: recording is the loop the app exists for, and it required walking to `/transaksi` first. From any dashboard page there is now a `+` in the topbar, plus the `N` shortcut.
+
+- The button links to `/transaksi?add=1`, which seeds the dialog open and strips the param so a refresh does not reopen it.
+- On `/transaksi` the button dispatches a window event instead of navigating, so a second press just reopens the dialog.
+- The shortcut ignores inputs, textareas, selects, contenteditable, and open dialogs, so typing `n` in a form is safe.
+- Copy is `id`/`en`; the label carries the shortcut hint.
+
+**Verified 2026-11-11**: from `/dashboard`, clicking the topbar button reached `/transaksi` with the Record Transaction dialog open. `tsc`, 73 tests, `lint`, `build` pass.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

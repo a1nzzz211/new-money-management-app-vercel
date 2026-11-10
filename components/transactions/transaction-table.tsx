@@ -288,7 +288,9 @@ export function TransactionTable({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [dialogOpen, setDialogOpen] = React.useState(
+    () => searchParams.get("add") === "1",
+  );
   const [editingTx, setEditingTx] =
     React.useState<TransactionWithCategory | null>(null);
   const [deletingTx, setDeletingTx] =
@@ -307,6 +309,25 @@ export function TransactionTable({
     setEditingTx(null);
     setDialogOpen(true);
   };
+
+  // `/transaksi?add=1` seeds the dialog from the URL; the topbar button uses a
+  // window event when the ledger is already the current page.
+  React.useEffect(() => {
+    const openFromShortcut = () => {
+      setEditingTx(null);
+      setDialogOpen(true);
+    };
+    window.addEventListener("quick-add", openFromShortcut);
+    return () => window.removeEventListener("quick-add", openFromShortcut);
+  }, []);
+
+  React.useEffect(() => {
+    if (searchParams.get("add") !== "1") return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("add");
+    window.history.replaceState(null, "", url.toString());
+  }, [searchParams]);
 
   const openEdit = (tx: TransactionWithCategory) => {
     setEditingTx(tx);
