@@ -638,7 +638,8 @@ const id = {
   incomeNameRequired: "Nama pemasukan wajib diisi",
   incomeAmountPositive: "Nominal pemasukan harus lebih dari 0",
   chooseIncomeCategory: "Pilih kategori pemasukan",
-  incomeDayRange: "Tanggal harus antara 1 dan 28",
+  incomeDayRange: "Tanggal harus antara 1 dan 31",
+  dayClampHint: "Tanggal 29-31 diposting di hari terakhir bulan.",
   chooseStartMonth: "Pilih bulan mulai",
   endBeforeStart: "Bulan selesai tidak boleh sebelum bulan mulai",
   scheduleChangeNote:
@@ -1734,7 +1735,8 @@ const en: Dictionary = {
   incomeNameRequired: "Income name is required",
   incomeAmountPositive: "Income amount must be greater than 0",
   chooseIncomeCategory: "Choose an income category",
-  incomeDayRange: "Day must be between 1 and 28",
+  incomeDayRange: "Day must be between 1 and 31",
+  dayClampHint: "Days 29-31 post on the month's last day.",
   chooseStartMonth: "Choose a start month",
   endBeforeStart: "The end month cannot be before the start month",
   scheduleChangeNote:

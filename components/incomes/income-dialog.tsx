@@ -105,7 +105,7 @@ function IncomeFormContent({
       toast.error(isBill ? t.chooseBillCategory : t.chooseIncomeCategory);
       return;
     }
-    if (!Number.isInteger(day) || day < 1 || day > 28) {
+    if (!Number.isInteger(day) || day < 1 || day > 31) {
       toast.error(t.incomeDayRange);
       return;
     }
@@ -225,11 +225,16 @@ function IncomeFormContent({
             id="income-day"
             type="number"
             min={1}
-            max={28}
+            max={31}
             value={dayOfMonth}
             onChange={(event) => setDayOfMonth(event.target.value)}
             disabled={isPending}
           />
+          {Number(dayOfMonth) > 28 ? (
+            <p className="text-[11px] text-muted-foreground">
+              {t.dayClampHint}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1.5">

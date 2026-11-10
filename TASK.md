@@ -1665,6 +1665,18 @@ Replaced all 13 native date/month inputs: transaction date, goal contribution da
 
 ---
 
+### 3.39 Month-End Paydays (2026-11-11)
+
+**Problem**: Indonesian salaries commonly land on the 30th or 31st, but the schedule field stopped at 28 and the posting math assumed the day always exists. A user paid at month end could not record the real date.
+
+**Fix**: `0016_month_end_payday.sql` allows `day_of_month` 1..31 and clamps the posting date to the month's last day (`31` posts on 30 November, on 28/29 in February). The form accepts 31 and shows a hint when the day exceeds 28.
+
+**Not built**: the payday-cycle period model. The case review showed it only pays off for a fixed mid-month payday (five or more days from the 1st). Month-end, twice-monthly, weekly, seasonal, freelance, THR, and UMKM pay cycles are all better served by calendar months. Revisit if the payday moves mid-month.
+
+**Verified**: `tsc`, 73 tests, `lint`, `build`. Runtime posting for a 31st schedule is not testable today because the 31st is in the future this month.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

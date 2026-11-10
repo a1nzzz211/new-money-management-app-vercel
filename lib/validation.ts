@@ -278,7 +278,7 @@ export const monthlyIncomeSchema = z
       .number({ message: "Tanggal harus angka" })
       .int("Tanggal harus bilangan bulat")
       .min(1, "Tanggal minimal 1")
-      .max(28, "Tanggal maksimal 28"),
+      .max(31, "Tanggal maksimal 31"),
     startMonth: monthKey,
     endMonth: monthKey.optional().or(z.literal("")),
     isActive: z.boolean().default(true),
