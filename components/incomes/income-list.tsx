@@ -24,14 +24,17 @@ interface IncomeListProps {
   incomes: MonthlyIncome[];
   categories: Category[];
   postedRecurringIds: string[];
+  kind?: "income" | "expense";
 }
 
 export function IncomeList({
   incomes,
   categories,
   postedRecurringIds,
+  kind = "income",
 }: IncomeListProps) {
   const { locale, t } = useI18n();
+  const isBill = kind === "expense";
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingIncome, setEditingIncome] =
     React.useState<MonthlyIncome | null>(null);
@@ -73,10 +76,10 @@ export function IncomeList({
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                {t.noIncomeSchedules}
+                {isBill ? t.noBillSchedules : t.noIncomeSchedules}
               </p>
               <p className="max-w-sm text-xs text-muted-foreground">
-                {t.noIncomeDesc}
+                {isBill ? t.noBillDesc : t.noIncomeDesc}
               </p>
             </div>
             <Button
@@ -86,7 +89,7 @@ export function IncomeList({
               data-tour="pemasukan-add"
             >
               <PlusIcon className="size-4" />
-              {t.addIncome}
+              {isBill ? t.addBill : t.addIncome}
             </Button>
           </div>
         ) : (
@@ -96,24 +99,26 @@ export function IncomeList({
                 <span className="font-semibold text-foreground">
                   {incomes.length}
                 </span>{" "}
-                {t.incomeScheduleCount}
+                {isBill ? t.billScheduleCount : t.incomeScheduleCount}
               </p>
               <div className="flex items-center gap-2">
-                <Button
-                  onClick={handlePost}
-                  size="sm"
-                  variant="outline"
-                  disabled={isPosting}
-                  className="gap-1.5"
-                  data-tour="pemasukan-post"
-                >
-                  {isPosting ? (
-                    <Loader2Icon className="size-4 animate-spin" />
-                  ) : (
-                    <PlayIcon className="size-4" />
-                  )}
-                  {t.postThisMonth}
-                </Button>
+                {!isBill ? (
+                  <Button
+                    onClick={handlePost}
+                    size="sm"
+                    variant="outline"
+                    disabled={isPosting}
+                    className="gap-1.5"
+                    data-tour="pemasukan-post"
+                  >
+                    {isPosting ? (
+                      <Loader2Icon className="size-4 animate-spin" />
+                    ) : (
+                      <PlayIcon className="size-4" />
+                    )}
+                    {t.postThisMonth}
+                  </Button>
+                ) : null}
                 <Button
                   onClick={openAdd}
                   size="sm"
@@ -121,7 +126,7 @@ export function IncomeList({
                   data-tour="pemasukan-add"
                 >
                   <PlusIcon className="size-4" />
-                  {t.add}
+                  {isBill ? t.addBill : t.add}
                 </Button>
               </div>
             </div>
@@ -256,6 +261,7 @@ export function IncomeList({
         onOpenChange={setDialogOpen}
         categories={categories}
         initialData={editingIncome}
+        kind={kind}
       />
 
       <DeleteIncomeDialog

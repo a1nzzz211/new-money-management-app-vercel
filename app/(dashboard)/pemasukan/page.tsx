@@ -31,10 +31,11 @@ export default async function PemasukanPage() {
   // duplicate postings even when the page is rendered repeatedly.
   await ensureMonthlyIncomePosted(supabase, month);
 
-  const [incomes, categories, plannedTotal, totals, postedRecurringIds] =
+  const [incomes, bills, categories, plannedTotal, totals, postedRecurringIds] =
     await Promise.all([
-      listMonthlyIncomes(supabase),
-      listCategories(supabase, "income"),
+      listMonthlyIncomes(supabase, { kind: "income" }),
+      listMonthlyIncomes(supabase, { kind: "expense" }),
+      listCategories(supabase),
       getPlannedIncomeTotal(supabase, month),
       getTransactionTotals(supabase, { month }),
       getPostedRecurringIncomeIds(supabase, month),
@@ -65,6 +66,23 @@ export default async function PemasukanPage() {
           postedRecurringIds={postedRecurringIds}
         />
       </div>
+
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">
+            {t.billsTitle}
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {t.billsDesc}
+          </p>
+        </div>
+        <IncomeList
+          incomes={bills}
+          categories={categories}
+          postedRecurringIds={postedRecurringIds}
+          kind="expense"
+        />
+      </section>
     </div>
   );
 }

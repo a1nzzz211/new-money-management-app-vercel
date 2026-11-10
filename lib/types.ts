@@ -119,6 +119,7 @@ export type SavingsAccountBalance = SavingsAccount & {
 };
 
 export type MonthlyIncome = {
+  kind: "income" | "expense";
   id: string;
   user_id: string;
   name: string;

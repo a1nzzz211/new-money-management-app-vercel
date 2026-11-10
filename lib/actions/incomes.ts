@@ -49,12 +49,13 @@ export async function createMonthlyIncome(
     supabase,
     user.id,
     parsed.data.categoryId,
-    "income",
+    parsed.data.kind,
   );
   if (!category.ok) return category;
 
   const { error } = await supabase.from("monthly_incomes").insert({
     user_id: user.id,
+    kind: parsed.data.kind,
     name: parsed.data.name,
     amount: parsed.data.amount,
     category_id: category.category.id,
@@ -106,7 +107,7 @@ export async function updateMonthlyIncome(
     supabase,
     user.id,
     parsed.data.categoryId,
-    "income",
+    parsed.data.kind,
   );
   if (!category.ok) return category;
 

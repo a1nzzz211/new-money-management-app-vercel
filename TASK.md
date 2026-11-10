@@ -1631,6 +1631,24 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 ---
 
+### 3.37 Recurring Bills (2026-11-11)
+
+> **Status**: code shipped 2026-11-11. **Migration `0015_recurring_expenses.sql` must be applied before the page works.**
+
+**Goal**: rent, subscriptions, and installments post themselves each month, the way recurring income already does.
+
+- `monthly_incomes.kind` (`income` / `expense`, default `income`) decides the transaction type when a schedule posts. The posting RPC (`materialize_monthly_incomes`) now writes `type = kind`.
+- `/pemasukan` became **Pemasukan & Tagihan**: the runway strip and income timeline stay, and a **Tagihan Rutin** section lists expense schedules with their own add dialog copy.
+- Expense schedules verify an expense category server-side; income schedules still verify an income category.
+- Budgets, analytics, and the dashboard pick up posted bills automatically because they are ordinary expense transactions.
+- The nav label is now "Pemasukan & Tagihan" / "Income & Bills"; the route stays `/pemasukan`.
+
+**Verified 2026-11-11**: `tsc`, 73 tests, `lint`, `build` pass. Runtime verification is blocked until `0015` is applied, because the list filters on the new column.
+
+**Decision**: one table, not a second `monthly_expenses`. The posting engine, idempotency key, and RLS already existed; a parallel table would have duplicated all three.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

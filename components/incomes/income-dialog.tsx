@@ -33,20 +33,28 @@ interface IncomeDialogProps {
   onOpenChange: (open: boolean) => void;
   categories: Category[];
   initialData?: MonthlyIncome | null;
+  kind?: "income" | "expense";
 }
 
 function IncomeFormContent({
   categories,
   initialData,
+  kind = "income",
   onClose,
 }: {
   categories: Category[];
   initialData?: MonthlyIncome | null;
+  kind?: "income" | "expense";
   onClose: () => void;
 }) {
   const { currency, formatIdr, toBase, fromBase } = useCurrency();
   const { t } = useI18n();
   const isEditing = Boolean(initialData);
+  const isBill = kind === "expense";
+  const availableCategories = React.useMemo(
+    () => categories.filter((category) => category.kind === kind),
+    [categories, kind],
+  );
 
   const [name, setName] = React.useState(initialData?.name ?? "");
   const [amount, setAmount] = React.useState(() =>
@@ -57,7 +65,7 @@ function IncomeFormContent({
       : "",
   );
   const [categoryId, setCategoryId] = React.useState(
-    initialData?.category_id ?? categories[0]?.id ?? "",
+    initialData?.category_id ?? availableCategories[0]?.id ?? "",
   );
   const [dayOfMonth, setDayOfMonth] = React.useState(
     String(initialData?.day_of_month ?? 1),
@@ -85,7 +93,7 @@ function IncomeFormContent({
     event.preventDefault();
 
     if (!name.trim()) {
-      toast.error(t.incomeNameRequired);
+      toast.error(isBill ? t.billNameRequired : t.incomeNameRequired);
       return;
     }
     if (parsedAmount <= 0) {
@@ -93,7 +101,7 @@ function IncomeFormContent({
       return;
     }
     if (!categoryId) {
-      toast.error(t.chooseIncomeCategory);
+      toast.error(isBill ? t.chooseBillCategory : t.chooseIncomeCategory);
       return;
     }
     if (!Number.isInteger(day) || day < 1 || day > 28) {
@@ -111,6 +119,7 @@ function IncomeFormContent({
 
     run(async () => {
       const payload = {
+        kind,
         name: name.trim(),
         amount: toBase(parsedAmount),
         categoryId,
@@ -134,9 +143,7 @@ function IncomeFormContent({
       }
 
       requestId.reset();
-      toast.success(
-        isEditing ? t.incomeUpdated : t.incomeCreated,
-      );
+      toast.success(isEditing ? t.incomeUpdated : t.incomeCreated);
       onClose();
     });
   };
@@ -154,12 +161,12 @@ function IncomeFormContent({
           htmlFor="income-name"
           className="text-xs font-medium text-muted-foreground"
         >
-          {t.incomeName}
+          {isBill ? t.billName : t.incomeName}
         </Label>
         <Input
           id="income-name"
           maxLength={120}
-          placeholder={t.incomeNamePlaceholder}
+          placeholder={isBill ? t.billNamePlaceholder : t.incomeNamePlaceholder}
           value={name}
           onChange={(event) => setName(event.target.value)}
           disabled={isPending}
@@ -195,12 +202,12 @@ function IncomeFormContent({
             {t.categoryLabel}
           </Label>
           <CategorySelect
-            categories={categories}
+            categories={availableCategories}
             value={categoryId}
             onValueChange={setCategoryId}
-            kind="income"
+            kind={kind}
             disabled={isPending}
-            manageHref="/kategori"
+            manageHref="/pengaturan#kategori"
           />
         </div>
       </div>
@@ -314,7 +321,11 @@ function IncomeFormContent({
           {t.cancel}
         </Button>
         <SubmitButton pending={isPending} pendingText={t.saving}>
-          {isEditing ? t.saveChangesExisting : t.saveIncome}
+          {isEditing
+            ? t.saveChangesExisting
+            : isBill
+              ? t.saveBill
+              : t.saveIncome}
         </SubmitButton>
       </DialogFooter>
     </form>
@@ -326,29 +337,42 @@ export function IncomeDialog({
   onOpenChange,
   categories,
   initialData,
+  kind = "income",
 }: IncomeDialogProps) {
   const { t } = useI18n();
   const isEditing = Boolean(initialData);
+  const isBill = kind === "expense";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? t.editMonthlyIncome : t.addMonthlyIncome}
+            {isEditing
+              ? isBill
+                ? t.editMonthlyBill
+                : t.editMonthlyIncome
+              : isBill
+                ? t.addMonthlyBill
+                : t.addMonthlyIncome}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? t.editIncomeDesc
-              : t.addIncomeDesc}
+              ? isBill
+                ? t.editBillDesc
+                : t.editIncomeDesc
+              : isBill
+                ? t.addBillDesc
+                : t.addIncomeDesc}
           </DialogDescription>
         </DialogHeader>
 
         {open && (
           <IncomeFormContent
-            key={initialData?.id ?? "new-income"}
+            key={initialData?.id ?? `new-${kind}`}
             categories={categories}
             initialData={initialData}
+            kind={kind}
             onClose={() => onOpenChange(false)}
           />
         )}

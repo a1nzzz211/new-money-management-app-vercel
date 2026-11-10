@@ -114,7 +114,7 @@ Apply the SQL migration file to your Supabase project:
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
 4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
 5. Run `supabase/migrations/0004_debts.sql` to add debt tracking and its RLS policies (safe to re-run).
-6. Run migrations `0005_product_feedback.sql` through `0014_receivable_payments.sql` in order (all safe to re-run).
+6. Run migrations `0005_product_feedback.sql` through `0015_recurring_expenses.sql` in order (all safe to re-run).
 7. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally

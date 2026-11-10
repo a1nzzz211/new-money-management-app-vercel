@@ -266,6 +266,7 @@ export type SavingsEntryFormValues = z.infer<typeof savingsEntrySchema>;
 export const monthlyIncomeSchema = z
   .object({
     id: z.string().uuid().optional(),
+    kind: z.enum(["income", "expense"]).default("income"),
     name: z
       .string()
       .trim()

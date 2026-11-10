@@ -539,13 +539,14 @@ export async function listAllBudgets(
 // ---------------------------------------------------------------------------
 export async function listMonthlyIncomes(
   client: Client,
-  options: { activeOnly?: boolean } = {},
+  options: { activeOnly?: boolean; kind?: "income" | "expense" } = {},
 ): Promise<MonthlyIncome[]> {
   let query = client
     .from("monthly_incomes")
     .select("*")
     .order("created_at", { ascending: true });
   if (options.activeOnly) query = query.eq("is_active", true);
+  if (options.kind) query = query.eq("kind", options.kind);
   const { data } = await query;
   return (data as MonthlyIncome[]) ?? [];
 }
@@ -563,7 +564,10 @@ export async function getPlannedIncomeTotal(
   client: Client,
   month: string,
 ): Promise<number> {
-  const incomes = await listMonthlyIncomes(client, { activeOnly: true });
+  const incomes = await listMonthlyIncomes(client, {
+    activeOnly: true,
+    kind: "income",
+  });
   const monthStart = `${month}-01`;
   return incomes
     .filter((income) => incomeCoversMonth(income, monthStart))
@@ -584,7 +588,7 @@ export async function getMonthIncomeBase(
 ): Promise<{ actual: number; planned: number; base: number }> {
   const [txs, incomes] = await Promise.all([
     listMonthTransactions(client, month),
-    listMonthlyIncomes(client, { activeOnly: true }),
+    listMonthlyIncomes(client, { activeOnly: true, kind: "income" }),
   ]);
 
   const incomeTxs = txs.filter((tx) => tx.type === "income");
