@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
-  eyebrow: string;
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
@@ -10,9 +9,11 @@ interface PageHeaderProps {
   tour?: string;
 }
 
-/** Shared lab-style page header: mono eyebrow, strong title, optional actions. */
+/**
+ * Shared page header. The page title is the only label: no eyebrow, because the
+ * navigation and the title already say the same thing.
+ */
 export function PageHeader({
-  eyebrow,
   title,
   description,
   actions,
@@ -28,10 +29,7 @@ export function PageHeader({
       data-tour={tour}
     >
       <div className="min-w-0">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
-          {eyebrow}
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
           {title}
         </h1>
         {description ? (

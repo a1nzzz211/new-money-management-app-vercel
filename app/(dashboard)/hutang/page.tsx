@@ -54,7 +54,6 @@ export default async function HutangPage({ searchParams }: HutangPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navDebts}
         title={t.debtTitle}
         description={t.debtPageDesc}
         tour="hutang-header"

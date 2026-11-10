@@ -76,7 +76,6 @@ export default async function HistoriPage({ searchParams }: HistoriPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navHistory}
         title={t.historyTitle}
         description={t.historyDesc}
         tour="histori-header"

@@ -56,7 +56,6 @@ export default async function TabunganPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navSavings}
         title={t.savingsTitle}
         tour="tabungan-header"
         description={

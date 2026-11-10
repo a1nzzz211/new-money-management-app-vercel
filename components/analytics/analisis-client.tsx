@@ -64,7 +64,6 @@ export function AnalisisClient({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navReports}
         title={t.reportsTitle}
         tour="analisis-header"
         description={

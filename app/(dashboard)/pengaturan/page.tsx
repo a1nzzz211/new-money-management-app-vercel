@@ -50,7 +50,6 @@ export default async function PengaturanPage() {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader
-          eyebrow={t.settingsEyebrow}
           title={t.settingsTitle}
           tour="pengaturan-header"
         />
@@ -76,7 +75,6 @@ export default async function PengaturanPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.settingsEyebrow}
         title={t.settingsTitle}
         description={t.settingsDesc}
         tour="pengaturan-header"

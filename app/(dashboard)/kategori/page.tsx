@@ -26,7 +26,6 @@ export default async function KategoriPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navCategories}
         title={t.categoriesTitle}
         description={t.categoriesDesc}
         tour="kategori-header"

@@ -43,7 +43,6 @@ export default async function PemasukanPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navIncome}
         title={t.incomeTitle}
         description={`${t.incomePageDescBefore} ${namaBulan(month, locale)}.`}
         tour="pemasukan-header"

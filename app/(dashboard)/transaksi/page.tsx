@@ -122,7 +122,6 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navTransactions}
         title={t.transactionsTitle}
         description={t.transactionsDesc}
         tour="transaksi-header"

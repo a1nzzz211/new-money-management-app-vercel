@@ -68,7 +68,6 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navGoals}
         title={t.goalsTitle}
         description={t.goalsPageDesc}
         tour="goals-header"

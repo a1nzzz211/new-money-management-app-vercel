@@ -52,7 +52,6 @@ export default async function AnggaranPage({
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        eyebrow={t.navBudgets}
         title={t.budgetTitle}
         tour="anggaran-header"
         actions={<MonthPicker />}
