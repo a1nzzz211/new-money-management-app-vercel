@@ -40,7 +40,7 @@ export function SavingsStats({
         label={t.activeAccounts}
         value={accounts.length}
         icon={LandmarkIcon}
-        tone="brand"
+        tone="neutral"
       />
       <MetricCard
         label={t.depositsThisMonth}

@@ -24,7 +24,7 @@ export function DebtStats({ totals, locale }: DebtStatsProps) {
         value={<Money value={totals.activeAmount} />}
         note={`${totals.activeCount} ${t.unpaidCount}`}
         icon={HandCoinsIcon}
-        tone="brand"
+        tone="neutral"
       />
       <MetricCard
         label={t.sevenDays}

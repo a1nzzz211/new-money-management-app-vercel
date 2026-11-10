@@ -39,7 +39,7 @@ export function GoalStats({ goals, locale }: GoalStatsProps) {
         label={t.goalTargetLabel}
         value={<Money value={activeTarget} />}
         icon={TargetIcon}
-        tone="brand"
+        tone="neutral"
       />
       <MetricCard
         className="col-span-2 sm:col-span-1"

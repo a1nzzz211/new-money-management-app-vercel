@@ -76,7 +76,7 @@ export function BudgetStats({
             </>
           }
           icon={TargetIcon}
-          tone="brand"
+          tone="neutral"
         />
         <MetricCard
           label={t.totalSpent}

@@ -38,7 +38,7 @@ export function IncomeStats({
         label={t.recordedThisMonth}
         value={<Money value={actualThisMonth} />}
         icon={CheckCircle2Icon}
-        tone="brand"
+        tone="neutral"
       />
       <MetricCard
         label={t.activeSchedules}
