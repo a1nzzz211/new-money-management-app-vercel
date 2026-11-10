@@ -1559,9 +1559,29 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 **Page pass** (lab direction, no palette change):
 - [x] `/anggaran` 2026-11-10: header reduced to one line, income context moved to a compact meta row, a section header introduced for the card grid, and the per-card enforcement label now appears only when it overrides the global mode (which was wrapping the meta line).
 - [x] `/tabungan` 2026-11-10: header reduced to one line with the deposit cap as its own meta row; shared `TabNav` now hugs its content instead of spanning the page (also affects `/goals` and `/hutang`).
+- [x] `/tabungan` account card 2026-11-10: balance promoted to the focal 24px figure, the account type became a neutral chip, opening balance and last movement moved into a bordered meta footer, notes are plain text, and the deposit/withdraw actions anchor the bottom.
 - [ ] `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
+
+---
+
+### 3.33 Local Email/Password Sign-in (requested 2026-11-10)
+
+> **Status**: shipped 2026-11-10. This is a testing convenience, not a production feature.
+
+- `/login/email` signs in with email and password, then redirects to `/dashboard`.
+- Enabled by default in development. In production the route returns 404 unless `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`, so the public deployment keeps Google as the only entry.
+- The action returns one generic error for a wrong password and an unknown email, so the form cannot be used to test which emails exist.
+- `/login` shows a "Masuk dengan email" link only when the page is enabled.
+- No new dependency. Zod schema in `lib/validation.ts`, flag in `lib/auth/password-login.ts`.
+
+**Verified 2026-11-10**
+- Production build with the flag: the page renders, the real test account signed in, and the browser landed on `/dashboard`.
+- Production build without the flag: `/login/email` returns `404`.
+- `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`.
+
+**Environment**: `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN` documented in `.env.example` and the README local-setup section.
 
 ---
 
