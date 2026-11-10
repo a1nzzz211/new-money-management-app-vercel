@@ -1455,9 +1455,10 @@ sisaAman = income received this month    // posted income + loan proceeds
 
 **Shipped 2026-11-10**
 - Direction column, guarded check, index, and RLS re-asserted in `0013`.
-- `/hutang` has a `Payable | Receivable` switch; totals, table copy, empty state, and the ledger follow it.
+- `/hutang` is one page with **two tables**: Hutang on top, Piutang below. Each has its own header, count, and subtotal, so a row's side is obvious without a chip or a filter step.
+- Stats are a cross-direction summary: Total Hutang, Total Piutang, Posisi Bersih (receivable minus payable), and the near-due count.
 - The debt dialog asks for the type on create and hides the cash-in option for receivables. Editing keeps the original direction.
-- Ledger copy switches to "Remaining receivable", "Received", and "Receive".
+- Row copy follows the side: "Remaining receivable", "Received", "Receive".
 - Dashboard next-bill and the notification digest are payable-only.
 - `0014` makes `pay_debt` write `debt_flow = 'proceeds'` (cash in, outside the expense budget) for receivables, with a receivable description. Until it is applied, receiving a receivable records an outflow.
 
