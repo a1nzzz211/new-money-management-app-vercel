@@ -1619,6 +1619,18 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 ---
 
+### 3.36 Repeat a Transaction (2026-11-11)
+
+> **Status**: shipped 2026-11-11.
+
+- Expense and income rows get a copy action. It opens the recorder prefilled with the same type, category, amount, and description, dated today, and saves as a new row.
+- Debt rows, recurring-income rows, and savings/goal entries do not offer it: those carry links (a debt, a schedule, an account cap) that a blind copy would break.
+- The dialog shows "Record again" and a hint that the date moved to today, so it never looks like an edit.
+
+**Verified 2026-11-11**: 22 repeat buttons rendered on the ledger; opening one showed `Record again`, `2026-11-11`, and `1,000,000`. `tsc`, 73 tests, `lint`, `build` pass.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

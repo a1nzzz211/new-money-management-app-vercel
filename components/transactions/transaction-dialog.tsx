@@ -64,6 +64,7 @@ interface TransactionDialogProps {
   savingsAccounts?: SavingsAccountBalance[];
   netAvailable?: number;
   initialData?: TransactionWithCategory | null;
+  duplicate?: boolean;
   onSuccess?: () => void;
 }
 
@@ -75,6 +76,7 @@ interface FormContentProps {
   savingsAccounts: SavingsAccountBalance[];
   netAvailable: number;
   initialData?: TransactionWithCategory | null;
+  duplicate?: boolean;
   onClose: () => void;
   onSuccess?: () => void;
 }
@@ -127,13 +129,15 @@ function TransactionFormContent({
   savingsAccounts,
   netAvailable,
   initialData,
+  duplicate = false,
   onClose,
   onSuccess,
 }: FormContentProps) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const { t } = useI18n();
-  const isEditing = Boolean(initialData);
-  const isRecurringIncome = Boolean(initialData?.recurring_income_id);
+  const isEditing = Boolean(initialData) && !duplicate;
+  const isRecurringIncome =
+    !duplicate && Boolean(initialData?.recurring_income_id);
   const [tab, setTab] = React.useState<RecordTab>(
     initialData?.type ?? "expense",
   );
@@ -167,7 +171,7 @@ function TransactionFormContent({
     initialData?.savings_flow ?? "deposit",
   );
   const [occurredOn, setOccurredOn] = React.useState<string>(
-    initialData?.occurred_on ?? hariIni(),
+    duplicate ? hariIni() : initialData?.occurred_on ?? hariIni(),
   );
   const [description, setDescription] = React.useState<string>(
     initialData?.description ?? "",
@@ -1171,10 +1175,11 @@ export function TransactionDialog({
   savingsAccounts = [],
   netAvailable = 0,
   initialData,
+  duplicate = false,
   onSuccess,
 }: TransactionDialogProps) {
   const { t } = useI18n();
-  const isEditing = Boolean(initialData);
+  const isEditing = Boolean(initialData) && !duplicate;
 
   return (
     <Dialog
@@ -1186,18 +1191,28 @@ export function TransactionDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? t.editTransaction : t.addTransaction}
+            {duplicate
+              ? t.repeatTransactionTitle
+              : isEditing
+                ? t.editTransaction
+                : t.addTransaction}
           </DialogTitle>
           <DialogDescription>
-            {isEditing
-              ? t.editTransactionDesc
-              : t.addTransactionDesc}
+            {duplicate
+              ? t.repeatTransactionDesc
+              : isEditing
+                ? t.editTransactionDesc
+                : t.addTransactionDesc}
           </DialogDescription>
         </DialogHeader>
 
         {open && (
           <TransactionFormContent
-            key={initialData?.id ?? "new-transaction"}
+            key={
+              duplicate
+                ? `duplicate-${initialData?.id ?? "new"}`
+                : initialData?.id ?? "new-transaction"
+            }
             categories={categories}
             newTransactionCategories={newTransactionCategories}
             debts={debts}
@@ -1205,6 +1220,7 @@ export function TransactionDialog({
             savingsAccounts={savingsAccounts}
             netAvailable={netAvailable}
             initialData={initialData}
+            duplicate={duplicate}
             onClose={() => onOpenChange(false)}
             onSuccess={onSuccess}
           />

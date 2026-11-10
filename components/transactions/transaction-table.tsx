@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
+  CopyIcon,
   HandCoinsIcon,
   PiggyBankIcon,
   PencilIcon,
@@ -182,11 +183,13 @@ function RowActions({
   t,
   onEdit,
   onDelete,
+  onDuplicate,
 }: {
   tx: TransactionWithCategory;
   t: Dictionary;
   onEdit: () => void;
   onDelete: () => void;
+  onDuplicate: () => void;
 }) {
   const isDebt = tx.type === "debt";
   const isRecurringIncome =
@@ -229,6 +232,18 @@ function RowActions({
 
   return (
     <div className="flex items-center justify-end gap-1">
+      {tx.type === "expense" || tx.type === "income" ? (
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          onClick={onDuplicate}
+          title={t.repeatTransaction}
+          className="text-muted-foreground hover:text-foreground"
+        >
+          <CopyIcon className="size-3.5" />
+          <span className="sr-only">{t.repeatTransaction}</span>
+        </Button>
+      ) : null}
       <Button
         variant="ghost"
         size="icon-xs"
@@ -293,6 +308,8 @@ export function TransactionTable({
   );
   const [editingTx, setEditingTx] =
     React.useState<TransactionWithCategory | null>(null);
+  const [duplicatingTx, setDuplicatingTx] =
+    React.useState<TransactionWithCategory | null>(null);
   const [deletingTx, setDeletingTx] =
     React.useState<TransactionWithCategory | null>(null);
 
@@ -307,6 +324,19 @@ export function TransactionTable({
 
   const openAdd = () => {
     setEditingTx(null);
+    setDuplicatingTx(null);
+    setDialogOpen(true);
+  };
+
+  const openEdit = (tx: TransactionWithCategory) => {
+    setDuplicatingTx(null);
+    setEditingTx(tx);
+    setDialogOpen(true);
+  };
+
+  const openDuplicate = (tx: TransactionWithCategory) => {
+    setEditingTx(null);
+    setDuplicatingTx(tx);
     setDialogOpen(true);
   };
 
@@ -315,6 +345,7 @@ export function TransactionTable({
   React.useEffect(() => {
     const openFromShortcut = () => {
       setEditingTx(null);
+      setDuplicatingTx(null);
       setDialogOpen(true);
     };
     window.addEventListener("quick-add", openFromShortcut);
@@ -328,11 +359,6 @@ export function TransactionTable({
     url.searchParams.delete("add");
     window.history.replaceState(null, "", url.toString());
   }, [searchParams]);
-
-  const openEdit = (tx: TransactionWithCategory) => {
-    setEditingTx(tx);
-    setDialogOpen(true);
-  };
 
   const openDelete = (tx: TransactionWithCategory) => {
     setDeletingTx(tx);
@@ -469,6 +495,7 @@ export function TransactionTable({
                                 t={t}
                                 onEdit={() => openEdit(tx)}
                                 onDelete={() => openDelete(tx)}
+                                onDuplicate={() => openDuplicate(tx)}
                               />
                             </div>
                           </TableCell>
@@ -518,6 +545,7 @@ export function TransactionTable({
                           t={t}
                           onEdit={() => openEdit(tx)}
                           onDelete={() => openDelete(tx)}
+                          onDuplicate={() => openDuplicate(tx)}
                         />
                       </div>
                     </article>
@@ -574,7 +602,8 @@ export function TransactionTable({
         goals={goals}
         savingsAccounts={savingsAccounts}
         netAvailable={netAvailable}
-        initialData={editingTx}
+        initialData={editingTx ?? duplicatingTx}
+        duplicate={Boolean(duplicatingTx)}
       />
 
       <DeleteTransactionDialog
