@@ -14,7 +14,6 @@ import type { GoalWithProgress } from "@/lib/data";
 import type { GoalStatus } from "@/lib/types";
 import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { cn } from "@/lib/utils";
 import { tanggal, hariIni } from "@/lib/format";
 import {
   ArchiveIcon,
@@ -35,7 +34,7 @@ interface GoalCardProps {
 
 const STATUS_CONFIG = {
   active: {
-    badge: "bg-brand/10 text-brand",
+    badge: "bg-muted text-muted-foreground",
   },
   achieved: {
     badge: "bg-positive/10 text-positive ",
@@ -112,14 +111,10 @@ export function GoalCard({
     ? "bg-positive"
     : goal.status === "archived"
       ? "bg-muted-foreground"
-      : "bg-brand";
+      : "bg-info";
 
   return (
     <Card className="relative flex h-full flex-col overflow-hidden">
-      <span
-        aria-hidden
-        className={cn("absolute inset-x-0 top-0 h-0.5", progressColor)}
-      />
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">

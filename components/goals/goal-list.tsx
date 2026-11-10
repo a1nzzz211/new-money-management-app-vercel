@@ -122,13 +122,18 @@ export function GoalList({
           </div>
         ) : (
           <>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <p className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  {goals.length}
-                </span>{" "}
-                {countLabel}
-              </p>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {t.goalsTitle}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {goals.length}
+                  </span>{" "}
+                  {countLabel}
+                </p>
+              </div>
               <Button
                 onClick={openAdd}
                 size="sm"

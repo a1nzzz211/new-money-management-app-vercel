@@ -1562,7 +1562,8 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - [x] `/tabungan` account card 2026-11-10: the balance now sits on the same dark focal panel as the dashboard hero (dot grid, muted label, 24px value) with opening balance and last movement inside it; the account type is a neutral chip, notes are plain text, and the deposit/withdraw actions anchor the bottom. The account colour is a dot beside the name, not a full-width rail.
 - [x] Accent roles 2026-11-10: neutral totals (active accounts, total budget, total debt, goal total, income total) use the neutral icon tone instead of brand red. Red stays identity plus expense, overdue, and destructive. A saturated 2px rail across the savings card also read as a status accent, so it became a dot.
 - [x] Route skeletons 2026-11-10: the `table` variant mirrors `/transaksi` (focal block plus 2x2 metrics, filter toolbar, ledger rows) and placeholder bars use a visible tone instead of the near-white muted.
-- [ ] `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
+- [x] `/goals` 2026-11-10: removed the red rail from every goal card and the brand-red "Aktif" badge, so red no longer marks a healthy goal. Progress is blue for active goals, green for achieved; the card grid gets the same section header as the other planning pages.
+- [ ] `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 
