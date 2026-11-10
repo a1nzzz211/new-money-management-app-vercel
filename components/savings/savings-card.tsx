@@ -111,41 +111,42 @@ export function SavingsCard({
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col">
-        <div className="mt-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-            {t.currentBalance}
-          </p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
-            <Money value={Number(account.balance)} />
-          </p>
+      <CardContent className="flex flex-1 flex-col gap-3">
+        <div className="relative overflow-hidden rounded-lg bg-primary p-4 text-primary-foreground dark:bg-brand-soft dark:text-foreground">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-hud-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+          />
+          <div className="relative">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-primary-foreground/60 dark:text-muted-foreground">
+              {t.currentBalance}
+            </p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">
+              <Money value={Number(account.balance)} />
+            </p>
+            <p className="mt-1 text-[11px] text-primary-foreground/60 dark:text-muted-foreground">
+              {t.openingBalanceShort}{" "}
+              <span className="font-medium text-primary-foreground dark:text-foreground">
+                <Money value={Number(account.opening_balance)} />
+              </span>
+              {account.last_movement_on ? (
+                <>
+                  {" · "}
+                  {t.lastMovement}{" "}
+                  {tanggalPendek(account.last_movement_on, locale)}
+                </>
+              ) : null}
+            </p>
+          </div>
         </div>
 
         {account.notes && (
-          <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
+          <p className="line-clamp-2 text-xs text-muted-foreground">
             {account.notes}
           </p>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-[11px] text-muted-foreground">
-          <span>
-            {t.openingBalanceShort}{" "}
-            <span className="font-medium text-foreground">
-              <Money value={Number(account.opening_balance)} />
-            </span>
-          </span>
-          {account.last_movement_on ? (
-            <>
-              <span aria-hidden>·</span>
-              <span>
-                {t.lastMovement}{" "}
-                {tanggalPendek(account.last_movement_on, locale)}
-              </span>
-            </>
-          ) : null}
-        </div>
-
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
           <Button
             onClick={onDeposit}
             size="sm"
