@@ -99,7 +99,11 @@ export function IncomeList({
                 <span className="font-semibold text-foreground">
                   {incomes.length}
                 </span>{" "}
-                {isBill ? t.billScheduleCount : t.incomeScheduleCount}
+                {isBill
+                  ? incomes.length === 1
+                    ? t.billScheduleCountOne
+                    : t.billScheduleCount
+                  : t.incomeScheduleCount}
               </p>
               <div className="flex items-center gap-2">
                 {!isBill ? (
@@ -218,7 +222,11 @@ export function IncomeList({
                         </div>
 
                         <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
-                          <p className="text-base font-semibold tabular-nums text-positive">
+                          <p
+                            className={`text-base font-semibold tabular-nums ${
+                              isBill ? "text-foreground" : "text-positive"
+                            }`}
+                          >
                             <Money value={Number(income.amount)} />
                           </p>
                           <div className="flex items-center gap-1">
