@@ -1,0 +1,115 @@
+"use client";
+
+import * as React from "react";
+import { format, isValid, parseISO } from "date-fns";
+import { enUS, id as idLocale } from "date-fns/locale";
+import { CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { hariIni } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+interface DateFieldProps {
+  id?: string;
+  value: string; // YYYY-MM-DD, or "" when empty
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  placeholder?: string;
+  clearable?: boolean;
+  clearLabel?: string;
+  "aria-label"?: string;
+  className?: string;
+}
+
+/**
+ * Date input that follows the app locale instead of the browser's. Native
+ * `input[type=date]` renders in the OS locale, so an Indonesian user saw
+ * 11/10/2026. This shows `dd-MM-yyyy` for Indonesian and `MMM d, yyyy` for
+ * English, and always stores ISO.
+ */
+export function DateField({
+  id,
+  value,
+  onChange,
+  disabled,
+  placeholder,
+  clearable = false,
+  clearLabel,
+  className,
+  ...aria
+}: DateFieldProps) {
+  const { locale } = useI18n();
+  const [open, setOpen] = React.useState(false);
+  const dateLocale = locale === "en" ? enUS : idLocale;
+
+  const parsed = value ? parseISO(value) : null;
+  const selected = parsed && isValid(parsed) ? parsed : undefined;
+  const display = selected
+    ? format(selected, locale === "en" ? "MMM d, yyyy" : "dd-MM-yyyy", {
+        locale: dateLocale,
+      })
+    : null;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <button
+            id={id}
+            type="button"
+            disabled={disabled}
+            aria-label={aria["aria-label"]}
+            className={cn(
+              "flex h-8 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-sm transition-colors",
+              "outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/20",
+              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50",
+              "dark:bg-input/30",
+              className,
+            )}
+          />
+        }
+      >
+        <span className={cn("truncate", !display && "text-muted-foreground")}>
+          {display ?? placeholder}
+        </span>
+        <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      </PopoverTrigger>
+
+      <PopoverContent align="start" className="w-auto p-0">
+        <Calendar
+          mode="single"
+          selected={selected}
+          defaultMonth={selected ?? parseISO(hariIni())}
+          locale={dateLocale}
+          onSelect={(next) => {
+            if (!next) return;
+            onChange(format(next, "yyyy-MM-dd"));
+            setOpen(false);
+          }}
+        />
+        {clearable && value ? (
+          <div className="border-t p-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full text-muted-foreground"
+              onClick={() => {
+                onChange("");
+                setOpen(false);
+              }}
+            >
+              {clearLabel}
+            </Button>
+          </div>
+        ) : null}
+      </PopoverContent>
+    </Popover>
+  );
+}

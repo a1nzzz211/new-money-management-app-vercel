@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -183,13 +184,11 @@ function EntryFormContent({
           >
             {t.dateLabel}
           </Label>
-          <Input
+          <DateField
             id="savings-entry-date"
-            type="date"
             value={occurredOn}
-            onChange={(event) => setOccurredOn(event.target.value)}
+            onChange={setOccurredOn}
             disabled={isPending}
-            required
           />
         </div>
         <div className="flex flex-col gap-1.5">

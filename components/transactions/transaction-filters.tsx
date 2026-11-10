@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -212,22 +213,16 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           {isRange ? (
             <>
-              <Input
-                type="date"
+              <DateField
                 aria-label={t.historyFrom}
                 value={currentFrom}
-                onChange={(event) =>
-                  updateFilters({ from: event.target.value || null })
-                }
+                onChange={(next) => updateFilters({ from: next || null })}
                 className="w-full sm:w-[150px]"
               />
-              <Input
-                type="date"
+              <DateField
                 aria-label={t.historyTo}
                 value={currentTo}
-                onChange={(event) =>
-                  updateFilters({ to: event.target.value || null })
-                }
+                onChange={(next) => updateFilters({ to: next || null })}
                 className="w-full sm:w-[150px]"
               />
             </>

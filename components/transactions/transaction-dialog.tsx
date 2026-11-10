@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -447,12 +448,10 @@ function TransactionFormContent({
               >
                 {t.dateLabel}
               </Label>
-              <Input
+              <DateField
                 id="occurredOn"
-                type="date"
                 value={occurredOn}
-                onChange={(e) => setOccurredOn(e.target.value)}
-                required
+                onChange={setOccurredOn}
                 disabled={isPending || isRecurringIncome}
               />
             </div>
@@ -729,13 +728,11 @@ function GoalPanel({
         >
           {t.contributionDate}
         </Label>
-        <Input
+        <DateField
           id="goal-contribution-date"
-          type="date"
           value={contributedOn}
-          onChange={(event) => setContributedOn(event.target.value)}
+          onChange={setContributedOn}
           disabled={isPending}
-          required
         />
       </div>
 
@@ -967,13 +964,11 @@ function DebtPanel({
             >
               {t.dueDate}
             </Label>
-            <Input
+            <DateField
               id="debt-due"
-              type="date"
               value={dueDate}
-              onChange={(event) => setDueDate(event.target.value)}
+              onChange={setDueDate}
               disabled={isPending}
-              required
             />
           </div>
 
@@ -1125,13 +1120,11 @@ function DebtPanel({
             >
               {t.paymentDate}
             </Label>
-            <Input
+            <DateField
               id="debt-paid-on"
-              type="date"
               value={paidOn}
-              onChange={(event) => setPaidOn(event.target.value)}
+              onChange={setPaidOn}
               disabled={isPending}
-              required
             />
           </div>
 

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -208,12 +209,10 @@ function DebtFormContent({
           >
             {t.dueDate}
           </Label>
-          <Input
+          <DateField
             id="debt-due-date"
-            type="date"
             value={dueDate}
-            onChange={(event) => setDueDate(event.target.value)}
-            required
+            onChange={setDueDate}
             disabled={isPending}
           />
         </div>

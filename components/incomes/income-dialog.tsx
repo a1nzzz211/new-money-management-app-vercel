@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MonthField } from "@/components/ui/month-field";
 import { Label } from "@/components/ui/label";
 import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -238,13 +239,11 @@ function IncomeFormContent({
           >
             {t.startMonth}
           </Label>
-          <Input
+          <MonthField
             id="income-start"
-            type="month"
             value={startMonth}
-            onChange={(event) => setStartMonth(event.target.value)}
+            onChange={setStartMonth}
             disabled={isPending}
-            required
           />
         </div>
 
@@ -255,11 +254,10 @@ function IncomeFormContent({
           >
             {t.endMonth}
           </Label>
-          <Input
+          <MonthField
             id="income-end"
-            type="month"
             value={endMonth}
-            onChange={(event) => setEndMonth(event.target.value)}
+            onChange={setEndMonth}
             disabled={isPending}
           />
         </div>

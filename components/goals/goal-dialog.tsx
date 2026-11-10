@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Label } from "@/components/ui/label";
 import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -171,12 +172,13 @@ function GoalFormContent({
           >
             {t.goalDeadlineOptional}
           </Label>
-          <Input
+          <DateField
             id="goal-deadline"
-            type="date"
             value={deadline}
-            onChange={(event) => setDeadline(event.target.value)}
+            onChange={setDeadline}
             disabled={isPending}
+            clearable
+            clearLabel={t.clearDate}
           />
         </div>
       </div>
