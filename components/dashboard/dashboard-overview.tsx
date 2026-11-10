@@ -133,56 +133,6 @@ const RANGES = [
 
 type RangeId = (typeof RANGES)[number]["id"];
 
-function Sparkline({
-  values,
-  className,
-}: {
-  values: number[];
-  className?: string;
-}) {
-  const width = 120;
-  const height = 40;
-  const max = Math.max(...values, 1);
-  const min = Math.min(...values, 0);
-  const range = max - min || 1;
-  const points = values.map((value, index) => {
-    const x = values.length > 1 ? (index / (values.length - 1)) * width : 0;
-    const y = height - ((value - min) / range) * height;
-    return [x, y] as const;
-  });
-  const line = points
-    .map(([x, y], index) => `${index === 0 ? "M" : "L"}${x},${y}`)
-    .join(" ");
-  const area = `${line} L${width},${height} L0,${height} Z`;
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className={cn("h-12 w-32 overflow-visible", className)}
-      aria-hidden
-    >
-      <m.path
-        d={area}
-        fill="var(--brand-bright)"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.14 }}
-        transition={{ duration: 0.8 }}
-      />
-      <m.path
-        d={line}
-        fill="none"
-        stroke="var(--brand-bright)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.9, ease: EASE_OUT }}
-      />
-    </svg>
-  );
-}
-
 export function DashboardOverview({
   currentMonth,
   curTotals,
@@ -358,15 +308,11 @@ export function DashboardOverview({
         className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
       >
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
-            {t.dashOverview} · {monthLabel}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Dashboard
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            {t.navDashboard}
           </h1>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            {t.dashSubtitle}{" "}
-            <span className="font-semibold text-foreground">{monthLabel}</span>.
+            {t.dashSubtitle}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -397,27 +343,17 @@ export function DashboardOverview({
           transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.05 }}
           className="lg:col-span-2"
         >
-          <div className="relative h-full overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground sm:p-6 dark:bg-brand-soft dark:text-foreground">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 bg-hud-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-            />
-            <span aria-hidden className="pointer-events-none absolute inset-0">
-              <span className="absolute left-2 top-2 size-2 border-l border-t border-brand-bright/40" />
-              <span className="absolute right-2 top-2 size-2 border-r border-t border-brand-bright/40" />
-              <span className="absolute bottom-2 left-2 size-2 border-b border-l border-brand-bright/40" />
-              <span className="absolute bottom-2 right-2 size-2 border-b border-r border-brand-bright/40" />
-            </span>
+          <div className="relative h-full overflow-hidden rounded-xl border bg-card p-5 sm:p-6">
             <div className="relative flex h-full flex-col">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground/60 dark:text-muted-foreground">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                     {t.safeToSpend} · {t.safeToSpendUntil}{" "}
                     {tanggalPendek(monthEnd, locale)}
                   </p>
-                  <div className="mt-2 h-0.5 w-8 rounded-full bg-brand-bright dark:bg-brand" />
+                  <div className="mt-2 h-0.5 w-8 rounded-full bg-brand" />
                 </div>
-                <div className="flex size-9 items-center justify-center rounded-lg bg-primary-foreground/10 dark:bg-brand/15 dark:text-brand">
+                <div className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <WalletIcon className="size-4" />
                 </div>
               </div>
@@ -426,14 +362,14 @@ export function DashboardOverview({
                 <>
                   <p
                     className={cn(
-                      "mt-4 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl",
+                      "mt-4 text-3xl font-semibold tracking-tight tabular-nums sm:text-4xl",
                       safeToSpend.amount < 0 && "text-negative",
                     )}
                   >
                     {format(safeToSpend.amount)}
                   </p>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-primary-foreground/70 dark:text-muted-foreground">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     {safeToSpend.daysLeft > 0 ? (
                       <>
                         <span>
@@ -452,10 +388,10 @@ export function DashboardOverview({
                   </div>
 
                   <details className="mt-4">
-                    <summary className="w-fit cursor-pointer list-none font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground/60 transition-colors hover:text-primary-foreground dark:text-muted-foreground dark:hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    <summary className="w-fit cursor-pointer list-none text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
                       {t.safeToSpendDetails}
                     </summary>
-                    <div className="mt-2 grid gap-1.5 rounded-lg bg-primary-foreground/5 p-3 text-xs dark:bg-muted/50">
+                    <div className="mt-2 grid gap-1.5 rounded-lg bg-muted/40 p-3 text-xs">
                       {[
                         {
                           label: t.safeToSpendIncome,
@@ -472,7 +408,7 @@ export function DashboardOverview({
                           key={row.label}
                           className="flex items-center justify-between gap-3"
                         >
-                          <span className="text-primary-foreground/70 dark:text-muted-foreground">
+                          <span className="text-muted-foreground">
                             {row.label}
                           </span>
                           <span
@@ -486,21 +422,21 @@ export function DashboardOverview({
                           </span>
                         </div>
                       ))}
-                      <div className="flex items-center justify-between gap-3 border-t border-primary-foreground/15 pt-1.5 font-medium dark:border-border">
+                      <div className="flex items-center justify-between gap-3 border-t border-border pt-1.5 font-medium">
                         <span>{t.netBalance}</span>
                         <span className="font-mono tabular-nums">
                           {format(safeToSpend.cashFlow)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-primary-foreground/70 dark:text-muted-foreground">
+                        <span className="text-muted-foreground">
                           {t.safeToSpendBills}
                         </span>
                         <span className="font-mono tabular-nums text-negative">
                           −{format(safeToSpend.upcomingDebt)}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-3 border-t border-primary-foreground/15 pt-1.5 font-semibold dark:border-border">
+                      <div className="flex items-center justify-between gap-3 border-t border-border pt-1.5 font-semibold">
                         <span>{t.safeToSpend}</span>
                         <span className="font-mono tabular-nums">
                           {format(safeToSpend.amount)}
@@ -516,33 +452,26 @@ export function DashboardOverview({
                   </p>
                   <Link
                     href="/pemasukan"
-                    className="mt-2 inline-block text-xs font-medium text-brand-bright hover:underline dark:text-brand"
+                    className="mt-2 inline-block text-xs font-medium text-brand hover:underline"
                   >
                     {t.safeToSpendAddIncome}
                   </Link>
                 </>
               )}
 
-              <div className="mt-auto flex items-end justify-between gap-4 pt-6">
-                <div className="flex gap-5 text-xs">
-                  <div>
-                    <p className="text-primary-foreground/60 dark:text-muted-foreground">
-                      {t.dashAccounts}
-                    </p>
-                    <p className="mt-0.5 font-semibold">
-                      {activeAccounts.length} {t.active}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-primary-foreground/60 dark:text-muted-foreground">
-                      {t.goals}
-                    </p>
-                    <p className="mt-0.5 font-semibold">
-                      {activeGoals.length} {t.active}
-                    </p>
-                  </div>
+              <div className="mt-auto flex gap-5 pt-5 text-xs">
+                <div>
+                  <p className="text-muted-foreground">{t.dashAccounts}</p>
+                  <p className="mt-0.5 font-semibold">
+                    {activeAccounts.length} {t.active}
+                  </p>
                 </div>
-                <Sparkline values={trendData.map((point) => point.net)} />
+                <div>
+                  <p className="text-muted-foreground">{t.goals}</p>
+                  <p className="mt-0.5 font-semibold">
+                    {activeGoals.length} {t.active}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -618,7 +547,7 @@ export function DashboardOverview({
                     style={{ width: `${Math.round(budgetUsedPct * 100)}%` }}
                   />
                 </div>
-                <p className="mt-2 text-[10px] text-muted-foreground">
+                <p className="mt-2 text-[11px] text-muted-foreground">
                   {percent0.format(budgetUsedPct)} {t.usedPercent}
                 </p>
               </div>
@@ -631,7 +560,7 @@ export function DashboardOverview({
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.15 }}
-        className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border bg-card shadow-xs lg:grid-cols-4 lg:divide-y-0"
+        className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border bg-card lg:grid-cols-4 lg:divide-y-0"
       >
         {[
           {
@@ -681,7 +610,7 @@ export function DashboardOverview({
           return (
             <div key={metric.label} className="flex flex-col gap-3 p-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                   {metric.label}
                 </span>
                 <div
@@ -697,7 +626,7 @@ export function DashboardOverview({
                 <p className="text-lg font-semibold tabular-nums">
                   {metric.value}
                 </p>
-                <div className="mt-1 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span
                     className={cn("font-mono font-medium", metric.trendTone)}
                   >
@@ -967,7 +896,7 @@ export function DashboardOverview({
                             />
                             {budget.name}
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
+                          <span className="font-mono text-[11px] text-muted-foreground">
                             {formatShort(budget.spent)} /{" "}
                             {formatShort(budget.limit)}
                           </span>
@@ -985,7 +914,7 @@ export function DashboardOverview({
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
+                        <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
                           <span>
                             {pct}% {t.usedPercent}
                           </span>
@@ -1065,7 +994,7 @@ export function DashboardOverview({
                         <p className="truncate text-xs font-medium">
                           {goal.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {formatShort(goal.collected)} /{" "}
                           {formatShort(goal.target)}
                         </p>
@@ -1118,7 +1047,7 @@ export function DashboardOverview({
                         <p className="truncate text-xs font-medium">
                           {account.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {account.type}
                         </p>
                       </div>
@@ -1144,7 +1073,7 @@ export function DashboardOverview({
                     <CalendarClockIcon className="size-4" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-warning">
+                    <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-warning">
                       {t.dashNextBill}
                     </p>
                     <p className="mt-1 text-sm font-semibold">
