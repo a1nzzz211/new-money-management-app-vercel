@@ -44,6 +44,16 @@ export function tanggalPendek(iso: string, locale: AppLocale = "id"): string {
   return format(parseISO(iso), "d MMM", { locale: dateLocale(locale) });
 }
 
+/** Day number for a YYYY-MM-DD date, e.g. "9". */
+export function hariAngka(iso: string): string {
+  return format(parseISO(iso), "d");
+}
+
+/** Short month name for a YYYY-MM-DD date, e.g. "Nov". */
+export function bulanPendek(iso: string, locale: AppLocale = "id"): string {
+  return format(parseISO(iso), "MMM", { locale: dateLocale(locale) });
+}
+
 /** "2026-09" -> "September 2026" */
 export function namaBulan(
   monthKey: string,

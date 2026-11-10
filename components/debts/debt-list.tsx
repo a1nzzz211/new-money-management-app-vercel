@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { DebtCard } from "@/components/debts/debt-card";
+import { DebtLedger } from "@/components/debts/debt-ledger";
 import { DebtDialog } from "@/components/debts/debt-dialog";
 import { DeleteDebtDialog } from "@/components/debts/delete-debt-dialog";
 import { DebtPaymentDialog } from "@/components/debts/debt-payment-dialog";
@@ -100,13 +100,18 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
           </div>
         ) : (
           <>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <p className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  {debts.length}
-                </span>{" "}
-                {countLabel}
-              </p>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {t.debtTitle}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {debts.length}
+                  </span>{" "}
+                  {countLabel}
+                </p>
+              </div>
               <Button
                 onClick={openAdd}
                 size="sm"
@@ -118,20 +123,15 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
               </Button>
             </div>
 
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {debts.map((debt) => (
-                <DebtCard
-                  key={debt.id}
-                  debt={debt}
-                  isStatusPending={isStatusPending}
-                  onEdit={() => openEdit(debt)}
-                  onDelete={() => setDeletingDebt(debt)}
-                  onToggleStatus={() => handleToggleStatus(debt)}
-                  onPay={() => setPayingDebt(debt)}
-                  onHistory={() => setHistoryDebt(debt)}
-                />
-              ))}
-            </div>
+            <DebtLedger
+              debts={debts}
+              isStatusPending={isStatusPending}
+              onEdit={openEdit}
+              onDelete={setDeletingDebt}
+              onToggleStatus={handleToggleStatus}
+              onPay={setPayingDebt}
+              onHistory={setHistoryDebt}
+            />
           </>
         )}
       </div>
