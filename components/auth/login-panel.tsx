@@ -2,12 +2,14 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   AlertTriangleIcon,
   FileTextIcon,
   Loader2Icon,
 } from "lucide-react";
 import { signInWithGoogle } from "@/lib/auth/actions";
+import { isPasswordLoginEnabled } from "@/lib/auth/password-login";
 import { HudCorners } from "@/components/public/hud-corners";
 import { Button } from "@/components/ui/button";
 import {
@@ -192,6 +194,17 @@ export function LoginPanel({
               </p>
             ) : null}
           </form>
+
+          {isPasswordLoginEnabled() ? (
+            <p className="mt-5 text-center">
+              <Link
+                href="/login/email"
+                className="text-xs font-medium text-brand underline-offset-4 hover:underline"
+              >
+                {t.loginEmailTitle}
+              </Link>
+            </p>
+          ) : null}
         </div>
       </div>
 

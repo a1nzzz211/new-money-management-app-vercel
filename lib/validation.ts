@@ -329,6 +329,20 @@ export const preferencesSchema = z.object({
 });
 export type PreferencesFormValues = z.infer<typeof preferencesSchema>;
 
+export const passwordLoginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Ketik email Anda")
+    .email("Format email tidak valid"),
+  password: z
+    .string()
+    .min(1, "Ketik kata sandi Anda")
+    .max(200, "Kata sandi terlalu panjang"),
+});
+
+export type PasswordLoginInput = z.infer<typeof passwordLoginSchema>;
+
 export const deleteAccountSchema = z.object({
   confirmation: z
     .string()

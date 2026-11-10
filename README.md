@@ -33,6 +33,7 @@ A modern personal finance, budgeting, and reporting web application built with *
 | `/` | Public landing page (redirects signed-in users to `/dashboard`) |
 | `/fitur` | Public feature overview |
 | `/login` | Google OAuth sign-in with terms acknowledgement |
+| `/login/email` | Email + password sign-in for local testing |
 | `/auth/callback` | Supabase OAuth callback |
 | `/dashboard` | Overview metrics, trend chart, income/savings/goal widgets |
 | `/transaksi` | Month-based ledger; records expense, income, savings, Target, and debt entries |
@@ -125,6 +126,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+**Local email/password sign-in:** `/login/email` signs in with an email and password instead of Google, which is handy when OAuth redirects are not configured locally. It is enabled in development and disabled in production unless `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN=true`. The account must already exist in Supabase Auth with a password set. The form returns the same error for a wrong password and an unknown email on purpose.
 
 If you access the dev server through a VS Code/Codespaces tunnel, set `NEXT_PUBLIC_SITE_URL` to the tunnel HTTPS URL and add `<tunnel-url>/auth/callback` to the Supabase redirect allowlist. Do not use the tunnel URL for production.
 
