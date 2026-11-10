@@ -1567,7 +1567,8 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - [x] `/pemasukan` 2026-11-10: the four stat cards became one runway strip (received against planned, progress bar, the next schedule), and the card grid became a day-ordered timeline so the month reads as a payday sequence.
 - [x] `/histori` 2026-11-10: merged into `/transaksi`. The ledger has a Month / Range switch, sort controls in range mode, date inputs, and both export buttons in the header. `/histori` permanently redirects to `/transaksi`; the route, nav item, and guide tour are gone.
 - [x] `/kategori` 2026-11-10: moved into `/pengaturan#kategori` as a card, reusing the list and dialogs. `/kategori` permanently redirects there; the route, nav item, and guide tour are gone.
-- [ ] `/analisis`, `/pengaturan` page pass.
+- [x] `/analisis` 2026-11-10: the report opens with its conclusion — top category and share, daily average, savings rate, budget adherence — then one full-width trend chart and a ranked category list instead of a pie. A Print report action renders the page without the app shell.
+- [ ] `/pengaturan` page pass.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 

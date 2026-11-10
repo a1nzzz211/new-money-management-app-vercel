@@ -9,7 +9,7 @@ import {
   type AnalyticsSnapshot,
 } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,10 +21,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import { TimeframeSelector } from "@/components/analytics/timeframe-selector";
 import { AnalyticsStats } from "@/components/analytics/analytics-stats";
 import { MonthlyTrendChart } from "@/components/analytics/monthly-trend-chart";
-import { CategoryPieChart } from "@/components/analytics/category-pie-chart";
-import { SpendingBehaviorCard } from "@/components/analytics/spending-behavior-card";
+import { CategoryRanking } from "@/components/analytics/category-ranking";
+import { ReportHeadline } from "@/components/analytics/report-headline";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { ArrowRightIcon, BarChart3Icon } from "lucide-react";
+import { ArrowRightIcon, BarChart3Icon, PrinterIcon } from "lucide-react";
 
 interface AnalisisClientProps {
   initialRange: AnalyticsRange;
@@ -76,8 +76,20 @@ export function AnalisisClient({
           </>
         }
         actions={
-          <div data-tour="analisis-range">
-            <TimeframeSelector value={range} onChange={selectRange} />
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <div data-tour="analisis-range">
+              <TimeframeSelector value={range} onChange={selectRange} />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => window.print()}
+            >
+              <PrinterIcon className="size-3.5" />
+              {t.printReport}
+            </Button>
           </div>
         }
       />
@@ -105,6 +117,14 @@ export function AnalisisClient({
         </div>
       ) : (
         <>
+          <ReportHeadline
+            range={range}
+            topCategory={snapshot.categories[0] ?? null}
+            dailyAverage={snapshot.dailyAverage}
+            savingsRate={snapshot.savingsRate}
+            adherence={snapshot.adherence}
+          />
+
           <div data-tour="analisis-stats">
             <AnalyticsStats
               income={snapshot.totals.income}
@@ -115,47 +135,36 @@ export function AnalisisClient({
             />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-7">
-            <Card className="lg:col-span-4" data-tour="analisis-trend">
-              <CardHeader>
-                <CardTitle className="text-base font-semibold">
-                  {t.cashFlowTrend}
-                </CardTitle>
-                <CardDescription>
-                  {t.cashFlowTrendDescBefore}{" "}
-                  {snapshot.granularity === "day" ? t.dayUnit : t.monthUnit}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <MonthlyTrendChart
-                  data={snapshot.series}
-                  range={range}
-                  granularity={snapshot.granularity}
-                />
-              </CardContent>
-            </Card>
+          <Card data-tour="analisis-trend">
+            <CardHeader>
+              <CardTitle className="text-base font-semibold">
+                {t.cashFlowTrend}
+              </CardTitle>
+              <CardDescription>
+                {t.cashFlowTrendDescBefore}{" "}
+                {snapshot.granularity === "day" ? t.dayUnit : t.monthUnit}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <MonthlyTrendChart
+                data={snapshot.series}
+                range={range}
+                granularity={snapshot.granularity}
+              />
+            </CardContent>
+          </Card>
 
-            <Card className="lg:col-span-3" data-tour="analisis-category">
-              <CardHeader>
-                <CardTitle className="text-base font-semibold">
-                  {t.expenseDistribution}
-                </CardTitle>
-                <CardDescription>{t.expenseDistributionDesc}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CategoryPieChart data={snapshot.categories} />
-              </CardContent>
-            </Card>
-          </div>
-
-          <div data-tour="analisis-behavior">
-            <SpendingBehaviorCard
-              largest={snapshot.largest}
-              dailyAverage={snapshot.dailyAverage}
-              savingsRate={snapshot.savingsRate}
-              adherence={snapshot.adherence}
-            />
-          </div>
+          <Card data-tour="analisis-category">
+            <CardHeader>
+              <CardTitle className="text-base font-semibold">
+                {t.expenseDistribution}
+              </CardTitle>
+              <CardDescription>{t.expenseDistributionDesc}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CategoryRanking data={snapshot.categories} />
+            </CardContent>
+          </Card>
         </>
       )}
     </div>

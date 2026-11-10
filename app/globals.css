@@ -223,6 +223,52 @@
 }
 
 /*
+ * Printing a report should produce the report, not a screenshot of the app
+ * shell. The fixed shell is flattened so the page can paginate normally.
+ */
+@media print {
+  .app-shell {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-shell main {
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+
+  .app-shell main > div {
+    padding: 0 !important;
+  }
+
+  .app-shell [class*="bg-primary"],
+  .app-shell [class*="bg-brand-soft"] {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .app-shell [class*="bg-primary"] *,
+  .app-shell [class*="bg-brand-soft"] * {
+    color: #111 !important;
+  }
+
+  .app-shell [class*="bg-primary"] .text-negative,
+  .app-shell [class*="bg-brand-soft"] .text-negative {
+    color: #b91c1c !important;
+  }
+}
+
+/*
  * Primary theme change: one compositor cross-fade of the whole view. This
  * avoids per-element repaints, so the background and cards cannot drift apart.
  */

@@ -982,6 +982,10 @@ const id = {
   retry: "Coba Lagi",
   analysis: "Analisis",
   reportsTitle: "Laporan & Analisis",
+  printReport: "Cetak laporan",
+  topCategory: "Kategori terbesar",
+  ofTotal: "dari total pengeluaran",
+  categoriesCountSuffix: "kategori lain",
   reportsDesc:
     "Lihat tren, distribusi kategori, kesehatan anggaran, dan laporan keuangan Anda.",
   reportsSummaryBefore: "Ringkasan tren dan laporan keuangan Anda dalam",
@@ -2046,6 +2050,10 @@ const en: Dictionary = {
   retry: "Try Again",
   analysis: "Analysis",
   reportsTitle: "Reports & Analysis",
+  printReport: "Print report",
+  topCategory: "Top category",
+  ofTotal: "of total expenses",
+  categoriesCountSuffix: "more categories",
   reportsDesc:
     "See your trends, category distribution, budget health, and financial reports.",
   reportsSummaryBefore: "A summary of your trends and financial reports over the last",
