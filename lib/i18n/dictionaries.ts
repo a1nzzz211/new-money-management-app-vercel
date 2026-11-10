@@ -176,7 +176,7 @@ const id = {
   termsUpdated: "Terakhir diperbarui: 3 November 2026.",
   termsUnderstand: "Saya mengerti",
   dashSubtitle:
-    "Ringkasan arus kas, anggaran, dan target Anda.",
+    "Ringkasan arus kas, anggaran, dan laporan keuangan Anda pada bulan",
   dashViewReport: "Lihat Laporan",
   dashRecord: "Catat Transaksi",
   dashOverview: "Ringkasan",
@@ -1203,7 +1203,7 @@ const en: Dictionary = {
   termsUpdated: "Last updated: November 3, 2026.",
   termsUnderstand: "I understand",
   dashSubtitle:
-    "Your cash flow, budget, and goal summary.",
+    "Your cash flow, budget, and financial report summary for",
   dashViewReport: "View Report",
   dashRecord: "Record Transaction",
   dashOverview: "Overview",

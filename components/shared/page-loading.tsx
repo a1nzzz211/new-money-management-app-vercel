@@ -16,7 +16,9 @@ export function PageLoading({
   return (
     <div aria-label={label} className="flex animate-pulse flex-col gap-6">
       <div className="space-y-2">
-        <div className="h-2.5 w-20 rounded-full bg-brand/20" />
+        {variant === "dashboard" ? (
+          <div className="h-2.5 w-20 rounded-full bg-brand/20" />
+        ) : null}
         <div className="h-8 w-48 rounded-md bg-muted" />
         <div className="h-4 w-80 max-w-full rounded-md bg-muted" />
       </div>

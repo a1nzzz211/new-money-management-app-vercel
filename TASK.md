@@ -1552,7 +1552,9 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 **Reverted 2026-11-10**: tokens, card elevation, the focal metric card, the transaction summary, and the dashboard hero all match the approved design again.
 
-**Kept**, because these were requested separately from the palette: no `RUANG KERJA` breadcrumb, no page eyebrow above the title, and the dashboard subtitle no longer repeats the month.
+**Kept**, because these were requested separately from the palette: no `RUANG KERJA` breadcrumb, and no page eyebrow where it only repeated the title. The dashboard keeps its `RINGKASAN · <month>` eyebrow because it carries different information. The route skeletons show the brand bar only for the dashboard variant.
+
+**Correction 2026-11-10 (second pass)**: the dashboard eyebrow and its month subtitle are restored; the eyebrow stays wherever it adds information instead of repeating the `h1`.
 
 **Remaining**: the feature page pass in the lab direction (`/anggaran`, `/tabungan`, `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`), one page per commit. No palette change.
 

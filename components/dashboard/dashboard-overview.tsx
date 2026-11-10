@@ -358,11 +358,15 @@ export function DashboardOverview({
         className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
       >
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t.navDashboard}
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+            {t.dashOverview} · {monthLabel}
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Dashboard
           </h1>
           <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-            {t.dashSubtitle}
+            {t.dashSubtitle}{" "}
+            <span className="font-semibold text-foreground">{monthLabel}</span>.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
