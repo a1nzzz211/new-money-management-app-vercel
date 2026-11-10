@@ -1451,11 +1451,11 @@ sisaAman = income received this month    // posted income + loan proceeds
 
 **Goal**: track money I lent, not only money I owe, without a second app.
 
-**Migration**: `supabase/migrations/0013_debt_direction.sql`
+**Migration**: `supabase/migrations/0013_debt_direction.sql` (written and **applied** 2026-11-10)
 
 - `debts.direction text not null default 'payable' check (direction in ('payable','receivable'))`.
 - Backfill is a no-op; the default covers existing rows.
-- Extend the index to `(user_id, direction, status, due_date)`.
+- New index `(user_id, direction, status, due_date)`; the old `(user_id, status, due_date)` stays until the direction-aware reads ship, then it can be dropped.
 - `pay_debt` / `reopen_debt` / `delete_debt` keep their mechanics; only the copy changes by direction.
 
 **Decisions**
@@ -1541,6 +1541,33 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - `/transaksi`: same result.
 
 **Not verified**: 375 px with a real device, the guide overlay, and dialog scroll behavior.
+
+---
+
+### 3.32 Ledger Redesign (requested 2026-11-10)
+
+> **Status**: direction approved and the system layer shipped 2026-11-10. Dashboard and Transaksi are done; the remaining app pages inherit the tokens but still need their own pass.
+
+**Direction A, "Ledger"**: monochrome-first and typographic. Surfaces are flat with one hairline border, brand red is reserved for identity (logo, active nav, focus, the rule under a hero label), and status colours are ink-like instead of pastel. One focal number per page; decoration that does not carry data was removed.
+
+**Shipped**
+
+- Tokens (`app/globals.css`): `positive #0f6b46`, `negative #a12b2b`, `warning #8a5a00`, `info #2557a7` in light; `#4ec094`, `#f07575`, `#e0b155`, `#7aa9ef` in dark. `muted-foreground` darkened to about 5.2:1 for the small labels.
+- Cards (`components/ui/card.tsx`): hairline `border` replaces `shadow-xs` + ring. One elevation tier, no shadow wall.
+- Metric cards (`components/shared/metric-card.tsx`): focal variant is a flat card with a brand rule and a 30px value, no black slab, no dot grid, no HUD corners. Labels 10px to 11px, notes 12px.
+- Page headers (`components/shared/page-header.tsx`): the eyebrow is gone. The title is the only label, so Transaksi no longer says "TRANSAKSI" above "Transaksi".
+- Shell: the `RUANG KERJA > Page` breadcrumb is removed and `components/layout/topbar-breadcrumb.tsx` is deleted.
+- Dashboard: hero flattened to match the card system, sparkline removed, counts anchored to the bottom, subtitle no longer repeats the month.
+- Transaksi: summary card flattened, formula copy moved to 11px muted, metric labels aligned with the new scale.
+
+**Remaining** (import the same rules; do not invent new ones)
+- `/anggaran`, `/tabungan`, `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan` still carry 10px mono labels and some lab surfaces.
+- Public pages (`/`, `/fitur`, `/login`) keep the previous look on purpose; revisit after the app pages settle.
+- `dashOverview` and `workspace` dictionary keys are now unused; keep them until the copy pass, then remove with parity checked.
+
+**Non-goals**: no query, action, validation, or schema change. No new dependency or font.
+
+**Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`. Screenshots at 1280 light, 1280 dark, and 375 light for `/dashboard`, plus 1280 light for `/transaksi`.
 
 ---
 
