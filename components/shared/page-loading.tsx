@@ -19,8 +19,8 @@ export function PageLoading({
         {variant === "dashboard" ? (
           <div className="h-2.5 w-20 rounded-full bg-brand/20" />
         ) : null}
-        <div className="h-8 w-48 rounded-md bg-muted" />
-        <div className="h-4 w-80 max-w-full rounded-md bg-muted" />
+        <div className="h-8 w-48 rounded-md bg-muted-foreground/15" />
+        <div className="h-4 w-80 max-w-full rounded-md bg-muted-foreground/15" />
       </div>
 
       {variant === "dashboard" ? (
@@ -37,12 +37,39 @@ export function PageLoading({
       ) : variant === "form" ? (
         <div className="grid gap-4 lg:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-[220px] rounded-xl border bg-card"
-            />
+            <div key={index} className="h-[220px] rounded-xl border bg-card" />
           ))}
         </div>
+      ) : variant === "table" ? (
+        <>
+          <div className="grid gap-3 lg:grid-cols-[1.05fr_1.95fr]">
+            <div className="h-[188px] rounded-xl bg-primary/90 dark:bg-brand-soft" />
+            <div className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-xl border bg-card">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="p-4">
+                  <div className="h-2 w-16 rounded-full bg-muted-foreground/15" />
+                  <div className="mt-4 h-6 w-24 rounded-md bg-muted-foreground/15" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border bg-card p-3">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="h-9 flex-1 rounded-md bg-muted-foreground/10" />
+              <div className="h-9 w-full rounded-md bg-muted-foreground/10 sm:w-40" />
+              <div className="h-9 w-full rounded-md bg-muted-foreground/10 sm:w-40" />
+            </div>
+            <div className="mt-3 h-8 w-72 max-w-full rounded-md bg-muted-foreground/10" />
+          </div>
+
+          <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="h-10 border-b bg-muted-foreground/10" />
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div key={index} className="h-[60px] border-b last:border-b-0" />
+            ))}
+          </div>
+        </>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -51,26 +78,11 @@ export function PageLoading({
                 key={index}
                 className="h-[92px] rounded-xl border bg-card p-4"
               >
-                <div className="h-2 w-16 rounded-full bg-muted" />
-                <div className="mt-4 h-6 w-24 rounded-md bg-muted" />
+                <div className="h-2 w-16 rounded-full bg-muted-foreground/15" />
+                <div className="mt-4 h-6 w-24 rounded-md bg-muted-foreground/15" />
               </div>
             ))}
           </div>
-
-          {variant === "table" && (
-            <>
-              <div className="h-[54px] rounded-xl border bg-card" />
-              <div className="overflow-hidden rounded-xl border bg-card">
-                <div className="h-10 border-b bg-muted/40" />
-                {Array.from({ length: 8 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="h-[60px] border-b last:border-b-0"
-                  />
-                ))}
-              </div>
-            </>
-          )}
 
           {variant === "cards" && (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
