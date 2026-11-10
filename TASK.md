@@ -1544,30 +1544,19 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 ---
 
-### 3.32 Ledger Redesign (requested 2026-11-10)
+### 3.32 Design Direction Correction (2026-11-10)
 
-> **Status**: direction approved and the system layer shipped 2026-11-10. Dashboard and Transaksi are done; the remaining app pages inherit the tokens but still need their own pass.
+> **Decision**: the lab / precision-brand design is the approved direction and stays on every page. The dashboard is not part of any redesign pass.
 
-**Direction A, "Ledger"**: monochrome-first and typographic. Surfaces are flat with one hairline border, brand red is reserved for identity (logo, active nav, focus, the rule under a hero label), and status colours are ink-like instead of pastel. One focal number per page; decoration that does not carry data was removed.
+**What happened**: a monochrome "Ledger" direction was proposed and briefly applied (desaturated status colours, hairline cards, flattened hero, flat transaksi summary). It was rejected: the dashboard hero is approved as it was, and the colour-coded status system is part of the product.
 
-**Shipped**
+**Reverted 2026-11-10**: tokens, card elevation, the focal metric card, the transaction summary, and the dashboard hero all match the approved design again.
 
-- Tokens (`app/globals.css`): `positive #0f6b46`, `negative #a12b2b`, `warning #8a5a00`, `info #2557a7` in light; `#4ec094`, `#f07575`, `#e0b155`, `#7aa9ef` in dark. `muted-foreground` darkened to about 5.2:1 for the small labels.
-- Cards (`components/ui/card.tsx`): hairline `border` replaces `shadow-xs` + ring. One elevation tier, no shadow wall.
-- Metric cards (`components/shared/metric-card.tsx`): focal variant is a flat card with a brand rule and a 30px value, no black slab, no dot grid, no HUD corners. Labels 10px to 11px, notes 12px.
-- Page headers (`components/shared/page-header.tsx`): the eyebrow is gone. The title is the only label, so Transaksi no longer says "TRANSAKSI" above "Transaksi".
-- Shell: the `RUANG KERJA > Page` breadcrumb is removed and `components/layout/topbar-breadcrumb.tsx` is deleted.
-- Dashboard: hero flattened to match the card system, sparkline removed, counts anchored to the bottom, subtitle no longer repeats the month.
-- Transaksi: summary card flattened, formula copy moved to 11px muted, metric labels aligned with the new scale.
+**Kept**, because these were requested separately from the palette: no `RUANG KERJA` breadcrumb, no page eyebrow above the title, and the dashboard subtitle no longer repeats the month.
 
-**Remaining** (import the same rules; do not invent new ones)
-- `/anggaran`, `/tabungan`, `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan` still carry 10px mono labels and some lab surfaces.
-- Public pages (`/`, `/fitur`, `/login`) keep the previous look on purpose; revisit after the app pages settle.
-- `dashOverview` and `workspace` dictionary keys are now unused; keep them until the copy pass, then remove with parity checked.
+**Remaining**: the feature page pass in the lab direction (`/anggaran`, `/tabungan`, `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`), one page per commit. No palette change.
 
-**Non-goals**: no query, action, validation, or schema change. No new dependency or font.
-
-**Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`. Screenshots at 1280 light, 1280 dark, and 375 light for `/dashboard`, plus 1280 light for `/transaksi`.
+**Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 
 ---
 

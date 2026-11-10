@@ -83,22 +83,33 @@ export function TransactionStats({
   return (
     <div className="flex flex-col gap-2">
       {filtered && (
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {t.filteredSummary}
         </p>
       )}
 
       <div className="grid gap-3 lg:grid-cols-[1.05fr_1.95fr]">
-        <div className="relative overflow-hidden rounded-xl border bg-card p-5">
+        <div className="relative overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground dark:bg-brand-soft dark:text-foreground">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-hud-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+          />
+          <span aria-hidden className="pointer-events-none absolute inset-0">
+            <span className="absolute left-2 top-2 size-2 border-l border-t border-brand-bright/40" />
+            <span className="absolute right-2 top-2 size-2 border-r border-t border-brand-bright/40" />
+            <span className="absolute bottom-2 left-2 size-2 border-b border-l border-brand-bright/40" />
+            <span className="absolute bottom-2 right-2 size-2 border-b border-r border-brand-bright/40" />
+          </span>
+
           <div className="relative flex h-full flex-col">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary-foreground/60 dark:text-muted-foreground">
                   {t.netCashFlow}
                 </p>
-                <div className="mt-2 h-0.5 w-8 rounded-full bg-brand" />
+                <div className="mt-2 h-0.5 w-8 rounded-full bg-brand-bright dark:bg-brand" />
               </div>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-primary-foreground/10 dark:bg-brand/15 dark:text-brand">
                 <WalletIcon className="size-4" />
               </div>
             </div>
@@ -107,7 +118,7 @@ export function TransactionStats({
               <Money value={net} />
             </p>
 
-            <p className="mt-auto pt-5 text-[11px] uppercase leading-relaxed tracking-[0.08em] text-muted-foreground">
+            <p className="mt-auto pt-5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-primary-foreground/50 dark:text-muted-foreground">
               {t.netCashFlowFormula}
             </p>
           </div>
@@ -119,7 +130,7 @@ export function TransactionStats({
             return (
               <div key={metric.label} className="flex flex-col gap-2 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
                     {metric.label}
                   </span>
                   <div
@@ -140,7 +151,7 @@ export function TransactionStats({
                   {metric.value}
                 </p>
                 {metric.note ? (
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10px] text-muted-foreground">
                     {metric.note}
                   </p>
                 ) : null}

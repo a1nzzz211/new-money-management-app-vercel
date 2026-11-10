@@ -57,27 +57,33 @@ export function MetricCard({
     return (
       <div
         className={cn(
-          "relative overflow-hidden rounded-xl border bg-card p-5",
+          "relative overflow-hidden rounded-xl bg-primary p-4 text-primary-foreground dark:bg-brand-soft dark:text-foreground",
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-              {label}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-hud-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
+        />
+        <div className="relative">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary-foreground/60 dark:text-muted-foreground">
+                {label}
+              </p>
+              <div className="mt-2 h-0.5 w-8 rounded-full bg-brand-bright dark:bg-brand" />
+            </div>
+            <div className="flex size-8 items-center justify-center rounded-lg bg-primary-foreground/10 dark:bg-brand/15 dark:text-brand">
+              <Icon className="size-4" />
+            </div>
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums">{value}</p>
+          {note ? (
+            <p className="mt-1 text-[11px] text-primary-foreground/60 dark:text-muted-foreground">
+              {note}
             </p>
-            <div className="mt-2 h-0.5 w-8 rounded-full bg-brand" />
-          </div>
-          <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <Icon className="size-4" />
-          </div>
+          ) : null}
         </div>
-        <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
-          {value}
-        </p>
-        {note ? (
-          <p className="mt-1.5 text-xs text-muted-foreground">{note}</p>
-        ) : null}
       </div>
     );
   }
@@ -90,7 +96,7 @@ export function MetricCard({
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {label}
         </p>
         <div
@@ -111,7 +117,7 @@ export function MetricCard({
         {value}
       </p>
       {note ? (
-        <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+        <p className="mt-1 text-[11px] text-muted-foreground">{note}</p>
       ) : null}
     </div>
   );
