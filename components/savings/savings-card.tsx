@@ -45,29 +45,30 @@ export function SavingsCard({
         archived && "opacity-70",
       )}
     >
-      <span
-        aria-hidden
-        className="absolute inset-x-0 top-0 h-0.5"
-        style={{ backgroundColor: account.color }}
-      />
-
       <CardHeader className="flex flex-row items-start justify-between gap-3 pb-0">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">
-            {account.name}
-          </p>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <Badge
-              variant="secondary"
-              className="border-transparent bg-muted text-[10px] font-medium text-muted-foreground"
-            >
-              {savingsAccountTypeLabel(account.account_type, locale)}
-            </Badge>
-            {archived && (
-              <Badge variant="secondary" className="text-[10px]">
-                {t.archivedBadge}
+        <div className="flex min-w-0 items-start gap-2">
+          <span
+            aria-hidden
+            className="mt-1.5 size-2.5 shrink-0 rounded-full"
+            style={{ backgroundColor: account.color }}
+          />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-foreground">
+              {account.name}
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <Badge
+                variant="secondary"
+                className="border-transparent bg-muted text-[10px] font-medium text-muted-foreground"
+              >
+                {savingsAccountTypeLabel(account.account_type, locale)}
               </Badge>
-            )}
+              {archived && (
+                <Badge variant="secondary" className="text-[10px]">
+                  {t.archivedBadge}
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
 
