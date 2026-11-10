@@ -1529,6 +1529,7 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - Topbar: static flex child above `<main>`; the `sticky` class was removed because it no longer applies.
 - `<main>`: `flex-1 min-h-0 overflow-y-auto`; the footer moved inside it so it still sits at the end of the content.
 - Route changes reset `main.scrollTop`, because the window no longer scrolls.
+- Scrollbars are themed: thin, rounded, token-driven thumb (muted ink, transparent track) with a stronger hover, in both themes. Chromium uses `::-webkit-scrollbar`, Firefox uses `scrollbar-color`.
 
 **Correction 2026-11-10**: `h-dvh overflow-hidden` fixed the sidebar but `/dashboard` still scrolled the window. Measured at 1440×900: the document reported `scrollHeight` 1855 against a 900 px viewport, so `window.scrollTo` moved the header and sidebar even though every box was clipped at 900. `position: fixed; inset: 0` removes the shell from flow and drops `scrollHeight` to exactly 900.
 

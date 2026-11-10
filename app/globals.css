@@ -92,6 +92,8 @@
   --chart-5: var(--muted-foreground);
   --chart-cursor: oklch(0.922 0 0 / 0.7);
   --chart-cursor-stroke: oklch(0.87 0 0 / 0.8);
+  --scrollbar-thumb: oklch(0.62 0 0 / 0.32);
+  --scrollbar-thumb-hover: oklch(0.5 0 0 / 0.52);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -138,6 +140,8 @@
   --chart-5: var(--muted-foreground);
   --chart-cursor: oklch(1 0 0 / 0.06);
   --chart-cursor-stroke: oklch(1 0 0 / 0.14);
+  --scrollbar-thumb: oklch(1 0 0 / 0.16);
+  --scrollbar-thumb-hover: oklch(1 0 0 / 0.3);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: #fafafa;
   --sidebar-primary: #fafafa;
@@ -180,6 +184,41 @@
   /* Keep the toggle thumb snappy while the rest of the page fades. */
   .theme-transition [data-slot="switch-thumb"] {
     transition-duration: 150ms !important;
+  }
+
+  /*
+   * Scrollbars follow the theme instead of the OS default: a thin rounded
+   * thumb in muted ink, a transparent track, and a slightly stronger hover.
+   * Both syntaxes are set because Chromium honours the WebKit pseudo-elements
+   * while Firefox only understands the standard properties.
+   */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--scrollbar-thumb);
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
 }
 
