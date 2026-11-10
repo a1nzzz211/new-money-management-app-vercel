@@ -91,23 +91,6 @@ export default async function PengaturanPage() {
         <GuideCard />
       </div>
 
-      <div id="kategori" className="scroll-mt-24">
-        <Card className="relative overflow-hidden">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-warning" />
-          <CardHeader>
-            <CardTitle>{t.categoriesTitle}</CardTitle>
-            <CardDescription>{t.categoriesDesc}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CategoryList
-              categories={categories}
-              usageCounts={usageCounts}
-              locale={locale}
-            />
-          </CardContent>
-        </Card>
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="relative overflow-hidden" data-tour="pengaturan-profile">
           <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
@@ -168,6 +151,23 @@ export default async function PengaturanPage() {
           initialDebtReminders={notificationPreferences.debt_reminders}
           initialLeadDays={notificationPreferences.debt_lead_days}
         />
+      </div>
+
+      <div id="kategori" className="scroll-mt-24">
+        <Card className="relative overflow-hidden">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-warning" />
+          <CardHeader>
+            <CardTitle>{t.categoriesTitle}</CardTitle>
+            <CardDescription>{t.categoriesDesc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CategoryList
+              categories={categories}
+              usageCounts={usageCounts}
+              locale={locale}
+            />
+          </CardContent>
+        </Card>
       </div>
 
       <div data-tour="pengaturan-data">
