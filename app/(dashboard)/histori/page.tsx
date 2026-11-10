@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ensureMonthlyIncomePosted, listTransactions } from "@/lib/data";
 import { bulanIni, tanggalValid } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { DateRangeFilter } from "@/components/history/date-range-filter";
 import { ExportCsvButton } from "@/components/history/export-csv-button";
@@ -10,7 +10,7 @@ import { ExportXlsxButton } from "@/components/history/export-xlsx-button";
 import { HistoryTable } from "@/components/history/history-table";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.historyTitle,
     description: t.historyDesc,
@@ -31,7 +31,7 @@ interface HistoriPageProps {
 
 export default async function HistoriPage({ searchParams }: HistoriPageProps) {
   const params = await searchParams;
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
 
   let from = tanggalValid(params.from) ?? undefined;
   let to = tanggalValid(params.to) ?? undefined;

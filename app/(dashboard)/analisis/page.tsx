@@ -14,11 +14,11 @@ import {
   type AnalyticsSnapshot,
 } from "@/lib/analytics";
 import { akhirBulan, awalBulan, bulanIni, rentangBulan } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { AnalisisClient } from "@/components/analytics/analisis-client";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.reportsTitle,
     description: t.reportsDesc,
@@ -35,7 +35,7 @@ export default async function AnalisisPage({
   const params = await searchParams;
   const initialRange = parseAnalyticsRange(params.range);
   const currentMonth = bulanIni();
-  const { locale } = await getServerI18n();
+  const { locale } = await getDashboardI18n();
 
   // Fetch the widest range once and derive every snapshot from it, so
   // switching ranges is a client-side operation with no extra round trip.

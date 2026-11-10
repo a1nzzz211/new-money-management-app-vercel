@@ -9,7 +9,7 @@ import {
 } from "@/lib/data";
 import { budgetStatuses } from "@/lib/analytics";
 import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { Money } from "@/components/shared/money";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { PageHeader } from "@/components/shared/page-header";
@@ -18,7 +18,7 @@ import { BudgetList } from "@/components/budgets/budget-list";
 import { BudgetModeToggle } from "@/components/budgets/budget-mode-toggle";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.budgetTitle,
     description: t.budgetDesc,
@@ -34,7 +34,7 @@ export default async function AnggaranPage({
 }: AnggaranPageProps) {
   const params = await searchParams;
   const month = bulanValid(params.month) ?? bulanIni();
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
 
   const supabase = await createClient();
 

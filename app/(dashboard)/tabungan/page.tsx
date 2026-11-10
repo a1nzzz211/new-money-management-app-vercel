@@ -8,7 +8,7 @@ import {
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { Money } from "@/components/shared/money";
 import { PageHeader } from "@/components/shared/page-header";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { TargetIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.savingsTitle,
     description: t.savingsDesc,
@@ -35,7 +35,7 @@ export default async function TabunganPage({
 }: TabunganPageProps) {
   const params = await searchParams;
   const archivedView = params.arsip === "1";
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
 
   const supabase = await createClient();
 

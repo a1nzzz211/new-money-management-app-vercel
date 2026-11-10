@@ -7,7 +7,7 @@ import { getNotificationPreferences } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { AvatarUploader } from "@/components/settings/avatar-uploader";
 import { PreferencesForm } from "@/components/settings/preferences-form";
@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/card";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.settingsTitle,
     description: t.settingsDesc,

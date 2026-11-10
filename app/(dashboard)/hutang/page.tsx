@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { listDebts, listDebtPayments } from "@/lib/data";
 import { getDebtTotals } from "@/lib/analytics";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { TabNav } from "@/components/shared/tab-nav";
 import { DebtStats } from "@/components/debts/debt-stats";
 import { DebtList, type DebtTab } from "@/components/debts/debt-list";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.debtTitle,
     description: t.debtDesc,
@@ -33,7 +33,7 @@ function resolveStatus(value?: string): DebtTab {
 export default async function HutangPage({ searchParams }: HutangPageProps) {
   const params = await searchParams;
   const status = resolveStatus(params.status);
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
 
   const supabase = await createClient();
   const [debts, payments] = await Promise.all([

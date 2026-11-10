@@ -9,13 +9,13 @@ import {
   listMonthlyIncomes,
 } from "@/lib/data";
 import { bulanIni, namaBulan } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { IncomeStats } from "@/components/incomes/income-stats";
 import { IncomeList } from "@/components/incomes/income-list";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.incomeTitle,
     description: t.incomeDesc,
@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PemasukanPage() {
   const month = bulanIni();
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
   const supabase = await createClient();
 
   // Idempotent: the unique (user, recurring_income, occurred_on) index prevents

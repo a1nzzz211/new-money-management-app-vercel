@@ -9,7 +9,7 @@ import {
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
 import { TabNav } from "@/components/shared/tab-nav";
@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { PiggyBankIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.goalsTitle,
     description: t.goalsDesc,
@@ -50,7 +50,7 @@ function resolveStatus(value?: string): GoalStatus {
 export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   const params = await searchParams;
   const status = resolveStatus(params.status);
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
 
   const supabase = await createClient();
 

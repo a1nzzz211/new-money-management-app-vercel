@@ -13,7 +13,7 @@ import {
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni, bulanValid } from "@/lib/format";
-import { getServerI18n } from "@/lib/i18n/server";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ import { TRANSACTION_FILTER_TYPES } from "@/lib/validation";
 import type { TransactionType } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getServerI18n();
+  const { t } = await getDashboardI18n();
   return {
     title: t.transactionsTitle,
     description: t.transactionsDesc,
@@ -45,7 +45,7 @@ interface TransaksiPageProps {
 
 export default async function TransaksiPage({ searchParams }: TransaksiPageProps) {
   const params = await searchParams;
-  const { locale, t } = await getServerI18n();
+  const { locale, t } = await getDashboardI18n();
 
   const validTypes: TransactionType[] = [...TRANSACTION_FILTER_TYPES];
   const typeFilter = validTypes.includes(params.type as TransactionType)
