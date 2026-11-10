@@ -1677,6 +1677,16 @@ Replaced all 13 native date/month inputs: transaction date, goal contribution da
 
 ---
 
+### 3.40 Feature Screenshots on `/fitur` (2026-11-11)
+
+**Problem**: the six feature cards were text only, so the page claimed capabilities without showing the app.
+
+**Fix**: `public/features/*.png` holds one real screenshot per feature, captured at 1280 wide from the signed-in app. Each card renders the shot above the copy at a fixed 160px strip (`object-cover object-left-top`), so the number badge, icon, and title stay aligned across cards regardless of the source crop. The wide preferences card puts the tall settings form on the right at a fixed 180x220 panel.
+
+**Capture notes**: the page header offset (118px) is skipped so the shots start at real content. Recapture after any redesign, clearing `.next/cache/images` first or the optimizer serves the old file.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   AlertTriangleIcon,
@@ -40,6 +41,7 @@ export default async function FiturPage() {
       icon: ArrowLeftRightIcon,
       tone: "bg-positive/10 text-positive",
       span: "lg:col-span-4",
+      image: "/features/transactions.png",
     },
     {
       title: t.fiturFeature2Title,
@@ -47,6 +49,7 @@ export default async function FiturPage() {
       icon: TargetIcon,
       tone: "bg-info/10 text-info",
       span: "lg:col-span-2",
+      image: "/features/budgets.png",
     },
     {
       title: t.fiturFeature3Title,
@@ -54,6 +57,7 @@ export default async function FiturPage() {
       icon: PiggyBankIcon,
       tone: "bg-warning/10 text-warning",
       span: "lg:col-span-2",
+      image: "/features/goals.png",
     },
     {
       title: t.fiturFeature4Title,
@@ -61,6 +65,7 @@ export default async function FiturPage() {
       icon: HandCoinsIcon,
       tone: "bg-negative/10 text-negative",
       span: "lg:col-span-2",
+      image: "/features/debts.png",
     },
     {
       title: t.fiturFeature5Title,
@@ -68,6 +73,7 @@ export default async function FiturPage() {
       icon: BarChart3Icon,
       tone: "bg-brand/10 text-brand",
       span: "lg:col-span-2",
+      image: "/features/reports.png",
     },
     {
       title: t.fiturFeature6Title,
@@ -75,6 +81,7 @@ export default async function FiturPage() {
       icon: GlobeIcon,
       tone: "bg-muted text-muted-foreground",
       span: "lg:col-span-6",
+      image: "/features/preferences.png",
     },
   ];
 
@@ -181,34 +188,55 @@ export default async function FiturPage() {
               >
                 <article
                   className={cn(
-                    "relative h-full overflow-hidden rounded-xl border bg-card p-5",
-                    isWide && "sm:flex sm:items-start sm:gap-5",
+                    "relative h-full overflow-hidden rounded-xl border bg-card",
+                    isWide && "sm:flex sm:flex-row-reverse sm:items-stretch",
                   )}
                 >
                   <HudCorners />
-                  <div className="flex items-start justify-between gap-4 sm:contents">
-                    <div
-                      className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-lg",
-                        feature.tone,
-                      )}
-                    >
-                      <Icon className="size-5" />
-                    </div>
-                    <span className="font-mono text-[10px] text-muted-foreground/60 sm:hidden">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                  <div
+                    className={cn(
+                      "h-40 overflow-hidden bg-muted/30",
+                      isWide
+                        ? "border-b sm:h-[220px] sm:w-[180px] sm:shrink-0 sm:border-b-0 sm:border-l"
+                        : "border-b",
+                    )}
+                  >
+                    <Image
+                      src={feature.image}
+                      alt={feature.title}
+                      width={1040}
+                      height={430}
+                      sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw"
+                      className="h-full w-full object-cover object-left-top"
+                    />
                   </div>
-                  <div className={cn(isWide && "sm:flex-1")}>
-                    <h3
+
+                  <div
+                    className={cn(
+                      "p-5",
+                      isWide && "sm:flex sm:flex-1 sm:flex-col",
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div
+                        className={cn(
+                          "flex size-10 shrink-0 items-center justify-center rounded-lg",
+                          feature.tone,
+                        )}
+                      >
+                        <Icon className="size-5" />
+                      </div>
+                      <span className="font-mono text-[10px] text-muted-foreground/60">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-semibold">{feature.title}</h3>
+                    <p
                       className={cn(
-                        "mt-4 font-semibold",
-                        isWide && "sm:mt-0",
+                        "mt-1 text-xs leading-relaxed text-muted-foreground",
+                        isWide && "sm:max-w-md",
                       )}
                     >
-                      {feature.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {feature.description}
                     </p>
                   </div>
