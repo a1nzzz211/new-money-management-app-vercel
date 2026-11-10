@@ -1563,7 +1563,8 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - [x] Accent roles 2026-11-10: neutral totals (active accounts, total budget, total debt, goal total, income total) use the neutral icon tone instead of brand red. Red stays identity plus expense, overdue, and destructive. A saturated 2px rail across the savings card also read as a status accent, so it became a dot.
 - [x] Route skeletons 2026-11-10: the `table` variant mirrors `/transaksi` (focal block plus 2x2 metrics, filter toolbar, ledger rows) and placeholder bars use a visible tone instead of the near-white muted.
 - [x] `/goals` 2026-11-10: removed the red rail from every goal card and the brand-red "Aktif" badge, so red no longer marks a healthy goal. Progress is blue for active goals, green for achieved; the card grid gets the same section header as the other planning pages.
-- [ ] `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
+- [x] `/hutang` 2026-11-10: the three-column card grid became a grouped ledger. Debts are grouped as overdue, due in 7 days, upcoming, and paid, each row with a date block, countdown, payment progress, remaining amount, and inline actions. The rail-and-badge card is gone.
+- [ ] `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 
@@ -1585,6 +1586,16 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`.
 
 **Environment**: `NEXT_PUBLIC_ALLOW_PASSWORD_LOGIN` documented in `.env.example` and the README local-setup section.
+
+---
+
+### 3.34 Dashboard Locale Follows the Profile (2026-11-10)
+
+**Bug**: dashboard pages rendered a mixed language. Server strings came from the `locale` cookie while client components used `profiles.locale`. After a fresh sign-in the cookie is `id` by default, so an English profile showed Indonesian titles, tabs, stat labels, and page descriptions on every page except `/dashboard`, which already read the profile.
+
+**Fix**: `getDashboardI18n()` in `lib/i18n/server.ts` reads the profile locale, with React `cache()` deduping it per request. The ten dashboard pages use it instead of `getServerI18n()`. Public pages keep the cookie.
+
+**Verified 2026-11-10**: with `profiles.locale = 'en'` and a stale `locale=id` cookie, `/anggaran` and `/hutang` render fully English; user data such as category names stays exactly as entered.
 
 ---
 
