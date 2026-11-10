@@ -61,31 +61,33 @@ export default async function AnggaranPage({
             <span className="font-semibold text-foreground">
               {namaBulan(month, locale)}
             </span>
-            . {t.budgetPageDescAfter} (
-            <span className="font-semibold text-foreground">
-              <Money value={income.base} />
-            </span>
-            ).
-            {income.base > income.actual && (
-              <span className="mt-1 block text-xs">
-                {t.includedScheduledIncome}{" "}
-                <span className="font-medium text-foreground">
-                  <Money value={income.base - income.actual} />
-                </span>
-                .
-              </span>
-            )}
-            {income.base <= 0 && (
-              <span className="mt-1 block text-xs text-warning">
-                {t.noIncomeThisMonth}
-              </span>
-            )}
-            <span className="mt-1 block text-xs">
-              {t.debtPaymentsBudgetNote}
-            </span>
+            .
           </>
         }
       />
+
+      <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>
+            {t.totalIncome}{" "}
+            <span className="font-semibold text-foreground">
+              <Money value={income.base} />
+            </span>
+          </span>
+          {income.base > income.actual && (
+            <span>
+              {t.includedScheduledIncome}{" "}
+              <span className="font-medium text-foreground">
+                <Money value={income.base - income.actual} />
+              </span>
+            </span>
+          )}
+          {income.base <= 0 && (
+            <span className="text-warning">{t.noIncomeThisMonth}</span>
+          )}
+        </div>
+        <p>{t.debtPaymentsBudgetNote}</p>
+      </div>
 
       <div data-tour="anggaran-mode">
         <BudgetModeToggle mode={globalMode} />
@@ -101,6 +103,7 @@ export default async function AnggaranPage({
           categories={categories}
           month={month}
           incomeBase={income.base}
+          globalMode={globalMode}
         />
       </div>
     </div>

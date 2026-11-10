@@ -6,11 +6,13 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetStatus } from "@/lib/analytics";
+import type { BudgetMode } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { PencilIcon, Trash2Icon } from "lucide-react";
 
 interface BudgetCardProps {
   status: BudgetStatus;
+  globalMode: BudgetMode;
   onEdit: () => void;
   onDelete: () => void;
 }
@@ -34,7 +36,12 @@ const HEALTH_CONFIG = {
   },
 } as const;
 
-export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
+export function BudgetCard({
+  status,
+  globalMode,
+  onEdit,
+  onDelete,
+}: BudgetCardProps) {
   const { t } = useI18n();
   const { budget, spent, remaining, usedPct, limit, limitAvailable } = status;
   const config = HEALTH_CONFIG[status.status];
@@ -71,7 +78,9 @@ export function BudgetCard({ status, onEdit, onDelete }: BudgetCardProps) {
                 ? `${usedPctDisplay}% ${t.usedPercent}`
                 : t.limitUnavailable}
               {percentMode ? ` · ${budget.limit_percent}% ${t.percentIncomeShort}` : ""}
-              {status.enforcement === "strict" ? ` · ${t.strictShort}` : ` · ${t.flexibleShort}`}
+              {status.enforcement !== globalMode
+                ? ` · ${status.enforcement === "strict" ? t.strictShort : t.flexibleShort}`
+                : ""}
             </p>
           </div>
         </div>

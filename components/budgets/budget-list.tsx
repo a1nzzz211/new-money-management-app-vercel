@@ -8,7 +8,7 @@ import { DeleteBudgetDialog } from "@/components/budgets/delete-budget-dialog";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetStatus } from "@/lib/analytics";
 import type { BudgetWithCategory } from "@/lib/data";
-import type { Category } from "@/lib/types";
+import type { BudgetMode, Category } from "@/lib/types";
 import { PlusIcon, TargetIcon } from "lucide-react";
 
 interface BudgetListProps {
@@ -16,6 +16,7 @@ interface BudgetListProps {
   categories: Category[];
   month: string;
   incomeBase: number;
+  globalMode: BudgetMode;
 }
 
 export function BudgetList({
@@ -23,6 +24,7 @@ export function BudgetList({
   categories,
   month,
   incomeBase,
+  globalMode,
 }: BudgetListProps) {
   const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -69,13 +71,18 @@ export function BudgetList({
           </div>
         ) : (
           <>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <p className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">
-                  {statuses.length}
-                </span>{" "}
-                {t.budgetedCategories}
-              </p>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {t.budgetPerCategory}
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    {statuses.length}
+                  </span>{" "}
+                  {t.budgetedCategories}
+                </p>
+              </div>
               <Button
                 onClick={openAdd}
                 size="sm"
@@ -92,6 +99,7 @@ export function BudgetList({
                 <BudgetCard
                   key={status.budget.id}
                   status={status}
+                  globalMode={globalMode}
                   onEdit={() => openEdit(status.budget)}
                   onDelete={() => setDeletingBudget(status.budget)}
                 />
