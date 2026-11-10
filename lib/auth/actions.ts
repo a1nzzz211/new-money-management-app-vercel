@@ -1,9 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/data";
 import { isPasswordLoginEnabled } from "@/lib/auth/password-login";
+import { LOCALE_COOKIE_OPTIONS } from "@/lib/auth/locale-cookie";
 import { passwordLoginSchema } from "@/lib/validation";
 
 export type PasswordLoginResult =
@@ -28,13 +31,21 @@ export async function signInWithPasswordAction(input: {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
 
   if (error) {
     return { ok: false, error: "invalid" };
+  }
+
+  // Public pages read the locale cookie, the app reads profiles.locale. Align
+  // them on sign-in so a saved language survives a fresh browser.
+  const profile = await getProfile(supabase, data.user?.id);
+  if (profile?.locale) {
+    const store = await cookies();
+    store.set("locale", profile.locale, LOCALE_COOKIE_OPTIONS);
   }
 
   revalidatePath("/", "layout");

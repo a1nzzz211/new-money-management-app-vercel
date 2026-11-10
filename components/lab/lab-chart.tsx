@@ -6,6 +6,7 @@ import {
   EASE_OUT,
   SPRING,
 } from "@/components/motion/motion-tokens";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/utils";
 
 export interface MonthPoint {
@@ -23,6 +24,7 @@ export function LabChart({
   formatValue: (value: number) => string;
   formatShort: (value: number) => string;
 }) {
+  const { t } = useI18n();
   const [hovered, setHovered] = useState<number | null>(null);
   const active =
     hovered !== null && data[hovered] ? data[hovered] : data[data.length - 1];
@@ -51,11 +53,11 @@ export function LabChart({
         <div className="flex items-center gap-3 text-[10px] font-medium text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-positive" />
-            Pemasukan
+            {t.income}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-negative" />
-            Pengeluaran
+            {t.expense}
           </span>
         </div>
       </div>

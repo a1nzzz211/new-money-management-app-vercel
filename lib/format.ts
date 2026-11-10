@@ -34,14 +34,17 @@ export function rupiahShort(value: number): string {
   return value.toLocaleString("id-ID");
 }
 
-/** "2026-09-13" -> "13 September 2026" */
+/**
+ * "2026-09-13" -> "13-Sep-2026". One display format for every locale, matching
+ * the date fields so a stored date reads the same everywhere.
+ */
 export function tanggal(iso: string, locale: AppLocale = "id"): string {
-  return format(parseISO(iso), "d MMMM yyyy", { locale: dateLocale(locale) });
+  return format(parseISO(iso), "dd-MMM-yyyy", { locale: dateLocale(locale) });
 }
 
-/** "2026-09-13" -> "13 Sep" */
+/** Same rule in dense rows and card meta. */
 export function tanggalPendek(iso: string, locale: AppLocale = "id"): string {
-  return format(parseISO(iso), "d MMM", { locale: dateLocale(locale) });
+  return format(parseISO(iso), "dd-MMM-yyyy", { locale: dateLocale(locale) });
 }
 
 /** Day number for a YYYY-MM-DD date, e.g. "9". */
@@ -147,14 +150,12 @@ export function hariIni(): string {
   return appDateKey(new Date());
 }
 
-/** Short date for an instant/timestamp, rendered in the app timezone. */
+/** Timestamp rendered in the app timezone, same shape as every other date. */
 export function tanggalPendekWaktu(
   iso: string,
   locale: AppLocale = "id",
 ): string {
-  return new Intl.DateTimeFormat(locale === "en" ? "en-US" : "id-ID", {
-    day: "numeric",
-    month: "short",
-    timeZone: APP_TIME_ZONE,
-  }).format(new Date(iso));
+  return format(parseISO(appDateKey(new Date(iso))), "dd-MMM-yyyy", {
+    locale: dateLocale(locale),
+  });
 }

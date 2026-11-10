@@ -1687,6 +1687,36 @@ Replaced all 13 native date/month inputs: transaction date, goal contribution da
 
 ---
 
+### 3.41 Consistency Pass (2026-11-11)
+
+**Text**
+- Debts copy said "hutang/tagihan" (debt/bill) even after receivables shipped. It now says "hutang/piutang" / "debts/receivables" across dictionaries, guide tours, exports, and server actions. References to the actual database category keep "Hutang/Tagihan".
+- Dead nav keys (`navHistory`, `navCategories`) removed; `/kategori` links now point at `/pengaturan#kategori` because the route is gone.
+- Singular forms added where a count could be one: goals, debts, categories, budgets, income schedules, savings accounts. "1 active items" was visible on `/hutang`.
+- `/pemasukan` used a bare "Add" for income schedules while every sibling page named its object. It now reads "Add Income".
+- The mobile drawer's `<html>`-level labels and the email placeholder were hardcoded Indonesian. Both come from the dictionary now.
+- 15 server errors had no English entry, so English users saw Indonesian toasts. All are mapped, including the day-range message that still said 28.
+
+**Dates**
+- Every displayed date now uses `dd-MMM-yyyy` (matching `DateField`): tables, cards, notification timestamps, and "member since". Before this, the app showed three shapes (`6 Nov`, `6 November 2026`, `Nov 1`).
+
+**Design**
+- Stat eyebrows unified on `font-mono 10px uppercase tracking-[0.16em]`; the two summary strips and the sort label were sans 11px.
+- The transaction empty state was the only one with `rounded-2xl` and corner ticks. It now matches the other page-level empty states.
+- Category group headings dropped `font-heading text-base` for the shared `text-sm`.
+- `/analisis` y-axis labels were clipped ("DR 12M") by a negative chart margin.
+- The dashboard trend legend was hardcoded Indonesian inside `lab-chart.tsx`, so English users saw "Pemasukan/Pengeluaran".
+
+**Locale plumbing**
+- `<html lang>` and the public pages read the `locale` cookie while the app reads `profiles.locale`, so a fresh browser with an English profile rendered the landing page in Indonesian. Sign-in now writes the cookie from the profile, and the dashboard provider owns `document.documentElement.lang`.
+- Feature screenshots recaptured after the text and date changes.
+
+**Known mismatch (not changed)**: the default expense category is still named `Hutang/Tagihan` in the database. Renaming it needs a migration that also updates the signup trigger and `pay_debt()`, which look the category up by name. Budget and transaction rows are keyed by id, so a rename is safe whenever it is done.
+
+**Verified**: `tsc`, 73 tests, `lint`, `build`; `/dashboard`, `/transaksi`, `/anggaran`, `/goals`, `/hutang`, `/pemasukan`, `/tabungan`, `/analisis`, `/pengaturan` captured at 1280 and reviewed.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

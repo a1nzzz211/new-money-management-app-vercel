@@ -30,7 +30,7 @@ export function DebtStats({ debts, locale }: DebtStatsProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3">
       <div className="flex items-baseline gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {t.totalPayable}
         </span>
         <span className="text-sm font-semibold tabular-nums text-negative">
@@ -39,7 +39,7 @@ export function DebtStats({ debts, locale }: DebtStatsProps) {
       </div>
 
       <div className="flex items-baseline gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {t.totalReceivableLabel}
         </span>
         <span className="text-sm font-semibold tabular-nums text-info">
@@ -48,7 +48,7 @@ export function DebtStats({ debts, locale }: DebtStatsProps) {
       </div>
 
       <div className="flex items-baseline gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {t.netPosition}
         </span>
         <span

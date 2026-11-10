@@ -436,7 +436,7 @@ function TransactionFormContent({
                   : (tab as "income" | "expense" | "savings")
               }
               disabled={isPending}
-              manageHref={tab === "savings" ? "/tabungan" : "/kategori"}
+              manageHref={tab === "savings" ? "/tabungan" : "/pengaturan#kategori"}
             />
           </div>
 

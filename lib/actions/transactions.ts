@@ -252,7 +252,7 @@ export async function updateTransaction(
     return {
       ok: false,
       error:
-        "Transaksi hutang/tagihan dikelola dari halaman Hutang/Tagihan agar sisa hutang tetap akurat.",
+        "Transaksi hutang/piutang dikelola dari halaman Hutang & Piutang agar sisa hutang tetap akurat.",
     };
   }
 
@@ -358,7 +358,7 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
     return {
       ok: false,
       error:
-        "Transaksi hutang/tagihan dikelola dari halaman Hutang/Tagihan agar sisa hutang tetap akurat.",
+        "Transaksi hutang/piutang dikelola dari halaman Hutang & Piutang agar sisa hutang tetap akurat.",
     };
   }
 

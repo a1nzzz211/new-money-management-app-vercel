@@ -71,7 +71,7 @@ export const MAIN_GUIDE_STEPS: MainGuideStep[] = [
   {
     title: "Selamat datang di Ainzz's Planner",
     description:
-      "Kelola pemasukan, pengeluaran, tabungan, Target, dan hutang/tagihan dalam satu tempat. Mulai dari alur singkat, atau pilih fitur mana pun untuk melihat tur halamannya.",
+      "Kelola pemasukan, pengeluaran, tabungan, Target, dan hutang/piutang dalam satu tempat. Mulai dari alur singkat, atau pilih fitur mana pun untuk melihat tur halamannya.",
     icon: SparklesIcon,
   },
   {
@@ -107,9 +107,9 @@ export const MAIN_GUIDE_STEPS: MainGuideStep[] = [
     icon: TargetIcon,
   },
   {
-    title: "5. Catat transaksi & hutang/tagihan",
+    title: "5. Catat transaksi & hutang/piutang",
     description:
-      "Gunakan tab Transaksi untuk pengeluaran, pemasukan, tabungan, Target, atau hutang/tagihan. Pembayaran hutang/tagihan bisa dicicil dan progresnya terlacak.",
+      "Gunakan tab Transaksi untuk pengeluaran, pemasukan, tabungan, Target, atau hutang/piutang. Pembayaran hutang/piutang bisa dicicil dan progresnya terlacak.",
     tourId: "transaksi",
     cta: "Buka Transaksi & mulai tur",
     icon: ArrowLeftRightIcon,
@@ -125,7 +125,7 @@ export const MAIN_GUIDE_STEPS: MainGuideStep[] = [
   {
     title: "7. Pantau lewat Dashboard",
     description:
-      "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Target, dan hutang/tagihan terdekat. Anda bisa membuka panduan ini lagi dari menu profil atau ikon bantuan.",
+      "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Target, dan hutang/piutang terdekat. Anda bisa membuka panduan ini lagi dari menu profil atau ikon bantuan.",
     tourId: "dashboard",
     cta: "Buka Dashboard & mulai tur",
     icon: LayoutDashboardIcon,
@@ -185,9 +185,9 @@ export const GUIDE_TOURS: GuideTour[] = [
       },
       {
         target: '[data-tour="dashboard-debt"]',
-        title: "Pengingat hutang/tagihan",
+        title: "Pengingat hutang/piutang",
         description:
-          "Hutang/tagihan terdekat jatuh tempo muncul di sini. Klik Kelola untuk membayar, melunasi, atau melihat riwayat pembayaran.",
+          "Hutang/piutang terdekat jatuh tempo muncul di sini. Klik Kelola untuk membayar, melunasi, atau melihat riwayat pembayaran.",
       },
       {
         target: '[data-tour="dashboard-budget"]',
@@ -220,7 +220,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="transaksi-header"]',
         title: "Pusat arus kas",
         description:
-          "Halaman ini menampung pengeluaran, pemasukan, tabungan, Target, dan hutang/tagihan dalam satu daftar.",
+          "Halaman ini menampung pengeluaran, pemasukan, tabungan, Target, dan hutang/piutang dalam satu daftar.",
       },
       {
         target: '[data-tour="transaksi-stats"]',
@@ -238,7 +238,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="transaksi-add"]',
         title: "Catat transaksi",
         description:
-          "Form memiliki tab Pengeluaran, Pemasukan, Tabungan, Target, dan Hutang/Tagihan. Isi tanggal, kategori, nominal, dan keterangan. Tab tabungan dan Target memakai rekening atau target yang sudah dibuat.",
+          "Form memiliki tab Pengeluaran, Pemasukan, Tabungan, Target, dan Hutang/Piutang. Isi tanggal, kategori, nominal, dan keterangan. Tab tabungan dan Target memakai rekening atau target yang sudah dibuat.",
       },
       {
         target: '[data-tour="transaksi-table"]',
@@ -250,7 +250,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="transaksi-row-actions"]',
         title: "Edit dan hapus",
         description:
-          "Gunakan ikon pensil untuk mengoreksi transaksi dan ikon tempat sampah untuk menghapus. Transaksi hutang/tagihan diarahkan ke halaman Hutang/Tagihan.",
+          "Gunakan ikon pensil untuk mengoreksi transaksi dan ikon tempat sampah untuk menghapus. Transaksi hutang/piutang diarahkan ke halaman Hutang & Piutang.",
       },
       {
         target: '[data-tour="transaksi-pagination"]',
@@ -335,14 +335,14 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="anggaran-list"]',
         title: "Kartu anggaran",
         description:
-          "Setiap kartu menunjukkan batas, terpakai, sisa, dan progres. Pembayaran hutang/tagihan dihitung ke kategori Hutang/Tagihan.",
+          "Setiap kartu menunjukkan batas, terpakai, sisa, dan progres. Pembayaran hutang/piutang dihitung ke kategori Hutang/Tagihan.",
       },
     ],
   },
   {
     id: "hutang",
     route: "/hutang",
-    label: "Hutang/Tagihan",
+    label: "Hutang/Piutang",
     description: "Pantau jatuh tempo dan pembayaran cicilan.",
     icon: HandCoinsIcon,
     steps: [
@@ -356,7 +356,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="hutang-stats"]',
         title: "Kesehatan hutang",
         description:
-          "Lihat total hutang/tagihan aktif, yang jatuh tempo dalam tujuh hari, yang terlambat, dan jumlah pemberi hutang/tagihan.",
+          "Lihat total hutang/piutang aktif, yang jatuh tempo dalam tujuh hari, yang terlambat, dan jumlah pemberi hutang/piutang.",
       },
       {
         target: '[data-tour="hutang-tabs"]',
@@ -366,13 +366,13 @@ export const GUIDE_TOURS: GuideTour[] = [
       },
       {
         target: '[data-tour="hutang-add"]',
-        title: "Tambah hutang/tagihan",
+        title: "Tambah hutang/piutang",
         description:
           "Isi pihak pemberi, nominal, jatuh tempo, dan catatan. Pinjaman yang masuk bisa langsung tercatat sebagai transaksi.",
       },
       {
         target: '[data-tour="hutang-list"]',
-        title: "Kartu hutang/tagihan",
+        title: "Kartu hutang/piutang",
         description:
           "Gunakan Bayar untuk mencicil, Lunasi untuk menandai selesai, atau ikon riwayat untuk melihat pembayaran. Ikon pensil dan tempat sampah untuk edit atau hapus.",
       },
@@ -473,7 +473,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="analisis-stats"]',
         title: "Angka utama",
         description:
-          "Ringkasan pemasukan, pengeluaran, tabungan, pembayaran hutang/tagihan, dan saldo bersih pada rentang tersebut.",
+          "Ringkasan pemasukan, pengeluaran, tabungan, pembayaran hutang/piutang, dan saldo bersih pada rentang tersebut.",
       },
       {
         target: '[data-tour="analisis-trend"]',

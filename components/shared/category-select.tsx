@@ -49,7 +49,7 @@ export function CategorySelect({
   placeholder,
   disabled,
   className,
-  manageHref = "/kategori",
+  manageHref = "/pengaturan#kategori",
 }: CategorySelectProps) {
   const { locale, t } = useI18n();
   const resolvedAllLabel = allLabel ?? t.allCategories;

@@ -83,7 +83,7 @@ export function CategoryList({
           <section key={kind} className="flex flex-col gap-2">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-heading text-base font-semibold text-foreground">
+                <h2 className="text-sm font-semibold text-foreground">
                   {categoryKindLabel(kind, locale)}
                 </h2>
                 {kind === "savings" && (
@@ -93,7 +93,7 @@ export function CategoryList({
                 )}
               </div>
               <Badge variant="secondary" className="shrink-0 text-xs">
-                {items.length} {t.categoryCount}
+                {items.length} {items.length === 1 ? t.categoryCountOne : t.categoryCount}
               </Badge>
             </div>
 

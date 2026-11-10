@@ -229,7 +229,7 @@ function BudgetFormContent({
             onValueChange={setCategoryId}
             kind="expense"
             disabled={isPending}
-            manageHref="/kategori"
+            manageHref="/pengaturan#kategori"
           />
         )}
       </div>

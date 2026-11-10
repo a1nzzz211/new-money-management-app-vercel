@@ -127,7 +127,13 @@ export function SavingsList({
                 <span className="font-semibold text-foreground">
                   {accounts.length}
                 </span>{" "}
-                {archivedView ? t.accountsArchivedCount : t.accountsActiveCount}
+                {archivedView
+                  ? accounts.length === 1
+                    ? t.accountsArchivedCountOne
+                    : t.accountsArchivedCount
+                  : accounts.length === 1
+                    ? t.accountsActiveCountOne
+                    : t.accountsActiveCount}
               </p>
               {!archivedView && (
                 <Button

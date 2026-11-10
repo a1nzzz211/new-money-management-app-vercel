@@ -14,6 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { MenuIcon } from "lucide-react";
 import type { Notification, Profile } from "@/lib/types";
@@ -39,6 +40,7 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+  const { t } = useI18n();
   const mainRef = React.useRef<HTMLElement | null>(null);
   const touchStart = React.useRef<{ x: number; y: number } | null>(null);
 
@@ -115,9 +117,9 @@ export function DashboardShell({
           className="w-72 p-4 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]"
         >
           <SheetHeader className="p-0 mb-4">
-            <SheetTitle className="sr-only">Navigasi</SheetTitle>
+            <SheetTitle className="sr-only">{t.navSheetTitle}</SheetTitle>
             <SheetDescription className="sr-only">
-              Menu navigasi aplikasi Ainzz&apos;s Planner
+              {t.navSheetDesc}
             </SheetDescription>
           </SheetHeader>
           <SidebarNav
@@ -140,7 +142,7 @@ export function DashboardShell({
               size="icon-sm"
               className="md:hidden"
               onClick={() => setMobileOpen(true)}
-              aria-label="Buka navigasi"
+              aria-label={t.openNavigation}
               data-tour="nav-mobile"
             >
               <MenuIcon className="size-5" />

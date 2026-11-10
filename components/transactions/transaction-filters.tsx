@@ -158,7 +158,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
 
         {isRange ? (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               {t.sortBy}
             </span>
             <Select
@@ -278,7 +278,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
       </div>
 
       <div className="flex items-center gap-2 overflow-x-auto border-t pt-3">
-        <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {t.typeColumn}
         </span>
         <div className="flex shrink-0 items-center gap-0.5 rounded-lg border bg-muted/40 p-0.5">

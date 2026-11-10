@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/data";
+import { LOCALE_COOKIE_OPTIONS } from "@/lib/auth/locale-cookie";
 import { safeRedirectPath } from "@/lib/auth/safe-redirect";
 
 /**
@@ -13,9 +15,18 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL(next, origin));
+      const response = NextResponse.redirect(new URL(next, origin));
+      const profile = await getProfile(supabase, data.user?.id);
+      if (profile?.locale) {
+        response.cookies.set(
+          "locale",
+          profile.locale,
+          LOCALE_COOKIE_OPTIONS,
+        );
+      }
+      return response;
     }
   }
 

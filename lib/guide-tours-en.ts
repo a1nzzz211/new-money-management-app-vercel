@@ -17,7 +17,7 @@ export const MAIN_GUIDE_STEPS_EN: MainGuideStep[] = [
   {
     title: "Welcome to Ainzz's Planner",
     description:
-      "Manage income, expenses, savings, Goals, and debts/bills in one place. Start with the short flow, or pick any feature to see its page tour.",
+      "Manage income, expenses, savings, Goals, and debts/receivables in one place. Start with the short flow, or pick any feature to see its page tour.",
     icon: SparklesIcon,
   },
   {
@@ -53,9 +53,9 @@ export const MAIN_GUIDE_STEPS_EN: MainGuideStep[] = [
     icon: TargetIcon,
   },
   {
-    title: "5. Record transactions & debts/bills",
+    title: "5. Record transactions & debts/receivables",
     description:
-      "Use the Transactions tabs for expenses, income, savings, Goals, or debts/bills. Debt/bill payments can be paid in installments and progress is tracked.",
+      "Use the Transactions tabs for expenses, income, savings, Goals, or debts/receivables. Debt/Receivable payments can be paid in installments and progress is tracked.",
     tourId: "transaksi",
     cta: "Open Transactions & start tour",
     icon: ArrowLeftRightIcon,
@@ -71,7 +71,7 @@ export const MAIN_GUIDE_STEPS_EN: MainGuideStep[] = [
   {
     title: "7. Monitor from the Dashboard",
     description:
-      "The Dashboard summarizes cash flow, savings balances, budget status, Goals, and the closest debt/bill. You can reopen this guide from the profile menu or the help icon.",
+      "The Dashboard summarizes cash flow, savings balances, budget status, Goals, and the closest debt/receivable. You can reopen this guide from the profile menu or the help icon.",
     tourId: "dashboard",
     cta: "Open Dashboard & start tour",
     icon: LayoutDashboardIcon,
@@ -131,9 +131,9 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
       },
       {
         target: '[data-tour="dashboard-debt"]',
-        title: "Debt/bill reminder",
+        title: "Debt/Receivable reminder",
         description:
-          "The closest upcoming debt/bill appears here. Click Manage to pay, settle, or view the payment history.",
+          "The closest upcoming debt/receivable appears here. Click Manage to pay, settle, or view the payment history.",
       },
       {
         target: '[data-tour="dashboard-budget"]',
@@ -166,7 +166,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="transaksi-header"]',
         title: "Cash flow hub",
         description:
-          "This page holds expenses, income, savings, Goals, and debts/bills in one list.",
+          "This page holds expenses, income, savings, Goals, and debts/receivables in one list.",
       },
       {
         target: '[data-tour="transaksi-stats"]',
@@ -184,7 +184,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="transaksi-add"]',
         title: "Record a transaction",
         description:
-          "The form has Expense, Income, Savings, Goals, and Debt/Bill tabs. Fill in the date, category, amount, and description. Savings and Goals use an account or Goal you already created.",
+          "The form has Expense, Income, Savings, Goals, and Debt/Receivable tabs. Fill in the date, category, amount, and description. Savings and Goals use an account or Goal you already created.",
       },
       {
         target: '[data-tour="transaksi-table"]',
@@ -196,7 +196,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="transaksi-row-actions"]',
         title: "Edit and delete",
         description:
-          "Use the pencil icon to correct a transaction and the trash icon to delete it. Debt/bill transactions link to the Debts/Bills page.",
+          "Use the pencil icon to correct a transaction and the trash icon to delete it. Debt/Receivable transactions link to the Debts/Receivables page.",
       },
       {
         target: '[data-tour="transaksi-pagination"]',
@@ -281,14 +281,14 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="anggaran-list"]',
         title: "Budget cards",
         description:
-          "Each card shows the limit, spent, remaining, and progress. Debt/bill payments count toward the Debt/Bill category.",
+          "Each card shows the limit, spent, remaining, and progress. Debt/Receivable payments count toward the Debts/Bills category.",
       },
     ],
   },
   {
     id: "hutang",
     route: "/hutang",
-    label: "Debts/Bills",
+    label: "Debts/Receivables",
     description: "Track due dates and installment payments.",
     icon: HandCoinsIcon,
     steps: [
@@ -302,7 +302,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="hutang-stats"]',
         title: "Debt health",
         description:
-          "See active debts/bills, those due within seven days, overdue ones, and the number of counterparties.",
+          "See active debts/receivables, those due within seven days, overdue ones, and the number of counterparties.",
       },
       {
         target: '[data-tour="hutang-tabs"]',
@@ -312,13 +312,13 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
       },
       {
         target: '[data-tour="hutang-add"]',
-        title: "Add a debt/bill",
+        title: "Add a debt/receivable",
         description:
           "Fill in the counterparty, amount, due date, and notes. Incoming loan proceeds can be recorded as a transaction immediately.",
       },
       {
         target: '[data-tour="hutang-list"]',
-        title: "Debt/bill cards",
+        title: "Debt/Receivable cards",
         description:
           "Use Pay to make an installment, Settle to mark it done, or the history icon to view payments. The pencil and trash icons edit or delete.",
       },
@@ -419,7 +419,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="analisis-stats"]',
         title: "Key numbers",
         description:
-          "Income, expenses, savings, debt/bill payments, and net balance for the selected range.",
+          "Income, expenses, savings, debt/receivable payments, and net balance for the selected range.",
       },
       {
         target: '[data-tour="analisis-trend"]',

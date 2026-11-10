@@ -41,14 +41,14 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   income: "Pemasukan",
   expense: "Pengeluaran",
   savings: "Tabungan",
-  debt: "Hutang/Tagihan",
+  debt: "Hutang/Piutang",
 };
 
 const TRANSACTION_TYPE_LABELS_EN: Record<TransactionType, string> = {
   income: "Income",
   expense: "Expense",
   savings: "Savings",
-  debt: "Debts/Bills",
+  debt: "Debts/Receivables",
 };
 
 export function transactionTypeLabel(
@@ -68,7 +68,7 @@ export function transactionTypeLabel(
   }
   if (tx.type === "debt") {
     if (tx.debt_flow === "payment") {
-      return en ? "Debt/Bill Payment" : "Pembayaran Hutang/Tagihan";
+      return en ? "Debt/Receivable Payment" : "Pembayaran Hutang/Piutang";
     }
     return en ? "Loan Received" : "Penerimaan Pinjaman";
   }

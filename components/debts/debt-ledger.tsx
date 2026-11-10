@@ -78,7 +78,7 @@ export function DebtLedger({
                   {receivable ? t.debtSectionReceivable : t.debtSectionPayable}
                 </h2>
                 <span className="text-xs text-muted-foreground">
-                  {items.length} {t.debtCountActive}
+                  {items.length} {items.length === 1 ? t.debtCountActiveOne : t.debtCountActive}
                 </span>
               </div>
               {total > 0 ? (

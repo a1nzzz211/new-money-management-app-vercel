@@ -180,7 +180,7 @@ export const debtSchema = z.object({
   counterparty: z
     .string()
     .trim()
-    .min(1, "Nama pemberi hutang/tagihan wajib diisi")
+    .min(1, "Nama pihak wajib diisi")
     .max(120, "Maksimal 120 karakter"),
   amount: positiveAmount,
   dueDate: isoDate,
@@ -197,11 +197,11 @@ export const debtSchema = z.object({
 export type DebtFormValues = z.infer<typeof debtSchema>;
 
 export const debtStatusSchema = z.enum(DEBT_STATUSES, {
-  message: "Status hutang/tagihan tidak valid",
+  message: "Status hutang/piutang tidak valid",
 });
 
 export const debtPaymentSchema = z.object({
-  debtId: z.string().uuid({ message: "Pilih hutang/tagihan" }),
+  debtId: z.string().uuid({ message: "Pilih hutang/piutang" }),
   amount: positiveAmount,
   paidOn: isoDate,
   notes: z

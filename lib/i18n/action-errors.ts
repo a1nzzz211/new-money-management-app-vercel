@@ -16,6 +16,7 @@ const EN: Record<string, string> = {
   "Bulan tidak valid": "Invalid month",
   "Data Target tidak valid": "Invalid goal data",
   "Data anggaran tidak valid": "Invalid budget data",
+  "Data hutang/piutang tidak valid": "Invalid debt/receivable data",
   "Data kategori tidak valid": "Invalid category data",
   "Data pemasukan tidak valid": "Invalid income data",
   "Data pembayaran tidak valid": "Invalid payment data",
@@ -27,13 +28,18 @@ const EN: Record<string, string> = {
   "File foto kosong": "The photo file is empty",
   "File harus berupa gambar JPG, PNG, atau WebP yang valid":
     "The file must be a valid JPG, PNG, or WebP image",
+  "Fitur hapus akun sedang dinonaktifkan sementara.":
+    "Account deletion is temporarily disabled.",
+  "Format email tidak valid": "Invalid email format",
   "Gagal membuka panduan": "Failed to open the guide",
   "Gagal memeriksa pemakaian rekening": "Failed to check account usage",
   "Gagal memindahkan transaksi ke kategori pengganti. Kategori belum dihapus.":
     "Failed to move transactions to the replacement category. The category was not deleted.",
+  "Gagal memperbarui notifikasi": "Failed to update the notification",
   "Gagal memuat anggaran": "Failed to load budgets",
-  "Gagal memuat kategori": "Failed to load categories",
+  "Gagal memuat hutang/piutang": "Failed to load debts/receivables",
   "Gagal memuat kategori pengganti": "Failed to load the replacement category",
+  "Gagal memuat kategori": "Failed to load categories",
   "Gagal memuat profil": "Failed to load the profile",
   "Gagal memuat rekening": "Failed to load accounts",
   "Gagal memuat status Target": "Failed to load the goal status",
@@ -49,13 +55,17 @@ const EN: Record<string, string> = {
     "Failed to upload the photo. Make sure the avatars bucket exists.",
   "Gagal menyimpan checklist": "Failed to save the checklist",
   "Gagal menyimpan foto profil": "Failed to save the profile photo",
+  "Gagal menyimpan jenis piutang": "Failed to save the receivable type",
   "Gagal menyimpan mode anggaran": "Failed to save the budget mode",
-  "Gagal menyimpan preferensi": "Failed to save preferences",
   "Gagal menyimpan preferensi bahasa":
     "Failed to save the language preference",
+  "Gagal menyimpan preferensi notifikasi":
+    "Failed to save notification preferences",
+  "Gagal menyimpan preferensi": "Failed to save preferences",
   "Gagal menyimpan profil": "Failed to save the profile",
   "Gagal menyimpan status panduan": "Failed to save the guide status",
   "Gagal menyimpan tema": "Failed to save the theme",
+  "Hutang/Piutang tidak ditemukan": "Debt/receivable not found",
   "Jenis kategori default tidak dapat diubah":
     "Default category types cannot be changed",
   "Jenis kategori tidak dapat diubah karena sudah dipakai pada transaksi atau anggaran":
@@ -63,6 +73,9 @@ const EN: Record<string, string> = {
   "Jenis kategori tidak valid": "Invalid category type",
   "Jenis rekening tidak valid": "Invalid account type",
   "Jenis transaksi tidak valid": "Invalid transaction type",
+  "Jumlah hutang/piutang tidak boleh lebih kecil dari total pembayaran yang sudah tercatat":
+    "The debt/receivable amount cannot be lower than the total recorded payments",
+  "Kata sandi terlalu panjang": "Password is too long",
   "Kategori default tidak dapat dihapus": "Default categories cannot be deleted",
   "Kategori dengan nama ini sudah ada untuk jenis tersebut":
     "A category with this name already exists for that type",
@@ -74,22 +87,24 @@ const EN: Record<string, string> = {
     "Savings categories are managed through accounts on the Savings page.",
   "Kategori tabungan tidak dapat dihapus di sini. Hapus atau arsipkan rekening di halaman Tabungan.":
     "Savings categories cannot be deleted here. Delete or archive the account on the Savings page.",
-  "Kategori tidak ditemukan": "Category not found",
   "Kategori tidak ditemukan atau bukan milik Anda":
     "Category not found or not owned by you",
+  "Kategori tidak ditemukan": "Category not found",
   "Kategori tidak sesuai dengan jenis yang dipilih":
     "The category does not match the selected type",
+  "Ketik email Anda": "Type your email",
   "Ketik email akun Anda untuk mengonfirmasi":
     "Type your account email to confirm",
+  "Ketik kata sandi Anda": "Type your password",
   "Kode konfirmasi salah.": "Incorrect confirmation code.",
   "Kode konfirmasi sudah kedaluwarsa. Buat kode baru.":
     "The confirmation code has expired. Create a new code.",
   "Kode konfirmasi tidak valid": "Invalid confirmation code",
-  "Maksimal 50 karakter": "Maximum 50 characters",
-  "Maksimal 80 karakter": "Maximum 80 characters",
   "Maksimal 120 karakter": "Maximum 120 characters",
   "Maksimal 200 karakter": "Maximum 200 characters",
+  "Maksimal 50 karakter": "Maximum 50 characters",
   "Maksimal 500 karakter": "Maximum 500 characters",
+  "Maksimal 80 karakter": "Maximum 80 characters",
   "Mata uang tidak valid": "Invalid currency",
   "Mode anggaran tidak valid": "Invalid budget mode",
   "Nama Target wajib diisi": "Goal name is required",
@@ -97,6 +112,7 @@ const EN: Record<string, string> = {
     "Default category names cannot be changed, but the color can",
   "Nama kategori wajib diisi": "Category name is required",
   "Nama pemasukan wajib diisi": "Income name is required",
+  "Nama pihak wajib diisi": "The party name is required",
   "Nama rekening wajib diisi": "Account name is required",
   "Nama tampilan wajib diisi": "Display name is required",
   "Nominal anggaran harus lebih dari 0":
@@ -108,10 +124,6 @@ const EN: Record<string, string> = {
     "The withdrawal amount exceeds the savings account balance",
   "Nominal terlalu besar": "Amount is too large",
   "Notifikasi tidak ditemukan": "Notification not found",
-  "Gagal memperbarui notifikasi": "Failed to update the notification",
-  "Preferensi notifikasi tidak valid": "Invalid notification preferences",
-  "Gagal menyimpan preferensi notifikasi":
-    "Failed to save notification preferences",
   "Pemasukan bulanan tidak ditemukan": "Monthly income not found",
   "Pemasukan rutin dikelola dari halaman Pemasukan agar tidak diposting ulang otomatis.":
     "Recurring income is managed on the Income page to avoid being posted again automatically.",
@@ -123,9 +135,11 @@ const EN: Record<string, string> = {
     "Changing the goal status is not allowed",
   "Pilih Target": "Choose a goal",
   "Pilih foto terlebih dahulu": "Choose a photo first",
-  "Pilih kategori": "Choose a category",
+  "Pilih hutang/piutang": "Choose a debt or receivable",
   "Pilih kategori pemasukan": "Choose an income category",
+  "Pilih kategori": "Choose a category",
   "Pilih rekening tabungan": "Choose a savings account",
+  "Preferensi notifikasi tidak valid": "Invalid notification preferences",
   "Preferensi tidak valid": "Invalid preferences",
   "Profil tidak ditemukan": "Profile not found",
   "Rekening atau kategori dengan nama tersebut sudah ada":
@@ -144,13 +158,14 @@ const EN: Record<string, string> = {
   "Setoran hanya dapat dilakukan pada Target yang masih aktif":
     "Deposits can only be made to active goals",
   "Status Target tidak valid": "Invalid goal status",
+  "Status hutang/piutang tidak valid": "Invalid debt/receivable status",
   "Tanggal dan jenis pemasukan rutin tidak dapat diubah. Koreksi nominal, kategori, atau catatan di sini; ubah jadwal di halaman Pemasukan.":
     "Recurring income dates and types cannot be changed. Correct the amount, category, or notes here; change the schedule on the Income page.",
   "Tanggal harus angka": "Date must be a number",
   "Tanggal harus berformat YYYY-MM-DD": "Date must be in YYYY-MM-DD format",
   "Tanggal harus bilangan bulat": "Date must be a whole number",
   "Tanggal jatuh tempo tidak valid": "Invalid due date",
-  "Tanggal maksimal 28": "Day must be at most 28",
+  "Tanggal maksimal 31": "Day must be at most 31",
   "Tanggal minimal 1": "Day must be at least 1",
   "Tanggal pembayaran tidak valid": "Invalid payment date",
   "Target tidak ditemukan": "Goal not found",
@@ -163,6 +178,8 @@ const EN: Record<string, string> = {
     "Too many requests. Try again later.",
   "Terlalu banyak unggahan foto. Coba lagi nanti.":
     "Too many photo uploads. Try again later.",
+  "Transaksi hutang/piutang dikelola dari halaman Hutang & Piutang agar sisa hutang tetap akurat.":
+    "Debt and receivable transactions are managed on the Debts & Receivables page so the remaining balance stays accurate.",
   "Transaksi tidak ditemukan": "Transaction not found",
   "Ukuran foto maksimal 2 MB": "Photo size must be at most 2 MB",
   "Warna tidak valid": "Invalid color",

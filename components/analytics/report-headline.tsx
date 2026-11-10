@@ -41,7 +41,7 @@ export function ReportHeadline({
           </p>
           <div className="mt-2 h-0.5 w-8 rounded-full bg-brand-bright dark:bg-brand" />
 
-          <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-primary-foreground/60 dark:text-muted-foreground">
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-primary-foreground/60 dark:text-muted-foreground">
             {t.topCategory}
           </p>
           {topCategory ? (

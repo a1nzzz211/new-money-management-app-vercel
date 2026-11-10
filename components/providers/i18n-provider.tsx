@@ -23,14 +23,19 @@ export function getActiveLocale(): AppLocale {
 
 export function I18nProvider({
   locale,
+  syncDocument = true,
   children,
 }: {
   locale: AppLocale;
+  /** Write `<html lang>` from this provider. The root layout leaves it to the
+   * nested dashboard provider, which knows the saved profile locale. */
+  syncDocument?: boolean;
   children: React.ReactNode;
 }) {
   React.useEffect(() => {
     activeLocale = locale;
-  }, [locale]);
+    if (syncDocument) document.documentElement.lang = locale;
+  }, [locale, syncDocument]);
   const value = React.useMemo<I18nContextValue>(
     () => ({ locale, t: getDictionary(locale) }),
     [locale],

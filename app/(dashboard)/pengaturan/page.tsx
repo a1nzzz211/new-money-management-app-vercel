@@ -14,6 +14,7 @@ import { getCategoryUsageCounts, listCategories } from "@/lib/data";
 import { getNotificationPreferences } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
+import { tanggalPendekWaktu } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDashboardI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
@@ -81,10 +82,7 @@ export default async function PengaturanPage() {
   );
   const locale = profile.locale;
   const name = profile.display_name ?? t.guest;
-  const memberSince = new Intl.DateTimeFormat(
-    locale === "en" ? "en-US" : "id-ID",
-    { dateStyle: "long" },
-  ).format(new Date(profile.created_at));
+  const memberSince = tanggalPendekWaktu(profile.created_at, locale);
 
   return (
     <div className="flex flex-col gap-6">

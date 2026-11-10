@@ -80,7 +80,9 @@ export function BudgetList({
                   <span className="font-semibold text-foreground">
                     {statuses.length}
                   </span>{" "}
-                  {t.budgetedCategories}
+                  {statuses.length === 1
+                    ? t.budgetedCategoriesOne
+                    : t.budgetedCategories}
                 </p>
               </div>
               <Button

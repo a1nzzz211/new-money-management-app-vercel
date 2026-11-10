@@ -74,6 +74,12 @@ export function GoalList({
       : status === "achieved"
         ? t.goalCountAchieved
         : t.goalCountArchived;
+  const countLabelOne =
+    status === "active"
+      ? t.goalCountActiveOne
+      : status === "achieved"
+        ? t.goalCountAchievedOne
+        : t.goalCountArchivedOne;
 
   const openAdd = () => {
     setEditingGoal(null);
@@ -131,7 +137,7 @@ export function GoalList({
                   <span className="font-semibold text-foreground">
                     {goals.length}
                   </span>{" "}
-                  {countLabel}
+                  {goals.length === 1 ? countLabelOne : countLabel}
                 </p>
               </div>
               <Button

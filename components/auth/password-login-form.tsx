@@ -37,7 +37,7 @@ export function PasswordLoginForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="nama@email.com"
+          placeholder={t.loginEmailPlaceholder}
           required
           autoFocus
         />

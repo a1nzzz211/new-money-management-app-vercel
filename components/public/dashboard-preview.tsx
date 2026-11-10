@@ -73,7 +73,7 @@ export function DashboardPreview({
           <div className="flex items-center justify-between border-b px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-brand-bright" />
-              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                 {label}
               </span>
             </div>

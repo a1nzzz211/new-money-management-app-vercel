@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TransactionDialog } from "@/components/transactions/transaction-dialog";
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
-import { HudCorners } from "@/components/public/hud-corners";
 import type { Category, Debt, SavingsAccountBalance } from "@/lib/types";
 import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -407,11 +406,10 @@ export function TransactionTable({
 
         {transactions.length === 0 ? (
           <div
-            className="relative flex min-h-[320px] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-dashed bg-card/50 p-8 text-center"
+            className="flex min-h-[320px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 p-8 text-center"
             data-tour="transaksi-table"
           >
-            <HudCorners className="opacity-40" />
-            <div className="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <ReceiptIcon className="size-6" />
             </div>
             <div className="space-y-1">

@@ -76,6 +76,12 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
       : status === "unpaid"
         ? t.debtCountActive
         : t.debtCountRecorded;
+  const countLabelOne =
+    status === "paid"
+      ? t.debtCountPaidOne
+      : status === "unpaid"
+        ? t.debtCountActiveOne
+        : t.debtCountRecordedOne;
 
   return (
     <>
@@ -105,7 +111,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
                 <span className="font-semibold text-foreground">
                   {debts.length}
                 </span>{" "}
-                {countLabel}
+                {debts.length === 1 ? countLabelOne : countLabel}
               </p>
               <Button
                 onClick={openAdd}

@@ -103,7 +103,9 @@ export function IncomeList({
                   ? incomes.length === 1
                     ? t.billScheduleCountOne
                     : t.billScheduleCount
-                  : t.incomeScheduleCount}
+                  : incomes.length === 1
+                    ? t.incomeScheduleCountOne
+                    : t.incomeScheduleCount}
               </p>
               <div className="flex items-center gap-2">
                 {!isBill ? (
@@ -130,7 +132,7 @@ export function IncomeList({
                   data-tour="pemasukan-add"
                 >
                   <PlusIcon className="size-4" />
-                  {isBill ? t.addBill : t.add}
+                  {isBill ? t.addBill : t.addIncome}
                 </Button>
               </div>
             </div>

@@ -70,7 +70,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider defaultTheme={defaultTheme} nonce={nonce}>
-          <I18nProvider locale={locale}>{children}</I18nProvider>
+          <I18nProvider locale={locale} syncDocument={false}>
+            {children}
+          </I18nProvider>
         </ThemeProvider>
         <ServiceWorkerRegister />
         <Toaster richColors position="top-center" />

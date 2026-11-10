@@ -16,10 +16,10 @@ afterEach(() => {
 });
 
 describe("date formatting", () => {
-  it("uses Indonesian and English month names", () => {
-    expect(tanggal("2026-05-13", "id")).toBe("13 Mei 2026");
-    expect(tanggal("2026-05-13", "en")).toBe("13 May 2026");
-    expect(tanggalPendek("2026-05-13", "id")).toBe("13 Mei");
+  it("uses one date shape with localized month names", () => {
+    expect(tanggal("2026-05-13", "id")).toBe("13-Mei-2026");
+    expect(tanggal("2026-05-13", "en")).toBe("13-May-2026");
+    expect(tanggalPendek("2026-05-13", "id")).toBe("13-Mei-2026");
     expect(namaBulan("2026-05", "id")).toBe("Mei 2026");
     expect(namaBulan("2026-05", "en")).toBe("May 2026");
   });
@@ -59,6 +59,6 @@ describe("app timezone boundaries", () => {
   it("formats notification timestamps in the app timezone", () => {
     expect(
       tanggalPendekWaktu("2026-10-31T18:30:00Z", "en"),
-    ).toBe("Nov 1");
+    ).toBe("01-Nov-2026");
   });
 });

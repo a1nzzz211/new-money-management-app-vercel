@@ -24,7 +24,7 @@ export async function createDebt(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data hutang/tagihan tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data hutang/piutang tidak valid",
     };
   }
 
@@ -79,7 +79,7 @@ export async function updateDebt(
   if (!parsed.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Data hutang/tagihan tidak valid",
+      error: parsed.error.issues[0]?.message ?? "Data hutang/piutang tidak valid",
     };
   }
 
@@ -100,11 +100,11 @@ export async function updateDebt(
     .maybeSingle();
 
   if (existingError) {
-    return { ok: false, error: "Gagal memuat hutang/tagihan" };
+    return { ok: false, error: "Gagal memuat hutang/piutang" };
   }
 
   if (!existing) {
-    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
+    return { ok: false, error: "Hutang/Piutang tidak ditemukan" };
   }
 
   const paid = Number(
@@ -115,7 +115,7 @@ export async function updateDebt(
     return {
       ok: false,
       error:
-        "Jumlah hutang/tagihan tidak boleh lebih kecil dari total pembayaran yang sudah tercatat",
+        "Jumlah hutang/piutang tidak boleh lebih kecil dari total pembayaran yang sudah tercatat",
     };
   }
 
@@ -229,11 +229,11 @@ export async function settleDebt(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: "Gagal memuat hutang/tagihan" };
+    return { ok: false, error: "Gagal memuat hutang/piutang" };
   }
 
   if (!debt) {
-    return { ok: false, error: "Hutang/Tagihan tidak ditemukan" };
+    return { ok: false, error: "Hutang/Piutang tidak ditemukan" };
   }
 
   const row = debt as {

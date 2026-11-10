@@ -41,7 +41,7 @@ describe("transactionTypeLabel", () => {
     ).toBe("Savings Withdrawal");
     expect(
       transactionTypeLabel({ type: "debt", debt_flow: "payment" }, "en"),
-    ).toBe("Debt/Bill Payment");
+    ).toBe("Debt/Receivable Payment");
     expect(
       transactionTypeLabel({ type: "debt", debt_flow: "proceeds" }, "id"),
     ).toBe("Penerimaan Pinjaman");

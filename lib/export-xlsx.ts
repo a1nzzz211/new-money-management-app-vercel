@@ -72,7 +72,7 @@ export async function buildTransactionsXlsx(
     expense: en ? "Expense" : "Pengeluaran",
     savingsNet: en ? "Savings (Net)" : "Tabungan (Net)",
     loanReceived: en ? "Loan Received" : "Penerimaan Pinjaman",
-    debtPayment: en ? "Debt/Bill Payment" : "Pembayaran Hutang/Tagihan",
+    debtPayment: en ? "Debt/Receivable Payment" : "Pembayaran Hutang/Piutang",
     netCashFlow: en ? "Net Cash Flow" : "Arus Kas Bersih",
     expensesByCategory: en ? "Expenses by Category" : "Pengeluaran per Kategori",
     total: en ? "Total" : "Total",
