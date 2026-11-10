@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
@@ -169,7 +169,7 @@ function SavingsFormContent({
             htmlFor="savings-opening"
             className="text-xs font-medium text-muted-foreground"
           >
-            {t.openingBalance} ({currency})
+            {t.openingBalance}
           </Label>
           <MoneyInput
             id="savings-opening"

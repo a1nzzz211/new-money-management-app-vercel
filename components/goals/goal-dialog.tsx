@@ -148,7 +148,7 @@ function GoalFormContent({
             htmlFor="goal-target"
             className="text-xs font-medium text-muted-foreground"
           >
-            {t.goalAmount} ({currency})
+            {t.goalAmount}
           </Label>
           <MoneyInput
             id="goal-target"

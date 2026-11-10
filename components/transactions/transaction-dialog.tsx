@@ -330,7 +330,7 @@ function TransactionFormContent({
               htmlFor="amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              {t.amountLabel} ({currency})
+              {t.amountLabel}
             </Label>
             <MoneyInput
               id="amount"
@@ -684,7 +684,7 @@ function GoalPanel({
           htmlFor="goal-contribution-amount"
           className="text-xs font-medium text-muted-foreground"
         >
-          {t.contributionAmount} ({currency})
+          {t.contributionAmount}
         </Label>
         <MoneyInput
           id="goal-contribution-amount"
@@ -940,7 +940,7 @@ function DebtPanel({
               htmlFor="debt-amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              {t.debtAmount} ({currency})
+              {t.debtAmount}
             </Label>
             <MoneyInput
               id="debt-amount"
@@ -1093,7 +1093,7 @@ function DebtPanel({
               htmlFor="debt-pay-amount"
               className="text-xs font-medium text-muted-foreground"
             >
-              {t.paymentAmount} ({currency})
+              {t.paymentAmount}
             </Label>
             <MoneyInput
               id="debt-pay-amount"

@@ -139,19 +139,27 @@ export function MoneyInput({
   };
 
   return (
-    <Input
-      ref={inputRef}
-      id={id}
-      type="text"
-      inputMode={decimals > 0 ? "decimal" : "numeric"}
-      value={display}
-      onChange={handleChange}
-      disabled={disabled}
-      required={required}
-      autoFocus={autoFocus}
-      placeholder={placeholder}
-      aria-label={aria["aria-label"]}
-      className={cn("text-right tabular-nums", className)}
-    />
+    <div className={cn("group relative", className)} data-disabled={disabled || undefined}>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-1 left-1 z-10 flex min-w-10 items-center justify-center rounded-md bg-muted/70 px-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground group-data-[disabled]:opacity-60"
+      >
+        {currency}
+      </span>
+      <Input
+        ref={inputRef}
+        id={id}
+        type="text"
+        inputMode={decimals > 0 ? "decimal" : "numeric"}
+        value={display}
+        onChange={handleChange}
+        disabled={disabled}
+        required={required}
+        autoFocus={autoFocus}
+        placeholder={placeholder}
+        aria-label={aria["aria-label"]}
+        className="pl-[3.75rem] text-right tabular-nums"
+      />
+    </div>
   );
 }

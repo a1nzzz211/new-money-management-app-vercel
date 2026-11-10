@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
@@ -314,7 +314,7 @@ function BudgetFormContent({
             htmlFor="budget-limit"
             className="text-xs font-medium text-muted-foreground"
           >
-            {t.budgetLimit} ({currency})
+            {t.budgetLimit}
           </Label>
           <MoneyInput
             id="budget-limit"

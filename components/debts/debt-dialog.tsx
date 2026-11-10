@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { GuardedDialog as Dialog } from "@/components/ui/guarded-dialog";
 
 import * as React from "react";
@@ -178,7 +178,7 @@ function DebtFormContent({
             htmlFor="debt-amount"
             className="text-xs font-medium text-muted-foreground"
           >
-            {t.debtAmount} ({currency})
+            {t.debtAmount}
           </Label>
           <MoneyInput
             id="debt-amount"

@@ -143,7 +143,7 @@ function ContributionFormContent({
           htmlFor="contribution-amount"
           className="text-xs font-medium text-muted-foreground"
         >
-          {t.contributionAmount} ({currency})
+          {t.contributionAmount}
         </Label>
         <MoneyInput
           id="contribution-amount"

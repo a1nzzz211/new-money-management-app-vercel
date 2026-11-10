@@ -1556,6 +1556,7 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 **Correction 2026-11-10 (second pass)**: the dashboard eyebrow and its month subtitle are restored; the eyebrow stays wherever it adds information instead of repeating the `h1`.
 
 **Page pass** (lab direction, no palette change):
+- [x] Money inputs 2026-11-10: the active currency sits inside the field as a small mono prefix, and the field labels stopped repeating `(IDR)`.
 - [x] `/anggaran` 2026-11-10: header reduced to one line, income context moved to a compact meta row, a section header introduced for the card grid, and the per-card enforcement label now appears only when it overrides the global mode (which was wrapping the meta line).
 - [x] `/tabungan` 2026-11-10: header reduced to one line with the deposit cap as its own meta row; shared `TabNav` now hugs its content instead of spanning the page (also affects `/goals` and `/hutang`).
 - [x] `/tabungan` account card 2026-11-10: the balance now sits on the same dark focal panel as the dashboard hero (dot grid, muted label, 24px value) with opening balance and last movement inside it; the account type is a neutral chip, notes are plain text, and the deposit/withdraw actions anchor the bottom. The account colour is a dot beside the name, not a full-width rail.
