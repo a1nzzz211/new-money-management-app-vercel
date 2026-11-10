@@ -11,7 +11,7 @@ import { reopenDebt, settleDebt } from "@/lib/actions/debts";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
-import type { Debt, DebtPayment, DebtDirection } from "@/lib/types";
+import type { Debt, DebtPayment } from "@/lib/types";
 import { CheckCircle2Icon, HandCoinsIcon, PlusIcon } from "lucide-react";
 
 export type DebtTab = "unpaid" | "paid" | "all";
@@ -20,7 +20,6 @@ interface DebtListProps {
   debts: Debt[];
   payments: DebtPayment[];
   status: DebtTab;
-  direction: DebtDirection;
 }
 
 const EMPTY_CONFIG = {
@@ -29,12 +28,7 @@ const EMPTY_CONFIG = {
   all: { icon: HandCoinsIcon },
 } as const;
 
-export function DebtList({
-  debts,
-  payments,
-  status,
-  direction,
-}: DebtListProps) {
+export function DebtList({ debts, payments, status }: DebtListProps) {
   const { t } = useI18n();
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingDebt, setEditingDebt] = React.useState<Debt | null>(null);
@@ -46,17 +40,9 @@ export function DebtList({
   const emptyConfig = EMPTY_CONFIG[status];
   const EmptyIcon = emptyConfig.icon;
   const emptyTitle =
-    direction === "receivable"
-      ? t.debtEmptyReceivableTitle
-      : status === "paid"
-        ? t.debtEmptyPaidTitle
-        : t.debtEmptyUnpaidTitle;
+    status === "paid" ? t.debtEmptyPaidTitle : t.debtEmptyUnpaidTitle;
   const emptyDescription =
-    direction === "receivable"
-      ? t.debtEmptyReceivableDesc
-      : status === "paid"
-        ? t.debtEmptyPaidDesc
-        : t.debtEmptyUnpaidDesc;
+    status === "paid" ? t.debtEmptyPaidDesc : t.debtEmptyUnpaidDesc;
 
   const openAdd = () => {
     setEditingDebt(null);
@@ -114,18 +100,13 @@ export function DebtList({
           </div>
         ) : (
           <>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="text-sm font-semibold text-foreground">
-                  {t.debtTitle}
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">
-                    {debts.length}
-                  </span>{" "}
-                  {countLabel}
-                </p>
-              </div>
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <p className="text-xs text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  {debts.length}
+                </span>{" "}
+                {countLabel}
+              </p>
               <Button
                 onClick={openAdd}
                 size="sm"
@@ -139,7 +120,6 @@ export function DebtList({
 
             <DebtLedger
               debts={debts}
-              direction={direction}
               isStatusPending={isStatusPending}
               onEdit={openEdit}
               onDelete={setDeletingDebt}
@@ -155,7 +135,6 @@ export function DebtList({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialData={editingDebt}
-        defaultDirection={direction}
       />
 
       <DebtPaymentDialog
