@@ -53,6 +53,7 @@ export default async function PemasukanPage() {
           incomes={incomes}
           plannedTotal={plannedTotal}
           actualThisMonth={totals.income}
+          postedRecurringIds={postedRecurringIds}
           locale={locale}
         />
       </div>
