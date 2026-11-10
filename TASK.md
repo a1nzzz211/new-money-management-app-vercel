@@ -1455,7 +1455,7 @@ sisaAman = income received this month    // posted income + loan proceeds
 
 **Shipped 2026-11-10**
 - Direction column, guarded check, index, and RLS re-asserted in `0013`.
-- `/hutang` is one page with **two tables**: Hutang on top, Piutang below. Each has its own header, count, and subtotal, so a row's side is obvious without a chip or a filter step.
+- `/hutang` is one page with **two tables**: Hutang on top, Piutang below. Each has its own header, count, and subtotal, so a row's side is obvious without a chip or a filter step. Each table shows three rows and scrolls inside itself, so the page stays short regardless of how many records exist.
 - Stats are a cross-direction summary: Total Hutang, Total Piutang, Posisi Bersih (receivable minus payable), and the near-due count.
 - The debt dialog asks for the type on create and hides the cash-in option for receivables. Editing keeps the original direction.
 - Row copy follows the side: "Remaining receivable", "Received", "Receive".

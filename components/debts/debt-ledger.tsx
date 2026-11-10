@@ -93,7 +93,7 @@ export function DebtLedger({
                 {receivable ? t.debtEmptyReceivableTitle : t.debtEmptyPayableTitle}
               </p>
             ) : (
-              <ul className="divide-y divide-border">
+              <ul className="max-h-[504px] divide-y divide-border overflow-y-auto overscroll-contain sm:max-h-[336px]">
                 {items.map((debt) => {
                   const health = debtHealth(debt);
                   const isPaid = debt.status === "paid";
