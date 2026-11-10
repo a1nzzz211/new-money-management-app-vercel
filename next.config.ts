@@ -15,6 +15,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      // The separate ledgers and the category page were merged into the main
+      // flows. Keep old bookmarks working.
+      { source: "/histori", destination: "/transaksi", permanent: true },
+      { source: "/kategori", destination: "/pengaturan#kategori", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

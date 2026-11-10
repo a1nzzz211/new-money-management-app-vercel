@@ -6,8 +6,6 @@ import {
   PiggyBankIcon,
   BanknoteIcon,
   BarChart3Icon,
-  HistoryIcon,
-  TagsIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -27,6 +25,4 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/tabungan", labelKey: "navSavings", icon: PiggyBankIcon },
   { href: "/goals", labelKey: "navGoals", icon: TargetIcon },
   { href: "/analisis", labelKey: "navReports", icon: BarChart3Icon },
-  { href: "/histori", labelKey: "navHistory", icon: HistoryIcon },
-  { href: "/kategori", labelKey: "navCategories", icon: TagsIcon },
 ];

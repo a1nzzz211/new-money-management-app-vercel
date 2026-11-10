@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CalendarIcon, MailIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
+import { getCategoryUsageCounts, listCategories } from "@/lib/data";
 import { getNotificationPreferences } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
@@ -16,6 +17,7 @@ import { GuideCard } from "@/components/settings/guide-card";
 import { DataExportCard } from "@/components/settings/data-export-card";
 import { NotificationSettingsCard } from "@/components/settings/notification-settings-card";
 import { PruneDataCard } from "@/components/settings/prune-data-card";
+import { CategoryList } from "@/components/categories/category-list";
 import {
   Card,
   CardContent,
@@ -65,6 +67,11 @@ export default async function PengaturanPage() {
     getRates(),
     getNotificationPreferences(supabase, user.id),
   ]);
+  const categories = await listCategories(supabase);
+  const usageCounts = await getCategoryUsageCounts(
+    supabase,
+    categories.map((category) => category.id),
+  );
   const locale = profile.locale;
   const name = profile.display_name ?? t.guest;
   const memberSince = new Intl.DateTimeFormat(
@@ -82,6 +89,23 @@ export default async function PengaturanPage() {
 
       <div data-tour="pengaturan-guide">
         <GuideCard />
+      </div>
+
+      <div id="kategori" className="scroll-mt-24">
+        <Card className="relative overflow-hidden">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-warning" />
+          <CardHeader>
+            <CardTitle>{t.categoriesTitle}</CardTitle>
+            <CardDescription>{t.categoriesDesc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CategoryList
+              categories={categories}
+              usageCounts={usageCounts}
+              locale={locale}
+            />
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

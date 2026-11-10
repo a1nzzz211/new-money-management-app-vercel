@@ -43,8 +43,8 @@ A modern personal finance, budgeting, and reporting web application built with *
 | `/tabungan` | Savings accounts (bank, deposito, investment, cash) with deposits/withdrawals |
 | `/goals` | Financial goals; funding creates a savings deposit |
 | `/analisis` | Reports: 1/3/6/12-month analytics, category distribution, budget adherence |
-| `/histori` | Date-range ledger with CSV/XLSX export |
-| `/kategori` | Category management with protected defaults; savings are managed from `/tabungan` |
+| `/transaksi` | Ledger with month or date-range mode, filters, sort, pagination, and CSV/XLSX export |
+| `/pengaturan` | Profile, preferences, categories, notifications, data, and prune |
 | `/pengaturan` | Profile, avatar, language, and theme preferences |
 | `/api/export`, `/api/export/xlsx` | Authenticated CSV/XLSX downloads (`401` when signed out) |
 | `/api/export/data` | Authenticated JSON download of all user data (`401` when signed out) |

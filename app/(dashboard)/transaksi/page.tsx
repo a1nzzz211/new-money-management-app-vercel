@@ -12,10 +12,12 @@ import {
   listCategories,
 } from "@/lib/data";
 import { netCashFlow } from "@/lib/analytics";
-import { bulanIni, bulanValid } from "@/lib/format";
+import { akhirBulan, awalBulan, bulanIni, bulanValid, tanggalValid } from "@/lib/format";
 import { getDashboardI18n } from "@/lib/i18n/server";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
+import { ExportCsvButton } from "@/components/history/export-csv-button";
+import { ExportXlsxButton } from "@/components/history/export-xlsx-button";
 import { cn } from "@/lib/utils";
 import { TransactionStats } from "@/components/transactions/transaction-stats";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
@@ -36,6 +38,11 @@ const PAGE_SIZE = 20;
 interface TransaksiPageProps {
   searchParams: Promise<{
     month?: string;
+    from?: string;
+    to?: string;
+    sort?: string;
+    dir?: string;
+    mode?: string;
     type?: string;
     categoryId?: string;
     search?: string;
@@ -54,16 +61,34 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
 
   const requestedPage = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
 
+  let from = tanggalValid(params.from) ?? undefined;
+  let to = tanggalValid(params.to) ?? undefined;
+  if (from && to && from > to) {
+    [from, to] = [to, from];
+  }
+  const isRange = Boolean(from || to || params.mode === "range");
+  const sort = params.sort === "amount" ? "amount" : "date";
+  const dir = params.dir === "asc" ? "asc" : "desc";
+
   // Ignore invalid `month` values instead of passing them to date helpers.
+  const month = bulanValid(params.month) ?? undefined;
   const filters = {
-    month: bulanValid(params.month) ?? undefined,
+    ...(isRange ? { from, to } : { month }),
     type: typeFilter,
     categoryId: params.categoryId || undefined,
     search: params.search || undefined,
   };
   const hasActiveFilters = Boolean(
-    filters.month || filters.type || filters.categoryId || filters.search,
+    month ||
+      from ||
+      to ||
+      filters.type ||
+      filters.categoryId ||
+      filters.search,
   );
+
+  const exportFrom = isRange ? from : month ? awalBulan(month) : undefined;
+  const exportTo = isRange ? to : month ? akhirBulan(month) : undefined;
 
   const supabase = await createClient();
 
@@ -85,6 +110,8 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
     listCategories(supabase),
     listTransactions(supabase, {
       ...filters,
+      sort,
+      dir,
       page: requestedPage - 1,
       pageSize: PAGE_SIZE,
     }),
@@ -105,7 +132,7 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
     page = totalPages;
     ({ rows: transactions, count: totalCount } = await listTransactions(
       supabase,
-      { ...filters, page: page - 1, pageSize: PAGE_SIZE },
+      { ...filters, sort, dir, page: page - 1, pageSize: PAGE_SIZE },
     ));
   }
 
@@ -126,16 +153,28 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
         description={t.transactionsDesc}
         tour="transaksi-header"
         actions={
-          <Link
-            href="/analisis"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "gap-1.5",
-            )}
-          >
-            <BarChart3Icon className="size-3.5" />
-            {t.dashViewReport}
-          </Link>
+          <>
+            <ExportCsvButton
+              from={exportFrom}
+              to={exportTo}
+              disabled={totalCount === 0}
+            />
+            <ExportXlsxButton
+              from={exportFrom}
+              to={exportTo}
+              disabled={totalCount === 0}
+            />
+            <Link
+              href="/analisis"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "gap-1.5",
+              )}
+            >
+              <BarChart3Icon className="size-3.5" />
+              {t.dashViewReport}
+            </Link>
+          </>
         }
       />
 

@@ -10,13 +10,11 @@ import {
   BarChart3Icon,
   CompassIcon,
   HandCoinsIcon,
-  HistoryIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
   PiggyBankIcon,
   SettingsIcon,
   SparklesIcon,
-  TagsIcon,
   TargetIcon,
 } from "lucide-react";
 
@@ -33,8 +31,6 @@ export type GuideTourId =
   | "tabungan"
   | "goals"
   | "laporan"
-  | "histori"
-  | "kategori"
   | "pengaturan"
   | "navigasi";
 
@@ -127,15 +123,7 @@ export const MAIN_GUIDE_STEPS: MainGuideStep[] = [
     icon: BarChart3Icon,
   },
   {
-    title: "7. Rapikan kategori",
-    description:
-      "Kelola kategori pemasukan dan pengeluaran agar laporan lebih rapi. Pengaturan profil, bahasa, tema, dan mata uang tersedia di tab Semua fitur.",
-    tourId: "kategori",
-    cta: "Buka Kategori & mulai tur",
-    icon: TagsIcon,
-  },
-  {
-    title: "8. Pantau lewat Dashboard",
+    title: "7. Pantau lewat Dashboard",
     description:
       "Dashboard merangkum arus kas, saldo tabungan, status anggaran, Target, dan hutang/tagihan terdekat. Anda bisa membuka panduan ini lagi dari menu profil atau ikon bantuan.",
     tourId: "dashboard",
@@ -504,79 +492,6 @@ export const GUIDE_TOURS: GuideTour[] = [
         title: "Perilaku belanja",
         description:
           "Bagian ini menyoroti pengeluaran terbesar, rata-rata harian, rasio tabungan, dan kepatuhan terhadap anggaran.",
-      },
-    ],
-  },
-  {
-    id: "histori",
-    route: "/histori",
-    label: "Histori",
-    description: "Telusuri semua transaksi dan ekspor data.",
-    icon: HistoryIcon,
-    steps: [
-      {
-        target: '[data-tour="histori-header"]',
-        title: "Riwayat lengkap",
-        description:
-          "Histori menampilkan semua transaksi tanpa filter bulan, cocok untuk audit dan ekspor.",
-      },
-      {
-        target: '[data-tour="histori-export"]',
-        title: "Ekspor CSV atau XLSX",
-        description:
-          "Ekspor mengikuti rentang tanggal aktif. File menyertakan mata uang tampilan, kurs, dan nilai dasar IDR.",
-      },
-      {
-        target: '[data-tour="histori-filter"]',
-        title: "Filter tanggal",
-        description:
-          "Pilih tanggal awal dan akhir. Urutan tanggal otomatis dibalik jika awal lebih besar dari akhir. Reset menghapus rentang.",
-      },
-      {
-        target: '[data-tour="histori-table"]',
-        title: "Tabel transaksi",
-        description:
-          "Klik judul kolom untuk mengurutkan berdasarkan tanggal atau nominal. Gunakan ikon panah untuk mengubah arah urutan.",
-      },
-      {
-        target: '[data-tour="histori-pagination"]',
-        title: "Halaman histori",
-        description:
-          "Daftar dibagi 25 transaksi per halaman. Filter dan pengurutan baru kembali ke halaman pertama.",
-        optional: true,
-      },
-    ],
-  },
-  {
-    id: "kategori",
-    route: "/kategori",
-    label: "Kategori",
-    description: "Kelola kategori pemasukan dan pengeluaran.",
-    icon: TagsIcon,
-    steps: [
-      {
-        target: '[data-tour="kategori-header"]',
-        title: "Kategori transaksi",
-        description:
-          "Kategori membantu laporan dan anggaran. Kategori tabungan dibuat otomatis dari rekening di halaman Tabungan.",
-      },
-      {
-        target: '[data-tour="kategori-add"]',
-        title: "Tambah kategori",
-        description:
-          "Tentukan nama, jenis, dan warna. Kategori default dilindungi dan tidak bisa dihapus atau diganti namanya.",
-      },
-      {
-        target: '[data-tour="kategori-groups"]',
-        title: "Kelompok kategori",
-        description:
-          "Kategori dikelompokkan menjadi pemasukan, pengeluaran, dan tabungan. Setiap kelompok menampilkan jumlah kategori.",
-      },
-      {
-        target: '[data-tour="kategori-row-actions"]',
-        title: "Edit dan hapus",
-        description:
-          "Gunakan ikon pensil untuk mengganti nama atau warna. Kategori yang masih dipakai transaksi akan dijelaskan sebelum dihapus.",
       },
     ],
   },

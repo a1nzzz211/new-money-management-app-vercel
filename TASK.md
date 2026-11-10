@@ -1564,7 +1564,9 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 - [x] `/goals` 2026-11-10: removed the red rail from every goal card and the brand-red "Aktif" badge, so red no longer marks a healthy goal. Progress is blue for active goals, green for achieved; the card grid gets the same section header as the other planning pages.
 - [x] `/hutang` 2026-11-10: the three-column card grid became a grouped ledger. Debts are grouped as overdue, due in 7 days, upcoming, and paid, each row with a date block, countdown, payment progress, remaining amount, and inline actions. The rail-and-badge card is gone.
 - [x] `/pemasukan` 2026-11-10: the four stat cards became one runway strip (received against planned, progress bar, the next schedule), and the card grid became a day-ordered timeline so the month reads as a payday sequence.
-- [ ] `/kategori`, `/analisis`, `/pengaturan`.
+- [x] `/histori` 2026-11-10: merged into `/transaksi`. The ledger has a Month / Range switch, sort controls in range mode, date inputs, and both export buttons in the header. `/histori` permanently redirects to `/transaksi`; the route, nav item, and guide tour are gone.
+- [x] `/kategori` 2026-11-10: moved into `/pengaturan#kategori` as a card, reusing the list and dialogs. `/kategori` permanently redirects there; the route, nav item, and guide tour are gone.
+- [ ] `/analisis`, `/pengaturan` page pass.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 

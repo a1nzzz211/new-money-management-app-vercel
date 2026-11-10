@@ -4,13 +4,11 @@ import {
   BarChart3Icon,
   CompassIcon,
   HandCoinsIcon,
-  HistoryIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
   PiggyBankIcon,
   SettingsIcon,
   SparklesIcon,
-  TagsIcon,
   TargetIcon,
 } from "lucide-react";
 import type { GuideTour, MainGuideStep } from "@/lib/guide-tours";
@@ -71,15 +69,7 @@ export const MAIN_GUIDE_STEPS_EN: MainGuideStep[] = [
     icon: BarChart3Icon,
   },
   {
-    title: "7. Organize categories",
-    description:
-      "Manage income and expense categories so reports stay tidy. Profile, language, theme, and currency settings are in the All features tab.",
-    tourId: "kategori",
-    cta: "Open Categories & start tour",
-    icon: TagsIcon,
-  },
-  {
-    title: "8. Monitor from the Dashboard",
+    title: "7. Monitor from the Dashboard",
     description:
       "The Dashboard summarizes cash flow, savings balances, budget status, Goals, and the closest debt/bill. You can reopen this guide from the profile menu or the help icon.",
     tourId: "dashboard",
@@ -448,79 +438,6 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         title: "Spending behavior",
         description:
           "This section highlights the largest expense, daily average, savings rate, and budget adherence.",
-      },
-    ],
-  },
-  {
-    id: "histori",
-    route: "/histori",
-    label: "History",
-    description: "Browse every transaction and export data.",
-    icon: HistoryIcon,
-    steps: [
-      {
-        target: '[data-tour="histori-header"]',
-        title: "Full history",
-        description:
-          "History shows every transaction without a month filter, which is ideal for auditing and exporting.",
-      },
-      {
-        target: '[data-tour="histori-export"]',
-        title: "Export CSV or XLSX",
-        description:
-          "Exports follow the active date range. Files include the display currency, exchange rate, and base IDR value.",
-      },
-      {
-        target: '[data-tour="histori-filter"]',
-        title: "Date filters",
-        description:
-          "Pick a start and end date. The order is automatically swapped if the start is after the end. Reset clears the range.",
-      },
-      {
-        target: '[data-tour="histori-table"]',
-        title: "Transaction table",
-        description:
-          "Click a column header to sort by date or amount. Use the arrow icon to change the sort direction.",
-      },
-      {
-        target: '[data-tour="histori-pagination"]',
-        title: "History pages",
-        description:
-          "The list is split into 25 transactions per page. New filters and sorting return to the first page.",
-        optional: true,
-      },
-    ],
-  },
-  {
-    id: "kategori",
-    route: "/kategori",
-    label: "Categories",
-    description: "Manage income and expense categories.",
-    icon: TagsIcon,
-    steps: [
-      {
-        target: '[data-tour="kategori-header"]',
-        title: "Transaction categories",
-        description:
-          "Categories power reports and budgets. Savings categories are created automatically from accounts on the Savings page.",
-      },
-      {
-        target: '[data-tour="kategori-add"]',
-        title: "Add a category",
-        description:
-          "Set the name, kind, and color. Default categories are protected and cannot be deleted or renamed.",
-      },
-      {
-        target: '[data-tour="kategori-groups"]',
-        title: "Category groups",
-        description:
-          "Categories are grouped into income, expense, and savings. Each group shows its category count.",
-      },
-      {
-        target: '[data-tour="kategori-row-actions"]',
-        title: "Edit and delete",
-        description:
-          "Use the pencil icon to change the name or color. Categories still used by transactions are explained before deletion.",
       },
     ],
   },

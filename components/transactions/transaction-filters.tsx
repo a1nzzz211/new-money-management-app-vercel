@@ -42,6 +42,20 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
   const currentType = searchParams.get("type") || "";
   const currentCategory = searchParams.get("categoryId") || "";
   const currentSearch = searchParams.get("search") || "";
+  const currentFrom = searchParams.get("from") || "";
+  const currentTo = searchParams.get("to") || "";
+  const currentSort = searchParams.get("sort") || "date";
+  const currentDir = searchParams.get("dir") || "desc";
+  const isRange = Boolean(
+    currentFrom || currentTo || searchParams.get("mode") === "range",
+  );
+
+  const SORT_OPTIONS = [
+    { value: "date:desc", label: t.sortDateDesc },
+    { value: "date:asc", label: t.sortDateAsc },
+    { value: "amount:desc", label: t.sortAmountDesc },
+    { value: "amount:asc", label: t.sortAmountAsc },
+  ];
 
   const updateFilters = React.useCallback(
     (updates: Record<string, string | null>) => {
@@ -78,6 +92,14 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
     currentMonth || currentType || currentCategory || currentSearch,
   );
 
+  const handleModeChange = (range: boolean) => {
+    updateFilters(
+      range
+        ? { mode: "range", month: null }
+        : { mode: null, from: null, to: null, sort: null, dir: null },
+    );
+  };
+
   // Month options for the past 12 months, plus the active filter when it is
   // older than the rolling window so the control never renders blank.
   const monthOptions = React.useMemo(() => {
@@ -103,6 +125,64 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border bg-card p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
+          <button
+            type="button"
+            aria-pressed={!isRange}
+            onClick={() => handleModeChange(false)}
+            className={cn(
+              "rounded-md px-2.5 py-1.5 transition-colors",
+              !isRange
+                ? "bg-card text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.monthMode}
+          </button>
+          <button
+            type="button"
+            aria-pressed={isRange}
+            onClick={() => handleModeChange(true)}
+            className={cn(
+              "rounded-md px-2.5 py-1.5 transition-colors",
+              isRange
+                ? "bg-card text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.rangeMode}
+          </button>
+        </div>
+
+        {isRange ? (
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+              {t.sortBy}
+            </span>
+            <Select
+              items={SORT_OPTIONS}
+              value={`${currentSort}:${currentDir}`}
+              onValueChange={(value) => {
+                const [nextSort, nextDir] = String(value).split(":");
+                updateFilters({ sort: nextSort, dir: nextDir });
+              }}
+            >
+              <SelectTrigger className="h-8 w-[180px] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false} side="bottom">
+                {SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        ) : null}
+      </div>
+
       <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
         <form
           key={currentSearch}
@@ -130,26 +210,49 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
         </form>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Select
-            items={monthOptions}
-            value={bulanValid(currentMonth) ?? ALL}
-            onValueChange={(next) =>
-              updateFilters({
-                month: next === ALL ? null : (next as string),
-              })
-            }
-          >
-            <SelectTrigger className="w-full sm:w-[170px]">
-              <SelectValue placeholder={t.allPeriods} />
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false} side="bottom">
-              {monthOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {isRange ? (
+            <>
+              <Input
+                type="date"
+                aria-label={t.historyFrom}
+                value={currentFrom}
+                onChange={(event) =>
+                  updateFilters({ from: event.target.value || null })
+                }
+                className="w-full sm:w-[150px]"
+              />
+              <Input
+                type="date"
+                aria-label={t.historyTo}
+                value={currentTo}
+                onChange={(event) =>
+                  updateFilters({ to: event.target.value || null })
+                }
+                className="w-full sm:w-[150px]"
+              />
+            </>
+          ) : (
+            <Select
+              items={monthOptions}
+              value={bulanValid(currentMonth) ?? ALL}
+              onValueChange={(next) =>
+                updateFilters({
+                  month: next === ALL ? null : (next as string),
+                })
+              }
+            >
+              <SelectTrigger className="w-full sm:w-[170px]">
+                <SelectValue placeholder={t.allPeriods} />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false} side="bottom">
+                {monthOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
 
           <CategorySelect
             categories={availableCategories}
