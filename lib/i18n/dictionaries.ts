@@ -790,7 +790,8 @@ const id = {
   savingsTitle: "Tabungan",
   savingsDesc: "Kelola rekening bank, deposito, dan investasi Anda.",
   savingsPageDesc:
-    "Pantau saldo tabungan bank, deposito, dan investasi Anda. Batas setoran bulan ini:",
+    "Pantau saldo tabungan bank, deposito, dan investasi Anda.",
+  depositLimitThisMonth: "Batas setoran bulan ini:",
   netCashFlowNote: "(arus kas bersih).",
   viewGoals: "Lihat Target",
   tabActive: "Aktif",
@@ -1813,7 +1814,8 @@ const en: Dictionary = {
   savingsTitle: "Savings",
   savingsDesc: "Manage your bank accounts, time deposits, and investments.",
   savingsPageDesc:
-    "Track your bank, time deposit, and investment balances. This month's deposit limit:",
+    "Track your bank, time deposit, and investment balances.",
+  depositLimitThisMonth: "Deposit limit this month:",
   netCashFlowNote: "(net cash flow).",
   viewGoals: "View Goals",
   tabActive: "Active",

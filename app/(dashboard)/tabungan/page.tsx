@@ -58,15 +58,7 @@ export default async function TabunganPage({
       <PageHeader
         title={t.savingsTitle}
         tour="tabungan-header"
-        description={
-          <>
-            {t.savingsPageDesc}{" "}
-            <span className="font-semibold text-foreground">
-              <Money value={Math.max(netAvailable, 0)} />
-            </span>{" "}
-            {t.netCashFlowNote}
-          </>
-        }
+        description={t.savingsPageDesc}
         actions={
           <Link
             href="/goals"
@@ -80,6 +72,14 @@ export default async function TabunganPage({
           </Link>
         }
       />
+
+      <p className="text-xs text-muted-foreground">
+        {t.depositLimitThisMonth}{" "}
+        <span className="font-semibold text-foreground">
+          <Money value={Math.max(netAvailable, 0)} />
+        </span>{" "}
+        {t.netCashFlowNote}
+      </p>
 
       <div data-tour="tabungan-stats">
         <SavingsStats

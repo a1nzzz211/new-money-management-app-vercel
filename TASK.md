@@ -1558,7 +1558,8 @@ Recorded so it is a decision, not a side effect: budgets key off `budgets.month 
 
 **Page pass** (lab direction, no palette change):
 - [x] `/anggaran` 2026-11-10: header reduced to one line, income context moved to a compact meta row, a section header introduced for the card grid, and the per-card enforcement label now appears only when it overrides the global mode (which was wrapping the meta line).
-- [ ] `/tabungan`, `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
+- [x] `/tabungan` 2026-11-10: header reduced to one line with the deposit cap as its own meta row; shared `TabNav` now hugs its content instead of spanning the page (also affects `/goals` and `/hutang`).
+- [ ] `/goals`, `/hutang`, `/pemasukan`, `/kategori`, `/analisis`, `/pengaturan`.
 
 **Verified 2026-11-10**: `npx tsc --noEmit`, 73 tests, `npm run lint`, `npm run build`; `/transaksi` and `/anggaran` re-checked at 1280 light after the revert.
 
