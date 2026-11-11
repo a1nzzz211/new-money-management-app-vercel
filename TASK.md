@@ -1743,6 +1743,16 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 ---
 
+### 3.44 Offline and 404 Copy (2026-11-11)
+
+**Problem**: the Android pass showed the offline page in Indonesian while the app was set to English. `public/offline.html` is a static document cached by the service worker, so it could not be rendered per request. The 404 page had the same gap from the other side: `app/not-found.tsx` did not exist, so every user got Next's English default.
+
+**Fix**: the offline page carries both languages and picks one from the `locale` cookie, falling back to `navigator.language`. `offline.html` is now excluded from the proxy matcher because the nonce CSP with `strict-dynamic` blocks inline scripts, and the page holds no data. `sw.js` moved to `v3` so installed clients re-fetch the page. A localized `app/not-found.tsx` replaces the English default.
+
+**Verified**: `locale=en` renders "You are offline" and "Page not found"; `locale=id` renders the Indonesian versions; `apple-icon`/manifest checks still pass; `tsc`, 73 tests, `lint`, `build`.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

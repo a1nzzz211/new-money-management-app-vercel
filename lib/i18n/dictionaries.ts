@@ -1111,6 +1111,9 @@ const id = {
   siteDescription:
     "Lacak pengeluaran, atur anggaran, dan capai target tabungan Anda.",
   backToDashboard: "Kembali ke Dashboard",
+  notFoundTitle: "Halaman tidak ditemukan",
+  notFoundDesc:
+    "Tautan yang Anda buka tidak ada atau sudah dipindahkan.",
 };
 
 export type Dictionary = { [K in keyof typeof id]: string };
@@ -2210,6 +2213,8 @@ const en: Dictionary = {
   siteDescription:
     "Track expenses, plan budgets, and reach your savings goals.",
   backToDashboard: "Back to Dashboard",
+  notFoundTitle: "Page not found",
+  notFoundDesc: "The link you opened does not exist or has moved.",
 };
 
 export const dictionaries: Record<AppLocale, Dictionary> = { id, en };

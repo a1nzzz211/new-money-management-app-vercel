@@ -125,8 +125,11 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except static assets and images.
+     * Match all request paths except static assets and images. The offline
+     * document is excluded too: it must run its own tiny inline script to pick
+     * a language, and `strict-dynamic` would block it. The page holds no user
+     * data and makes no requests, so it does not need the CSP.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|offline\\.html|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

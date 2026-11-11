@@ -187,7 +187,7 @@ Notes:
 - `app/manifest.ts` serves `/manifest.webmanifest`: `start_url` is `/dashboard`, `display` is `standalone`, and icons live in `public/icons/` (192, 512, and a maskable 512). `app/apple-icon.png` is the 180×180 Apple touch icon; keep it opaque, because iOS masks the corners itself and shows black behind transparency.
 - The root layout also emits `apple-mobile-web-app-capable`, `-title`, and `-status-bar-style`, because iOS before 16.4 ignores the manifest's `display` mode.
 - `public/sw.js` caches only static assets (`/_next/static/`, icons, fonts, images). It never caches `/api/*`, `/auth/*`, navigation responses, or financial data.
-- Navigations are network-first with `public/offline.html` as the fallback. The offline page deliberately shows no cached balances or transactions so stale numbers can never look current.
+- Navigations are network-first with `public/offline.html` as the fallback. The offline page deliberately shows no cached balances or transactions so stale numbers can never look current. It picks `id` or `en` from the `locale` cookie (falling back to the browser language) with a small inline script, which is why `offline.html` is excluded from the proxy matcher: `strict-dynamic` would block it. Bump `VERSION` in `public/sw.js` whenever the offline page changes, or installed clients keep the cached copy.
 - Registration is production-only (`components/pwa/service-worker-register.tsx`), so `npm run dev` and Turbopack updates are unaffected.
 - `viewportFit: "cover"` is set in the root layout, and the topbar/mobile drawer use `env(safe-area-inset-*)`.
 - No custom install button: Android/desktop use the browser's native prompt; iOS uses Share → **Add to Home Screen**.

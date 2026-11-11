@@ -80,16 +80,56 @@
   <body>
     <main>
       <img src="/icons/icon-192.png" alt="Ainzz's Planner" width="72" height="72" />
-      <h1>Anda sedang offline</h1>
-      <p>
+      <h1
+        data-en="You are offline"
+      >Anda sedang offline</h1>
+      <p
+        data-en="Your financial data is not stored on this device. Reconnect to see your dashboard, transactions, and budgets."
+      >
         Data keuangan tidak disimpan di perangkat. Sambungkan kembali internet
         untuk melihat dashboard, transaksi, dan anggaran Anda.
       </p>
-      <a href="/dashboard">Coba lagi</a>
-      <p class="hint">
+      <a
+        href="/dashboard"
+        data-en="Try again"
+      >Coba lagi</a>
+      <p
+        class="hint"
+        data-en="Ainzz's Planner deliberately shows no cached amounts while offline so your records stay accurate."
+      >
         Ainzz's Planner sengaja tidak menampilkan data lama saat offline agar
         catatan keuangan tetap akurat.
       </p>
     </main>
+    <script>
+      // The service worker caches this page once, so it cannot be rendered per
+      // request. Pick the language from the app's locale cookie, then fall back
+      // to the browser language, and swap the English copy in when needed.
+      (function () {
+        function readCookie(name) {
+          var match = document.cookie.match(
+            new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"),
+          );
+          return match ? decodeURIComponent(match[1]) : "";
+        }
+
+        var saved = readCookie("locale");
+        var browser = (navigator.language || "id").slice(0, 2);
+        var locale =
+          saved === "en" || saved === "id"
+            ? saved
+            : browser === "en"
+              ? "en"
+              : "id";
+
+        if (locale !== "en") return;
+
+        document.documentElement.lang = "en";
+        var nodes = document.querySelectorAll("[data-en]");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = nodes[i].getAttribute("data-en");
+        }
+      })();
+    </script>
   </body>
 </html>
