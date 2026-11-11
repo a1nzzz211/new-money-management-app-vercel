@@ -281,7 +281,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="anggaran-list"]',
         title: "Budget cards",
         description:
-          "Each card shows the limit, spent, remaining, and progress. Debt/Receivable payments count toward the Debts/Bills category.",
+          "Each card shows the limit, spent, remaining, and progress. Debt/Receivable payments count toward the Debts/Receivables category.",
       },
     ],
   },

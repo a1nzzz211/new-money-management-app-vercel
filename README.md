@@ -5,8 +5,8 @@ A modern personal finance, budgeting, and reporting web application built with *
 ## Features
 
 - 🔐 **Supabase Authentication**: Seamless Google OAuth login and server-side session management.
-- 🎯 **Budget Management**: Set monthly spending limits per expense category, keep total allocations within monthly income (including planned income that has not posted yet), track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses. Debt payments count toward the Hutang/Tagihan budget. New budgets require an income base; existing budgets can still be reduced while income is unknown.
-- 💸 **Hutang/Tagihan Tracking**: Record who you owe, how much, and when it is due; payments are tagged to the default "Hutang/Tagihan" category, and the closest unpaid obligation stays visible on the dashboard.
+- 🎯 **Budget Management**: Set monthly spending limits per expense category, keep total allocations within monthly income (including planned income that has not posted yet), track usage with progress bars, and get clear "Aman", "Mendekati Batas", or "Melebihi Batas" statuses. Debt payments count toward the Hutang/Piutang budget. New budgets require an income base; existing budgets can still be reduced while income is unknown.
+- 💸 **Hutang/Piutang Tracking**: Record who you owe or who owes you, how much, and when it is due; payments are tagged to the default "Hutang/Piutang" category, and the closest unpaid obligation stays visible on the dashboard.
 - 🐷 **Savings & Targets**: Track bank/deposito/investment balances separately from financial targets, record contributions that also appear as savings transactions, and keep every deposit—from `/tabungan`, `/transaksi`, or a Target—within the month's net cash flow.
 - 🧾 **Transaction History, Reports & Export**: Browse the full ledger with inclusive date-range filters, review 1/3/6/12-month reports with debt payments shown as a separate cash-flow line, sort by date or amount, and export the filtered data to CSV or a styled XLSX workbook with summary sheets and native charts. Recurring income is auto-posted before transaction-reading pages load; schedule changes live in `/pemasukan`, while current-month amount corrections can be made in `/transaksi`.
 - 🏷️ **Category Management**: Grouped expense, income, and savings categories with custom colors, transaction usage counts, protected defaults, and safe deletion that reassigns transactions to a fallback category.
@@ -39,7 +39,7 @@ A modern personal finance, budgeting, and reporting web application built with *
 | `/transaksi` | Month-based ledger; records expense, income, savings, Target, and debt entries |
 | `/pemasukan` | Monthly income schedules with idempotent auto-posting |
 | `/anggaran` | Monthly budgets (nominal or % of income) with flexible/strict modes |
-| `/hutang` | Hutang/tagihan with progressive payments and due-date tracking |
+| `/hutang` | Hutang and piutang with progressive payments and due-date tracking |
 | `/tabungan` | Savings accounts (bank, deposito, investment, cash) with deposits/withdrawals |
 | `/goals` | Financial goals; funding creates a savings deposit |
 | `/analisis` | Reports: 1/3/6/12-month analytics, category distribution, budget adherence |
@@ -114,7 +114,7 @@ Apply the SQL migration file to your Supabase project:
 3. If your project already had the initial schema applied, run `supabase/migrations/0002_hardening.sql` as well (safe to re-run).
 4. Run `supabase/migrations/0003_profile_preferences.sql` to add profile preferences and the private `avatars` storage bucket (safe to re-run).
 5. Run `supabase/migrations/0004_debts.sql` to add debt tracking and its RLS policies (safe to re-run).
-6. Run migrations `0005_product_feedback.sql` through `0015_recurring_expenses.sql` in order (all safe to re-run).
+6. Run migrations `0005_product_feedback.sql` through `0017_rename_debt_category.sql` in order (all safe to re-run).
 7. Configure Google OAuth under **Authentication** $\rightarrow$ **Providers**.
 
 ### 5. Running Locally
@@ -161,10 +161,11 @@ Before deploying, complete this checklist:
    - Product feedback batch: run `supabase/migrations/0005_product_feedback.sql` (safe to re-run) before using `/tabungan`, `/goals`, `/pemasukan`, percentage budgets, or debt payments. It adds savings accounts, monthly incomes, debt payments, the `debt` transaction flow, budget percent/mode columns, onboarding columns, idempotency keys, RLS, and backfills existing savings categories into accounts.
    - Hutang/Tagihan follow-up: run `supabase/migrations/0006_hutang_tagihan.sql` (safe to re-run) after `0005` to seed the default "Hutang/Tagihan" category, consolidate the legacy "Pembayaran Hutang"/"Tagihan" categories, and tag debt-payment transactions automatically.
    - Atomic debt actions: run `supabase/migrations/0007_atomic_debt_actions.sql` (safe to re-run) after `0006` so reopening or deleting a debt is a single transaction and cannot leave payments or linked transactions partially updated.
-   - Debt proceeds category: run `supabase/migrations/0008_debt_proceeds_category.sql` (safe to re-run) after `0007` to tag loan proceeds as Hutang/Tagihan.
+   - Debt proceeds category: run `supabase/migrations/0008_debt_proceeds_category.sql` (safe to re-run) after `0007` to tag loan proceeds as Hutang/Tagihan. The category was later renamed to "Hutang/Piutang" by `0017`.
    - Manual income posting: run `supabase/migrations/0009_manual_income_posting.sql` (safe to re-run) after `0008` so the manual posting action can include schedules with `auto_post = false`.
    - Rate limits: run `supabase/migrations/0010_rate_limits.sql` (safe to re-run) after `0009`; it adds the per-user fixed-window counter used by exports and avatar uploads.
    - Data prune: run `supabase/migrations/0011_prune_financial_data.sql` (safe to re-run) after `0010`; it adds the `prune_financial_data()` RPC used by Settings → Hapus Data Keuangan.
+   - Category rename: run `supabase/migrations/0017_rename_debt_category.sql` (safe to re-run) after `0016`; it renames the default "Hutang/Tagihan" category to "Hutang/Piutang" and points `pay_debt()`/`record_debt()` at a shared resolver that accepts both names.
 5. **Export size limit**: Vercel caps Function response bodies at **4.5 MB**. Exports are capped at **10,000 rows** (`EXPORT_ROW_LIMIT`); larger ranges return a `400` asking the user to narrow the dates instead of failing mid-download.
 6. **Rate limiting (free tier)**:
    - Add one **Vercel WAF rate-limit rule** (Hobby allows one): Project → Firewall → Configure → New Rule. Match **Path contains** `/api/export`, action **Rate Limit**, fixed window **10 requests / 60 seconds** keyed by **IP**, respond with `429`. This blocks abusive traffic before it reaches the function.

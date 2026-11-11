@@ -1717,6 +1717,20 @@ Replaced all 13 native date/month inputs: transaction date, goal contribution da
 
 ---
 
+### 3.42 Debt Category Rename and Lab Route Removal (2026-11-11)
+
+**Category rename**: the default expense category was `Hutang/Tagihan` from before receivables existed. `0017_rename_debt_category.sql` renames the rows to `Hutang/Piutang`, reseeds the signup trigger with the new name, and replaces the duplicated name lookups in `pay_debt()` and `record_debt()` with `ensure_debt_category(user)`. That resolver prefers the new name, accepts the old one, and only inserts when neither exists, so a payment made before the migration cannot spawn a second category afterwards.
+
+Users who already created a custom `Hutang/Piutang` category next to the default keep both rows: merging would have to deduplicate budgets, which are unique per month and category. The resolver prefers the new name in that case.
+
+**Copy**: budget hint, payment dialog, feature card, and guide tours now name `Hutang/Piutang` / `Debts/Receivables`.
+
+**Lab route removed**: `app/lab/dashboard` and `components/lab/dashboard-lab.tsx` are gone, and `/lab` is out of the public proxy paths. The two components the real dashboard used moved to `components/dashboard/`: `cash-flow-chart.tsx` (`LabChart` renamed to `CashFlowChart`) and `progress-ring.tsx`.
+
+**Pending**: apply `0017` in Supabase. Until it runs, the database still returns `Hutang/Tagihan` for the category while the copy says `Hutang/Piutang`.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

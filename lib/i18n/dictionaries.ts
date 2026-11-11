@@ -305,7 +305,7 @@ const id = {
     "Buat target dengan nominal dan tenggat waktu, catat setoran, lalu pantau progres, sisa target, dan estimasi sisihan per bulan.",
   fiturFeature4Title: "Hutang & Piutang",
   fiturFeature4Desc:
-    "Catat kepada siapa Anda berhutang atau memberi pinjaman, jumlah, dan jatuh temponya. Pembayaran otomatis masuk kategori Hutang/Tagihan dan progresnya terlacak.",
+    "Catat kepada siapa Anda berhutang atau memberi pinjaman, jumlah, dan jatuh temponya. Pembayaran otomatis masuk kategori Hutang/Piutang dan progresnya terlacak.",
   fiturFeature5Title: "Laporan & Analisis",
   fiturFeature5Desc:
     "Dapatkan laporan tren 1/3/6/12 bulan, distribusi pengeluaran, pengeluaran terbesar, dan ketaatan anggaran. Telusuri histori lengkap dan ekspor ke CSV atau XLSX.",
@@ -567,7 +567,7 @@ const id = {
   paymentDate: "Tanggal Pembayaran",
   savePayment: "Simpan Pembayaran",
   debtFlowNote:
-    "Pembayaran otomatis masuk kategori Hutang/Tagihan dan dicatat sebagai arus hutang/piutang, bukan pengeluaran biasa.",
+    "Pembayaran otomatis masuk kategori Hutang/Piutang dan dicatat sebagai arus hutang/piutang, bukan pengeluaran biasa.",
   editTransactionDesc:
     "Perbarui rincian transaksi yang sudah dicatat.",
   addTransactionDesc:
@@ -662,7 +662,7 @@ const id = {
   noIncomeThisMonth:
     "Belum ada pemasukan bulan ini. Catat pemasukan sebelum menambahkan anggaran baru.",
   debtPaymentsBudgetNote:
-    "Pembayaran hutang/piutang dihitung dalam pemakaian anggaran kategori Hutang/Tagihan.",
+    "Pembayaran hutang/piutang dihitung dalam pemakaian anggaran kategori Hutang/Piutang.",
   budgetMode: "Mode Anggaran",
   flexible: "Fleksibel",
   strict: "Ketat",
@@ -848,7 +848,7 @@ const id = {
     "Nominal pembayaran melebihi sisa hutang/piutang",
   afterPayment: "Setelah pembayaran",
   debtPaymentCategoryNote:
-    "Pembayaran otomatis masuk kategori Hutang/Tagihan.",
+    "Pembayaran otomatis masuk kategori Hutang/Piutang.",
   paymentNotesPlaceholder: "mis. cicilan pertama",
   payDebtDesc:
     "Catat pembayaran sebagian atau pelunasan hutang/piutang ini.",
@@ -1419,7 +1419,7 @@ const en: Dictionary = {
     "Create a goal with an amount and deadline, record contributions, and track progress, remaining amount, and the estimated monthly requirement.",
   fiturFeature4Title: "Debts & Receivables",
   fiturFeature4Desc:
-    "Record who you owe or who owes you, how much, and when it is due. Payments are tagged to the Debts/Bills category and progress is tracked.",
+    "Record who you owe or who owes you, how much, and when it is due. Payments are tagged to the Debts/Receivables category and progress is tracked.",
   fiturFeature5Title: "Reports & Analytics",
   fiturFeature5Desc:
     "Get 1/3/6/12-month trend reports, expense distribution, largest expense, and budget adherence. Browse the full history and export to CSV or XLSX.",
@@ -1677,7 +1677,7 @@ const en: Dictionary = {
   paymentDate: "Payment date",
   savePayment: "Save Payment",
   debtFlowNote:
-    "Payments are automatically tagged to the Debts/Bills category and recorded as debt/receivable flow, not a regular expense.",
+    "Payments are automatically tagged to the Debts/Receivables category and recorded as debt/receivable flow, not a regular expense.",
   editTransactionDesc:
     "Update the details of the transaction you already recorded.",
   addTransactionDesc:
@@ -1772,7 +1772,7 @@ const en: Dictionary = {
   noIncomeThisMonth:
     "No income this month yet. Record income before adding a new budget.",
   debtPaymentsBudgetNote:
-    "Debt/Receivable payments count toward the Debts/Bills category.",
+    "Debt/Receivable payments count toward the Debts/Receivables category.",
   budgetMode: "Budget Mode",
   flexible: "Flexible",
   strict: "Strict",
@@ -1956,7 +1956,7 @@ const en: Dictionary = {
     "Payment amount exceeds the remaining debt/receivable",
   afterPayment: "After payment",
   debtPaymentCategoryNote:
-    "The payment is automatically tagged to the Debts/Bills category.",
+    "The payment is automatically tagged to the Debts/Receivables category.",
   paymentNotesPlaceholder: "e.g. first installment",
   payDebtDesc:
     "Record a partial payment or settle this debt/receivable.",

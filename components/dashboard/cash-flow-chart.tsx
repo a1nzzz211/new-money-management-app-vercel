@@ -15,7 +15,7 @@ export interface MonthPoint {
   expense: number;
 }
 
-export function LabChart({
+export function CashFlowChart({
   data,
   formatValue,
   formatShort,
@@ -95,7 +95,7 @@ export function LabChart({
               >
                 {hovered === index ? (
                   <m.div
-                    layoutId="lab-chart-hover"
+                    layoutId="cash-flow-hover"
                     transition={SPRING}
                     className="absolute inset-y-0 -inset-x-1 rounded-lg bg-foreground/[0.04] dark:bg-white/[0.05]"
                   />

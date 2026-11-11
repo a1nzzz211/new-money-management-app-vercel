@@ -16,8 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { GettingStartedCard } from "@/components/dashboard/getting-started-card";
-import { LabChart, type MonthPoint } from "@/components/lab/lab-chart";
-import { ProgressRing } from "@/components/lab/lab-ring";
+import { CashFlowChart, type MonthPoint } from "@/components/dashboard/cash-flow-chart";
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { EASE_OUT } from "@/components/motion/motion-tokens";
 import { SlidingPill } from "@/components/motion/sliding-pill";
 import { useCurrency } from "@/components/providers/currency-provider";
@@ -754,7 +754,7 @@ export function DashboardOverview({
                 </div>
               </CardHeader>
               <CardContent>
-                <LabChart
+                <CashFlowChart
                   key={range}
                   data={rangeData}
                   formatValue={format}

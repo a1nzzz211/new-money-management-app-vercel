@@ -335,7 +335,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="anggaran-list"]',
         title: "Kartu anggaran",
         description:
-          "Setiap kartu menunjukkan batas, terpakai, sisa, dan progres. Pembayaran hutang/piutang dihitung ke kategori Hutang/Tagihan.",
+          "Setiap kartu menunjukkan batas, terpakai, sisa, dan progres. Pembayaran hutang/piutang dihitung ke kategori Hutang/Piutang.",
       },
     ],
   },

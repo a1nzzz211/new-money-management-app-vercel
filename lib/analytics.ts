@@ -331,7 +331,7 @@ export function effectiveBudgetMode(
 
 /**
  * Transactions that consume a category budget. Debt payments are tracked in
- * the Hutang/Tagihan budget, but they stay a separate ledger type so they do
+ * the Hutang/Piutang budget, but they stay a separate ledger type so they do
  * not distort income/expense analytics.
  */
 function consumesBudget(
