@@ -1741,7 +1741,9 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 **Android pass 2026-11-11**: Chrome offers "Install app" (not just a shortcut); the home-screen icon and name are correct; the launch lands on `/dashboard` and on `/login` while signed out; the session survives a force-stop; topbar, gesture bar, hamburger drawer, and rotation are clear; back follows history as expected; deep links stay in Chrome on purpose (Android App Links for a WebPWA need a per-install WebAPK fingerprint in `assetlinks.json`, so the icon is the entry point). The offline copy now follows the app language, confirmed on device.
 
-**Open**: confirm whether the black screen at first launch was the splash or the login page in system dark mode. iOS pass still pending.
+**Resolved 2026-11-11**: the splash is white with the icon, as the manifest asks. The black screen seen on first launch is the login page under system dark mode, because a fresh install has no theme cookie yet. Nothing to change.
+
+**Open**: iOS pass only.
 
 ---
 
