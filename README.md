@@ -36,16 +36,14 @@ A modern personal finance, budgeting, and reporting web application built with *
 | `/login/email` | Email + password sign-in for local testing |
 | `/auth/callback` | Supabase OAuth callback |
 | `/dashboard` | Overview metrics, trend chart, income/savings/goal widgets |
-| `/transaksi` | Month-based ledger; records expense, income, savings, Target, and debt entries |
+| `/transaksi` | Ledger in month or date-range mode: filters, type and category, sort, pagination, and CSV/XLSX export |
 | `/pemasukan` | Monthly income schedules with idempotent auto-posting |
 | `/anggaran` | Monthly budgets (nominal or % of income) with flexible/strict modes |
 | `/hutang` | Hutang and piutang with progressive payments and due-date tracking |
 | `/tabungan` | Savings accounts (bank, deposito, investment, cash) with deposits/withdrawals |
 | `/goals` | Financial goals; funding creates a savings deposit |
 | `/analisis` | Reports: 1/3/6/12-month analytics, category distribution, budget adherence |
-| `/transaksi` | Ledger with month or date-range mode, filters, sort, pagination, and CSV/XLSX export |
-| `/pengaturan` | Profile, preferences, categories, notifications, data, and prune |
-| `/pengaturan` | Profile, avatar, language, and theme preferences |
+| `/pengaturan` | Profile, avatar, language, theme, currency, notifications, categories, data export, and prune |
 | `/api/export`, `/api/export/xlsx` | Authenticated CSV/XLSX downloads (`401` when signed out) |
 | `/api/export/data` | Authenticated JSON download of all user data (`401` when signed out) |
 

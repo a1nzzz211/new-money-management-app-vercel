@@ -59,8 +59,6 @@ const id = {
   themeDark: "Gelap",
   currency: "Mata uang",
   currencyValue: "Rupiah Indonesia (IDR)",
-  currencyComingSoon:
-    "Dukungan multi-mata uang segera hadir. Semua nominal saat ini disimpan dalam Rupiah.",
   currencyDesc:
     "Mata uang untuk menampilkan dan memasukkan nominal. Data tetap disimpan dalam Rupiah.",
   rateInfo: "Kurs diperbarui",
@@ -1112,8 +1110,6 @@ const id = {
   fromAfterTo: "Tanggal awal tidak boleh melebihi tanggal akhir",
   siteDescription:
     "Lacak pengeluaran, atur anggaran, dan capai target tabungan Anda.",
-  comingSoon: "Segera Hadir",
-  comingSoonDesc: "Fitur ini sedang dalam pengembangan. Kembali lagi nanti.",
   backToDashboard: "Kembali ke Dashboard",
 };
 
@@ -1173,8 +1169,6 @@ const en: Dictionary = {
   themeDark: "Dark",
   currency: "Currency",
   currencyValue: "Indonesian Rupiah (IDR)",
-  currencyComingSoon:
-    "Multi-currency support is coming soon. Every amount is currently stored in Rupiah.",
   currencyDesc:
     "Currency used to display and enter amounts. Data is still stored in Rupiah.",
   rateInfo: "Exchange rate updated",
@@ -2215,8 +2209,6 @@ const en: Dictionary = {
   fromAfterTo: "The start date cannot be after the end date",
   siteDescription:
     "Track expenses, plan budgets, and reach your savings goals.",
-  comingSoon: "Coming Soon",
-  comingSoonDesc: "This feature is under development. Check back later.",
   backToDashboard: "Back to Dashboard",
 };
 

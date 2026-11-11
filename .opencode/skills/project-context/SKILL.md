@@ -28,16 +28,14 @@ description: Use at the start of any task in this repo to recall the stack, rout
 | `/login`, `/auth/callback` | Google OAuth sign-in and callback |
 | `/fitur` | Public feature overview |
 | `/dashboard` | Metrics, trend, categories, recent transactions, widgets |
-| `/transaksi` | Month ledger, CRUD, filters |
-| `/histori` | Date-range ledger + CSV/XLSX export |
-| `/kategori` | Category management |
-| `/pemasukan` | Recurring income schedules + monthly posting |
+| `/transaksi` | Ledger: month or date-range mode, CRUD, filters, sort, CSV/XLSX export |
+| `/pemasukan` | Recurring income and bill schedules + monthly posting |
 | `/anggaran` | Monthly budgets, flexible/strict modes |
-| `/hutang` | Debts/bills, payments, unpaid/paid tabs |
+| `/hutang` | Payables and receivables, payments, unpaid/paid tabs |
 | `/tabungan` | Savings accounts, deposits/withdrawals, archive |
 | `/goals` | Savings goals + contributions |
 | `/analisis` | 1/3/6/12-month analytics |
-| `/pengaturan` | Profile, avatar, locale, theme, currency, prune |
+| `/pengaturan` | Profile, avatar, locale, theme, currency, notifications, categories, data export, prune |
 | `/api/export`, `/api/export/xlsx` | Authenticated exports |
 
 Dashboard routes live in `app/(dashboard)/<name>/page.tsx`. Each has `loading.tsx` + `error.tsx` except the shared fallback.
@@ -57,7 +55,7 @@ Dashboard routes live in `app/(dashboard)/<name>/page.tsx`. Each has `loading.ts
 | `monthly_summary` | security-invoker view over transactions (dashboard trend) |
 | `rate_limits` | export/prune throttling |
 
-Migrations `supabase/migrations/0001…0011` in order: init, hardening, preferences, debts, product feedback, debt/category follow-up, atomic debt RPCs, debt proceeds category, manual income posting, rate limits, prune RPC.
+Migrations `supabase/migrations/0001…0017` in order: init, hardening, preferences, debts, product feedback, debt/category follow-up, atomic debt RPCs, debt proceeds category, manual income posting, rate limits, prune RPC, notifications, debt direction, receivable payments, recurring bill schedules, month-end paydays, debt category rename. All are applied to the linked project.
 
 ## Reads (`lib/data.ts`)
 
@@ -70,14 +68,14 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 - `requireUser()` from `lib/actions/helpers.ts`; `verifyCategoryKind`; `isDuplicateRequestError`.
 - `revalidateFinance(scope)` scopes: `transactions | budgets | goals | categories | debts | savings | incomes`.
 - Mutations carry `request_id` and check it first so retries are idempotent.
-- RPC-backed flows: `record_savings_entry`, `contribute_to_goal`, `pay_debt`, `reopen_debt`, `delete_debt`, prune RPC.
+- RPC-backed flows: `record_savings_entry`, `contribute_to_goal`, `ensure_debt_category`, `pay_debt`, `reopen_debt`, `delete_debt`, prune RPC.
 
 ## Domain invariants
 
 - **Cash flow** = income + debt-in − expense − debt-out − savings (`netCashFlow`).
 - **Savings deposits** cannot exceed the month's net cash flow; withdrawals cannot exceed the account balance (`lib/savings-guard.ts`).
 - **Budgets**: strict mode blocks expenses that exceed the category limit; total limits cannot exceed month income base (`lib/budget-guard.ts`). Guards format amounts with the active locale.
-- **Debt payments** are `type="debt"`, `debt_flow="payment"`, consume the Hutang/Tagihan category budget but stay outside income/expense analytics.
+- **Debt payments** are `type="debt"`, `debt_flow="payment"`, consume the Hutang/Piutang category budget but stay outside income/expense analytics. That category is resolved by `ensure_debt_category()`, never by a hardcoded name.
 - **Goals** contributions are savings transactions; deleting a goal keeps the transactions but removes contribution links.
 - **Recurring income** posts once per month (`auto_post`); manual posting also includes `auto_post=false` schedules.
 - **Categories**: deleting a non-default category reassigns its transactions to the fallback category; default and savings categories are protected (savings categories follow their account).
@@ -98,7 +96,7 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 ## UI conventions
 
 - `components/ui/*`: primitives (Button, Card, Dialog, AlertDialog, Select, MoneyInput, SubmitButton).
-- `components/shared/*`: `Money`, `MonthPicker`, `CategorySelect`, `ComingSoon`.
+- `components/shared/*`: `Money`, `MonthPicker`, `CategorySelect`, `PageHeader`, `MetricCard`, `TabNav`.
 - Feature folders: `transactions`, `budgets`, `categories`, `incomes`, `debts`, `savings`, `goals`, `analytics`, `settings`, `dashboard`, `layout`, `onboarding`.
 - Forms: `useSubmitGuard` + `useRequestId` for double-submit protection; reset state with a keyed child.
 - Dialogs use `GuardedDialog`; delete flows use `AlertDialog`.
@@ -123,7 +121,7 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 | Aggregates/labels | `lib/analytics.ts` |
 | Dates/currency | `lib/format.ts`, `lib/currency*.ts`, `<Money>` |
 | Copy | `lib/i18n/dictionaries.ts` |
-| Charts | `components/analytics/*` |
+| Charts | `components/analytics/*`, `components/dashboard/cash-flow-chart.tsx` |
 | Export | `lib/export.ts`, `lib/export-xlsx.ts`, `app/api/export/*` |
 
 ## Verification
@@ -142,6 +140,6 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 
 - `params`/`searchParams` are Promises in pages.
 - `graphify-out/` is an untracked artifact; never edit or commit it.
-- `rupiah()` in `lib/format.ts` is legacy IDR-only; prefer `<Money>`/`formatMoney`.
+- Dates are one shape everywhere: `dd-MMM-yyyy` (`11-Nov-2026`), via `tanggal`/`tanggalPendek`. Do not add another format.
 - Revalidation is path-map based; add new routes to `REVALIDATE_PATHS` when a scope affects them.
 - Don't run the dev server for pure doc edits; static checks are enough.

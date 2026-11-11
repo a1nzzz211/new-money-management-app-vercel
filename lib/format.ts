@@ -14,26 +14,6 @@ function dateLocale(locale: AppLocale = "id") {
   return locale === "en" ? enUS : idLocale;
 }
 
-/** Format a number as Indonesian Rupiah, e.g. 1500000 -> "Rp 1.500.000". */
-export function rupiah(value: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-/** Short rupiah for chart axes, e.g. 1500000 -> "1,5 jt". */
-export function rupiahShort(value: number): string {
-  if (Math.abs(value) >= 1_000_000_000)
-    return `${(value / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
-  if (Math.abs(value) >= 1_000_000)
-    return `${(value / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
-  if (Math.abs(value) >= 1_000)
-    return `${(value / 1_000).toLocaleString("id-ID", { maximumFractionDigits: 0 })} rb`;
-  return value.toLocaleString("id-ID");
-}
-
 /**
  * "2026-09-13" -> "13-Sep-2026". One display format for every locale, matching
  * the date fields so a stored date reads the same everywhere.

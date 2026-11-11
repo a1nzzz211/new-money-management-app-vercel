@@ -152,17 +152,17 @@ These helpers already existed and are consumed by the dashboard. Budget and goal
 | Module | Route | Status | Foundation present | Main blockers |
 |---|---|---|---|---|
 | Cross-cutting hardening | — | 🟢 Complete | P0.1–P0.6 implemented; `0002_hardening.sql` applied 2026-10-31 | None for app code |
-| Hutang/Tagihan | `/hutang` | 🟢 Built (2026-11-03), progressive payments + auto category 2026-11-03 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`/`0005`/`0006` | Migrations applied (`0004`–`0011`) |
-| Anggaran | `/anggaran` | 🟢 Built; percent + modes 2026-11-03 | Actions, UI, page, month picker, flexible/strict enforcement | Apply `0005` |
-| Tabungan | `/tabungan` | 🟢 Rebuilt 2026-11-03 as savings accounts | Bank/deposito/investment/cash accounts, deposit/withdraw, balances | Apply `0005` |
-| Target | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Target planner, funding into a savings account | Apply `0005` |
-| Pemasukan | `/pemasukan` | 🟢 Built 2026-11-03 | Monthly income schedules + idempotent posting | Apply `0005` |
+| Hutang & Piutang | `/hutang` | 🟢 Built (2026-11-03), receivables + auto category 2026-11-11 | Actions, UI, page, tabs, dashboard reminder; migrations `0004`–`0008` | Migrations applied (`0004`–`0017`) |
+| Anggaran | `/anggaran` | 🟢 Built; percent + modes 2026-11-03 | Actions, UI, page, month picker, flexible/strict enforcement | None |
+| Tabungan | `/tabungan` | 🟢 Rebuilt 2026-11-03 as savings accounts | Bank/deposito/investment/cash accounts, deposit/withdraw, balances | None |
+| Target | `/goals` | 🟢 Split from Tabungan 2026-11-03 | Target planner, funding into a savings account | None |
+| Pemasukan | `/pemasukan` | 🟢 Built 2026-11-03, bills + month-end paydays 2026-11-11 | Monthly income and expense schedules, idempotent posting, day 29-31 clamping | None |
 | Analisis | `/analisis` | 🟢 Built | Range-aware queries, adherence helper, Recharts, page | None |
-| Histori, CSV & XLSX | `/histori` | 🟢 Built; merge into `/transaksi` planned (3.30.3) | Sortable range queries, CSV/XLSX helpers, export routes | None |
-| Kategori | `/kategori` | 🟢 Built; move into `/pengaturan` planned (3.30.4) | Actions, grouped UI, usage counts, fallback reassignment | None |
+| Histori, CSV & XLSX | merged into `/transaksi` | 🟢 Merged 2026-11-10 (3.30.3) | Sortable range queries, CSV/XLSX helpers, export routes | None |
+| Kategori | merged into `/pengaturan` | 🟢 Merged 2026-11-10 (3.30.4) | Actions, grouped UI, usage counts, fallback reassignment | None |
 | Profil & Pengaturan | `/pengaturan` | 🟡 MVP built (2026-11-02), multi-currency 2026-11-03 | Profile menu + logout confirmation, name/avatar forms, locale/theme/currency preferences, JSON data export, notification settings | Migrations applied; delete account on hold; bilingual `id`/`en` complete |
 | Notifikasi (in-app) | Bell in topbar | 🟢 Built + live 2026-11-07 | Daily debt digest, unread badge, mark-as-read, lead-time preferences | None; `0012_notifications.sql` applied and verified |
-| Product direction (3.30) | `/dashboard`, `/hutang`, `/transaksi`, `/pengaturan` | 🟡 In progress: 3.30.1 shipped 2026-11-10 | `safeToSpend` helper + dashboard strip live; debt direction, merge/move plan written | 3.30.2–3.30.4 not started; `0013_debt_direction.sql` not written |
+| Product direction (3.30) | `/dashboard`, `/hutang`, `/transaksi`, `/pengaturan` | 🟢 Shipped 2026-11-11 | `safeToSpend`, debt direction, `/histori` merge, `/kategori` move, day 29-31 paydays | None |
 | Supabase production | — | 🟢 Deployed | `0001` + `0002` applied; Google OAuth working; Vercel production live at `new-money-management-app-vercel.vercel.app` | RLS read + write isolation verified in production 2026-11-01 (tables, `monthly_summary`, cross-user write probe); full REST smoke (including anonymous sessions) passed 2026-11-02 |
 
 ### 3.2 Execution Order, Dependencies & Definition of Done
