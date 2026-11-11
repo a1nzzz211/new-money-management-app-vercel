@@ -1727,7 +1727,19 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 **Lab route removed**: `app/lab/dashboard` and `components/lab/dashboard-lab.tsx` are gone, and `/lab` is out of the public proxy paths. The two components the real dashboard used moved to `components/dashboard/`: `cash-flow-chart.tsx` (`LabChart` renamed to `CashFlowChart`) and `progress-ring.tsx`.
 
-**Pending**: apply `0017` in Supabase. Until it runs, the database still returns `Hutang/Tagihan` for the category while the copy says `Hutang/Piutang`.
+**Applied 2026-11-11**: `0017` ran on the linked project. Verified with a create-assert-delete round trip: `record_debt` and `pay_debt` both wrote the single `Hutang/Piutang` category, and no duplicate row was created.
+
+---
+
+### 3.43 Mobile Install Polish (2026-11-11)
+
+**Problem**: the Apple touch icon had a transparent background, so iOS filled the corners behind its rounded mask with black. Older iOS also ignored the manifest's `display: standalone`, and the installed app launched on the landing page before redirecting.
+
+**Fix**: `app/apple-icon.png` is now an opaque 180×180 icon flattened onto the app background; the root layout emits `appleWebApp` (`capable`, `title`, `status-bar-style: default`) plus the legacy `apple-mobile-web-app-capable` meta; `manifest.start_url` is `/dashboard`.
+
+**Not added**: a custom install button. Android and desktop still use the browser's native prompt, iOS uses Share → Add to Home Screen.
+
+**Pending**: Android and iOS device passes. The service worker is production-only, so it has to run on the deployed URL.
 
 ---
 

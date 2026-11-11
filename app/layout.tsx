@@ -36,6 +36,18 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: SITE_OWNER_USERNAME, url: SITE_OWNER_URL }],
     creator: SITE_OWNER_USERNAME,
     publisher: SITE_OWNER_USERNAME,
+    // iOS ignores the manifest's display mode on older versions and always
+    // wants the touch icon; both are generated from app/apple-icon.png.
+    appleWebApp: {
+      capable: true,
+      title: SITE_NAME,
+      statusBarStyle: "default",
+    },
+    // Next emits the standardized mobile-web-app-capable meta. iOS before 16.4
+    // only honours the apple-prefixed one for standalone launches.
+    other: {
+      "apple-mobile-web-app-capable": "yes",
+    },
   };
 }
 
