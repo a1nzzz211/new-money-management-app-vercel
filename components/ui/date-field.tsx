@@ -3,6 +3,7 @@
 import * as React from "react";
 import { format, isValid, parseISO } from "date-fns";
 import { enUS, id as idLocale } from "date-fns/locale";
+import type { Matcher } from "react-day-picker";
 import { CalendarIcon } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,8 @@ interface DateFieldProps {
   placeholder?: string;
   clearable?: boolean;
   clearLabel?: string;
+  min?: string; // YYYY-MM-DD, inclusive
+  max?: string; // YYYY-MM-DD, inclusive
   "aria-label"?: string;
   className?: string;
 }
@@ -41,6 +44,8 @@ export function DateField({
   placeholder,
   clearable = false,
   clearLabel,
+  min,
+  max,
   className,
   ...aria
 }: DateFieldProps) {
@@ -50,6 +55,11 @@ export function DateField({
 
   const parsed = value ? parseISO(value) : null;
   const selected = parsed && isValid(parsed) ? parsed : undefined;
+  const minDate = min ? parseISO(min) : null;
+  const maxDate = max ? parseISO(max) : null;
+  const disabledDays: Matcher[] = [];
+  if (minDate && isValid(minDate)) disabledDays.push({ before: minDate });
+  if (maxDate && isValid(maxDate)) disabledDays.push({ after: maxDate });
   // One rule for both locales: day, short month, year. A bare numeric month was
   // ambiguous, and switching order per locale made the same field read
   // differently in the two languages.
@@ -88,6 +98,7 @@ export function DateField({
           selected={selected}
           defaultMonth={selected ?? parseISO(hariIni())}
           locale={dateLocale}
+          disabled={disabledDays.length > 0 ? disabledDays : undefined}
           onSelect={(next) => {
             if (!next) return;
             onChange(format(next, "yyyy-MM-dd"));

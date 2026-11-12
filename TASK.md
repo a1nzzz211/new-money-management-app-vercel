@@ -703,7 +703,7 @@ flowchart TD
 | R9 | CSV formula injection | Spreadsheet security risk | Prefix dangerous cell starts in P4 |
 | R10 | Month boundary/timezone inconsistency (`awalBulan` local vs `monthKeyMonthsAgo` UTC) | Off-by-one around midnight/month boundaries | Fixed in P0.4: range start now uses local `rentangBulan()`/`bulanIni()` helpers |
 | R11 | Re-running `create policy` fails | Migration re-run errors | Fixed with idempotent policy drops in `0001` and `0002_hardening.sql` |
-| R12 | `/dashboard` and `/transaksi` feel slower to navigate than `/anggaran` and `/tabungan` | Perceived navigation lag | Implemented 2026-10-28 in 3.12.2: shared/route skeletons, top progress bar, content transition, and one redundant auth call removed. Prefetch audit + timing measurements remain. |
+| R12 | `/dashboard` and `/transaksi` feel slower to navigate than `/anggaran` and `/tabungan` | Perceived navigation lag | Implemented 2026-10-28 in 3.12.2: shared/route skeletons, top progress bar, content transition, and one redundant auth call removed. Prefetch audit + timing measurements remain. **2026-11-13:** `/transaksi` runs the recurring-income RPC in parallel, skips the duplicate current-month totals query, and caches page segments for 30 s. Controls respond in 3–9 ms; cached month switches settle in 43–133 ms with 0 new RSC requests; an uncached switch is 0.9–1.1 s. Mutations invalidate via `revalidateFinance`; a render-time auto-post invalidates from the client. Filter changes use `scroll: false`, so the ledger keeps its position. |
 | R13 | Vercel caps Function response bodies at 4.5 MB | Large CSV/XLSX exports fail with `413 FUNCTION_PAYLOAD_TOO_LARGE` | Documented in README deployment checklist; stream export or cap the date range if this becomes a real workload. |
 
 ---
@@ -1489,8 +1489,10 @@ sisaAman = income received this month    // posted income + loan proceeds
 
 **Acceptance**
 - [ ] One table handles month mode, range mode, search, type, category, sort, pagination, and both exports.
-- [ ] Filters survive refresh and pagination; reversed ranges normalize.
+- [ ] Filters survive refresh and pagination; reversed ranges are blocked in the date pickers and a direct reversed URL shows the range error instead of swapping.
 - [ ] No route, nav item, tour step, or revalidation entry still references `/histori`.
+
+**2026-11-13:** reversed ranges no longer swap silently. The start picker cannot pass the end date, the end picker cannot precede the start, and a reversed URL renders the filter bar with `fromAfterTo` and no ledger query.
 
 ---
 

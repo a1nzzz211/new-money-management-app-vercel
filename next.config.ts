@@ -15,6 +15,14 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Reuse a rendered page segment for 30 seconds so switching months on
+    // /transaksi does not re-run the same queries. Mutations call
+    // revalidateFinance(), which invalidates the affected paths.
+    staleTimes: {
+      dynamic: 30,
+    },
+  },
   async redirects() {
     return [
       // The separate ledgers and the category page were merged into the main

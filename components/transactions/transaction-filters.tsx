@@ -15,9 +15,17 @@ import {
 import { CategorySelect } from "@/components/shared/category-select";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category } from "@/lib/types";
-import { rentangBulan, namaBulan, bulanIni, bulanValid } from "@/lib/format";
+import {
+  awalBulan,
+  akhirBulan,
+  rentangBulan,
+  namaBulan,
+  bulanIni,
+  bulanValid,
+} from "@/lib/format";
+import { filterHref, isReversedRange, modeChangeUpdates } from "@/lib/transaction-filters";
 import { cn } from "@/lib/utils";
-import { SearchIcon, XIcon } from "lucide-react";
+import { Loader2Icon, SearchIcon, XIcon } from "lucide-react";
 
 interface TransactionFiltersProps {
   categories: Category[];
@@ -50,6 +58,24 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
   const isRange = Boolean(
     currentFrom || currentTo || searchParams.get("mode") === "range",
   );
+  const thisMonth = bulanIni();
+  const reversedRange = isReversedRange(currentFrom, currentTo);
+
+  const [isPending, startTransition] = React.useTransition();
+  const [optimisticMonth, setOptimisticMonth] = React.useOptimistic(
+    bulanValid(currentMonth) ?? ALL,
+  );
+  const [optimisticType, setOptimisticType] = React.useOptimistic(
+    currentType || ALL,
+  );
+  const [optimisticCategory, setOptimisticCategory] =
+    React.useOptimistic(currentCategory);
+  const [optimisticFrom, setOptimisticFrom] = React.useOptimistic(currentFrom);
+  const [optimisticTo, setOptimisticTo] = React.useOptimistic(currentTo);
+  const [optimisticSort, setOptimisticSort] = React.useOptimistic(
+    `${currentSort}:${currentDir}`,
+  );
+  const [optimisticRange, setOptimisticRange] = React.useOptimistic(isRange);
 
   const SORT_OPTIONS = [
     { value: "date:desc", label: t.sortDateDesc },
@@ -58,35 +84,35 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
     { value: "amount:asc", label: t.sortAmountAsc },
   ];
 
-  const updateFilters = React.useCallback(
-    (updates: Record<string, string | null>) => {
-      const params = new URLSearchParams(searchParams.toString());
-
-      // Reset page to 1 on filter change
-      params.delete("page");
-
-      for (const [key, value] of Object.entries(updates)) {
-        if (!value) {
-          params.delete(key);
-        } else {
-          params.set(key, value);
-        }
-      }
-
-      router.push(`${pathname}?${params.toString()}`);
+  const applyFilters = React.useCallback(
+    (updates: Record<string, string | null>, optimistic?: () => void) => {
+      const href = filterHref(pathname, searchParams.toString(), updates);
+      startTransition(() => {
+        optimistic?.();
+        router.push(href, { scroll: false });
+      });
     },
-    [router, pathname, searchParams],
+    [pathname, router, searchParams, startTransition],
   );
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const search = formData.get("search")?.toString().trim();
-    updateFilters({ search: search || null });
+    applyFilters({ search: search || null });
   };
 
   const handleClearFilters = () => {
-    router.push(pathname);
+    startTransition(() => {
+      setOptimisticMonth(ALL);
+      setOptimisticType(ALL);
+      setOptimisticCategory("");
+      setOptimisticFrom("");
+      setOptimisticTo("");
+      setOptimisticSort("date:desc");
+      setOptimisticRange(false);
+      router.push(pathname, { scroll: false });
+    });
   };
 
   const hasActiveFilters = Boolean(
@@ -94,17 +120,21 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
   );
 
   const handleModeChange = (range: boolean) => {
-    updateFilters(
-      range
-        ? { mode: "range", month: null }
-        : { mode: null, from: null, to: null, sort: null, dir: null },
-    );
+    if (range === optimisticRange) return;
+
+    applyFilters(modeChangeUpdates(range, thisMonth), () => {
+      setOptimisticRange(range);
+      setOptimisticMonth(range ? ALL : thisMonth);
+      setOptimisticFrom(range ? awalBulan(thisMonth) : "");
+      setOptimisticTo(range ? akhirBulan(thisMonth) : "");
+      if (!range) setOptimisticSort("date:desc");
+    });
   };
 
   // Month options for the past 12 months, plus the active filter when it is
   // older than the rolling window so the control never renders blank.
   const monthOptions = React.useMemo(() => {
-    const options = rentangBulan(bulanIni(), 12).reverse();
+    const options = rentangBulan(thisMonth, 12).reverse();
     const selected = bulanValid(currentMonth);
     if (selected && !options.includes(selected)) {
       options.unshift(selected);
@@ -116,57 +146,74 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
         label: namaBulan(month, locale),
       })),
     ];
-  }, [currentMonth, locale, t.allPeriods]);
+  }, [currentMonth, locale, t.allPeriods, thisMonth]);
 
-  // Filter category dropdown based on currentType if selected.
+  // Filter category dropdown based on the optimistic type so the options switch
+  // in the same tick as the type button.
   const availableCategories = React.useMemo(() => {
-    if (!currentType || currentType === "debt") return categories;
-    return categories.filter((c) => c.kind === currentType);
-  }, [categories, currentType]);
+    if (!optimisticType || optimisticType === ALL || optimisticType === "debt") {
+      return categories;
+    }
+    return categories.filter((c) => c.kind === optimisticType);
+  }, [categories, optimisticType]);
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card p-3">
+    <div
+      aria-busy={isPending}
+      className="flex flex-col gap-3 rounded-xl border bg-card p-3"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
-          <button
-            type="button"
-            aria-pressed={!isRange}
-            onClick={() => handleModeChange(false)}
-            className={cn(
-              "rounded-md px-2.5 py-1.5 transition-colors",
-              !isRange
-                ? "bg-card text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.monthMode}
-          </button>
-          <button
-            type="button"
-            aria-pressed={isRange}
-            onClick={() => handleModeChange(true)}
-            className={cn(
-              "rounded-md px-2.5 py-1.5 transition-colors",
-              isRange
-                ? "bg-card text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {t.rangeMode}
-          </button>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
+            <button
+              type="button"
+              aria-pressed={!optimisticRange}
+              onClick={() => handleModeChange(false)}
+              className={cn(
+                "rounded-md px-2.5 py-1.5 transition-colors",
+                !optimisticRange
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t.monthMode}
+            </button>
+            <button
+              type="button"
+              aria-pressed={optimisticRange}
+              onClick={() => handleModeChange(true)}
+              className={cn(
+                "rounded-md px-2.5 py-1.5 transition-colors",
+                optimisticRange
+                  ? "bg-card text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {t.rangeMode}
+            </button>
+          </div>
+          {isPending ? (
+            <Loader2Icon
+              aria-hidden
+              className="size-3.5 animate-spin text-muted-foreground"
+            />
+          ) : null}
         </div>
 
-        {isRange ? (
+        {optimisticRange ? (
           <div className="flex items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               {t.sortBy}
             </span>
             <Select
               items={SORT_OPTIONS}
-              value={`${currentSort}:${currentDir}`}
+              value={optimisticSort}
               onValueChange={(value) => {
                 const [nextSort, nextDir] = String(value).split(":");
-                updateFilters({ sort: nextSort, dir: nextDir });
+                applyFilters(
+                  { sort: nextSort, dir: nextDir },
+                  () => setOptimisticSort(`${nextSort}:${nextDir}`),
+                );
               }}
             >
               <SelectTrigger className="h-8 w-[180px] text-xs">
@@ -201,7 +248,7 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
           {currentSearch ? (
             <button
               type="button"
-              onClick={() => updateFilters({ search: null })}
+              onClick={() => applyFilters({ search: null })}
               aria-label={t.resetFilters}
               className="absolute right-2 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
@@ -211,30 +258,42 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
         </form>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          {isRange ? (
+          {optimisticRange ? (
             <>
               <DateField
                 aria-label={t.historyFrom}
-                value={currentFrom}
-                onChange={(next) => updateFilters({ from: next || null })}
+                value={optimisticFrom}
+                max={optimisticTo || undefined}
+                onChange={(next) =>
+                  applyFilters({ from: next || null }, () =>
+                    setOptimisticFrom(next),
+                  )
+                }
                 className="w-full sm:w-[150px]"
               />
               <DateField
                 aria-label={t.historyTo}
-                value={currentTo}
-                onChange={(next) => updateFilters({ to: next || null })}
+                value={optimisticTo}
+                min={optimisticFrom || undefined}
+                onChange={(next) =>
+                  applyFilters({ to: next || null }, () =>
+                    setOptimisticTo(next),
+                  )
+                }
                 className="w-full sm:w-[150px]"
               />
             </>
           ) : (
             <Select
               items={monthOptions}
-              value={bulanValid(currentMonth) ?? ALL}
-              onValueChange={(next) =>
-                updateFilters({
-                  month: next === ALL ? null : (next as string),
-                })
-              }
+              value={optimisticMonth}
+              onValueChange={(next) => {
+                const value = String(next);
+                applyFilters(
+                  { month: value === ALL ? null : value },
+                  () => setOptimisticMonth(value),
+                );
+              }}
             >
               <SelectTrigger className="w-full sm:w-[170px]">
                 <SelectValue placeholder={t.allPeriods} />
@@ -251,9 +310,11 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
 
           <CategorySelect
             categories={availableCategories}
-            value={currentCategory}
+            value={optimisticCategory}
             onValueChange={(value) =>
-              updateFilters({ categoryId: value || null })
+              applyFilters({ categoryId: value || null }, () =>
+                setOptimisticCategory(value || ""),
+              )
             }
             allowAll
             allLabel={t.allCategories}
@@ -277,23 +338,35 @@ export function TransactionFilters({ categories }: TransactionFiltersProps) {
         )}
       </div>
 
+      {optimisticRange && reversedRange ? (
+        <p role="alert" className="text-xs text-destructive">
+          {t.fromAfterTo}
+        </p>
+      ) : null}
+
       <div className="flex items-center gap-2 overflow-x-auto border-t pt-3">
         <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {t.typeColumn}
         </span>
         <div className="flex shrink-0 items-center gap-0.5 rounded-lg border bg-muted/40 p-0.5">
           {TYPE_OPTIONS.map((option) => {
-            const active = (currentType || ALL) === option.value;
+            const active = optimisticType === option.value;
             return (
               <button
                 key={option.value}
                 type="button"
                 aria-pressed={active}
                 onClick={() =>
-                  updateFilters({
-                    type: option.value === ALL ? null : option.value,
-                    categoryId: null,
-                  })
+                  applyFilters(
+                    {
+                      type: option.value === ALL ? null : option.value,
+                      categoryId: null,
+                    },
+                    () => {
+                      setOptimisticType(option.value);
+                      setOptimisticCategory("");
+                    },
+                  )
                 }
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

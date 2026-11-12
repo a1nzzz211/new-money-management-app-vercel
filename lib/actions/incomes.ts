@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   isDuplicateRequestError,
   requireUser,
@@ -194,4 +195,16 @@ export async function postMonthlyIncome(
   revalidateFinance("incomes", "transactions");
 
   return { ok: true, created: Number(data ?? 0) };
+}
+
+/**
+ * The transaksi page auto-posts due income during render, where Next.js does
+ * not allow revalidatePath. Clear the client cache once from the client so a
+ * cached dashboard from the last 30 seconds cannot miss the new rows.
+ */
+export async function revalidatePostedIncomes(): Promise<ActionResult> {
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
