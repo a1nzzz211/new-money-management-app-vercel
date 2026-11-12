@@ -31,6 +31,15 @@ const EN: Record<string, string> = {
   "Fitur hapus akun sedang dinonaktifkan sementara.":
     "Account deletion is temporarily disabled.",
   "Format email tidak valid": "Invalid email format",
+  "Fitur tidak dikenal": "Unknown feature",
+  "Fitur tidak bisa diubah": "This feature cannot be changed",
+  "Fitur tidak valid": "Invalid feature",
+  "Gagal menyimpan fitur": "Failed to save the feature",
+  "Gagal menyimpan masukan": "Failed to save your feedback",
+  "Jenis masukan tidak valid": "Invalid feedback type",
+  "Masukan tidak valid": "Invalid feedback",
+  "Nilai fitur tidak valid": "Invalid feature value",
+  "Catatan terlalu panjang": "The note is too long",
   "Gagal membuka panduan": "Failed to open the guide",
   "Gagal memeriksa pemakaian rekening": "Failed to check account usage",
   "Gagal memindahkan transaksi ke kategori pengganti. Kategori belum dihapus.":

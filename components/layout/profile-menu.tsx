@@ -8,6 +8,7 @@ import { toastError } from "@/components/providers/localized-toast";
 import {
   BookOpenIcon,
   CheckIcon,
+  FlaskConicalIcon,
   LogOutIcon,
   MoonIcon,
   SettingsIcon,
@@ -161,6 +162,10 @@ export function ProfileMenu({
         <DropdownMenuItem render={<Link href="/dashboard?panduan=1" />}>
           <BookOpenIcon />
           {t.guideMenu}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/pengaturan#labs" />}>
+          <FlaskConicalIcon />
+          {t.labs}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/pengaturan" />}>
           <SettingsIcon />

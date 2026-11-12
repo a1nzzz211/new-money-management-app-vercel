@@ -4,6 +4,7 @@ import { CalendarIcon, MailIcon } from "lucide-react";
 import {
   BellIcon,
   DatabaseIcon,
+  FlaskConicalIcon,
   SlidersHorizontalIcon,
   TagsIcon,
   UserIcon,
@@ -23,6 +24,7 @@ import { PreferencesForm } from "@/components/settings/preferences-form";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { GuideCard } from "@/components/settings/guide-card";
 import { DataExportCard } from "@/components/settings/data-export-card";
+import { LabsCard } from "@/components/settings/labs-card";
 import { NotificationSettingsCard } from "@/components/settings/notification-settings-card";
 import { PruneDataCard } from "@/components/settings/prune-data-card";
 import { CategoryList } from "@/components/categories/category-list";
@@ -109,6 +111,7 @@ export default async function PengaturanPage() {
               label: t.notifSettingsTitle,
               icon: BellIcon,
             },
+            { href: "#labs", label: t.labs, icon: FlaskConicalIcon },
             { href: "#kategori", label: t.categoriesTitle, icon: TagsIcon },
             { href: "#data", label: t.dataDownloadTitle, icon: DatabaseIcon },
           ].map((item) => {
@@ -199,6 +202,19 @@ export default async function PengaturanPage() {
           initialDebtReminders={notificationPreferences.debt_reminders}
           initialLeadDays={notificationPreferences.debt_lead_days}
         />
+      </div>
+
+      <div id="labs" className="scroll-mt-24">
+        <Card className="relative overflow-hidden">
+          <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
+          <CardHeader>
+            <CardTitle>{t.labs}</CardTitle>
+            <CardDescription>{t.labsDesc}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LabsCard features={profile.features ?? {}} />
+          </CardContent>
+        </Card>
       </div>
 
       <div id="kategori" className="scroll-mt-24">

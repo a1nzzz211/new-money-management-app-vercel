@@ -23,6 +23,15 @@ export type AppLocale = (typeof APP_LOCALES)[number];
 export const THEME_MODES = ["system", "light", "dark"] as const;
 export type ThemeMode = (typeof THEME_MODES)[number];
 
+export const FEATURE_STAGES = ["labs", "released", "retired"] as const;
+export type FeatureStage = (typeof FEATURE_STAGES)[number];
+export type FeatureEventKind =
+  | "enabled"
+  | "disabled"
+  | "used"
+  | "helpful"
+  | "not_helpful";
+
 export type Profile = {
   id: string;
   email: string | null;
@@ -34,6 +43,8 @@ export type Profile = {
   budget_mode: BudgetMode;
   onboarding_completed_at: string | null;
   getting_started_dismissed_at: string | null;
+  /** Per-user Labs opt-ins. Only enabled keys are stored. */
+  features: Record<string, boolean>;
   created_at: string;
 };
 

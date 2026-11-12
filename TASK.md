@@ -1389,6 +1389,8 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] **Delete surface**: lab alert-dialog surface and transaction summary.
 - [x] **Verify**: 390/1280, light/dark, filtered and empty states, add/edit/delete flows, no overflow, no behavior diff; then tsc, 67 tests, lint, build.
 
+**Fix 2026-11-12**: the entry type track forced five tabs into equal columns. "Debts/Receivables" was wider than its cell, so it overlapped the neighbour and squeezed its icon. The tab now uses the short label `typeDebtShort` ("Hutang" / "Debt"), the icon is `shrink-0`, and the label is wrapped in a truncating span so no future label can overlap. The full `typeDebt` label stays in the filter select.
+
 ---
 
 ### 3.30 Product Direction — Daily Hook, Debt Direction, Navigation Compression (requested 2026-11-10)
@@ -1754,6 +1756,72 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 **Fix**: the offline page carries both languages and picks one from the `locale` cookie, falling back to `navigator.language`. `offline.html` is now excluded from the proxy matcher because the nonce CSP with `strict-dynamic` blocks inline scripts, and the page holds no data. `sw.js` moved to `v3` so installed clients re-fetch the page. A localized `app/not-found.tsx` replaces the English default.
 
 **Verified**: `locale=en` renders "You are offline" and "Page not found"; `locale=id` renders the Indonesian versions; `apple-icon`/manifest checks still pass; `tsc`, 73 tests, `lint`, `build`.
+
+---
+
+### 3.45 Feature Labs and Release Discipline (2026-11-12)
+
+> **Status**: code shipped 2026-11-12. **Migration `0018_feature_labs.sql` must be applied before the Labs card works.**
+
+**Goal**: ship developer-led ideas to real users without changing the app for everyone. This replaces a staging split, which costs a second database and does not test the production build with production data.
+
+- Registry in `lib/features.ts`: `FEATURES` maps each key to `stage` (`labs`, `released`, `retired`). Adding an experiment is a one-line entry, no migration.
+- Opt-ins live in `profiles.features` (jsonb, only enabled keys stored). `isFeatureEnabled()` is the single gate. Server actions re-check it, so a client flag never authorizes a write.
+- `feature_events` records `enabled`, `disabled`, `used`, `helpful`, and `not_helpful` per user under RLS. Promotion needs usage from more than one user plus feedback. A lab that nobody keeps on is retired within two months.
+- Surface: `Labs` card at `/pengaturan#labs`, plus a profile-menu entry. One switch per row and a `Berguna?` vote after the feature is enabled.
+- No rate limit on events. Rows are user-scoped, and `used` is written on every palette open. Promotion counts distinct users and distinct days, so one keen user cannot inflate adoption.
+
+**Release discipline** (also in the `project-context` skill):
+
+- Local first. `origin/main` auto-deploys, so a push is a release. No commit or push without an explicit release request.
+- The local password login (`/login/email`) is on in development and off in production. Use it for fast checks, then re-check auth, session, cookie, and redirect changes through the Google path.
+- Release gate: all test cases pass in both locales, `tsc` / `test` / `lint` / `build` pass, migration applied, Google path checked, Labs evidence recorded here.
+
+**Manual QA**: `docs/test-case/labs.md` (gitignored, kept local).
+
+**Verified 2026-11-12**: `tsc`, 83 tests, `lint`, `build`. Runtime toggling is blocked until `0018` is applied.
+
+---
+
+### 3.46 Command Palette, First Lab (2026-11-12)
+
+> **Status**: code shipped 2026-11-12, stage `labs`. Enable in `/pengaturan#labs`.
+
+- `components/layout/command-palette.tsx`: Base UI dialog, no new dependency. `Ctrl/Cmd+K` or the topbar search icon.
+- Groups: every `NAV_ITEMS` page plus Settings, and `Catat transaksi`. The action reuses the quick-add behavior, so it opens the dialog in place on `/transaksi` and navigates with `?add=1` elsewhere.
+- Keyboard: arrows, Enter, Escape. The shortcut does not stack over another open dialog. Plain `k` in a field is untouched.
+- `used` is recorded once per tab session through `sessionStorage`, with a module flag as a fallback when storage is blocked.
+- Copy lives under `palette.*` and `labs.*` in both dictionaries.
+
+**Fix 2026-11-12**: `used` was recorded in `onOpenChange`, which Base UI only emits when the dialog itself requests a change. A controlled `setOpen(true)` never reaches it. The recorder now runs in `openPalette()`, shared by the shortcut and the trigger, and writes one row per open. The floating brand rule is gone: the header carries a brand search mark and a keyboard footer, and `DialogContent` gained `overflow-hidden` so the shared accent clips on every dialog.
+
+**Manual QA**: `docs/test-case/command-palette.md`.
+
+**Verified 2026-11-12**: migration applied. `Ctrl K` in headless Chrome opened the palette and wrote one `used` row. Flag off hides the trigger and the vote row. Flag on keeps the Labs card. `tsc`, 83 tests, `lint`, `build`.
+
+---
+
+### 3.47 Budgets Page Redesign (2026-11-12)
+
+> **Status**: local, pending review. Not pushed.
+
+**Why**: `/anggaran` stacked five bands before the data: an unstyled income strip, a full mode card, four metric cards, a section heading, and a 3-column card wall. The most useful number, remaining budget, was the smallest element on the page.
+
+**Direction**: one overview surface plus a ledger list. No tokens, primitives, queries, or actions changed.
+
+- `BudgetOverview` merges the income strip, mode control, four metric cards, and the health counts into one card. Remaining budget is the headline, with one progress bar, three inline stats, and the income/debt notes on a hairline footer that shares the card background.
+- `BudgetList` is a single surface with rows instead of a card wall. Each row: category with its enforcement chip and progress bar underneath, spent/limit, status, edit/delete. Status is a colored dot and label, not a pill per row. Rows are separated by a hairline, and the header uses `py-3`.
+- Mode is a block in the overview header: shield icon, current mode, the consequence text, and the segmented control. It is not a separate band.
+- When no category is over, near a limit, or uncalculated, the overview shows "All categories within limit" with a check. Otherwise it shows the counts.
+- Empty month: the overview shows income and mode, and the dashed card keeps the CTA. The "no budget" message renders once.
+- Deleted `budget-card.tsx` and `budget-stats.tsx`. Tour anchors (`anggaran-header`, `anggaran-mode`, `anggaran-stats`, `anggaran-add`, `anggaran-list`) are unchanged.
+- Added four dictionary keys: `budgetOf`, `budgetAllocationLabel`, `budgetColCategory`, `budgetColProgress`.
+
+**Verified 2026-11-12**: screenshots at 1280 and 390 in light and dark, empty month included. `tsc`, 83 tests, `lint`, `build`.
+
+**Not changed**: budget math, guards, server actions, RLS, month handling.
+
+**Manual QA**: `docs/test-case/anggaran.md`.
 
 ---
 

@@ -86,7 +86,12 @@ type RecordTab = TransactionType | "goals";
 
 const TABS: Array<{
   value: RecordTab;
-  labelKey: "typeExpense" | "typeIncome" | "typeSavings" | "typeGoal" | "typeDebt";
+  labelKey:
+    | "typeExpense"
+    | "typeIncome"
+    | "typeSavings"
+    | "typeGoal"
+    | "typeDebtShort";
   icon: React.ComponentType<{ className?: string }>;
   activeClass: string;
 }> = [
@@ -116,7 +121,7 @@ const TABS: Array<{
   },
   {
     value: "debt",
-    labelKey: "typeDebt",
+    labelKey: "typeDebtShort",
     icon: HandCoinsIcon,
     activeClass: "text-warning ",
   },
@@ -301,8 +306,8 @@ function TransactionFormContent({
                     : "text-muted-foreground hover:text-foreground"
                 } disabled:opacity-40`}
               >
-                <Icon className="size-3.5" />
-                {t[item.labelKey]}
+                <Icon className="size-3.5 shrink-0" />
+                <span className="min-w-0 truncate">{t[item.labelKey]}</span>
               </button>
             );
           })}

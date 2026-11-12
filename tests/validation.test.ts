@@ -4,6 +4,8 @@ import {
   categorySchema,
   debtSchema,
   deleteAccountSchema,
+  featureEventSchema,
+  featureToggleSchema,
   notificationPreferencesSchema,
   pruneDataSchema,
   transactionSchema,
@@ -184,5 +186,52 @@ describe("notification preferences schema", () => {
         }).success,
       ).toBe(false);
     }
+  });
+});
+
+describe("featureToggleSchema", () => {
+  it("accepts a registry key with a boolean", () => {
+    expect(
+      featureToggleSchema.safeParse({
+        key: "command_palette",
+        enabled: true,
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects unknown keys and non-boolean values", () => {
+    expect(
+      featureToggleSchema.safeParse({ key: "closed_beta", enabled: true }).success,
+    ).toBe(false);
+    expect(
+      featureToggleSchema.safeParse({ key: "command_palette", enabled: "yes" })
+        .success,
+    ).toBe(false);
+  });
+});
+
+describe("featureEventSchema", () => {
+  it("accepts a vote with a short note", () => {
+    expect(
+      featureEventSchema.safeParse({
+        key: "command_palette",
+        kind: "helpful",
+        note: "cepat",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects unknown kinds and long notes", () => {
+    expect(
+      featureEventSchema.safeParse({ key: "command_palette", kind: "like" })
+        .success,
+    ).toBe(false);
+    expect(
+      featureEventSchema.safeParse({
+        key: "command_palette",
+        kind: "helpful",
+        note: "x".repeat(501),
+      }).success,
+    ).toBe(false);
   });
 });

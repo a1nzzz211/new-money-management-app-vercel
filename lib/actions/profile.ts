@@ -3,15 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { requireUser } from "@/lib/actions/helpers";
+import { FEATURES } from "@/lib/features";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import {
   AVATAR_BUCKET,
   detectAvatarMime,
   removeAvatarObject,
 } from "@/lib/supabase/storage";
-import type { AppLocale, Currency, ThemeMode } from "@/lib/types";
+import type {
+  AppLocale,
+  Currency,
+  FeatureEventKind,
+  ThemeMode,
+} from "@/lib/types";
 import {
   AVATAR_MAX_BYTES,
+  featureEventSchema,
+  featureToggleSchema,
   localeSchema,
   preferencesSchema,
   profileSchema,
@@ -493,5 +501,119 @@ export async function dismissGettingStarted(): Promise<ActionResult> {
   }
 
   revalidatePath("/dashboard");
+  return { ok: true };
+}
+
+/**
+ * Turn a Labs experiment on or off for the signed-in user. Released and retired
+ * keys are rejected, so this action can never expose finished or removed work.
+ */
+export async function setFeatureFlag(values: {
+  key: string;
+  enabled: boolean;
+}): Promise<ActionResult> {
+  const parsed = featureToggleSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Fitur tidak valid",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { key, enabled } = parsed.data;
+
+  if (FEATURES[key].stage !== "labs") {
+    return { ok: false, error: "Fitur ini tidak bisa diubah" };
+  }
+
+  const { data: profile, error: readError } = await supabase
+    .from("profiles")
+    .select("features")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (readError || !profile) {
+    return { ok: false, error: "Profil tidak ditemukan" };
+  }
+
+  const next: Record<string, boolean> = {
+    ...((profile.features ?? {}) as Record<string, boolean>),
+  };
+  if (enabled) {
+    next[key] = true;
+  } else {
+    delete next[key];
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ features: next })
+    .eq("id", user.id);
+
+  if (error) {
+    return { ok: false, error: "Gagal menyimpan fitur" };
+  }
+
+  const { error: eventError } = await supabase.from("feature_events").insert({
+    user_id: user.id,
+    feature_key: key,
+    kind: enabled ? "enabled" : "disabled",
+  });
+
+  // The toggle already saved. A missing audit row must not undo it.
+  if (eventError) {
+    console.error("feature event failed:", eventError.message);
+  }
+
+  revalidatePath("/pengaturan");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Record a use or a vote for a Labs experiment. */
+export async function recordFeatureEvent(values: {
+  key: string;
+  kind: FeatureEventKind;
+  note?: string;
+}): Promise<ActionResult> {
+  const parsed = featureEventSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Masukan tidak valid",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { key, kind, note } = parsed.data;
+
+  if (kind === "helpful" || kind === "not_helpful") {
+    const opposite = kind === "helpful" ? "not_helpful" : "helpful";
+    await supabase
+      .from("feature_events")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("feature_key", key)
+      .eq("kind", opposite);
+  }
+
+  const { error } = await supabase.from("feature_events").insert({
+    user_id: user.id,
+    feature_key: key,
+    kind,
+    ...(note ? { note } : {}),
+  });
+
+  if (error) {
+    return { ok: false, error: "Gagal menyimpan masukan" };
+  }
+
   return { ok: true };
 }

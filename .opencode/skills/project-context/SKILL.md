@@ -44,7 +44,7 @@ Dashboard routes live in `app/(dashboard)/<name>/page.tsx`. Each has `loading.ts
 
 | Table | Notes |
 | --- | --- |
-| `profiles` | 1:1 `auth.users`; `locale`, `theme`, `currency`, `budget_mode`, avatar path, onboarding flags |
+| `profiles` | 1:1 `auth.users`; `locale`, `theme`, `currency`, `budget_mode`, avatar path, onboarding flags, `features` (Labs opt-ins) |
 | `categories` | per-user `income`/`expense`/`savings`; default categories protected; color |
 | `transactions` | `type` + positive `amount`; `occurred_on`; optional `savings_flow`, `debt_flow`, `recurring_income_id`, `request_id`. No `goal_id`; goal links live in `goal_contributions`. |
 | `budgets` | unique `(user_id, category_id, month)`; month is `YYYY-MM-01`; expense only; `limit_mode`/amount/percent; `enforcement` override |
@@ -54,6 +54,7 @@ Dashboard routes live in `app/(dashboard)/<name>/page.tsx`. Each has `loading.ts
 | `monthly_incomes` | recurring schedules; `auto_post`, start/end month, day, category |
 | `monthly_summary` | security-invoker view over transactions (dashboard trend) |
 | `rate_limits` | export/prune throttling |
+| `feature_events` | per-user Labs use and votes; append-only, RLS |
 
 Migrations `supabase/migrations/0001…0017` in order: init, hardening, preferences, debts, product feedback, debt/category follow-up, atomic debt RPCs, debt proceeds category, manual income posting, rate limits, prune RPC, notifications, debt direction, receivable payments, recurring bill schedules, month-end paydays, debt category rename. All are applied to the linked project.
 
@@ -102,8 +103,19 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 - Dialogs use `GuardedDialog`; delete flows use `AlertDialog`.
 - Empty/loading/error states exist per route; keep them.
 
-## Auth and security
+## Shipping new features
 
+- New user-visible features start in Labs: registry entry in `lib/features.ts`
+  (`stage: "labs"`), copy under `labs.*`, toggle in `/pengaturan#labs`.
+- Gate the UI and every data path with `isFeatureEnabled()` on the server.
+- Promote to `released` only with usage plus feedback in `feature_events`, noted in
+  `TASK.md`. Retire unused labs after two months.
+- Every release gets a script in `docs/test-case/<feature>.md` with both locales.
+- Ship a usable slice behind a flag over one big flag.
+- Local first. `origin/main` auto-deploys. Do not commit or push without an explicit
+  release request. Verify with the local password login, then re-check the Google path.
+
+## Auth and security
 - `proxy.ts` protects dashboard routes (not `middleware.ts`).
 - Server client: `createClient()` from `lib/supabase/server.ts` (per request, uncached); browser: `lib/supabase/client.ts`.
 - Every table has per-user RLS; every action scopes by `user_id`.
@@ -121,6 +133,7 @@ Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: 
 | Aggregates/labels | `lib/analytics.ts` |
 | Dates/currency | `lib/format.ts`, `lib/currency*.ts`, `<Money>` |
 | Copy | `lib/i18n/dictionaries.ts` |
+| Feature lab / gate | `lib/features.ts`, `components/settings/labs-card.tsx` |
 | Charts | `components/analytics/*`, `components/dashboard/cash-flow-chart.tsx` |
 | Export | `lib/export.ts`, `lib/export-xlsx.ts`, `app/api/export/*` |
 

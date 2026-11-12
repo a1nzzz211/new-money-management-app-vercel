@@ -10,12 +10,10 @@ import {
 import { budgetStatuses } from "@/lib/analytics";
 import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
 import { getDashboardI18n } from "@/lib/i18n/server";
-import { Money } from "@/components/shared/money";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { PageHeader } from "@/components/shared/page-header";
-import { BudgetStats } from "@/components/budgets/budget-stats";
+import { BudgetOverview } from "@/components/budgets/budget-overview";
 import { BudgetList } from "@/components/budgets/budget-list";
-import { BudgetModeToggle } from "@/components/budgets/budget-mode-toggle";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDashboardI18n();
@@ -66,36 +64,13 @@ export default async function AnggaranPage({
         }
       />
 
-      <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>
-            {t.totalIncome}{" "}
-            <span className="font-semibold text-foreground">
-              <Money value={income.base} />
-            </span>
-          </span>
-          {income.base > income.actual && (
-            <span>
-              {t.includedScheduledIncome}{" "}
-              <span className="font-medium text-foreground">
-                <Money value={income.base - income.actual} />
-              </span>
-            </span>
-          )}
-          {income.base <= 0 && (
-            <span className="text-warning">{t.noIncomeThisMonth}</span>
-          )}
-        </div>
-        <p>{t.debtPaymentsBudgetNote}</p>
-      </div>
-
-      <div data-tour="anggaran-mode">
-        <BudgetModeToggle mode={globalMode} />
-      </div>
-
-      <div data-tour="anggaran-stats">
-        <BudgetStats statuses={statuses} incomeBase={income.base} locale={locale} />
-      </div>
+      <BudgetOverview
+        statuses={statuses}
+        incomeBase={income.base}
+        incomeActual={income.actual}
+        mode={globalMode}
+        locale={locale}
+      />
 
       <div data-tour="anggaran-list">
         <BudgetList

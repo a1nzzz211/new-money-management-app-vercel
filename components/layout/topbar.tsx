@@ -1,4 +1,5 @@
 import { ProfileMenu } from "@/components/layout/profile-menu";
+import { CommandPalette } from "@/components/layout/command-palette";
 import { QuickAddButton } from "@/components/layout/quick-add-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { GuideHelpButton } from "@/components/onboarding/guide-help-button";
@@ -24,6 +25,7 @@ export function Topbar({
         {leftElement}
       </div>
       <div className="flex items-center gap-2" data-tour="nav-profile">
+        <CommandPalette />
         <QuickAddButton />
         <ThemeToggle />
         <NotificationBell

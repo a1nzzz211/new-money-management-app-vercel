@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { FEATURE_KEYS, type FeatureKey } from "@/lib/features";
 import {
   APP_LOCALES,
   CURRENCY_CODES,
   THEME_MODES,
   type BudgetLimitMode,
+  type FeatureEventKind,
 } from "@/lib/types";
 
 /** Category-based transaction kinds shown in the transaction form. */
@@ -379,6 +381,36 @@ export const notificationPreferencesSchema = z.object({
 export type NotificationPreferencesValues = z.infer<
   typeof notificationPreferencesSchema
 >;
+
+const featureKeySchema = z.enum(
+  FEATURE_KEYS as [FeatureKey, ...FeatureKey[]],
+  { message: "Fitur tidak dikenal" },
+);
+
+export const FEATURE_EVENT_KINDS = [
+  "enabled",
+  "disabled",
+  "used",
+  "helpful",
+  "not_helpful",
+] as const satisfies readonly FeatureEventKind[];
+
+export const featureToggleSchema = z.object({
+  key: featureKeySchema,
+  enabled: z.boolean({ message: "Nilai fitur tidak valid" }),
+});
+export type FeatureToggleInput = z.infer<typeof featureToggleSchema>;
+
+export const featureEventSchema = z.object({
+  key: featureKeySchema,
+  kind: z.enum(FEATURE_EVENT_KINDS, { message: "Jenis masukan tidak valid" }),
+  note: z
+    .string()
+    .trim()
+    .max(500, "Catatan terlalu panjang")
+    .optional(),
+});
+export type FeatureEventInput = z.infer<typeof featureEventSchema>;
 
 export function isPercentBudget(mode: BudgetLimitMode): boolean {
   return mode === "percent";

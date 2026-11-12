@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { BudgetCard } from "@/components/budgets/budget-card";
+import { Card } from "@/components/ui/card";
+import { BudgetRow } from "@/components/budgets/budget-row";
 import { BudgetDialog } from "@/components/budgets/budget-dialog";
 import { DeleteBudgetDialog } from "@/components/budgets/delete-budget-dialog";
 import { useI18n } from "@/components/providers/i18n-provider";
@@ -48,13 +49,16 @@ export function BudgetList({
     setDialogOpen(true);
   };
 
+  const countLabel =
+    statuses.length === 1 ? t.budgetedCategoriesOne : t.budgetedCategories;
+
   return (
     <>
       <div className="flex flex-col gap-4">
         {statuses.length === 0 ? (
-          <div className="flex min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 p-8 text-center">
-            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <TargetIcon className="size-6" />
+          <div className="flex min-h-[240px] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 p-8 text-center">
+            <div className="flex size-11 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <TargetIcon className="size-5" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
@@ -64,31 +68,34 @@ export function BudgetList({
                 {t.noBudgetsDesc}
               </p>
             </div>
-            <Button onClick={openAdd} size="sm" className="mt-2 gap-1.5" data-tour="anggaran-add">
+            <Button
+              onClick={openAdd}
+              size="sm"
+              className="mt-2 gap-1.5"
+              data-tour="anggaran-add"
+            >
               <PlusIcon className="size-4" />
               {t.addBudget}
             </Button>
           </div>
         ) : (
-          <>
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <Card className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 lg:px-5">
               <div>
                 <h2 className="text-sm font-semibold text-foreground">
                   {t.budgetPerCategory}
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">
+                  <span className="font-medium text-foreground">
                     {statuses.length}
                   </span>{" "}
-                  {statuses.length === 1
-                    ? t.budgetedCategoriesOne
-                    : t.budgetedCategories}
+                  {countLabel}
                 </p>
               </div>
               <Button
                 onClick={openAdd}
                 size="sm"
-                className="gap-1.5 self-start sm:self-auto"
+                className="gap-1.5"
                 data-tour="anggaran-add"
               >
                 <PlusIcon className="size-4" />
@@ -96,9 +103,9 @@ export function BudgetList({
               </Button>
             </div>
 
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div>
               {statuses.map((status) => (
-                <BudgetCard
+                <BudgetRow
                   key={status.budget.id}
                   status={status}
                   globalMode={globalMode}
@@ -107,7 +114,7 @@ export function BudgetList({
                 />
               ))}
             </div>
-          </>
+          </Card>
         )}
       </div>
 
