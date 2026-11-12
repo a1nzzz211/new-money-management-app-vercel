@@ -23,6 +23,10 @@ const LAB_COPY: Record<
     title: "labsCommandPaletteTitle",
     description: "labsCommandPaletteDesc",
   },
+  widget_shelf: {
+    title: "labsWidgetShelfTitle",
+    description: "labsWidgetShelfDesc",
+  },
 };
 
 export function LabsCard({

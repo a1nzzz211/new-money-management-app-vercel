@@ -1825,6 +1825,27 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 ---
 
+### 3.48 Dashboard Widget Shelf, Second Lab (2026-11-12)
+
+> **Status**: code shipped 2026-11-12, stage `labs`. **Migration `0019_dashboard_layout.sql` must be applied before toggling widgets saves.**
+
+**Why**: the dashboard stacks nine widgets. A user who does not use Goals or Accounts still scrolls past them every day. This is also the home for future widgets: they can land on the shelf instead of forcing themselves onto the page.
+
+- `lib/dashboard-widgets.ts`: seven hideable widgets and a pure `hiddenDashboardWidgets()` helper. Labels reuse the card titles, so the dialog cannot drift.
+- `profiles.dashboard_layout` jsonb: `{ hidden: string[] }`. Order stays fixed by the composition. The object leaves room for `order` later without another migration.
+- `updateDashboardWidgets` validates keys with Zod, re-checks the lab server-side, and revalidates `/dashboard`.
+- Dashboard: with the lab on, a `Customize widgets` button opens a dialog with one switch per widget. Hidden widgets render nothing, and a column with nothing left collapses so the grid never leaves an empty rail.
+- Lab off: the dashboard is exactly as before, and stored hidden keys are ignored.
+- **Not built**: free ordering. It fights the two-column composition and would leave holes; revisit only if users ask.
+
+**Verified 2026-11-12**: dialog opens with all seven widgets; SSR contains the Customize button only when the lab is on; `tsc`, 89 tests, `lint`, `build`. Save path pending `0019`.
+
+**Fix 2026-11-12**: the dialog initialized from raw storage, so an unknown key such as `closed_beta` was sent back on every save and Zod rejected it. Turning a widget back on then failed silently from the user's view. The client now starts from `savedHiddenWidgets()`, which drops unknown and duplicate keys. Verified against the real stored layout: toggling Goals back on saved `{"hidden":[]}` with no error.
+
+**Manual QA**: `docs/test-case/widget-shelf.md`.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

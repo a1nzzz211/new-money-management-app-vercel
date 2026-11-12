@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { requireUser } from "@/lib/actions/helpers";
-import { FEATURES } from "@/lib/features";
+import { FEATURES, isFeatureEnabled } from "@/lib/features";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import {
   AVATAR_BUCKET,
@@ -18,6 +18,7 @@ import type {
 } from "@/lib/types";
 import {
   AVATAR_MAX_BYTES,
+  dashboardLayoutSchema,
   featureEventSchema,
   featureToggleSchema,
   localeSchema,
@@ -574,8 +575,7 @@ export async function setFeatureFlag(values: {
   return { ok: true };
 }
 
-/** Record a use or a vote for a Labs experiment. */
-export async function recordFeatureEvent(values: {
+/** Record a use or a vote for a Labs experiment. */export async function recordFeatureEvent(values: {
   key: string;
   kind: FeatureEventKind;
   note?: string;
@@ -615,5 +615,53 @@ export async function recordFeatureEvent(values: {
     return { ok: false, error: "Gagal menyimpan masukan" };
   }
 
+  return { ok: true };
+}
+
+/**
+ * Save which dashboard widgets the user hides. Gated by the widget_shelf lab,
+ * because the preference only has meaning while the shelf is available.
+ */
+export async function updateDashboardWidgets(values: {
+  hidden: string[];
+}): Promise<ActionResult> {
+  const parsed = dashboardLayoutSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Widget dasbor tidak valid",
+    };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const { data: profile, error: readError } = await supabase
+    .from("profiles")
+    .select("features")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (readError || !profile) {
+    return { ok: false, error: "Profil tidak ditemukan" };
+  }
+
+  if (!isFeatureEnabled(profile, "widget_shelf")) {
+    return { ok: false, error: "Fitur ini belum aktif" };
+  }
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ dashboard_layout: { hidden: parsed.data.hidden } })
+    .eq("id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, error: "Gagal menyimpan widget" };
+  }
+
+  revalidatePath("/dashboard");
   return { ok: true };
 }

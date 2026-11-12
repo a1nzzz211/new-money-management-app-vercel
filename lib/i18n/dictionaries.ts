@@ -202,6 +202,14 @@ const id = {
   labsCommandPaletteTitle: "Command palette",
   labsCommandPaletteDesc:
     "Buka halaman atau catat transaksi dari mana saja. Tekan Ctrl K.",
+  labsWidgetShelfTitle: "Widget dasbor",
+  labsWidgetShelfDesc:
+    "Pilih widget yang tampil di dasbor. Bisa diubah kapan saja.",
+  customizeWidgets: "Atur widget",
+  customizeWidgetsTitle: "Widget dasbor",
+  customizeWidgetsDesc:
+    "Matikan widget yang tidak dipakai. Susunan mengikuti tata letak bawaan.",
+  customizeWidgetsDone: "Selesai",
   paletteTitle: "Cari",
   paletteDesc: "Cari halaman atau jalankan aksi cepat.",
   palettePlaceholder: "Cari halaman atau aksi",
@@ -1338,6 +1346,14 @@ const en: Dictionary = {
   labsCommandPaletteTitle: "Command palette",
   labsCommandPaletteDesc:
     "Open a page or record a transaction from anywhere. Press Ctrl K.",
+  labsWidgetShelfTitle: "Dashboard widgets",
+  labsWidgetShelfDesc:
+    "Choose which widgets appear on the dashboard. You can change this anytime.",
+  customizeWidgets: "Customize widgets",
+  customizeWidgetsTitle: "Dashboard widgets",
+  customizeWidgetsDesc:
+    "Turn off widgets you do not use. The order follows the default layout.",
+  customizeWidgetsDone: "Done",
   paletteTitle: "Search",
   paletteDesc: "Find a page or run a quick action.",
   palettePlaceholder: "Search pages or actions",

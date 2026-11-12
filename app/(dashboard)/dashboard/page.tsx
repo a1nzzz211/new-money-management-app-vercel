@@ -111,6 +111,7 @@ export default async function DashboardPage() {
       safeToSpend={safe}
       monthEnd={monthEnd}
       recentTxs={recentTxs}
+      layout={profile?.dashboard_layout ?? {}}
       gettingStarted={{
         dismissed: Boolean(profile?.getting_started_dismissed_at),
         hasIncome: monthlyIncomes.length > 0 || curTotals.income > 0,

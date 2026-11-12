@@ -40,6 +40,12 @@ const EN: Record<string, string> = {
   "Masukan tidak valid": "Invalid feedback",
   "Nilai fitur tidak valid": "Invalid feature value",
   "Catatan terlalu panjang": "The note is too long",
+  "Fitur belum aktif": "This feature is not enabled",
+  "Gagal menyimpan widget": "Failed to save dashboard widgets",
+  "Terlalu banyak widget": "Too many widgets",
+  "Widget dasbor duplikat": "Duplicate dashboard widget",
+  "Widget dasbor tidak dikenal": "Unknown dashboard widget",
+  "Widget dasbor tidak valid": "Invalid dashboard widget",
   "Gagal membuka panduan": "Failed to open the guide",
   "Gagal memeriksa pemakaian rekening": "Failed to check account usage",
   "Gagal memindahkan transaksi ke kategori pengganti. Kategori belum dihapus.":

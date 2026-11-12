@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   budgetSchema,
   categorySchema,
+  dashboardLayoutSchema,
   debtSchema,
   deleteAccountSchema,
   featureEventSchema,
@@ -210,8 +211,7 @@ describe("featureToggleSchema", () => {
   });
 });
 
-describe("featureEventSchema", () => {
-  it("accepts a vote with a short note", () => {
+describe("featureEventSchema", () => {  it("accepts a vote with a short note", () => {
     expect(
       featureEventSchema.safeParse({
         key: "command_palette",
@@ -232,6 +232,24 @@ describe("featureEventSchema", () => {
         kind: "helpful",
         note: "x".repeat(501),
       }).success,
+    ).toBe(false);
+  });
+});
+
+describe("dashboardLayoutSchema", () => {
+  it("accepts known, unique widget keys", () => {
+    expect(
+      dashboardLayoutSchema.safeParse({ hidden: ["goals", "accounts"] }).success,
+    ).toBe(true);
+    expect(dashboardLayoutSchema.safeParse({ hidden: [] }).success).toBe(true);
+  });
+
+  it("rejects unknown and duplicate keys", () => {
+    expect(
+      dashboardLayoutSchema.safeParse({ hidden: ["closed_beta"] }).success,
+    ).toBe(false);
+    expect(
+      dashboardLayoutSchema.safeParse({ hidden: ["goals", "goals"] }).success,
     ).toBe(false);
   });
 });

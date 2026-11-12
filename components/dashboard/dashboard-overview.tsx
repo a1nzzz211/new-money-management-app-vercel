@@ -11,6 +11,7 @@ import {
   HandCoinsIcon,
   PiggyBankIcon,
   PlusIcon,
+  SlidersHorizontalIcon,
   TargetIcon,
   WalletIcon,
   type LucideIcon,
@@ -21,8 +22,28 @@ import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { EASE_OUT } from "@/components/motion/motion-tokens";
 import { SlidingPill } from "@/components/motion/sliding-pill";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useFeature } from "@/components/providers/feature-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
-import { buttonVariants } from "@/components/ui/button";
+import { toastError } from "@/components/providers/localized-toast";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { updateDashboardWidgets } from "@/lib/actions/profile";
+import {
+  DASHBOARD_WIDGET_KEYS,
+  DASHBOARD_WIDGETS,
+  hiddenDashboardWidgets,
+  savedHiddenWidgets,
+  type DashboardLayout,
+  type DashboardWidgetKey,
+} from "@/lib/dashboard-widgets";
 import {
   Card,
   CardContent,
@@ -63,6 +84,7 @@ interface DashboardOverviewProps {
   safeToSpend: SafeToSpend;
   monthEnd: string;
   recentTxs: TransactionWithCategory[];
+  layout: DashboardLayout;
   gettingStarted: {
     dismissed: boolean;
     hasIncome: boolean;
@@ -196,12 +218,49 @@ export function DashboardOverview({
   safeToSpend,
   monthEnd,
   recentTxs,
+  layout,
   gettingStarted,
 }: DashboardOverviewProps) {
   const { format, formatShort } = useCurrency();
   const { locale, t } = useI18n();
   const [range, setRange] = useState<RangeId>("6m");
   const monthLabel = namaBulan(currentMonth, locale);
+
+  const shelfEnabled = useFeature("widget_shelf");
+  const [shelfOpen, setShelfOpen] = useState(false);
+  const [hiddenWidgets, setHiddenWidgets] = useState<string[]>(() =>
+    savedHiddenWidgets(layout),
+  );
+  const [pendingWidget, setPendingWidget] = useState<DashboardWidgetKey | null>(
+    null,
+  );
+  const hiddenSet = hiddenDashboardWidgets(
+    { hidden: hiddenWidgets },
+    shelfEnabled,
+  );
+  const showWidget = (key: DashboardWidgetKey) => !hiddenSet.has(key);
+
+  const toggleWidget = (key: DashboardWidgetKey, visible: boolean) => {
+    if (!shelfEnabled) return;
+
+    const previous = hiddenWidgets;
+    const next = visible
+      ? previous.filter((item) => item !== key)
+      : [...previous, key];
+
+    setHiddenWidgets(next);
+    setPendingWidget(key);
+
+    void (async () => {
+      const result = await updateDashboardWidgets({ hidden: next });
+      setPendingWidget(null);
+
+      if (!result.ok) {
+        setHiddenWidgets(previous);
+        toastError(result.error);
+      }
+    })();
+  };
 
   const incomeChange = momChange(curTotals.income, prevTotals.income);
   const expenseChange = momChange(curTotals.expense, prevTotals.expense);
@@ -349,6 +408,17 @@ export function DashboardOverview({
       ? "—"
       : `${expenseChange > 0 ? "+" : ""}${percent1.format(expenseChange)}`;
 
+  const showTrend = showWidget("trend");
+  const showCategories = showWidget("categories");
+  const showRecent = showWidget("recent");
+  const showBudgets = showWidget("budgets");
+  const showGoals = showWidget("goals");
+  const showAccounts = showWidget("accounts");
+  const showDebt = showWidget("debt");
+  const leftVisible =
+    showTrend || showCategories || showRecent || !gettingStarted.dismissed;
+  const rightVisible = showBudgets || showGoals || showAccounts || showDebt;
+
   return (
     <div className="flex flex-col gap-4">
       <m.div
@@ -370,6 +440,18 @@ export function DashboardOverview({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {shelfEnabled ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShelfOpen(true)}
+              className="gap-1.5"
+            >
+              <SlidersHorizontalIcon className="size-3.5" />
+              {t.customizeWidgets}
+            </Button>
+          ) : null}
           <Link
             href="/analisis"
             className={cn(
@@ -711,12 +793,19 @@ export function DashboardOverview({
         })}
       </m.div>
 
-      <div className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-        <div className="flex flex-col gap-4">
+      <div
+        className={cn(
+          "grid gap-4",
+          leftVisible && rightVisible && "xl:grid-cols-[1.55fr_1fr]",
+          !leftVisible && !rightVisible && "hidden",
+        )}
+      >
+        <div className={cn("flex flex-col gap-4", !leftVisible && "hidden")}>
           <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.2 }}
+            className={showTrend ? undefined : "hidden"}
           >
             <Card>
               <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -782,6 +871,7 @@ export function DashboardOverview({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.25 }}
+            className={showCategories ? undefined : "hidden"}
           >
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -840,6 +930,7 @@ export function DashboardOverview({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.3 }}
+            className={showRecent ? undefined : "hidden"}
           >
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -923,11 +1014,12 @@ export function DashboardOverview({
           )}
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className={cn("flex flex-col gap-4", !rightVisible && "hidden")}>
           <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.22 }}
+            className={showBudgets ? undefined : "hidden"}
           >
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -1025,6 +1117,7 @@ export function DashboardOverview({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.27 }}
+            className={showGoals ? undefined : "hidden"}
           >
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -1081,6 +1174,7 @@ export function DashboardOverview({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.29 }}
+            className={showAccounts ? undefined : "hidden"}
           >
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -1136,6 +1230,7 @@ export function DashboardOverview({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.32 }}
+            className={showDebt ? undefined : "hidden"}
           >
             {debtView ? (
               <div className="rounded-xl border border-warning/30 bg-warning/5 p-4">
@@ -1176,6 +1271,47 @@ export function DashboardOverview({
           </m.div>
         </div>
       </div>
+
+      {shelfEnabled ? (
+        <Dialog open={shelfOpen} onOpenChange={setShelfOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t.customizeWidgetsTitle}</DialogTitle>
+              <DialogDescription>{t.customizeWidgetsDesc}</DialogDescription>
+            </DialogHeader>
+
+            <div className="flex flex-col divide-y">
+              {DASHBOARD_WIDGET_KEYS.map((key) => {
+                const label = t[DASHBOARD_WIDGETS[key].labelKey];
+                return (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <span className="text-sm text-foreground">{label}</span>
+                    <Switch
+                      checked={!hiddenSet.has(key)}
+                      onCheckedChange={(next) => toggleWidget(key, next)}
+                      disabled={pendingWidget === key}
+                      aria-label={label}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShelfOpen(false)}
+              >
+                {t.customizeWidgetsDone}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
   );
 }

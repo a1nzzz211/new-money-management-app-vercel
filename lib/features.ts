@@ -13,6 +13,7 @@ import type { FeatureStage } from "@/lib/types";
  */
 export const FEATURES = {
   command_palette: { stage: "labs" },
+  widget_shelf: { stage: "labs" },
 } as const satisfies Record<string, { stage: FeatureStage }>;
 
 export type FeatureKey = keyof typeof FEATURES;

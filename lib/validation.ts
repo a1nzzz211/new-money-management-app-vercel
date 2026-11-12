@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  DASHBOARD_WIDGET_KEYS,
+  type DashboardWidgetKey,
+} from "@/lib/dashboard-widgets";
 import { FEATURE_KEYS, type FeatureKey } from "@/lib/features";
 import {
   APP_LOCALES,
@@ -411,6 +415,24 @@ export const featureEventSchema = z.object({
     .optional(),
 });
 export type FeatureEventInput = z.infer<typeof featureEventSchema>;
+
+const dashboardWidgetKeySchema = z.enum(
+  DASHBOARD_WIDGET_KEYS as [DashboardWidgetKey, ...DashboardWidgetKey[]],
+  { message: "Widget dasbor tidak dikenal" },
+);
+
+export const dashboardLayoutSchema = z.object({
+  hidden: z
+    .array(dashboardWidgetKeySchema, {
+      message: "Widget dasbor tidak valid",
+    })
+    .max(DASHBOARD_WIDGET_KEYS.length, "Terlalu banyak widget")
+    .refine(
+      (keys) => new Set(keys).size === keys.length,
+      "Widget dasbor duplikat",
+    ),
+});
+export type DashboardLayoutInput = z.infer<typeof dashboardLayoutSchema>;
 
 export function isPercentBudget(mode: BudgetLimitMode): boolean {
   return mode === "percent";

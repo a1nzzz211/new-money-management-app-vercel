@@ -45,6 +45,8 @@ export type Profile = {
   getting_started_dismissed_at: string | null;
   /** Per-user Labs opt-ins. Only enabled keys are stored. */
   features: Record<string, boolean>;
+  /** Dashboard shelf layout. Currently only `hidden`; `order` can be added later. */
+  dashboard_layout: { hidden?: string[] };
   created_at: string;
 };
 
