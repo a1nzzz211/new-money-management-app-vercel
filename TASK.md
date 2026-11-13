@@ -1829,7 +1829,7 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 ### 3.48 Dashboard Widget Shelf, Second Lab (2026-11-12)
 
-> **Status**: code shipped 2026-11-12, stage `labs`. **Migration `0019_dashboard_layout.sql` must be applied before toggling widgets saves.**
+> **Status**: code shipped 2026-11-12, stage `labs`. Migration `0019` verified applied 2026-11-13; the save path works.
 
 **Why**: the dashboard stacks nine widgets. A user who does not use Goals or Accounts still scrolls past them every day. This is also the home for future widgets: they can land on the shelf instead of forcing themselves onto the page.
 
@@ -1840,7 +1840,9 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 - Lab off: the dashboard is exactly as before, and stored hidden keys are ignored.
 - **Not built**: free ordering. It fights the two-column composition and would leave holes; revisit only if users ask.
 
-**Verified 2026-11-12**: dialog opens with all seven widgets; SSR contains the Customize button only when the lab is on; `tsc`, 89 tests, `lint`, `build`. Save path pending `0019`.
+**Verified 2026-11-12**: dialog opens with all seven widgets; SSR contains the Customize button only when the lab is on; `tsc`, 89 tests, `lint`, `build`.
+
+**Save path verified 2026-11-13** after `0019`: toggling Goals off persisted `{"hidden":["goals"]}`, survived a hard reload, and toggled back on. A non-object layout is rejected by the check constraint (`23514`).
 
 **Fix 2026-11-12**: the dialog initialized from raw storage, so an unknown key such as `closed_beta` was sent back on every save and Zod rejected it. Turning a widget back on then failed silently from the user's view. The client now starts from `savedHiddenWidgets()`, which drops unknown and duplicate keys. Verified against the real stored layout: toggling Goals back on saved `{"hidden":[]}` with no error.
 
