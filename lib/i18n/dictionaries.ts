@@ -205,11 +205,25 @@ const id = {
   labsWidgetShelfTitle: "Widget dasbor",
   labsWidgetShelfDesc:
     "Pilih widget yang tampil di dasbor. Bisa diubah kapan saja.",
+  labsCashForecastTitle: "Prakiraan arus kas",
+  labsCashForecastDesc:
+    "Lihat rencana masuk dan keluar untuk 30 hari ke depan.",
   customizeWidgets: "Atur widget",
   customizeWidgetsTitle: "Widget dasbor",
   customizeWidgetsDesc:
     "Matikan widget yang tidak dipakai. Susunan mengikuti tata letak bawaan.",
   customizeWidgetsDone: "Selesai",
+  cashForecastTitle: "Prakiraan 30 hari",
+  cashForecastDesc:
+    "Rencana masuk dan keluar dari jadwal berulang dan tagihan belum lunas.",
+  cashForecastNet: "Selisih rencana",
+  cashForecastIn: "Rencana masuk",
+  cashForecastOut: "Rencana keluar",
+  cashForecastNext: "Berikutnya",
+  cashForecastEmpty: "Belum ada jadwal atau tagihan dalam 30 hari ke depan.",
+  cashForecastAdd: "Atur pemasukan dan tagihan",
+  cashForecastNote: "Angka rencana, bukan saldo rekening.",
+  cashForecastOverdue: "Terlambat",
   paletteTitle: "Cari",
   paletteDesc: "Cari halaman atau jalankan aksi cepat.",
   palettePlaceholder: "Cari halaman atau aksi",
@@ -1349,11 +1363,25 @@ const en: Dictionary = {
   labsWidgetShelfTitle: "Dashboard widgets",
   labsWidgetShelfDesc:
     "Choose which widgets appear on the dashboard. You can change this anytime.",
+  labsCashForecastTitle: "Cash-flow forecast",
+  labsCashForecastDesc:
+    "See planned in and out for the next 30 days.",
   customizeWidgets: "Customize widgets",
   customizeWidgetsTitle: "Dashboard widgets",
   customizeWidgetsDesc:
     "Turn off widgets you do not use. The order follows the default layout.",
   customizeWidgetsDone: "Done",
+  cashForecastTitle: "30-day forecast",
+  cashForecastDesc:
+    "Planned in and out from recurring schedules and unpaid bills.",
+  cashForecastNet: "Planned net",
+  cashForecastIn: "Planned in",
+  cashForecastOut: "Planned out",
+  cashForecastNext: "Next up",
+  cashForecastEmpty: "Nothing scheduled in the next 30 days.",
+  cashForecastAdd: "Set up income and bills",
+  cashForecastNote: "Planned amounts, not your account balance.",
+  cashForecastOverdue: "Overdue",
   paletteTitle: "Search",
   paletteDesc: "Find a page or run a quick action.",
   palettePlaceholder: "Search pages or actions",

@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { GettingStartedCard } from "@/components/dashboard/getting-started-card";
+import { CashForecastCard } from "@/components/dashboard/cash-forecast-card";
 import { CashFlowChart, type MonthPoint } from "@/components/dashboard/cash-flow-chart";
 import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { EASE_OUT } from "@/components/motion/motion-tokens";
@@ -64,6 +65,7 @@ import type {
   GoalWithProgress,
   TransactionWithCategory,
 } from "@/lib/data";
+import type { CashForecast } from "@/lib/cash-forecast";
 import { namaBulan, namaBulanPendek, tanggalPendek } from "@/lib/format";
 import { savingsAccountTypeLabel } from "@/lib/savings-labels";
 import type { Debt, SavingsAccountBalance } from "@/lib/types";
@@ -82,6 +84,7 @@ interface DashboardOverviewProps {
   accounts: SavingsAccountBalance[];
   debt: Debt | null;
   safeToSpend: SafeToSpend;
+  forecast: CashForecast | null;
   monthEnd: string;
   recentTxs: TransactionWithCategory[];
   layout: DashboardLayout;
@@ -216,6 +219,7 @@ export function DashboardOverview({
   accounts,
   debt,
   safeToSpend,
+  forecast,
   monthEnd,
   recentTxs,
   layout,
@@ -227,6 +231,7 @@ export function DashboardOverview({
   const monthLabel = namaBulan(currentMonth, locale);
 
   const shelfEnabled = useFeature("widget_shelf");
+  const forecastEnabled = useFeature("cash_forecast");
   const [shelfOpen, setShelfOpen] = useState(false);
   const [hiddenWidgets, setHiddenWidgets] = useState<string[]>(() =>
     savedHiddenWidgets(layout),
@@ -792,6 +797,16 @@ export function DashboardOverview({
           );
         })}
       </m.div>
+
+      {forecast && forecastEnabled ? (
+        <m.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.18 }}
+        >
+          <CashForecastCard forecast={forecast} />
+        </m.div>
+      ) : null}
 
       <div
         className={cn(

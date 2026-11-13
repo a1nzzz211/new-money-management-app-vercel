@@ -12,6 +12,7 @@ import type { FeatureStage } from "@/lib/types";
  * recorded in TASK.md. See `docs/test-case/README.md`.
  */
 export const FEATURES = {
+  cash_forecast: { stage: "labs" },
   command_palette: { stage: "labs" },
   widget_shelf: { stage: "labs" },
 } as const satisfies Record<string, { stage: FeatureStage }>;

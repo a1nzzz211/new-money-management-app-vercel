@@ -22,7 +22,9 @@ import {
   safeToSpend,
   type MonthTotals,
 } from "@/lib/analytics";
-import { akhirBulan, bulanIni, rentangBulan } from "@/lib/format";
+import { akhirBulan, bulanIni, hariIni, rentangBulan } from "@/lib/format";
+import { buildCashForecast } from "@/lib/cash-forecast";
+import { isFeatureEnabled } from "@/lib/features";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 
 export default async function DashboardPage() {
@@ -91,6 +93,18 @@ export default async function DashboardPage() {
     upcomingCount: billsDueThisMonth.length,
   });
 
+  const postedRecurringIds = currentMonthTxs
+    .map((tx) => tx.recurring_income_id)
+    .filter((id): id is string => Boolean(id));
+  const forecast = isFeatureEnabled(profile, "cash_forecast")
+    ? buildCashForecast({
+        today: hariIni(),
+        incomes: monthlyIncomes,
+        debts: unpaidDebts,
+        postedRecurringIds,
+      })
+    : null;
+
   const summaryMap = totalsFromSummary(summaryRows);
   const last6Months = rentangBulan(currentMonth, 6);
   const trendData: MonthTotals[] = last6Months.map(
@@ -109,6 +123,7 @@ export default async function DashboardPage() {
       accounts={savingsAccounts}
       debt={unpaidDebts[0] ?? null}
       safeToSpend={safe}
+      forecast={forecast}
       monthEnd={monthEnd}
       recentTxs={recentTxs}
       layout={profile?.dashboard_layout ?? {}}

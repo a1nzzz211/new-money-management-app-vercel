@@ -1850,6 +1850,26 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 ---
 
+### 3.49 Cash-Flow Forecast, Third Lab (2026-11-13)
+
+> **Status**: code shipped 2026-11-13, stage `labs`. Enable in `/pengaturan#labs`. No migration.
+
+**Why**: the dashboard covers this month and “Sisa aman,” but not what is already scheduled before the next payday. Recurring schedules and unpaid payables already hold that data.
+
+- `lib/cash-forecast.ts`: pure `buildCashForecast()` for the next 30 days. Income and bill occurrences clamp to month end, skip past dates, and skip a current-month schedule already posted. Only unpaid `payable` debts count, using `debtRemaining()`.
+- `components/dashboard/cash-forecast-card.tsx`: net planned cash flow, planned in, planned out, every dated item in the window, and an empty state linking to `/pemasukan`.
+- Dashboard computes the forecast only when `isFeatureEnabled(profile, "cash_forecast")`; the card also checks `useFeature("cash_forecast")`. No new query.
+- **Non-goals**: projected ending balance, receivables as income, variable-spend averages, a 60-day window, notifications, schema changes.
+- Copy in `id` and `en`; user-entered schedule names and counterparties stay untranslated.
+
+**Verified 2026-11-13**: 107 tests, `tsc`, `lint`, `build`. With the lab off, `/dashboard` has no card. With it on, the card renders and shows the test account’s active income schedules and two overdue payables. Features restored afterwards.
+
+**Fix 2026-11-13**: the item list was capped at four, so the `11,950,000` planned-in total only showed the `9,500,000` Gaji row. The card now lists every item in the window and shows the `from`–`to` dates, so `9,500,000 + 450,000 + 2,000,000` reconciles with the total.
+
+**Manual QA**: `docs/test-case/cash-forecast.md`.
+
+---
+
 ## 4. Coding Conventions & Guardrails
 
 When working on any task in this repo, agents MUST follow these rules:

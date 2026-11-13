@@ -19,6 +19,10 @@ const LAB_COPY: Record<
   FeatureKey,
   { title: keyof Dictionary; description: keyof Dictionary }
 > = {
+  cash_forecast: {
+    title: "labsCashForecastTitle",
+    description: "labsCashForecastDesc",
+  },
   command_palette: {
     title: "labsCommandPaletteTitle",
     description: "labsCommandPaletteDesc",
