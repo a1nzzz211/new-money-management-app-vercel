@@ -41,24 +41,29 @@ export function CashForecastCard({ forecast }: { forecast: CashForecast }) {
         </div>
       </CardHeader>
 
-      <CardContent className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            {t.cashForecastNet}
-          </p>
-          <p
-            className={cn(
-              "mt-1 text-3xl font-semibold tracking-tight tabular-nums",
-              forecast.net > 0 && "text-positive",
-              forecast.net < 0 && "text-negative",
-            )}
-          >
-            {netSign}
-            {format(Math.abs(forecast.net))}
-          </p>
+      <CardContent className="grid gap-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-10">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              {t.cashForecastNet}
+            </p>
+            <p
+              className={cn(
+                "mt-1 text-3xl font-semibold tracking-tight tabular-nums",
+                forecast.net > 0 && "text-positive",
+                forecast.net < 0 && "text-negative",
+              )}
+            >
+              {netSign}
+              {format(Math.abs(forecast.net))}
+            </p>
+            <p className="mt-2 text-[10px] text-muted-foreground">
+              {t.cashForecastNote}
+            </p>
+          </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-lg border bg-muted/20 p-3">
+          <div className="grid grid-cols-2 gap-4 sm:shrink-0 sm:gap-8">
+            <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 {t.cashForecastIn}
               </p>
@@ -67,7 +72,7 @@ export function CashForecastCard({ forecast }: { forecast: CashForecast }) {
                 {format(forecast.incoming)}
               </p>
             </div>
-            <div className="rounded-lg border bg-muted/20 p-3">
+            <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-muted-foreground">
                 {t.cashForecastOut}
               </p>
@@ -77,10 +82,6 @@ export function CashForecastCard({ forecast }: { forecast: CashForecast }) {
               </p>
             </div>
           </div>
-
-          <p className="mt-3 text-[10px] text-muted-foreground">
-            {t.cashForecastNote}
-          </p>
         </div>
 
         <div>
@@ -89,7 +90,7 @@ export function CashForecastCard({ forecast }: { forecast: CashForecast }) {
           </p>
 
           {forecast.items.length > 0 ? (
-            <ul className="mt-2 divide-y">
+            <ul className="mt-2 max-h-60 divide-y overflow-y-auto overscroll-contain">
               {forecast.items.map((item) => (
                 <li
                   key={`${item.kind}-${item.id}-${item.date}`}

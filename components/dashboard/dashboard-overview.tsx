@@ -422,7 +422,9 @@ export function DashboardOverview({
   const showDebt = showWidget("debt");
   const leftVisible =
     showTrend || showCategories || showRecent || !gettingStarted.dismissed;
-  const rightVisible = showBudgets || showGoals || showAccounts || showDebt;
+  const forecastVisible = Boolean(forecast) && forecastEnabled;
+  const rightVisible =
+    showBudgets || showGoals || showAccounts || showDebt || forecastVisible;
 
   return (
     <div className="flex flex-col gap-4">
@@ -798,19 +800,9 @@ export function DashboardOverview({
         })}
       </m.div>
 
-      {forecast && forecastEnabled ? (
-        <m.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.18 }}
-        >
-          <CashForecastCard forecast={forecast} />
-        </m.div>
-      ) : null}
-
       <div
         className={cn(
-          "grid gap-4",
+          "grid grid-cols-1 gap-4",
           leftVisible && rightVisible && "xl:grid-cols-[1.55fr_1fr]",
           !leftVisible && !rightVisible && "hidden",
         )}
@@ -990,13 +982,13 @@ export function DashboardOverview({
                             <p className="truncate text-sm font-medium">
                               {transaction.name}
                             </p>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="truncate text-[11px] text-muted-foreground">
                               {transaction.meta}
                             </p>
                           </div>
                           <span
                             className={cn(
-                              "font-mono text-sm font-semibold tabular-nums",
+                              "shrink-0 font-mono text-sm font-semibold tabular-nums",
                               transaction.type === "savings"
                                 ? "text-info"
                                 : transaction.type === "debt"
@@ -1030,6 +1022,16 @@ export function DashboardOverview({
         </div>
 
         <div className={cn("flex flex-col gap-4", !rightVisible && "hidden")}>
+          {forecast && forecastEnabled ? (
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.2 }}
+            >
+              <CashForecastCard forecast={forecast} />
+            </m.div>
+          ) : null}
+
           <m.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

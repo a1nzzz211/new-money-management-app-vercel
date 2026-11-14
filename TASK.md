@@ -1866,6 +1866,10 @@ Users who already created a custom `Hutang/Piutang` category next to the default
 
 **Fix 2026-11-13**: the item list was capped at four, so the `11,950,000` planned-in total only showed the `9,500,000` Gaji row. The card now lists every item in the window and shows the `from`–`to` dates, so `9,500,000 + 450,000 + 2,000,000` reconciles with the total.
 
+**Fix 2026-11-14**: the card was a full-width band above the two-column grid, and at `lg` it split into two columns of unequal height, so at 1920 px it was 1616 px wide with a tall void under the summary. It is now the first card in the right rail (627 px at 1920, 376 px at 1280), so the rows sit at card width and the band is gone. The body is one column at every width: planned net, then planned in/out beside it where the rail is wide enough, the note under it, and Next up below. Next up caps at `max-h-60` and scrolls, so a busy month no longer pushes the dashboard down. The card is still gated only by the `cash_forecast` lab, not by the widget shelf.
+
+The rail grid also gained `grid-cols-1`: the single implicit column had been growing to the min-content of Recent Transactions (411 px), so every card on a 390 px screen rendered 21 px wider than the viewport and was clipped. Recent Transactions now truncates its meta line and pins its amount, which keeps the row shrinkable.
+
 **Manual QA**: `docs/test-case/cash-forecast.md`.
 
 ---
