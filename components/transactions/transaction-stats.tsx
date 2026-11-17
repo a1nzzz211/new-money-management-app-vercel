@@ -4,7 +4,7 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
+  VaultIcon,
   WalletIcon,
 } from "lucide-react";
 import { Money } from "@/components/shared/money";
@@ -55,7 +55,7 @@ export function TransactionStats({
     {
       label: t.savingsNet,
       value: <Money value={savings} />,
-      icon: PiggyBankIcon,
+      icon: VaultIcon,
       iconTone: "bg-info/10 text-info",
       valueTone: "text-info",
       note: (

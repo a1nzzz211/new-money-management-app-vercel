@@ -50,8 +50,8 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
   TargetIcon,
+  VaultIcon,
   WalletIcon,
 } from "lucide-react";
 
@@ -110,7 +110,7 @@ const TABS: Array<{
   {
     value: "savings",
     labelKey: "typeSavings",
-    icon: PiggyBankIcon,
+    icon: VaultIcon,
     activeClass: "text-info ",
   },
   {

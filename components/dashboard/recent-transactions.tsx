@@ -8,7 +8,7 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
+  VaultIcon,
 } from "lucide-react";
 
 interface RecentTransactionsProps {
@@ -66,7 +66,7 @@ export function RecentTransactions({
                 {isIncome ? (
                   <ArrowDownLeftIcon className="size-4" />
                 ) : isSavings ? (
-                  <PiggyBankIcon className="size-4" />
+                  <VaultIcon className="size-4" />
                 ) : isDebt ? (
                   <HandCoinsIcon className="size-4" />
                 ) : (

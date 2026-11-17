@@ -27,7 +27,7 @@ import {
   ArrowUpRightIcon,
   CopyIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
+  VaultIcon,
   PencilIcon,
   Trash2Icon,
   ChevronLeftIcon,
@@ -56,7 +56,7 @@ function TypeIcon({ tx }: { tx: TransactionWithCategory }) {
   const Icon = isIncome
     ? ArrowDownLeftIcon
     : isSavings
-      ? PiggyBankIcon
+      ? VaultIcon
       : isDebt
         ? HandCoinsIcon
         : ArrowUpRightIcon;
@@ -112,7 +112,7 @@ function TypeBadge({
         variant="secondary"
         className="gap-1 border-transparent bg-info/10 text-xs font-medium text-info"
       >
-        <PiggyBankIcon className="size-3" />
+        <VaultIcon className="size-3" />
         {isSavingsWithdrawal ? t.withdrawal : t.deposit}
       </Badge>
     );

@@ -6,10 +6,10 @@ import {
   HandCoinsIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
-  PiggyBankIcon,
   SettingsIcon,
   SparklesIcon,
   TargetIcon,
+  VaultIcon,
 } from "lucide-react";
 import type { GuideTour, MainGuideStep } from "@/lib/guide-tours";
 
@@ -329,7 +329,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
     route: "/tabungan",
     label: "Savings",
     description: "Manage bank, time deposit, and investment accounts.",
-    icon: PiggyBankIcon,
+    icon: VaultIcon,
     steps: [
       {
         target: '[data-tour="tabungan-header"]',

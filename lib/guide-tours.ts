@@ -12,10 +12,10 @@ import {
   HandCoinsIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
-  PiggyBankIcon,
   SettingsIcon,
   SparklesIcon,
   TargetIcon,
+  VaultIcon,
 } from "lucide-react";
 
 export const MAIN_STEP_KEY = "money-tracker-guide-step";
@@ -383,7 +383,7 @@ export const GUIDE_TOURS: GuideTour[] = [
     route: "/tabungan",
     label: "Tabungan",
     description: "Kelola rekening bank, deposito, dan investasi.",
-    icon: PiggyBankIcon,
+    icon: VaultIcon,
     steps: [
       {
         target: '[data-tour="tabungan-header"]',

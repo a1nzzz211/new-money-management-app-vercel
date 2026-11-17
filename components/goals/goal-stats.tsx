@@ -3,7 +3,7 @@ import { Money } from "@/components/shared/money";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { GoalWithProgress } from "@/lib/data";
 import type { AppLocale } from "@/lib/types";
-import { PiggyBankIcon, TargetIcon, TrendingUpIcon } from "lucide-react";
+import { VaultIcon, TargetIcon, TrendingUpIcon } from "lucide-react";
 
 interface GoalStatsProps {
   goals: GoalWithProgress[];
@@ -32,7 +32,7 @@ export function GoalStats({ goals, locale }: GoalStatsProps) {
       <MetricCard
         label={t.totalCollected}
         value={<Money value={totalSaved} />}
-        icon={PiggyBankIcon}
+        icon={VaultIcon}
         tone="positive"
       />
       <MetricCard

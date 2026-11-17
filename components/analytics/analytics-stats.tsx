@@ -7,7 +7,7 @@ import {
   ArrowDownLeftIcon,
   ArrowUpRightIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
+  VaultIcon,
   WalletMinimalIcon,
 } from "lucide-react";
 
@@ -44,7 +44,7 @@ export function AnalyticsStats({
       <MetricCard
         label={t.totalSavingsStat}
         value={<Money value={savings} />}
-        icon={PiggyBankIcon}
+        icon={VaultIcon}
         tone="info"
       />
       <MetricCard

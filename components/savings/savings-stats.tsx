@@ -6,7 +6,7 @@ import {
   ArrowDownToLineIcon,
   ArrowUpFromLineIcon,
   LandmarkIcon,
-  PiggyBankIcon,
+  VaultIcon,
 } from "lucide-react";
 
 interface SavingsStatsProps {
@@ -33,7 +33,7 @@ export function SavingsStats({
       <MetricCard
         label={t.totalBalance}
         value={<Money value={total} />}
-        icon={PiggyBankIcon}
+        icon={VaultIcon}
         tone="info"
       />
       <MetricCard

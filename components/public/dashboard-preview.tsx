@@ -5,8 +5,8 @@ import { m } from "motion/react";
 import {
   ArrowLeftRightIcon,
   LayoutDashboardIcon,
-  PiggyBankIcon,
   TargetIcon,
+  VaultIcon,
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
@@ -24,7 +24,7 @@ const ICONS: Record<PreviewSectionId, LucideIcon> = {
   dashboard: LayoutDashboardIcon,
   transactions: ArrowLeftRightIcon,
   budgets: TargetIcon,
-  savings: PiggyBankIcon,
+  savings: VaultIcon,
 };
 
 const STRIP = [

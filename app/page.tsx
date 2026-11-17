@@ -6,8 +6,8 @@ import {
   ArrowRightIcon,
   BarChart3Icon,
   CheckCircle2Icon,
-  PiggyBankIcon,
   TargetIcon,
+  VaultIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -47,7 +47,7 @@ export default async function HomePage() {
     {
       title: t.landingHighlightProgressTitle,
       description: t.landingHighlightProgressDesc,
-      icon: PiggyBankIcon,
+      icon: VaultIcon,
       tone: "bg-warning/10 text-warning",
     },
     {

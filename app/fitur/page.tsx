@@ -9,8 +9,8 @@ import {
   CheckCircle2Icon,
   GlobeIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
   TargetIcon,
+  VaultIcon,
 } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { RevealCss } from "@/components/motion/reveal-css";
@@ -54,7 +54,7 @@ export default async function FiturPage() {
     {
       title: t.fiturFeature3Title,
       description: t.fiturFeature3Desc,
-      icon: PiggyBankIcon,
+      icon: VaultIcon,
       tone: "bg-warning/10 text-warning",
       span: "lg:col-span-2",
       image: "/features/goals.png",

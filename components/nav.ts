@@ -3,7 +3,7 @@ import {
   ArrowLeftRightIcon,
   TargetIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
+  VaultIcon,
   BanknoteIcon,
   BarChart3Icon,
   type LucideIcon,
@@ -22,7 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/pemasukan", labelKey: "navIncome", icon: BanknoteIcon },
   { href: "/anggaran", labelKey: "navBudgets", icon: TargetIcon },
   { href: "/hutang", labelKey: "navDebts", icon: HandCoinsIcon },
-  { href: "/tabungan", labelKey: "navSavings", icon: PiggyBankIcon },
+  { href: "/tabungan", labelKey: "navSavings", icon: VaultIcon },
   { href: "/goals", labelKey: "navGoals", icon: TargetIcon },
   { href: "/analisis", labelKey: "navReports", icon: BarChart3Icon },
 ];

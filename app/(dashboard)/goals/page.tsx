@@ -18,7 +18,7 @@ import { GoalList } from "@/components/goals/goal-list";
 import { GOAL_STATUSES } from "@/lib/validation";
 import type { GoalStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { PiggyBankIcon } from "lucide-react";
+import { VaultIcon } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDashboardI18n();
@@ -79,7 +79,7 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
               "gap-1.5",
             )}
           >
-            <PiggyBankIcon className="size-4" />
+            <VaultIcon className="size-4" />
             {t.viewSavings}
           </Link>
         }

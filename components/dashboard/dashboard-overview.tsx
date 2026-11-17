@@ -9,10 +9,10 @@ import {
   BarChart3Icon,
   CalendarClockIcon,
   HandCoinsIcon,
-  PiggyBankIcon,
   PlusIcon,
   SlidersHorizontalIcon,
   TargetIcon,
+  VaultIcon,
   WalletIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -328,7 +328,7 @@ export function DashboardOverview({
       const icon = isIncome
         ? ArrowDownLeftIcon
         : isSavings
-          ? PiggyBankIcon
+          ? VaultIcon
           : isDebt
             ? HandCoinsIcon
             : ArrowUpRightIcon;
@@ -750,7 +750,7 @@ export function DashboardOverview({
           {
             label: t.navSavings,
             value: format(curTotals.savings),
-            icon: PiggyBankIcon,
+            icon: VaultIcon,
             tone: "bg-info/10 text-info",
             trend: percent0.format(curTotals.savingsRate),
             trendTone: "text-info",

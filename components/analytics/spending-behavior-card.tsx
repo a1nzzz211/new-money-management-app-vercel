@@ -11,7 +11,7 @@ import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { tanggalPendek } from "@/lib/format";
 import type { BudgetAdherence, LargestTx } from "@/lib/analytics";
-import { CalendarIcon, PiggyBankIcon, TargetIcon, TrendingDownIcon } from "lucide-react";
+import { CalendarIcon, VaultIcon, TargetIcon, TrendingDownIcon } from "lucide-react";
 
 interface SpendingBehaviorCardProps {
   largest: LargestTx | null;
@@ -81,7 +81,7 @@ export function SpendingBehaviorCard({
 
           <div className="flex items-start gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-info/10 text-info ">
-              <PiggyBankIcon className="size-4" />
+              <VaultIcon className="size-4" />
             </div>
             <div className="min-w-0 space-y-0.5">
               <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
