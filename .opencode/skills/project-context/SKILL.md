@@ -56,7 +56,7 @@ Dashboard routes live in `app/(dashboard)/<name>/page.tsx`. Each has `loading.ts
 | `rate_limits` | export/prune throttling |
 | `feature_events` | per-user Labs use and votes; append-only, RLS |
 
-Migrations `supabase/migrations/0001…0017` in order: init, hardening, preferences, debts, product feedback, debt/category follow-up, atomic debt RPCs, debt proceeds category, manual income posting, rate limits, prune RPC, notifications, debt direction, receivable payments, recurring bill schedules, month-end paydays, debt category rename. All are applied to the linked project.
+Migrations `supabase/migrations/0001…0020` in order: init, hardening, preferences, debts, product feedback, debt/category follow-up, atomic debt RPCs, debt proceeds category, manual income posting, rate limits, prune RPC, notifications, debt direction, receivable payments, recurring bill schedules, month-end paydays, debt category rename, feature labs, dashboard layout, savings-funded expense. All are applied to the linked project. A second Supabase project serves preview deployments; see `docs/preview-environment.md`.
 
 ## Reads (`lib/data.ts`)
 

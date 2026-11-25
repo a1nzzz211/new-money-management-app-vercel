@@ -134,6 +134,8 @@ If you access the dev server through a VS Code/Codespaces tunnel, set `NEXT_PUBL
 Production deployment: **https://new-money-management-app-vercel.vercel.app**  
 Active Git repository: `a1nzzz211/new-money-management-app-vercel` (connected to the Vercel project, so pushes to `main` auto-deploy). The original `a1nzzz211/new-money-management-app` repository is superseded.
 
+Preview deployments use a separate Supabase project and password sign-in, so they can never touch production data. The full setup and verification checklist lives in [docs/preview-environment.md](docs/preview-environment.md).
+
 Before deploying, complete this checklist:
 
 1. **Environment variables** (Vercel → Project Settings → Environment Variables, for **Production** and **Preview**):
@@ -151,7 +153,7 @@ Before deploying, complete this checklist:
    - For preview deployments, also add a preview pattern such as `https://*-<team-slug>.vercel.app/**`, or set `NEXT_PUBLIC_SITE_URL` per preview environment.
    - **Session lifetime (Free tier):** Supabase session time-box, inactivity timeout, and single-session enforcement are Pro-only. On Free, sessions last until sign-out; access tokens still expire in 1 hour and refresh tokens rotate through `proxy.ts`. For a hard 7-day cap, upgrade to Pro or add an app-level session cap.
 3. **Google OAuth**: keep the Supabase callback `https://<project-ref>.supabase.co/auth/v1/callback` in Google Cloud Console → Credentials → Authorized redirect URIs. The Vercel domain is configured only in Supabase, not in Google Cloud.
-4. **Database migrations**:
+4. **Database migrations**: apply every file in `supabase/migrations/` in numeric order (`0001` through `0020`). They are idempotent. The notes below cover the migrations that need extra context.
    - Fresh project: run `supabase/migrations/0001_init.sql`.
    - Existing project: run `supabase/migrations/0002_hardening.sql` (safe to re-run). Applied to the production project on 2026-10-31.
    - Profile settings: run `supabase/migrations/0003_profile_preferences.sql` (safe to re-run) before using `/pengaturan`; it adds `profiles.locale`/`theme`, the currency check, and the `avatars` bucket with per-user storage RLS.
@@ -163,7 +165,11 @@ Before deploying, complete this checklist:
    - Manual income posting: run `supabase/migrations/0009_manual_income_posting.sql` (safe to re-run) after `0008` so the manual posting action can include schedules with `auto_post = false`.
    - Rate limits: run `supabase/migrations/0010_rate_limits.sql` (safe to re-run) after `0009`; it adds the per-user fixed-window counter used by exports and avatar uploads.
    - Data prune: run `supabase/migrations/0011_prune_financial_data.sql` (safe to re-run) after `0010`; it adds the `prune_financial_data()` RPC used by Settings → Hapus Data Keuangan.
+   - Notifications and later feature work: `0012_notifications.sql` through `0016_month_end_payday.sql` add notification preferences, debt direction, receivable payments, recurring bill schedules, and month-end paydays. `0018_feature_labs.sql` and `0019_dashboard_layout.sql` add the Labs registry and dashboard layout columns. Apply them in order with the rest.
    - Category rename: run `supabase/migrations/0017_rename_debt_category.sql` (safe to re-run) after `0016`; it renames the default "Hutang/Tagihan" category to "Hutang/Piutang" and points `pay_debt()`/`record_debt()` at a shared resolver that accepts both names.
+   - Savings-funded expense: run `supabase/migrations/0020_savings_funded_expense.sql` (safe to re-run) after `0019` before enabling the `savings_funded_expense` lab; it adds `transactions.linked_transaction_id` and the `record_savings_funded_expense()` RPC.
+   - Auto savings: run `supabase/migrations/0021_auto_savings.sql` (safe to re-run) after `0020` before enabling the `auto_savings` lab; it adds `savings_rules`, `savings_rule_settlements`, and the `settle_auto_savings()` RPC.
+   - Bills and utilities category: run `supabase/migrations/0022_bills_utilities_category.sql` (safe to re-run) after `0021`; it seeds the default "Tagihan & Utilitas" category for existing profiles and new signups.
 5. **Export size limit**: Vercel caps Function response bodies at **4.5 MB**. Exports are capped at **10,000 rows** (`EXPORT_ROW_LIMIT`); larger ranges return a `400` asking the user to narrow the dates instead of failing mid-download.
 6. **Rate limiting (free tier)**:
    - Add one **Vercel WAF rate-limit rule** (Hobby allows one): Project → Firewall → Configure → New Rule. Match **Path contains** `/api/export`, action **Rate Limit**, fixed window **10 requests / 60 seconds** keyed by **IP**, respond with `429`. This blocks abusive traffic before it reaches the function.
@@ -180,7 +186,6 @@ Before deploying, complete this checklist:
 Notes:
 - `.env.local` is gitignored; never commit it or copy its tunnel URL into Vercel.
 - Node 22.x is recommended (Vercel default). Optionally pin it with `"engines": { "node": "22.x" }` in `package.json`.
-- The tunnel settings in `next.config.ts` (`allowedDevOrigins`, `experimental.serverActions.allowedOrigins`) are harmless in production.
 
 ## PWA / install
 

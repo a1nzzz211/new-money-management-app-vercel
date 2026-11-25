@@ -1872,6 +1872,55 @@ The rail grid also gained `grid-cols-1`: the single implicit column had been gro
 
 **Manual QA**: `docs/test-case/cash-forecast.md`.
 
+### 3.50 Savings-Funded Expense, Fourth Lab (2026-11-17)
+
+> **Status**: code shipped 2026-11-17, stage `labs`. Migration `0020_savings_funded_expense.sql` must be applied before the option works. Enable in `/pengaturan#labs`.
+
+- A new expense can pick a money source: this month's cash flow or a savings account. The switch appears only when creating an expense, never when editing.
+- The RPC `record_savings_funded_expense()` inserts the expense and a linked withdrawal in one transaction. `transactions.linked_transaction_id` links the pair, is unique per parent, and cascades on delete.
+- Budget rules still apply to the expense. The withdrawal is capped by the account balance. Archived accounts are not offered and are rejected on the server.
+- Editing a funded expense moves amount, date and description onto the withdrawal, with the current withdrawal credited back first. Changing its type is rejected. Editing or deleting the withdrawal directly is rejected, because the expense owns the pair.
+- Spending from savings does not change the month's net cash flow: the expense and the withdrawal cancel out, and the account balance drops.
+- Copy in `id` and `en`. User-entered account names stay untranslated.
+- **Non-goals**: funding debt payments, goal contributions, income, or recurring schedules. Changing the source of an existing expense. Hiding linked rows from the ledger.
+
+**Verified 2026-11-17**: `tsc`, 109 tests, `lint`, `build`. **2026-11-18:** `0020` is applied. A 100,000,000 expense attempt from the form wrote no row.
+
+**Manual QA**: `docs/test-case/savings-funded-expense.md`.
+
+### 3.51 Budget Preview and Menu Order (2026-11-18)
+
+> **Status**: code shipped 2026-11-18, stage `labs` (`budget_preview`). No migration.
+
+- The transaction form shows the selected category's budget for the transaction date's month: remaining, spent of limit, a usage bar, and the projected remainder after the typed amount.
+- Works on create and edit. On edit, the current row is excluded from spent.
+- The bar turns amber at 80% and red over the limit. Strict budgets add a line when the transaction would be rejected.
+- Percent budgets use the month income base. With no base, the card stays hidden.
+- Data comes from `getBudgetPreviews`, one call per dialog open or month change. It reuses `budgetStatuses`, so the numbers match `/anggaran`. No cost on the normal `/transaksi` render.
+- Menu order is now Dashboard, Transaksi, Anggaran, Tabungan, Hutang, Pemasukan, Analisis, Goals across the sidebar, mobile drawer and command palette. Recording and the budget check come first, while setup-once pages move down.
+- **Non-goals**: budget preview for other entry types, editing budgets from the form, telemetry-driven or per-user menu order.
+
+**Verified 2026-11-18**: `tsc`, 117 tests, `lint`, `build`.
+
+**Manual QA**: `docs/test-case/budget-preview.md`.
+
+---
+
+### 3.52 Auto Savings Rules (2026-11-25)
+
+**Status**: code complete, awaiting application of migration `0021` and a
+release request.
+
+- Standing percentage rules in `/anggaran`, one per savings account.
+- Automatic settlement from received income via `0021_auto_savings.sql`.
+- Expense budgets and savings rules share one 100% allocation. The savings
+  dialog shows the remaining percentage after expense budgets and active
+  savings rules, and the server enforces the same combined cap.
+- Lab key `auto_savings`, off by default.
+- Parked: named budget templates or loadouts. Revisit after real use. If
+  built, start with expense-only templates and keep savings rules standing.
+- Manual QA: `docs/test-case/auto-savings.md`.
+
 ---
 
 ## 4. Coding Conventions & Guardrails
