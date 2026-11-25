@@ -19,6 +19,14 @@ const LAB_COPY: Record<
   FeatureKey,
   { title: keyof Dictionary; description: keyof Dictionary }
 > = {
+  auto_savings: {
+    title: "labsAutoSavingsTitle",
+    description: "labsAutoSavingsDesc",
+  },
+  budget_preview: {
+    title: "labsBudgetPreviewTitle",
+    description: "labsBudgetPreviewDesc",
+  },
   cash_forecast: {
     title: "labsCashForecastTitle",
     description: "labsCashForecastDesc",
@@ -26,6 +34,10 @@ const LAB_COPY: Record<
   command_palette: {
     title: "labsCommandPaletteTitle",
     description: "labsCommandPaletteDesc",
+  },
+  savings_funded_expense: {
+    title: "labsSavingsFundingTitle",
+    description: "labsSavingsFundingDesc",
   },
   widget_shelf: {
     title: "labsWidgetShelfTitle",
@@ -35,8 +47,10 @@ const LAB_COPY: Record<
 
 export function LabsCard({
   features,
+  votes,
 }: {
   features: Record<string, boolean>;
+  votes: Record<string, "helpful" | "not_helpful">;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -44,12 +58,17 @@ export function LabsCard({
     {},
   );
   const [pending, setPending] = React.useState<FeatureKey | null>(null);
-  const [voted, setVoted] = React.useState<FeatureKey | null>(null);
+  const [voted, setVoted] = React.useState<Record<string, boolean>>({});
 
   // Props stay the source of truth. The override only bridges the gap between
   // the click and the refreshed server render.
   const isOn = (key: FeatureKey) =>
     overrides[key] ?? features[key] === true;
+
+  // A standing vote survives a refresh through the server prop. The local map
+  // covers the gap between the click and the next server render.
+  const hasVoted = (key: FeatureKey) =>
+    voted[key] === true || Boolean(votes[key]);
 
   const toggle = (key: FeatureKey, next: boolean) => {
     setOverrides((current) => ({ ...current, [key]: next }));
@@ -79,7 +98,7 @@ export function LabsCard({
       toastError(result.error);
       return;
     }
-    setVoted(key);
+    setVoted((current) => ({ ...current, [key]: true }));
   };
 
   return (
@@ -102,7 +121,7 @@ export function LabsCard({
               </p>
 
               {on ? (
-                voted === key ? (
+                hasVoted(key) ? (
                   <p className="pt-1 text-xs text-muted-foreground">
                     {t.labsThanks}
                   </p>

@@ -595,13 +595,19 @@ export async function setFeatureFlag(values: {
   const { key, kind, note } = parsed.data;
 
   if (kind === "helpful" || kind === "not_helpful") {
-    const opposite = kind === "helpful" ? "not_helpful" : "helpful";
-    await supabase
+    // A vote is standing state, not an append-only event. Replacing the
+    // previous vote keeps one row per feature and makes a repeat click
+    // idempotent instead of hitting the vote unique index.
+    const { error: deleteError } = await supabase
       .from("feature_events")
       .delete()
       .eq("user_id", user.id)
       .eq("feature_key", key)
-      .eq("kind", opposite);
+      .in("kind", ["helpful", "not_helpful"]);
+
+    if (deleteError) {
+      return { ok: false, error: "Gagal menyimpan masukan" };
+    }
   }
 
   const { error } = await supabase.from("feature_events").insert({
@@ -612,6 +618,10 @@ export async function setFeatureFlag(values: {
   });
 
   if (error) {
+    // A concurrent click may have written the same standing vote first.
+    if (error.code === "23505" && (kind === "helpful" || kind === "not_helpful")) {
+      return { ok: true };
+    }
     return { ok: false, error: "Gagal menyimpan masukan" };
   }
 

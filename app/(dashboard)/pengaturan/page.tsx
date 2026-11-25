@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { CalendarIcon, MailIcon } from "lucide-react";
 import {
   BellIcon,
@@ -10,13 +9,11 @@ import {
   UserIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getProfile } from "@/lib/data";
 import { getCategoryUsageCounts, listCategories } from "@/lib/data";
 import { getNotificationPreferences } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
 import { tanggalPendekWaktu } from "@/lib/format";
-import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getDashboardI18n } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/shared/page-header";
 import { AvatarUploader } from "@/components/settings/avatar-uploader";
@@ -46,17 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PengaturanPage() {
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const profile = await getProfile(supabase, user.id);
-  const t = getDictionary(profile?.locale ?? "id");
+  const { locale, t, profile } = await getDashboardI18n();
 
   if (!profile) {
     return (
@@ -72,17 +59,35 @@ export default async function PengaturanPage() {
     );
   }
 
-  const [avatarUrl, rates, notificationPreferences] = await Promise.all([
+  const [
+    avatarUrl,
+    rates,
+    notificationPreferences,
+    featureVotes,
+    categories,
+  ] = await Promise.all([
     resolveAvatarUrl(supabase, profile.avatar_url),
     getRates(),
-    getNotificationPreferences(supabase, user.id),
+    getNotificationPreferences(supabase, profile.id),
+    supabase
+      .from("feature_events")
+      .select("feature_key, kind")
+      .eq("user_id", profile.id)
+      .in("kind", ["helpful", "not_helpful"]),
+    listCategories(supabase),
   ]);
-  const categories = await listCategories(supabase);
+
+  const votes = Object.fromEntries(
+    (
+      (featureVotes.data as
+        | Array<{ feature_key: string; kind: "helpful" | "not_helpful" }>
+        | null) ?? []
+    ).map((row) => [row.feature_key, row.kind]),
+  ) as Record<string, "helpful" | "not_helpful">;
   const usageCounts = await getCategoryUsageCounts(
     supabase,
     categories.map((category) => category.id),
   );
-  const locale = profile.locale;
   const name = profile.display_name ?? t.guest;
   const memberSince = tanggalPendekWaktu(profile.created_at, locale);
 
@@ -146,17 +151,13 @@ export default async function PengaturanPage() {
             <CardDescription>{t.profileDesc}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
-            <AvatarUploader
-              name={name}
-              avatarUrl={avatarUrl}
-              locale={locale}
-            />
+            <AvatarUploader name={name} avatarUrl={avatarUrl} />
 
             <div className="flex flex-col gap-2 text-sm">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <MailIcon className="size-4 shrink-0" />
                 <span className="truncate">
-                  {profile.email ?? user.email ?? "-"}
+                  {profile.email ?? "-"}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -168,10 +169,7 @@ export default async function PengaturanPage() {
             </div>
 
             <div className="border-t pt-4">
-              <ProfileForm
-                displayName={profile.display_name ?? ""}
-                locale={locale}
-              />
+              <ProfileForm displayName={profile.display_name ?? ""} />
             </div>
           </CardContent>
         </Card>
@@ -212,7 +210,7 @@ export default async function PengaturanPage() {
             <CardDescription>{t.labsDesc}</CardDescription>
           </CardHeader>
           <CardContent>
-            <LabsCard features={profile.features ?? {}} />
+            <LabsCard features={profile.features ?? {}} votes={votes} />
           </CardContent>
         </Card>
       </div>
@@ -239,7 +237,7 @@ export default async function PengaturanPage() {
       </div>
 
       <div data-tour="pengaturan-danger">
-        <PruneDataCard locale={locale} />
+        <PruneDataCard />
       </div>
         </div>
       </div>
