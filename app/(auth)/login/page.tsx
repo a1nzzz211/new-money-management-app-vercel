@@ -19,7 +19,7 @@ export default async function LoginPage({
   searchParams: Promise<{ deleted?: string }>;
 }) {
   const params = await searchParams;
-  const { locale, t } = await getServerI18n();
+  const { t } = await getServerI18n();
 
   const benefits = [
     t.landingHighlightRecordTitle,
@@ -87,7 +87,7 @@ export default async function LoginPage({
               {t.fiturHome}
             </Link>
 
-            <LoginPanel deleted={params.deleted === "1"} locale={locale} />
+            <LoginPanel deleted={params.deleted === "1"} />
           </div>
         </section>
       </main>

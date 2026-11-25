@@ -19,10 +19,10 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", labelKey: "navDashboard", icon: LayoutDashboardIcon },
   { href: "/transaksi", labelKey: "navTransactions", icon: ArrowLeftRightIcon },
-  { href: "/pemasukan", labelKey: "navIncome", icon: BanknoteIcon },
   { href: "/anggaran", labelKey: "navBudgets", icon: TargetIcon },
-  { href: "/hutang", labelKey: "navDebts", icon: HandCoinsIcon },
   { href: "/tabungan", labelKey: "navSavings", icon: VaultIcon },
-  { href: "/goals", labelKey: "navGoals", icon: TargetIcon },
+  { href: "/hutang", labelKey: "navDebts", icon: HandCoinsIcon },
+  { href: "/pemasukan", labelKey: "navIncome", icon: BanknoteIcon },
   { href: "/analisis", labelKey: "navReports", icon: BarChart3Icon },
+  { href: "/goals", labelKey: "navGoals", icon: TargetIcon },
 ];

@@ -7,11 +7,16 @@ import {
   AlertTriangleIcon,
   FileTextIcon,
   Loader2Icon,
+  MailIcon,
 } from "lucide-react";
+import { cn } from "cn";
 import { signInWithGoogle } from "@/lib/auth/actions";
-import { isPasswordLoginEnabled } from "@/lib/auth/password-login";
+import {
+  isGoogleLoginEnabled,
+  isPasswordLoginEnabled,
+} from "@/lib/auth/password-login";
 import { HudCorners } from "@/components/public/hud-corners";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -21,8 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 
 function GoogleIcon() {
   return (
@@ -38,13 +42,11 @@ function GoogleIcon() {
 function TermsDialog({
   open,
   onOpenChange,
-  locale,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  locale: AppLocale;
 }) {
-  const t = getDictionary(locale);
+  const { t } = useI18n();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -105,15 +107,15 @@ function TermsDialog({
 
 export function LoginPanel({
   deleted = false,
-  locale,
 }: {
   deleted?: boolean;
-  locale: AppLocale;
 }) {
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const [agreed, setAgreed] = React.useState(false);
   const [termsOpen, setTermsOpen] = React.useState(false);
   const [isPending, startTransition] = React.useTransition();
+  const googleEnabled = isGoogleLoginEnabled();
+  const passwordEnabled = isPasswordLoginEnabled();
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -146,56 +148,66 @@ export function LoginPanel({
             </p>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
-            <Button
-              type="submit"
-              className="w-full gap-2"
-              size="lg"
-              disabled={!agreed || isPending}
-            >
-              {isPending ? (
-                <Loader2Icon className="size-4 animate-spin" />
-              ) : (
-                <GoogleIcon />
-              )}
-              {isPending ? t.loginRedirecting : t.loginContinue}
-            </Button>
+          {googleEnabled ? (
+            <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
+              <Button
+                type="submit"
+                className="w-full gap-2"
+                size="lg"
+                disabled={!agreed || isPending}
+              >
+                {isPending ? (
+                  <Loader2Icon className="size-4 animate-spin" />
+                ) : (
+                  <GoogleIcon />
+                )}
+                {isPending ? t.loginRedirecting : t.loginContinue}
+              </Button>
 
-            <div className="flex items-start gap-2 text-left">
-              <input
-                id="login-terms"
-                type="checkbox"
-                checked={agreed}
-                onChange={(event) => setAgreed(event.target.checked)}
-                disabled={isPending}
-                className="mt-0.5 size-4 shrink-0 rounded border-input accent-brand"
-              />
-              <div className="space-y-1">
-                <Label
-                  htmlFor="login-terms"
-                  className="text-xs font-normal leading-relaxed text-muted-foreground"
-                >
-                  {t.loginAgree}
-                </Label>
-                <button
-                  type="button"
-                  onClick={() => setTermsOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline"
-                >
-                  <FileTextIcon className="size-3" />
-                  {t.loginReadTerms}
-                </button>
+              <div className="flex items-start gap-2 text-left">
+                <input
+                  id="login-terms"
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(event) => setAgreed(event.target.checked)}
+                  disabled={isPending}
+                  className="mt-0.5 size-4 shrink-0 rounded border-input accent-brand"
+                />
+                <div className="space-y-1">
+                  <Label
+                    htmlFor="login-terms"
+                    className="text-xs font-normal leading-relaxed text-muted-foreground"
+                  >
+                    {t.loginAgree}
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => setTermsOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-brand underline-offset-4 hover:underline"
+                  >
+                    <FileTextIcon className="size-3" />
+                    {t.loginReadTerms}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            {!agreed ? (
-              <p className="text-center text-xs text-muted-foreground">
-                {t.loginMustAgree}
-              </p>
-            ) : null}
-          </form>
+              {!agreed ? (
+                <p className="text-center text-xs text-muted-foreground">
+                  {t.loginMustAgree}
+                </p>
+              ) : null}
+            </form>
+          ) : (
+            <Link
+              href="/login/email"
+              className={cn(buttonVariants({ size: "lg" }), "mt-6 w-full gap-2")}
+            >
+              <MailIcon className="size-4" />
+              {t.loginEmailTitle}
+            </Link>
+          )}
 
-          {isPasswordLoginEnabled() ? (
+          {googleEnabled && passwordEnabled ? (
             <p className="mt-5 text-center">
               <Link
                 href="/login/email"
@@ -208,11 +220,7 @@ export function LoginPanel({
         </div>
       </div>
 
-      <TermsDialog
-        open={termsOpen}
-        onOpenChange={setTermsOpen}
-        locale={locale}
-      />
+      <TermsDialog open={termsOpen} onOpenChange={setTermsOpen} />
     </>
   );
 }
