@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Money } from "@/components/shared/money";
+import { categoryDisplayName } from "@/lib/category-labels";
 import { tanggalPendek } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { TransactionWithCategory } from "@/lib/data";
@@ -75,7 +76,10 @@ export function RecentTransactions({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">
-                  {tx.description?.trim() || tx.category?.name || t.transactionFallback}
+                  {tx.description?.trim() ||
+                    (tx.category
+                      ? categoryDisplayName(tx.category.name, locale)
+                      : t.transactionFallback)}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span>{tanggalPendek(tx.occurred_on, locale)}</span>
@@ -84,7 +88,9 @@ export function RecentTransactions({
                     className="inline-flex items-center gap-1 truncate"
                     style={{ color: tx.category?.color ?? "inherit" }}
                   >
-                    {tx.category?.name ?? t.noCategory}
+                    {tx.category
+                      ? categoryDisplayName(tx.category.name, locale)
+                      : t.noCategory}
                   </span>
                 </div>
               </div>

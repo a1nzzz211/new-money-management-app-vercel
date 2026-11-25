@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { CategoryName } from "@/components/shared/category-name";
 import { deleteCategory } from "@/lib/actions/categories";
 import {
   CATEGORY_FALLBACK_NAMES,
@@ -74,7 +75,7 @@ export function DeleteCategoryDialog({
                 className="size-2.5 rounded-full"
                 style={{ backgroundColor: category.color }}
               />
-              {category.name}
+              <CategoryName name={category.name} />
             </span>
             <span>{categoryKindLabel(category.kind, locale)}</span>
           </div>

@@ -14,6 +14,7 @@ import { deleteTransaction } from "@/lib/actions/transactions";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { TransactionWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
+import { categoryDisplayName } from "@/lib/category-labels";
 import { tanggal } from "@/lib/format";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
@@ -68,15 +69,20 @@ export function DeleteTransactionDialog({
           <div className="flex justify-between font-medium text-foreground">
             <span>
               {transaction.description ||
-                transaction.category?.name ||
-                t.transactionFallback}
+                (transaction.category
+                  ? categoryDisplayName(transaction.category.name, locale)
+                  : t.transactionFallback)}
             </span>
             <span className="font-mono tabular-nums font-semibold">
               <Money value={Number(transaction.amount)} />
             </span>
           </div>
           <div className="flex justify-between text-muted-foreground">
-            <span>{transaction.category?.name ?? t.noCategory}</span>
+            <span>
+              {transaction.category
+                ? categoryDisplayName(transaction.category.name, locale)
+                : t.noCategory}
+            </span>
             <span>{tanggal(transaction.occurred_on, locale)}</span>
           </div>
         </div>

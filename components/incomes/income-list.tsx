@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { CategoryName } from "@/components/shared/category-name";
 import { Money } from "@/components/shared/money";
 import { IncomeDialog } from "@/components/incomes/income-dialog";
 import { DeleteIncomeDialog } from "@/components/incomes/delete-income-dialog";
@@ -208,7 +209,7 @@ export function IncomeList({
                                   className="size-2 rounded-full"
                                   style={{ backgroundColor: category.color }}
                                 />
-                                {category.name}
+                                <CategoryName name={category.name} />
                               </span>
                             ) : null}
                             <span>

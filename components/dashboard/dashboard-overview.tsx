@@ -23,6 +23,7 @@ import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { EASE_OUT } from "@/components/motion/motion-tokens";
 import { SlidingPill } from "@/components/motion/sliding-pill";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { categoryDisplayName } from "@/lib/category-labels";
 import { useFeature } from "@/components/providers/feature-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { toastError } from "@/components/providers/localized-toast";
@@ -314,7 +315,7 @@ export function DashboardOverview({
 
   const categoriesView: OverviewCategory[] = categories.map((category) => ({
     id: category.categoryId,
-    name: category.name,
+    name: categoryDisplayName(category.name, locale),
     amount: category.total,
     pct: Math.round(category.share * 100),
     color: category.color,
@@ -344,9 +345,14 @@ export function DashboardOverview({
         id: transaction.id,
         name:
           transaction.description ||
-          transaction.category?.name ||
-          t.transactionFallback,
-        meta: `${transaction.category?.name ?? t.noCategory} · ${tanggalPendek(transaction.occurred_on, locale)}`,
+          (transaction.category
+            ? categoryDisplayName(transaction.category.name, locale)
+            : t.transactionFallback),
+        meta: `${
+          transaction.category
+            ? categoryDisplayName(transaction.category.name, locale)
+            : t.noCategory
+        } · ${tanggalPendek(transaction.occurred_on, locale)}`,
         amount: isIncome
           ? Number(transaction.amount)
           : -Number(transaction.amount),
@@ -365,7 +371,9 @@ export function DashboardOverview({
 
   const budgetsView: OverviewBudget[] = budgetList.map((item) => ({
     id: item.budget.id,
-    name: item.budget.category?.name ?? t.noCategory,
+    name: item.budget.category
+      ? categoryDisplayName(item.budget.category.name, locale)
+      : t.noCategory,
     spent: item.spent,
     limit: item.limit,
     usedPct: item.usedPct,
@@ -400,7 +408,7 @@ export function DashboardOverview({
         id: debt.id,
         name: debt.counterparty,
         amount: debtRemaining(debt),
-        dueLabel: debtDueLabel(debt, locale),
+        dueLabel: debtDueLabel(debt, undefined, locale),
       }
     : null;
 

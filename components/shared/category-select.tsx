@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  categoryDisplayName,
   categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
@@ -58,10 +59,13 @@ export function CategorySelect({
     const items: Array<{ label: string; value: string }> = [];
     if (allowAll) items.push({ label: resolvedAllLabel, value: ALL_VALUE });
     for (const category of categories) {
-      items.push({ label: category.name, value: category.id });
+      items.push({
+        label: categoryDisplayName(category.name, locale),
+        value: category.id,
+      });
     }
     return items;
-  }, [allowAll, resolvedAllLabel, categories]);
+  }, [allowAll, resolvedAllLabel, categories, locale]);
 
   const kinds = React.useMemo(
     () =>
@@ -110,7 +114,9 @@ export function CategorySelect({
                         className="shrink-0 rounded-full"
                         style={{ ...DOT_STYLE, backgroundColor: category.color }}
                       />
-                      <span className="truncate">{category.name}</span>
+                      <span className="truncate">
+                        {categoryDisplayName(category.name, locale)}
+                      </span>
                     </span>
                   </SelectItem>
                 ))}

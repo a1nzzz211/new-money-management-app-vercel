@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { Money } from "@/components/shared/money";
+import { categoryDisplayName } from "@/lib/category-labels";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { BudgetStatus } from "@/lib/analytics";
 import type { AppLocale } from "@/lib/types";
@@ -54,7 +55,12 @@ export function BudgetSummaryWidget({
                   }}
                 />
                 <span className="truncate">
-                  {item.budget.category?.name ?? t.noCategory}
+                  {item.budget.category
+                    ? categoryDisplayName(
+                        item.budget.category.name,
+                        locale,
+                      )
+                    : t.noCategory}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0 text-muted-foreground">

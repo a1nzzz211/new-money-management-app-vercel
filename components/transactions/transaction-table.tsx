@@ -15,11 +15,17 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TransactionDialog } from "@/components/transactions/transaction-dialog";
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
-import type { Category, Debt, SavingsAccountBalance } from "@/lib/types";
+import type {
+  AppLocale,
+  Category,
+  Debt,
+  SavingsAccountBalance,
+} from "@/lib/types";
 import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Money } from "@/components/shared/money";
+import { categoryDisplayName } from "@/lib/category-labels";
 import { tanggalPendek } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -269,9 +275,11 @@ function RowActions({
 
 function CategoryLine({
   tx,
+  locale,
   t,
 }: {
   tx: TransactionWithCategory;
+  locale: AppLocale;
   t: Dictionary;
 }) {
   return (
@@ -280,7 +288,11 @@ function CategoryLine({
         className="size-1.5 shrink-0 rounded-full"
         style={{ backgroundColor: tx.category?.color ?? "#94a3b8" }}
       />
-      <span className="truncate">{tx.category?.name ?? t.noCategory}</span>
+      <span className="truncate">
+        {tx.category
+          ? categoryDisplayName(tx.category.name, locale)
+          : t.noCategory}
+      </span>
     </span>
   );
 }
@@ -453,8 +465,9 @@ export function TransactionTable({
                     {transactions.map((tx) => {
                       const name =
                         tx.description?.trim() ||
-                        tx.category?.name ||
-                        t.noDescription;
+                        (tx.category
+                          ? categoryDisplayName(tx.category.name, locale)
+                          : t.noDescription);
 
                       return (
                         <TableRow
@@ -472,7 +485,11 @@ export function TransactionTable({
                                   {name}
                                 </p>
                                 <p className="text-[11px] text-muted-foreground">
-                                  <CategoryLine tx={tx} t={t} />
+                                  <CategoryLine
+                                    tx={tx}
+                                    locale={locale}
+                                    t={t}
+                                  />
                                 </p>
                               </div>
                             </div>
@@ -508,8 +525,9 @@ export function TransactionTable({
                 {transactions.map((tx) => {
                   const name =
                     tx.description?.trim() ||
-                    tx.category?.name ||
-                    t.noDescription;
+                    (tx.category
+                      ? categoryDisplayName(tx.category.name, locale)
+                      : t.noDescription);
 
                   return (
                     <article
@@ -526,7 +544,7 @@ export function TransactionTable({
                             <Amount tx={tx} className="shrink-0" />
                           </div>
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                            <CategoryLine tx={tx} t={t} />
+                            <CategoryLine tx={tx} locale={locale} t={t} />
                             <span className="font-mono">
                               {tanggalPendek(tx.occurred_on, locale)}
                             </span>

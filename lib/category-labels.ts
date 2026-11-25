@@ -36,3 +36,19 @@ export const CATEGORY_FALLBACK_NAMES: Record<CategoryKind, string> = {
   income: "Lainnya",
   savings: "Tabungan",
 };
+
+/**
+ * English labels for system-seeded category names. User-created names pass
+ * through unchanged.
+ */
+const CATEGORY_LABELS_EN: Record<string, string> = {
+  "Tagihan & Utilitas": "Bills & Utilities",
+};
+
+export function categoryDisplayName(
+  name: string,
+  locale: AppLocale = "id",
+): string {
+  if (locale !== "en") return name;
+  return CATEGORY_LABELS_EN[name] ?? name;
+}

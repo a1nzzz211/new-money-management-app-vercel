@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CategoryDialog } from "@/components/categories/category-dialog";
 import { DeleteCategoryDialog } from "@/components/categories/delete-category-dialog";
 import {
+  categoryDisplayName,
   categoryKindLabel,
   CATEGORY_KIND_ORDER,
 } from "@/lib/category-labels";
@@ -141,7 +142,7 @@ export function CategoryList({
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <p className="truncate text-sm font-medium text-foreground">
-                                {category.name}
+                                {categoryDisplayName(category.name, locale)}
                               </p>
                               {category.is_default && (
                                 <Badge

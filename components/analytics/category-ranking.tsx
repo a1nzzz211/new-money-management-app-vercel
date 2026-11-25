@@ -2,6 +2,7 @@
 
 import { useCurrency } from "@/components/providers/currency-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
+import { categoryDisplayName } from "@/lib/category-labels";
 import type { CategorySlice } from "@/lib/analytics";
 
 /**
@@ -10,7 +11,7 @@ import type { CategorySlice } from "@/lib/analytics";
  */
 export function CategoryRanking({ data }: { data: CategorySlice[] }) {
   const { format } = useCurrency();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   if (data.length === 0) {
     return (
@@ -36,7 +37,9 @@ export function CategoryRanking({ data }: { data: CategorySlice[] }) {
                   className="size-2 shrink-0 rounded-full"
                   style={{ backgroundColor: category.color }}
                 />
-                <span className="truncate">{category.name}</span>
+                <span className="truncate">
+                  {categoryDisplayName(category.name, locale)}
+                </span>
               </span>
               <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                 {format(category.total)} · {pct}%
