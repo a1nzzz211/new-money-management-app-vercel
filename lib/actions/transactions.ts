@@ -1,5 +1,6 @@
 "use server";
 
+import { actionFailure } from "@/lib/actions/action-error";
 import {
   isDuplicateRequestError,
   requireUser,
@@ -193,7 +194,11 @@ export async function createTransaction(
 
     if (error) {
       if (isDuplicateRequestError(error)) return { ok: true };
-      return { ok: false, error: error.message };
+      return actionFailure(
+        "createTransaction",
+        error,
+        "Gagal menyimpan transaksi",
+      );
     }
 
     revalidateFinance("transactions");
@@ -238,7 +243,11 @@ export async function createTransaction(
 
   if (error) {
     if (isDuplicateRequestError(error)) return { ok: true };
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "createTransaction",
+      error,
+      "Gagal menyimpan transaksi",
+    );
   }
 
   if (parsed.data.type === "income") {
@@ -439,7 +448,11 @@ export async function updateTransaction(
     .eq("user_id", user.id);
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "updateTransaction",
+      error,
+      "Gagal menyimpan transaksi",
+    );
   }
 
   if (linkedWithdrawal) {
@@ -454,7 +467,11 @@ export async function updateTransaction(
       .eq("user_id", user.id);
 
     if (linkedError) {
-      return { ok: false, error: linkedError.message };
+      return actionFailure(
+        "updateTransaction",
+        linkedError,
+        "Gagal menyimpan transaksi",
+      );
     }
   }
 
@@ -530,7 +547,11 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
     .eq("user_id", user.id);
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "deleteTransaction",
+      error,
+      "Gagal menghapus transaksi",
+    );
   }
 
   revalidateFinance("transactions");

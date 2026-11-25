@@ -10,7 +10,9 @@ import { Label } from "@/components/ui/label";
 
 export function PasswordLoginForm() {
   const { t } = useI18n();
-  const [error, setError] = React.useState<"disabled" | "invalid" | null>(null);
+  const [error, setError] = React.useState<
+    "disabled" | "invalid" | "rate_limited" | null
+  >(null);
   const [isPending, startTransition] = React.useTransition();
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -58,7 +60,9 @@ export function PasswordLoginForm() {
         <p role="alert" className="text-xs text-negative">
           {error === "disabled"
             ? t.loginEmailDisabled
-            : t.loginEmailError}
+            : error === "rate_limited"
+              ? t.loginEmailRateLimited
+              : t.loginEmailError}
         </p>
       ) : null}
 

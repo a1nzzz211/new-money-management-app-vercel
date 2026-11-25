@@ -1,17 +1,19 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { isPasswordLoginEnabled } from "@/lib/auth/password-login";
+import { consumeLoginAttempt, loginAttemptKey } from "@/lib/auth/login-limit";
 import { LOCALE_COOKIE_OPTIONS } from "@/lib/auth/locale-cookie";
+import { siteBaseUrl } from "@/lib/auth/site-url";
 import { passwordLoginSchema } from "@/lib/validation";
 
 export type PasswordLoginResult =
   | { ok: true }
-  | { ok: false; error: "disabled" | "invalid" };
+  | { ok: false; error: "disabled" | "invalid" | "rate_limited" };
 
 /**
  * Local-only email/password sign-in. Returns a generic error for both a wrong
@@ -31,6 +33,14 @@ export async function signInWithPasswordAction(input: {
   }
 
   const supabase = await createClient();
+
+  const requestHeaders = await headers();
+  const limit = await consumeLoginAttempt(
+    supabase,
+    loginAttemptKey(requestHeaders),
+  );
+  if (!limit.ok) return { ok: false, error: "rate_limited" };
+
   const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -58,9 +68,7 @@ export async function signInWithGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${
-        process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-      }/auth/callback`,
+      redirectTo: `${siteBaseUrl()}/auth/callback`,
       queryParams: {
         access_type: "offline",
         prompt: "consent",

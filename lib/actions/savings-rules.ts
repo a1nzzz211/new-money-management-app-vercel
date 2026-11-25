@@ -1,5 +1,6 @@
 "use server";
 
+import { actionFailure } from "@/lib/actions/action-error";
 import { requireUser, revalidateFinance } from "@/lib/actions/helpers";
 import {
   budgetAllocation,
@@ -135,7 +136,11 @@ export async function createSavingsRule(
     if (error.code === "23505") {
       return { ok: false, error: "Rekening sudah memiliki aturan tabungan" };
     }
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "createSavingsRule",
+      error,
+      "Gagal menyimpan aturan tabungan",
+    );
   }
   if (!data) {
     return { ok: false, error: "Gagal menyimpan aturan tabungan" };
@@ -210,7 +215,13 @@ export async function updateSavingsRule(
     .select("id")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return actionFailure(
+      "updateSavingsRule",
+      error,
+      "Gagal menyimpan aturan tabungan",
+    );
+  }
   if (!data) return { ok: false, error: "Aturan tabungan tidak ditemukan" };
 
   revalidateFinance("savings", "budgets");
@@ -233,7 +244,13 @@ export async function deleteSavingsRule(id: string): Promise<ActionResult> {
     .select("id")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return actionFailure(
+      "deleteSavingsRule",
+      error,
+      "Gagal menghapus aturan tabungan",
+    );
+  }
   if (!data) return { ok: false, error: "Aturan tabungan tidak ditemukan" };
 
   revalidateFinance("savings", "budgets");
@@ -299,7 +316,13 @@ export async function setSavingsRuleActive(
     .select("id")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return actionFailure(
+      "setSavingsRuleActive",
+      error,
+      "Gagal memperbarui aturan tabungan",
+    );
+  }
   if (!data) return { ok: false, error: "Aturan tabungan tidak ditemukan" };
 
   revalidateFinance("savings", "budgets");

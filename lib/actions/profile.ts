@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { actionFailure } from "@/lib/actions/action-error";
 import { requireUser } from "@/lib/actions/helpers";
 import { FEATURES, isFeatureEnabled } from "@/lib/features";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -266,12 +267,7 @@ export async function uploadAvatar(
     });
 
   if (uploadError) {
-    return {
-      ok: false,
-      error:
-        uploadError.message ||
-        "Gagal mengunggah foto. Pastikan bucket avatars sudah dibuat.",
-    };
+    return actionFailure("uploadAvatar", uploadError, "Gagal mengunggah foto");
   }
 
   const { error: updateError } = await supabase

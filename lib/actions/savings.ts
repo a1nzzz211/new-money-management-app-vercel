@@ -1,5 +1,6 @@
 "use server";
 
+import { actionFailure } from "@/lib/actions/action-error";
 import {
   isDuplicateRequestError,
   requireUser,
@@ -50,7 +51,11 @@ export async function createSavingsAccount(
         error: "Rekening atau kategori dengan nama tersebut sudah ada",
       };
     }
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "createSavingsAccount",
+      error,
+      "Gagal menyimpan rekening",
+    );
   }
 
   revalidateFinance("savings");
@@ -105,7 +110,11 @@ export async function updateSavingsAccount(
         error: "Kategori tabungan dengan nama tersebut sudah ada",
       };
     }
-    return { ok: false, error: categoryError.message };
+    return actionFailure(
+      "updateSavingsAccount",
+      categoryError,
+      "Gagal menyimpan rekening",
+    );
   }
 
   const { error } = await supabase
@@ -121,7 +130,11 @@ export async function updateSavingsAccount(
     .eq("user_id", user.id);
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "updateSavingsAccount",
+      error,
+      "Gagal menyimpan rekening",
+    );
   }
 
   revalidateFinance("savings");
@@ -146,7 +159,11 @@ export async function setSavingsAccountArchived(
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "setSavingsAccountArchived",
+      error,
+      "Gagal memperbarui rekening",
+    );
   }
 
   if (!data) {
@@ -218,7 +235,11 @@ export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
     .eq("user_id", user.id);
 
   if (deleteAccountError) {
-    return { ok: false, error: deleteAccountError.message };
+    return actionFailure(
+      "deleteSavingsAccount",
+      deleteAccountError,
+      "Gagal menghapus rekening",
+    );
   }
 
   const { error: deleteCategoryError } = await supabase
@@ -228,7 +249,11 @@ export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
     .eq("user_id", user.id);
 
   if (deleteCategoryError) {
-    return { ok: false, error: deleteCategoryError.message };
+    return actionFailure(
+      "deleteSavingsAccount",
+      deleteCategoryError,
+      "Gagal menghapus rekening",
+    );
   }
 
   revalidateFinance("savings", "categories");
@@ -285,7 +310,11 @@ export async function recordSavingsEntry(
 
   if (error) {
     if (isDuplicateRequestError(error)) return { ok: true };
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "recordSavingsEntry",
+      error,
+      "Gagal menyimpan transaksi tabungan",
+    );
   }
 
   revalidateFinance("savings", "transactions");

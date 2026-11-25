@@ -1242,6 +1242,8 @@ Scope: static review of auth/proxy, server actions, route handlers, Supabase RLS
 - [x] Exchange-rate fetch uses a fixed URL, a 5-second timeout, caching, and a checked-in fallback.
 - [x] OAuth uses Supabase PKCE; `getUser()` validates the session per request in proxy and server actions.
 - [x] Account deletion remains disabled.
+- [x] **Profile column grants (`0026_profile_column_grants.sql`)**: table-wide `UPDATE` on `public.profiles` is revoked from `authenticated`; only the ten columns the server actions write are granted. A new `profiles` column that a server action writes must be granted UPDATE in a new migration (for example `0027_profile_column_grants.sql`), or the settings action fails with a generic error; the missing grant is visible in the Supabase logs.
+  - Migration and `tests/profile-grants.test.ts` written 2026-11-26; `0026` was applied to the linked project by the owner. The `403`/`204` smoke checks in `docs/api/smoke.http` (STEP 8) and the twelve-writer checklist are still pending live verification.
 
 #### 3.22.4 Breaching test plan (manual, requires two test users)
 
@@ -1920,6 +1922,34 @@ release request.
 - Parked: named budget templates or loadouts. Revisit after real use. If
   built, start with expense-only templates and keep savings rules standing.
 - Manual QA: `docs/test-case/auto-savings.md`.
+
+---
+
+## Security hardening (2026-11-26)
+
+Audit: [`docs/superpowers/specs/2026-11-26-security-audit.md`](docs/superpowers/specs/2026-11-26-security-audit.md). Plan: [`docs/superpowers/plans/2026-11-26-security-hardening.md`](docs/superpowers/plans/2026-11-26-security-hardening.md).
+
+- [x] **SEC-01 — Login rate limit (fixed).** `0023_login_rate_limit.sql` adds `public.consume_login_attempt(text)`, an IP-hashed fixed window of 10 attempts per 15 minutes. `signInWithPasswordAction` returns the generic `rate_limited` message on the 11th. It fails open with a server log when the RPC or a trusted client IP is missing.
+- [x] **SEC-02 — Direct PostgREST writes (partially fixed).** `0026_profile_column_grants.sql` revokes table-wide `UPDATE` on `public.profiles` from `authenticated` and grants only the ten columns the server actions write. Unlisted columns (`email`, `created_at`, future columns) can no longer be patched directly. `features`, `budget_mode`, and `dashboard_layout` stay owner-writable because the actions themselves write them; that residual surface is accepted (self-data only).
+- [x] **SEC-03 — Goal account ownership (fixed).** `createGoal`/`updateGoal` resolve the savings account with `user_id = auth.uid()` and `is_archived = false` before writing.
+- [x] **SEC-04 — Raw DB errors (fixed).** Actions log the PostgREST detail server-side and return generic, bilingual messages through `lib/actions/action-error.ts`.
+- [x] **SEC-05 — Callback host poisoning (fixed).** `app/auth/callback/route.ts` builds redirects from `NEXT_PUBLIC_SITE_URL` via `lib/auth/site-url.ts`.
+- [x] **SEC-06 — Rate-limit RPC parameters (fixed).** `0025_rate_limit_hardening.sql` restricts `consume_rate_limit` to the four app actions and clamps the limit to 1–1000 and the window to at least 60 seconds. Residual: a signed-in user can still add rows through the four allowed actions, but the two-day delete bounds that growth.
+- [x] **SEC-07 — Debt category resolver (fixed).** `0024_debt_category_uid.sql` replaces `ensure_debt_category(p_user_id uuid)` with a no-argument version that derives `auth.uid()`, recreates `record_debt`/`pay_debt`, and drops the uuid overload.
+- [x] **SEC-08 — HSTS (fixed).** `next.config.ts` sends `Strict-Transport-Security: max-age=31536000; includeSubDomains`.
+- [x] **SEC-09 — Rate-limit retention (fixed).** Both `consume_rate_limit` and `consume_login_attempt` delete stale windows on every call, so cleanup no longer depends on `pg_cron`. The scheduled job remains a backstop when the extension is enabled.
+- [x] **SEC-10 — Prune challenge cookie (deferred).** The unsigned cookie only guards the caller's own data; sign it or store the challenge server-side if account deletion is re-enabled.
+- [x] **SEC-11 — Dev advisories (fixed).** `npm audit` and `npm audit --omit=dev` report 0 vulnerabilities; `npm run audit:prod` runs the production-only check.
+- [x] **SEC-12 — CSP trade-offs (accepted).** `style-src 'unsafe-inline'` is required by chart styles, `img-src https:` by OAuth avatars, and `/offline.html` holds no user data.
+- [x] **SEC-13 — XLSX formula guard (no change).** `write-excel-file` writes string cells as shared strings; only the explicit `Formula` type emits `<f>`. Re-check on a major bump.
+- [x] **SEC-14 — Unbounded self-service writes (accepted).** Per-user data growth only; add a coarse mutation limit if hosting cost becomes a concern.
+
+Operational rules for new code:
+
+- A new action that calls `consumeRateLimit` needs a new migration (for example `0027_rate_limit_actions.sql`) that `create or replace`s `consume_rate_limit` with the new action in the allow-list, or every call is treated as over the limit.
+- A new `profiles` column that a server action writes needs a new migration that grants UPDATE on that column, or the write fails with `42501` (shown to the user as a generic error).
+
+Live checks in [`docs/api/smoke.http`](docs/api/smoke.http) (two-user RLS, STEP 7–8) plus the login, export, header, and callback smokes are still pending user verification.
 
 ---
 

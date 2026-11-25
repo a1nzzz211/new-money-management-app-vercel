@@ -162,6 +162,7 @@ const id = {
   loginEmailSubmitting: "Memproses...",
   loginEmailError: "Email atau kata sandi salah.",
   loginEmailDisabled: "Login email sedang tidak aktif.",
+  loginEmailRateLimited: "Terlalu banyak percobaan. Coba lagi dalam 15 menit.",
   loginEmailBack: "Kembali ke masuk dengan Google",
   loginEmailLocalNote:
     "Halaman ini untuk pengujian lokal. Aktif di development, mati di production kecuali diaktifkan lewat env.",
@@ -1399,6 +1400,7 @@ const en: Dictionary = {
   loginEmailSubmitting: "Signing in...",
   loginEmailError: "Wrong email or password.",
   loginEmailDisabled: "Email sign-in is currently disabled.",
+  loginEmailRateLimited: "Too many attempts. Try again in 15 minutes.",
   loginEmailBack: "Back to Google sign-in",
   loginEmailLocalNote:
     "This page is for local testing. It is on in development and off in production unless enabled through an env var.",

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionFailure } from "@/lib/actions/action-error";
 import {
   isDuplicateRequestError,
   requireUser,
@@ -72,7 +73,11 @@ export async function createMonthlyIncome(
 
   if (error) {
     if (isDuplicateRequestError(error)) return { ok: true };
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "createMonthlyIncome",
+      error,
+      "Gagal menyimpan pemasukan",
+    );
   }
 
   revalidateFinance("incomes");
@@ -132,7 +137,11 @@ export async function updateMonthlyIncome(
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "updateMonthlyIncome",
+      error,
+      "Gagal menyimpan pemasukan",
+    );
   }
 
   if (!data) {
@@ -158,7 +167,11 @@ export async function deleteMonthlyIncome(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "deleteMonthlyIncome",
+      error,
+      "Gagal menghapus pemasukan",
+    );
   }
 
   if (!data) {
@@ -190,7 +203,11 @@ export async function postMonthlyIncome(
   });
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "postMonthlyIncome",
+      error,
+      "Gagal memposting pemasukan",
+    );
   }
 
   const { data: profile } = await supabase

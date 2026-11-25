@@ -3,9 +3,11 @@
 The app has no custom JSON API. Server components and server actions talk to
 **Supabase PostgREST** directly, and the browser/API layer is protected by Row
 Level Security (RLS). This document covers how to call that REST API manually
-and how to run the two-user RLS smoke test.
+and how to run the two-user RLS and security smoke tests.
 
 - Runnable requests: [`smoke.http`](smoke.http) (VS Code **REST Client** extension).
+  STEP 1–6 cover RLS, STEP 7 covers `ensure_debt_category`, and STEP 8 covers the
+  profile column grants.
 - Credentials template: [`.env.example`](.env.example) — copy it to `docs/api/.env`.
 - Schema source of truth: `supabase/migrations/0001_init.sql` and `0002_hardening.sql`.
 
@@ -98,6 +100,16 @@ Operators include `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `is`, `like`,
 
 RLS uses `id = auth.uid()` for select/insert/update. There is no delete policy.
 
+Column-level grants (`0026_profile_column_grants.sql`) restrict what
+`authenticated` may update. Table-wide `UPDATE` is revoked, and only these
+columns are granted: `display_name`, `avatar_url`, `locale`, `theme`,
+`currency`, `budget_mode`, `onboarding_completed_at`,
+`getting_started_dismissed_at`, `features`, `dashboard_layout`. A PATCH of any
+other column returns `403` / `42501` even for the caller's own row. Add every
+new writable column in a new migration that grants UPDATE on that column, or
+the matching settings action fails with a generic error. See
+[`smoke.http`](smoke.http) STEP 8.
+
 ### `categories`
 
 | Column | Type | Notes |
@@ -179,7 +191,12 @@ caller. Query it like a table: `GET /rest/v1/monthly_summary`.
 
 ---
 
-## 5. RPC: `contribute_to_goal`
+## 5. RPCs
+
+All RPCs use `POST /rest/v1/rpc/<name>` with the `apikey` header and, unless
+noted, `Authorization: Bearer <user-token>`.
+
+### 5.1 `contribute_to_goal`
 
 Creates a savings transaction and a contribution atomically, and marks the goal
 `achieved` when the target is reached.
@@ -199,6 +216,75 @@ Content-Type: application/json
 
 Returns the new transaction UUID. It is `security invoker`, so the goal must be
 owned by the authenticated user and `p_amount` must be greater than 0.
+
+### 5.2 `consume_rate_limit`
+
+Per-user fixed-window counter for the app's own sensitive actions.
+
+```http
+POST /rest/v1/rpc/consume_rate_limit
+apikey: <anon-key>
+Authorization: Bearer <user-token>
+Content-Type: application/json
+
+{
+  "p_action": "export",
+  "p_limit": 20,
+  "p_window_seconds": 3600
+}
+```
+
+Returns `true` while the caller is under the limit and `false` after it. It is
+`security definer` with a pinned `search_path`; execute is granted to
+`authenticated` only.
+
+- **Allow-list:** `export`, `avatar-upload`, `prune-challenge`, `prune-data`.
+  Any other action returns `false` without writing a row.
+- **Clamps:** `p_limit` is forced into `1..1000`; `p_window_seconds` into a
+  minimum of 60.
+- **Retention:** every call deletes windows older than two days, independent of
+  `pg_cron`.
+- **Operational rule:** a new action that calls `consumeRateLimit` needs a new
+  migration (for example `0027_rate_limit_actions.sql`) that
+  `create or replace`s `consume_rate_limit` with the new action in the
+  allow-list, or every call is treated as over the limit.
+
+The app uses it as: `export` 20/hour, `avatar-upload` 10/hour,
+`prune-challenge` 10/hour, `prune-data` 3/hour. `lib/rate-limit.ts` fails open
+when the RPC errors, so a missing migration never blocks the user's own data.
+
+### 5.3 `consume_login_attempt`
+
+IP-scoped limiter for the unauthenticated password sign-in form
+(`0023_login_rate_limit.sql`). Unlike the other RPCs, it is called with the
+`anon` role:
+
+```http
+POST /rest/v1/rpc/consume_login_attempt
+apikey: <anon-key>
+Content-Type: application/json
+
+{ "p_ip": "203.0.113.10" }
+```
+
+Returns `false` once the IP has made 10 attempts in the current 15-minute
+window. The IP is stored as an MD5 hash in `public.login_attempts` (RLS enabled,
+no policies), and rows older than one day are deleted on every call.
+
+`signInWithPasswordAction` keys it by the first `x-forwarded-for` hop, falling
+back to `x-real-ip`, and returns the generic `rate_limited` message. It **fails
+open** (with a server log) when no trusted IP header is present or the RPC
+errors. Neither `login_attempts` nor `rate_limits` is readable or writable
+through PostgREST; only the `security definer` functions touch them.
+
+### 5.4 `ensure_debt_category`
+
+Takes no arguments. Derives the caller from `auth.uid()`, returns the user's
+`Hutang/Piutang` expense category, and creates it if missing. Execute is granted
+to `authenticated` only. The old `ensure_debt_category(p_user_id uuid)` overload
+was dropped by `0024_debt_category_uid.sql`, so a call with `p_user_id` is
+rejected by PostgREST with `404` / `PGRST202`. See [`smoke.http`](smoke.http)
+STEP 7.
 
 ---
 
@@ -234,6 +320,11 @@ an error.
    - Each request has a comment stating the expected result.
    - The write test creates a disposable transaction as user B, tries to modify it
      as user A (must fail), then deletes it as B.
+   - STEP 7 checks the no-argument `ensure_debt_category` (`0024`): 7a returns a
+     UUID, 7b with `p_user_id` returns `404` / `PGRST202`, and 7c is denied
+     anonymously.
+   - STEP 8 checks the profile column grants (`0026`): `features` and
+     `display_name` return `204`; `email` returns `403` / `42501`.
 5. A pass looks like: own reads return data, cross-user reads/writes return `[]`,
    the cross-user insert returns `403`, and the anonymous read returns `[]`.
 
@@ -247,6 +338,7 @@ an error.
 | --- | --- |
 | `401 No API key found` | Missing `apikey` header. |
 | `401 Invalid JWT` / `PGRST301` | Token expired or malformed; rerun `loginA`/`loginB`. |
+| `404 PGRST202` on `/rpc/ensure_debt_category` | The old `p_user_id` overload was dropped by `0024`. Send `{}`; the function derives the caller from the token. |
 | `42601 trailing junk after numeric literal` | A UUID was not quoted in SQL; use `'4a11d634-...'`. |
 | SQL Editor query always succeeds | It runs as `postgres`, which bypasses RLS. Use REST, or impersonate the role (below). |
 | `403 42501` on insert | The inserted `user_id` does not match the token. That is the expected RLS failure. |

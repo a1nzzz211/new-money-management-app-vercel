@@ -70,6 +70,42 @@ export async function verifyCategoryKind(
   return { ok: true, category };
 }
 
+export type VerifySavingsAccountResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
+/**
+ * Ensure a savings account exists, belongs to the user, and is not archived.
+ * Cross-user IDs resolve to "not found" because the query is scoped by user_id.
+ */
+export async function verifySavingsAccount(
+  supabase: SupabaseClient,
+  userId: string,
+  accountId: string,
+): Promise<VerifySavingsAccountResult> {
+  const { data, error } = await supabase
+    .from("savings_accounts")
+    .select("id")
+    .eq("id", accountId)
+    .eq("user_id", userId)
+    .eq("is_archived", false)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[verifySavingsAccount]", {
+      code: error.code,
+      message: error.message,
+    });
+    return { ok: false, error: "Gagal memverifikasi rekening tabungan" };
+  }
+
+  if (!data) {
+    return { ok: false, error: "Rekening tabungan tidak ditemukan" };
+  }
+
+  return { ok: true };
+}
+
 /**
  * True when an insert hit a `request_id` unique index. Callers treat this as a
  * successful idempotent retry instead of surfacing a duplicate error.

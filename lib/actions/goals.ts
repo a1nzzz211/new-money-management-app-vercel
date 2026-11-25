@@ -1,9 +1,11 @@
 "use server";
 
+import { actionFailure } from "@/lib/actions/action-error";
 import {
   isDuplicateRequestError,
   requireUser,
   revalidateFinance,
+  verifySavingsAccount,
 } from "@/lib/actions/helpers";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
 import { getServerLocale } from "@/lib/i18n/server";
@@ -36,19 +38,25 @@ export async function createGoal(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const savingsAccountId = normalizeId(parsed.data.savingsAccountId);
+  if (savingsAccountId) {
+    const account = await verifySavingsAccount(supabase, user.id, savingsAccountId);
+    if (!account.ok) return account;
+  }
+
   const { error } = await supabase.from("savings_goals").insert({
     user_id: user.id,
     name: parsed.data.name,
     target_amount: parsed.data.targetAmount,
     deadline: parsed.data.deadline?.trim() ? parsed.data.deadline : null,
-    savings_account_id: normalizeId(parsed.data.savingsAccountId),
+    savings_account_id: savingsAccountId,
     status: "active",
     request_id: parsed.data.requestId ?? null,
   });
 
   if (error) {
     if (isDuplicateRequestError(error)) return { ok: true };
-    return { ok: false, error: error.message };
+    return actionFailure("createGoal", error, "Gagal menyimpan Target");
   }
 
   revalidateFinance("goals");
@@ -72,13 +80,19 @@ export async function updateGoal(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const savingsAccountId = normalizeId(parsed.data.savingsAccountId);
+  if (savingsAccountId) {
+    const account = await verifySavingsAccount(supabase, user.id, savingsAccountId);
+    if (!account.ok) return account;
+  }
+
   const { data, error } = await supabase
     .from("savings_goals")
     .update({
       name: parsed.data.name,
       target_amount: parsed.data.targetAmount,
       deadline: parsed.data.deadline?.trim() ? parsed.data.deadline : null,
-      savings_account_id: normalizeId(parsed.data.savingsAccountId),
+      savings_account_id: savingsAccountId,
     })
     .eq("id", id)
     .eq("user_id", user.id)
@@ -86,7 +100,7 @@ export async function updateGoal(
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure("updateGoal", error, "Gagal menyimpan Target");
   }
 
   if (!data) {
@@ -112,7 +126,7 @@ export async function deleteGoal(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure("deleteGoal", error, "Gagal menghapus Target");
   }
 
   if (!data) {
@@ -194,7 +208,11 @@ export async function contributeToGoal(
     if (error.code === "23505" && error.message.includes("request")) {
       return { ok: true };
     }
-    return { ok: false, error: error.message || "Gagal mencatat setoran" };
+    return actionFailure(
+      "contributeToGoal",
+      error,
+      "Gagal mencatat setoran",
+    );
   }
 
   // If the target had no funding account yet, remember the one used so future
@@ -270,7 +288,11 @@ export async function updateGoalStatus(
     .eq("user_id", user.id);
 
   if (updateError) {
-    return { ok: false, error: updateError.message };
+    return actionFailure(
+      "updateGoalStatus",
+      updateError,
+      "Gagal menyimpan Target",
+    );
   }
 
   revalidateFinance("goals");

@@ -4,6 +4,7 @@ import {
   getTransactionTotals,
   listSavingsRules,
 } from "@/lib/data";
+import { actionFailure } from "@/lib/actions/action-error";
 import { netCashFlow, savingsGap, savingsTarget } from "@/lib/analytics";
 import { isFeatureEnabled, type FeatureSnapshot } from "@/lib/features";
 import { bulanIni, hariIni } from "@/lib/format";
@@ -137,6 +138,12 @@ export async function settleSavingsRule(
     p_manual: true,
   });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) {
+    return actionFailure(
+      "settleSavingsRule",
+      error,
+      "Gagal menyimpan aturan tabungan",
+    );
+  }
   return { ok: true, amount: Number(data ?? 0) };
 }

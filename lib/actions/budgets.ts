@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { actionFailure } from "@/lib/actions/action-error";
 import {
   isDuplicateRequestError,
   requireUser,
@@ -179,7 +180,7 @@ export async function createBudget(
         error: "Anggaran untuk kategori ini sudah ada di bulan tersebut",
       };
     }
-    return { ok: false, error: error.message };
+    return actionFailure("createBudget", error, "Gagal menyimpan anggaran");
   }
 
   revalidateFinance("budgets");
@@ -241,7 +242,7 @@ export async function updateBudget(
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure("updateBudget", error, "Gagal menyimpan anggaran");
   }
 
   if (!data) {
@@ -267,7 +268,7 @@ export async function deleteBudget(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure("deleteBudget", error, "Gagal menghapus anggaran");
   }
 
   if (!data) {

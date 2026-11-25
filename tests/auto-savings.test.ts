@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   budgetAllocation,
   receivedIncomeForMonth,
@@ -10,6 +10,35 @@ import {
   savingsTarget,
 } from "@/lib/analytics";
 import { makeBudget, makeTransaction } from "./fixtures";
+
+const mocks = vi.hoisted(() => ({
+  listSavingsRules: vi.fn(),
+  getReceivedIncome: vi.fn(),
+  getSavingsDepositsByCategory: vi.fn(),
+  getTransactionTotals: vi.fn(),
+  checkSavingsDeposit: vi.fn(),
+}));
+
+vi.mock("@/lib/data", () => ({
+  listSavingsRules: mocks.listSavingsRules,
+  getReceivedIncome: mocks.getReceivedIncome,
+  getSavingsDepositsByCategory: mocks.getSavingsDepositsByCategory,
+  getTransactionTotals: mocks.getTransactionTotals,
+}));
+
+vi.mock("@/lib/savings-guard", () => ({
+  checkSavingsDeposit: mocks.checkSavingsDeposit,
+}));
+
+vi.mock("@/lib/i18n/server", () => ({
+  getServerLocale: async () => "id",
+}));
+
+import { settleSavingsRule } from "@/lib/auto-savings";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("savingsTarget", () => {
   it("returns a whole-rupiah percentage of income", () => {
@@ -201,5 +230,54 @@ describe("budgetAllocation with savings", () => {
 
     expect(allocation.allocated).toBe(7_000_000);
     expect(allocation.remaining).toBe(3_000_000);
+  });
+});
+
+describe("settleSavingsRule error handling", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.listSavingsRules.mockResolvedValue([
+      {
+        id: "rule-1",
+        percent: 20,
+        is_active: true,
+        auto_deposit: true,
+        account: {
+          id: "account-1",
+          name: "Emergency",
+          category_id: "cat-1",
+          is_archived: false,
+        },
+      },
+    ]);
+    mocks.getReceivedIncome.mockResolvedValue(1_000_000);
+    mocks.getSavingsDepositsByCategory.mockResolvedValue({});
+    mocks.checkSavingsDeposit.mockResolvedValue({ ok: true });
+  });
+
+  it("hides a raw RPC constraint error behind the fallback", async () => {
+    const raw =
+      'new row violates check constraint "savings_rule_settlements_amount_check"';
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const supabase = {
+      rpc: vi.fn().mockResolvedValue({
+        data: null,
+        error: { code: "23514", message: raw },
+      }),
+    } as unknown as Parameters<typeof settleSavingsRule>[0];
+
+    const result = await settleSavingsRule(supabase, "rule-1", {
+      features: { auto_savings: true },
+    });
+
+    if (result.ok) throw new Error("expected the settle call to fail");
+
+    expect(result.error).toBe("Gagal menyimpan aturan tabungan");
+    expect(result.error).not.toContain("constraint");
+    expect(result.error).not.toContain(raw);
+    expect(errorSpy).toHaveBeenCalledWith("[action:settleSavingsRule]", {
+      code: "23514",
+      message: raw,
+    });
   });
 });

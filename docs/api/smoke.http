@@ -287,3 +287,80 @@ DELETE {{baseUrl}}/rest/v1/transactions?description=like.*RLS%20Smoke%20Goal*
 apikey: {{apikey}}
 Authorization: Bearer {{tokenA}}
 Prefer: return=representation
+
+###
+# =============================================================================
+# STEP 7 - RPC ensure_debt_category derives the caller (migration 0024)
+# =============================================================================
+
+# 7a. No arguments, run as user A.
+# Expected: 200 with user A's Hutang/Piutang category id (a uuid).
+POST {{baseUrl}}/rest/v1/rpc/ensure_debt_category
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{}
+
+###
+# 7b. The old uuid overload must be gone. Run as user A, targeting user B.
+# PostgREST rejects the unknown argument before Postgres is called, so the
+# response is 404 / "PGRST202" with a message like:
+#   "Could not find the function public.ensure_debt_category(p_user_id)
+#    in the schema cache"
+# It is not a Postgres "function ... does not exist" error.
+POST {{baseUrl}}/rest/v1/rpc/ensure_debt_category
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{ "p_user_id": "{{userBId}}" }
+
+###
+# 7c. Anonymous call must be rejected.
+# Expected: 401, or 403 if the execute grant is the blocker.
+POST {{baseUrl}}/rest/v1/rpc/ensure_debt_category
+apikey: {{apikey}}
+Content-Type: application/json
+
+{}
+
+###
+# =============================================================================
+# STEP 8 - Profile column grants (migration 0026)
+#
+# Table-wide UPDATE on public.profiles is revoked from `authenticated`; only
+# the columns written by the server actions are granted. Run as user A.
+# =============================================================================
+
+# 8a. A granted column still saves. `features` is granted because the Labs
+# action writes it, so a direct PATCH is expected to succeed.
+# Expected: 204.
+PATCH {{baseUrl}}/rest/v1/profiles?id=eq.{{userAId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+Prefer: return=minimal
+
+{ "features": { "auto_savings": true } }
+
+###
+# 8b. A granted column still saves. Expected: 204.
+PATCH {{baseUrl}}/rest/v1/profiles?id=eq.{{userAId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+Prefer: return=minimal
+
+{ "display_name": "User A" }
+
+###
+# 8c. An ungranted column is rejected by the column privilege, not by RLS.
+# Expected: 403 with code 42501 ("permission denied for table profiles").
+PATCH {{baseUrl}}/rest/v1/profiles?id=eq.{{userAId}}
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+Prefer: return=minimal
+
+{ "email": "attacker@example.com" }

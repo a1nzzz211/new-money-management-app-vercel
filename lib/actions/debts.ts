@@ -1,5 +1,6 @@
 "use server";
 
+import { actionFailure } from "@/lib/actions/action-error";
 import {
   requireUser,
   revalidateFinance,
@@ -50,7 +51,11 @@ export async function createDebt(
     if (error.code === "23505" && error.message.includes("request")) {
       return { ok: true };
     }
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "createDebt",
+      error,
+      "Gagal menyimpan hutang/piutang",
+    );
   }
 
   // record_debt predates the direction column and always writes 'payable'.
@@ -131,7 +136,11 @@ export async function updateDebt(
     .eq("user_id", user.id);
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "updateDebt",
+      error,
+      "Gagal menyimpan hutang/piutang",
+    );
   }
 
   revalidateFinance("debts");
@@ -147,7 +156,11 @@ export async function deleteDebt(id: string): Promise<ActionResult> {
   const { error } = await supabase.rpc("delete_debt", { p_debt_id: id });
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "deleteDebt",
+      error,
+      "Gagal menghapus hutang/piutang",
+    );
   }
 
   revalidateFinance("debts");
@@ -187,7 +200,11 @@ export async function payDebt(
     if (error.code === "23505" && error.message.includes("request")) {
       return { ok: true };
     }
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "payDebt",
+      error,
+      "Gagal memproses pembayaran",
+    );
   }
 
   revalidateFinance("debts");
@@ -207,7 +224,11 @@ export async function deleteDebtPayment(
   });
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "deleteDebtPayment",
+      error,
+      "Gagal menghapus pembayaran",
+    );
   }
 
   revalidateFinance("debts");
@@ -255,7 +276,11 @@ export async function settleDebt(id: string): Promise<ActionResult> {
   });
 
   if (payError) {
-    return { ok: false, error: payError.message };
+    return actionFailure(
+      "settleDebt",
+      payError,
+      "Gagal memproses pembayaran",
+    );
   }
 
   revalidateFinance("debts");
@@ -272,7 +297,11 @@ export async function reopenDebt(id: string): Promise<ActionResult> {
   const { error } = await supabase.rpc("reopen_debt", { p_debt_id: id });
 
   if (error) {
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "reopenDebt",
+      error,
+      "Gagal membuka kembali hutang/piutang",
+    );
   }
 
   revalidateFinance("debts");

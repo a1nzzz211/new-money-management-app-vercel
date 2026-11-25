@@ -12,6 +12,8 @@ const EN: Record<string, string> = {
   "Anggaran untuk kategori ini sudah ada di bulan tersebut":
     "A budget for this category already exists in that month",
   "Bahasa tidak valid": "Invalid language",
+  "Buat rekening tabungan terlebih dahulu sebelum mengisi Goals":
+    "Create a savings account before contributing to a goal",
   "Bulan harus berformat YYYY-MM": "Month must be in YYYY-MM format",
   "Bulan selesai tidak boleh sebelum bulan mulai":
     "The end month cannot be before the start month",
@@ -49,11 +51,17 @@ const EN: Record<string, string> = {
   "Widget dasbor duplikat": "Duplicate dashboard widget",
   "Widget dasbor tidak dikenal": "Unknown dashboard widget",
   "Widget dasbor tidak valid": "Invalid dashboard widget",
+  "Gagal membuka kembali hutang/piutang":
+    "Failed to reopen the debt/receivable",
   "Gagal membuka panduan": "Failed to open the guide",
   "Gagal memeriksa pemakaian rekening": "Failed to check account usage",
   "Gagal memindahkan transaksi ke kategori pengganti. Kategori belum dihapus.":
     "Failed to move transactions to the replacement category. The category was not deleted.",
+  "Gagal memperbarui aturan tabungan": "Failed to update the savings rule",
   "Gagal memperbarui notifikasi": "Failed to update the notification",
+  "Gagal memperbarui rekening": "Failed to update the savings account",
+  "Gagal memposting pemasukan": "Failed to post the income",
+  "Gagal memproses pembayaran": "Failed to process the payment",
   "Gagal memuat anggaran": "Failed to load budgets",
   "Gagal memuat aturan tabungan": "Failed to load savings rules",
   "Gagal menyimpan aturan tabungan": "Failed to save the savings rule",
@@ -65,34 +73,68 @@ const EN: Record<string, string> = {
   "Gagal memuat status Target": "Failed to load the goal status",
   "Gagal memverifikasi Target": "Failed to verify the goal",
   "Gagal memverifikasi kategori": "Failed to verify the category",
+  "Gagal memverifikasi rekening tabungan":
+    "Failed to verify the savings account",
   "Gagal mencatat setoran": "Failed to record the deposit",
+  "Gagal menghapus Target": "Failed to delete the goal",
   "Gagal menghapus akun. Silakan coba lagi.":
     "Failed to delete the account. Please try again.",
+  "Gagal menghapus anggaran": "Failed to delete the budget",
+  "Gagal menghapus aturan tabungan": "Failed to delete the savings rule",
   "Gagal menghapus data keuangan. Coba lagi.":
     "Failed to delete financial data. Try again.",
   "Gagal menghapus foto profil": "Failed to delete the profile photo",
+  "Gagal menghapus hutang/piutang":
+    "Failed to delete the debt/receivable",
+  "Gagal menghapus kategori": "Failed to delete the category",
+  "Gagal menghapus pembayaran": "Failed to delete the payment",
+  "Gagal menghapus pemasukan": "Failed to delete the income",
+  "Gagal menghapus rekening": "Failed to delete the savings account",
+  "Gagal menghapus transaksi": "Failed to delete the transaction",
+  "Gagal mengunggah foto": "Failed to upload the photo",
   "Gagal mengunggah foto. Pastikan bucket avatars sudah dibuat.":
     "Failed to upload the photo. Make sure the avatars bucket exists.",
+  "Gagal menyimpan Target": "Failed to save the goal",
+  "Gagal menyimpan anggaran": "Failed to save the budget",
   "Gagal menyimpan checklist": "Failed to save the checklist",
   "Gagal menyimpan foto profil": "Failed to save the profile photo",
+  "Gagal menyimpan hutang/piutang":
+    "Failed to save the debt/receivable",
   "Gagal menyimpan jenis piutang": "Failed to save the receivable type",
+  "Gagal menyimpan kategori": "Failed to save the category",
   "Gagal menyimpan mode anggaran": "Failed to save the budget mode",
+  "Gagal menyimpan pemasukan": "Failed to save the income",
   "Gagal menyimpan preferensi bahasa":
     "Failed to save the language preference",
   "Gagal menyimpan preferensi notifikasi":
     "Failed to save notification preferences",
   "Gagal menyimpan preferensi": "Failed to save preferences",
   "Gagal menyimpan profil": "Failed to save the profile",
+  "Gagal menyimpan rekening": "Failed to save the savings account",
   "Gagal menyimpan status panduan": "Failed to save the guide status",
   "Gagal menyimpan tema": "Failed to save the theme",
+  "Gagal menyimpan transaksi": "Failed to save the transaction",
+  "Gagal menyimpan transaksi tabungan": "Failed to save the savings entry",
+  "Goals tidak ditemukan": "Goal not found",
+  "Hutang sudah lunas": "The debt is already paid",
+  "Hutang tidak ditemukan": "Debt not found",
   "Hutang/Piutang tidak ditemukan": "Debt/receivable not found",
+  "Hutang/Tagihan sudah memiliki pembayaran. Batalkan pembayaran terlebih dahulu sebelum menghapus hutang/tagihan.":
+    "The debt/receivable already has payments. Cancel the payments before deleting it.",
+  "Hutang/Tagihan tidak ditemukan": "Debt/receivable not found",
+  "Hutang/tagihan sudah lunas": "The debt/receivable is already paid",
+  "Hutang/tagihan tidak ditemukan": "Debt/receivable not found",
   "Jenis kategori default tidak dapat diubah":
     "Default category types cannot be changed",
   "Jenis kategori tidak dapat diubah karena sudah dipakai pada transaksi atau anggaran":
     "The category type cannot be changed because it is already used in transactions or budgets",
   "Jenis kategori tidak valid": "Invalid category type",
   "Jenis rekening tidak valid": "Invalid account type",
+  "Jenis transaksi tabungan tidak valid": "Invalid savings transaction type",
   "Jenis transaksi tidak valid": "Invalid transaction type",
+  "Jumlah hutang harus lebih dari 0": "The debt amount must be greater than 0",
+  "Jumlah hutang/tagihan harus lebih dari 0":
+    "The debt/receivable amount must be greater than 0",
   "Jumlah hutang/piutang tidak boleh lebih kecil dari total pembayaran yang sudah tercatat":
     "The debt/receivable amount cannot be lower than the total recorded payments",
   "Kata sandi terlalu panjang": "Password is too long",
@@ -140,10 +182,19 @@ const EN: Record<string, string> = {
   "Nominal anggaran tidak valid": "Invalid budget amount",
   "Nominal harus angka": "Amount must be a number",
   "Nominal harus lebih dari 0": "Amount must be greater than 0",
+  "Nominal pembayaran harus lebih dari 0":
+    "The payment amount must be greater than 0",
+  "Nominal pembayaran melebihi sisa hutang":
+    "The payment exceeds the remaining debt",
+  "Nominal pembayaran melebihi sisa hutang/tagihan":
+    "The payment exceeds the remaining debt/receivable",
+  "Nominal penarikan melebihi saldo rekening":
+    "The withdrawal exceeds the account balance",
   "Nominal penarikan melebihi saldo rekening tabungan":
     "The withdrawal amount exceeds the savings account balance",
   "Nominal terlalu besar": "Amount is too large",
   "Notifikasi tidak ditemukan": "Notification not found",
+  "Pembayaran tidak ditemukan": "Payment not found",
   "Pemasukan bulanan tidak ditemukan": "Monthly income not found",
   "Pemasukan rutin dikelola dari halaman Pemasukan agar tidak diposting ulang otomatis.":
     "Recurring income is managed on the Income page to avoid being posted again automatically.",
@@ -185,6 +236,8 @@ const EN: Record<string, string> = {
   "Saldo awal tidak boleh negatif": "Opening balance cannot be negative",
   "Sesi tidak ditemukan, silakan masuk kembali":
     "Session not found, please sign in again",
+  "Setoran hanya dapat dilakukan pada Goals yang masih aktif":
+    "Deposits can only be made to active goals",
   "Setoran hanya dapat dilakukan pada Target yang masih aktif":
     "Deposits can only be made to active goals",
   "Status Target tidak valid": "Invalid goal status",
@@ -201,10 +254,14 @@ const EN: Record<string, string> = {
   "Tanggal maksimal 31": "Day must be at most 31",
   "Tanggal minimal 1": "Day must be at least 1",
   "Tanggal pembayaran tidak valid": "Invalid payment date",
+  "Tanggal setoran di luar bulan yang dipilih":
+    "The deposit date is outside the selected month",
+  "Target tabungan tidak ditemukan": "Savings goal not found",
   "Target tidak ditemukan": "Goal not found",
   "Target yang sudah tercapai tidak dapat diaktifkan kembali":
     "Achieved goals cannot be reactivated",
   "Tema tidak valid": "Invalid theme",
+  "Tidak terautentikasi": "Not authenticated",
   "Total anggaran dan tabungan tidak boleh lebih dari 100%":
     "Budgets and savings cannot exceed 100%",
   "Terlalu banyak percobaan. Coba lagi nanti.":
@@ -221,6 +278,10 @@ const EN: Record<string, string> = {
   "Ukuran foto maksimal 2 MB": "Photo size must be at most 2 MB",
   "Warna tidak valid": "Invalid color",
 };
+
+export function isKnownActionMessage(message: string): boolean {
+  return Object.prototype.hasOwnProperty.call(EN, message);
+}
 
 const REPLACEMENT_CATEGORY =
   /^Kategori pengganti "(.+)" tidak ditemukan\. Buat kategori tersebut terlebih dahulu sebelum menghapus kategori ini\.$/;

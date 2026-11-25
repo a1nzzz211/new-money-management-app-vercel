@@ -1,5 +1,6 @@
 "use server";
 
+import { actionFailure } from "@/lib/actions/action-error";
 import { requireUser, revalidateFinance } from "@/lib/actions/helpers";
 import { CATEGORY_FALLBACK_NAMES } from "@/lib/category-labels";
 import type { CategoryKind } from "@/lib/types";
@@ -58,7 +59,11 @@ export async function createCategory(
     if (error.code === "23505") {
       return { ok: false, error: DUPLICATE_ERROR };
     }
-    return { ok: false, error: error.message };
+    return actionFailure(
+      "createCategory",
+      error,
+      "Gagal menyimpan kategori",
+    );
   }
 
   revalidateFinance("categories");
@@ -157,7 +162,11 @@ export async function updateCategory(
     if (updateError.code === "23505") {
       return { ok: false, error: DUPLICATE_ERROR };
     }
-    return { ok: false, error: updateError.message };
+    return actionFailure(
+      "updateCategory",
+      updateError,
+      "Gagal menyimpan kategori",
+    );
   }
 
   revalidateFinance("categories");
@@ -249,7 +258,11 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
     .maybeSingle();
 
   if (deleteError) {
-    return { ok: false, error: deleteError.message };
+    return actionFailure(
+      "deleteCategory",
+      deleteError,
+      "Gagal menghapus kategori",
+    );
   }
 
   if (!deleted) {
