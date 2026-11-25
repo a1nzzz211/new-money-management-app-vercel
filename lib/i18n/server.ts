@@ -1,8 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { getCurrentProfile } from "@/lib/auth/current";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getProfile } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
 import type { AppLocale } from "@/lib/types";
 
 /** Locale for public pages and server components outside the dashboard layout. */
@@ -25,16 +24,7 @@ export async function getServerI18n() {
  * right after a fresh sign-in.
  */
 export const getDashboardI18n = cache(async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return getServerI18n();
-  }
-
-  const profile = await getProfile(supabase, user.id);
+  const { profile } = await getCurrentProfile();
   const locale = profile?.locale ?? (await getServerLocale());
-  return { locale, t: getDictionary(locale) };
+  return { locale, t: getDictionary(locale), profile };
 });

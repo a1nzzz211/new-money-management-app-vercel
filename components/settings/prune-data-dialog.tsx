@@ -24,21 +24,18 @@ import {
   createPruneChallenge,
   pruneFinancialData,
 } from "@/lib/actions/data";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 
 interface PruneDataDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  locale: AppLocale;
 }
 
 export function PruneDataDialog({
   open,
   onOpenChange,
-  locale,
 }: PruneDataDialogProps) {
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const router = useRouter();
   const [step, setStep] = React.useState<1 | 2>(1);
   const [challenge, setChallenge] = React.useState<string | null>(null);

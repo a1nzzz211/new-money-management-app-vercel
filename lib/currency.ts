@@ -96,6 +96,25 @@ export interface FormatMoneyOptions {
   rates: Rates;
 }
 
+/**
+ * Formatters are pure configuration, not user data, so a module-level cache is
+ * safe on both the server and the client. Rebuilding one per amount is costly.
+ */
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+function getNumberFormat(
+  locale: string,
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  const cached = numberFormats.get(key);
+  if (cached) return cached;
+
+  const created = new Intl.NumberFormat(locale, options);
+  numberFormats.set(key, created);
+  return created;
+}
+
 /** Format an IDR base amount using the user's currency and locale. */
 export function formatMoney(
   amountIdr: number,
@@ -105,7 +124,7 @@ export function formatMoney(
   const decimals = CURRENCY_BY_CODE[currency].decimals;
 
   try {
-    return new Intl.NumberFormat(intlLocale(locale), {
+    return getNumberFormat(intlLocale(locale), {
       style: "currency",
       currency,
       minimumFractionDigits: decimals,
@@ -125,7 +144,7 @@ export function formatMoneyShort(
   const decimals = CURRENCY_BY_CODE[currency].decimals;
 
   try {
-    return new Intl.NumberFormat(intlLocale(locale), {
+    return getNumberFormat(intlLocale(locale), {
       style: "currency",
       currency,
       notation: "compact",
@@ -145,7 +164,7 @@ export function formatRate(
 ): string {
   if (currency === "IDR") return "IDR";
   const idr = rates.idrPerUnit[currency];
-  const formatted = new Intl.NumberFormat(intlLocale(locale), {
+  const formatted = getNumberFormat(intlLocale(locale), {
     maximumFractionDigits: 2,
   }).format(idr);
   return `1 ${currency} = Rp ${formatted}`;

@@ -5,6 +5,7 @@ import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { I18nProvider } from "@/components/providers/i18n-provider";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerI18n } from "@/lib/i18n/server";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import {
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   const locale: AppLocale =
     cookieStore.get("locale")?.value === "en" ? "en" : "id";
+  const dictionary = getDictionary(locale);
 
   const cookieTheme = cookieStore.get("theme")?.value;
   const defaultTheme: ThemeMode =
@@ -82,7 +84,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider defaultTheme={defaultTheme} nonce={nonce}>
-          <I18nProvider locale={locale} syncDocument={false}>
+          <I18nProvider
+            locale={locale}
+            dictionary={dictionary}
+            syncDocument={false}
+          >
             {children}
           </I18nProvider>
         </ThemeProvider>

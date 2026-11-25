@@ -13,8 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { deleteAccount } from "@/lib/actions/profile";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { toastError } from "@/components/providers/localized-toast";
 import { AlertTriangleIcon, Loader2Icon } from "lucide-react";
 
@@ -22,16 +21,14 @@ interface DeleteAccountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   email: string;
-  locale: AppLocale;
 }
 
 export function DeleteAccountDialog({
   open,
   onOpenChange,
   email,
-  locale,
 }: DeleteAccountDialogProps) {
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const [step, setStep] = React.useState<1 | 2>(1);
   const [confirmation, setConfirmation] = React.useState("");
   const [acknowledged, setAcknowledged] = React.useState(false);

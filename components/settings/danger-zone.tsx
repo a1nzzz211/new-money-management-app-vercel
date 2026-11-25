@@ -10,18 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DeleteAccountDialog } from "@/components/settings/delete-account-dialog";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { Trash2Icon } from "lucide-react";
 
-export function DangerZone({
-  email,
-  locale,
-}: {
-  email: string;
-  locale: AppLocale;
-}) {
-  const t = getDictionary(locale);
+export function DangerZone({ email }: { email: string }) {
+  const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -58,7 +51,6 @@ export function DangerZone({
         open={open}
         onOpenChange={setOpen}
         email={email}
-        locale={locale}
       />
     </Card>
   );

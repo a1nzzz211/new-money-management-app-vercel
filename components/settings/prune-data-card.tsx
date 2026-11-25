@@ -11,11 +11,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { PruneDataDialog } from "@/components/settings/prune-data-dialog";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 
-export function PruneDataCard({ locale }: { locale: AppLocale }) {
-  const t = getDictionary(locale);
+export function PruneDataCard() {
+  const { t } = useI18n();
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -41,7 +40,7 @@ export function PruneDataCard({ locale }: { locale: AppLocale }) {
         </div>
       </CardContent>
 
-      <PruneDataDialog open={open} onOpenChange={setOpen} locale={locale} />
+      <PruneDataDialog open={open} onOpenChange={setOpen} />
     </Card>
   );
 }

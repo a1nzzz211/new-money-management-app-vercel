@@ -5,11 +5,11 @@ import type {
   DebtDigestPayload,
   Notification,
 } from "@/lib/types";
+import { addDays, format, parseISO } from "date-fns";
 import { debtRemaining, daysUntilDue } from "@/lib/analytics";
 import {
   countUnreadNotifications,
   getNotificationPreferences,
-  listDebts,
   listNotifications,
 } from "@/lib/data";
 import { hariIni } from "@/lib/format";
@@ -76,16 +76,40 @@ export async function syncDebtNotifications(
   userId: string,
 ): Promise<void> {
   try {
+    const today = hariIni();
+    const dedupeKey = debtDigestKey(today);
+
+    // Most renders already have today's digest. Check it before reading
+    // preferences or debts, so the common path is one query.
+    const { data: existing } = await client
+      .from("notifications")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("dedupe_key", dedupeKey)
+      .maybeSingle();
+    if (existing) return;
+
     const preferences = await getNotificationPreferences(client, userId);
     if (!preferences.debt_reminders) return;
 
-    const today = hariIni();
-    const debts = await listDebts(client, {
-      userId,
-      status: "unpaid",
-      direction: "payable",
-    });
-    const due = debts.filter((debt) =>
+    const limitDate = format(
+      addDays(parseISO(today), preferences.debt_lead_days),
+      "yyyy-MM-dd",
+    );
+    const { data: debtRows } = await client
+      .from("debts")
+      .select("id, status, counterparty, amount, paid_amount, due_date")
+      .eq("user_id", userId)
+      .eq("status", "unpaid")
+      .eq("direction", "payable")
+      .lte("due_date", limitDate);
+
+    const due = ((debtRows as Array<
+      Pick<
+        Debt,
+        "id" | "status" | "counterparty" | "amount" | "paid_amount" | "due_date"
+      >
+    > | null) ?? []).filter((debt) =>
       isWithinDebtReminderWindow(
         debt.due_date,
         today,
@@ -98,7 +122,7 @@ export async function syncDebtNotifications(
       {
         user_id: userId,
         type: DEBT_DIGEST_TYPE,
-        dedupe_key: debtDigestKey(today),
+        dedupe_key: dedupeKey,
         payload: buildDebtDigestPayload(due, today),
       },
       {

@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "@/components/nav";
-import { useCurrency } from "@/components/providers/currency-provider";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { LinkProgress } from "@/components/layout/link-progress";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { SlidingPill } from "@/components/motion/sliding-pill";
@@ -18,8 +17,7 @@ export function SidebarNav({
   layoutId?: string;
 }) {
   const pathname = usePathname();
-  const { locale } = useCurrency();
-  const t = getDictionary(locale);
+  const { t } = useI18n();
 
   return (
     <nav className="flex flex-col gap-1" aria-label={t.workspace}>

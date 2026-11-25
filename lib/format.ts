@@ -61,17 +61,42 @@ export function namaBulanPendek(
 export const APP_TIME_ZONE =
   process.env.NEXT_PUBLIC_APP_TIMEZONE?.trim() || "Asia/Jakarta";
 
+const appDateFormatters = new Map<string, Intl.DateTimeFormat>();
+
 /** Format a Date as YYYY-MM-DD in the app timezone. */
 function appDateKey(date: Date): string {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: APP_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
+  let formatter = appDateFormatters.get(APP_TIME_ZONE);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: APP_TIME_ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    appDateFormatters.set(APP_TIME_ZONE, formatter);
+  }
+  const parts = formatter.formatToParts(date);
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";
   return `${value("year")}-${value("month")}-${value("day")}`;
+}
+
+const percentFormatters = new Map<string, Intl.NumberFormat>();
+
+/** Locale-aware percentage text, e.g. "60%" or "33,33%". */
+export function formatPercent(
+  value: number,
+  locale: AppLocale = "id",
+): string {
+  const key = locale === "en" ? "en-US" : "id-ID";
+  let formatter = percentFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(key, {
+      maximumFractionDigits: 2,
+    });
+    percentFormatters.set(key, formatter);
+  }
+  return `${formatter.format(value)}%`;
 }
 
 /** Current month key in the app timezone, e.g. "2026-09". */

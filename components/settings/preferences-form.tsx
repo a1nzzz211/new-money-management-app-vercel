@@ -21,7 +21,7 @@ import {
   formatRate,
   type Rates,
 } from "@/lib/currency";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { applyTheme } from "@/lib/theme-transition";
 import { tanggal } from "@/lib/format";
 import {
@@ -45,7 +45,7 @@ export function PreferencesForm({
 }) {
   const router = useRouter();
   const { setTheme } = useTheme();
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const [localeValue, setLocaleValue] = React.useState<AppLocale>(locale);
   const [themeValue, setThemeValue] = React.useState<ThemeMode>(theme);
   const [currencyValue, setCurrencyValue] = React.useState<Currency>(currency);

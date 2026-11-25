@@ -11,22 +11,19 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/lib/auth/actions";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { Loader2Icon, LogOutIcon } from "lucide-react";
 
 interface LogoutConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  locale: AppLocale;
 }
 
 export function LogoutConfirmDialog({
   open,
   onOpenChange,
-  locale,
 }: LogoutConfirmDialogProps) {
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   const handleLogout = () => {

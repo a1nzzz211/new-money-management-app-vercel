@@ -27,7 +27,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { LogoutConfirmDialog } from "@/components/layout/logout-confirm-dialog";
 import { updateLocale, updateTheme } from "@/lib/actions/profile";
-import { getDictionary } from "@/lib/i18n/dictionaries";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { applyTheme } from "@/lib/theme-transition";
 import type { AppLocale, Profile, ThemeMode } from "@/lib/types";
 
@@ -54,7 +54,7 @@ export function ProfileMenu({
   const [logoutOpen, setLogoutOpen] = React.useState(false);
 
   const locale: AppLocale = profile?.locale ?? "id";
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const name = profile?.display_name ?? t.guest;
   const initials = initialsFor(name) || "A";
   const isDark = resolvedTheme === "dark";
@@ -185,7 +185,6 @@ export function ProfileMenu({
       <LogoutConfirmDialog
         open={logoutOpen}
         onOpenChange={setLogoutOpen}
-        locale={locale}
       />
     </>
   );

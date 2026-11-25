@@ -8,8 +8,7 @@ import { toastError } from "@/components/providers/localized-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { removeAvatar, uploadAvatar } from "@/lib/actions/profile";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 import { AVATAR_MAX_BYTES, AVATAR_MIME_TYPES } from "@/lib/validation";
 
 function initialsFor(name: string): string {
@@ -25,14 +24,12 @@ function initialsFor(name: string): string {
 export function AvatarUploader({
   name,
   avatarUrl,
-  locale,
 }: {
   name: string;
   avatarUrl: string | null;
-  locale: AppLocale;
 }) {
   const router = useRouter();
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [preview, setPreview] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();

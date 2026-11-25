@@ -9,18 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/lib/actions/profile";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { AppLocale } from "@/lib/types";
+import { useI18n } from "@/components/providers/i18n-provider";
 
-export function ProfileForm({
-  displayName,
-  locale,
-}: {
-  displayName: string;
-  locale: AppLocale;
-}) {
+export function ProfileForm({ displayName }: { displayName: string }) {
   const router = useRouter();
-  const t = getDictionary(locale);
+  const { t } = useI18n();
   const [name, setName] = React.useState(displayName);
   const [isPending, startTransition] = React.useTransition();
 

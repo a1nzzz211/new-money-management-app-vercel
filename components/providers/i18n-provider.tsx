@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { AppLocale } from "@/lib/types";
 
 interface I18nContextValue {
@@ -23,10 +23,14 @@ export function getActiveLocale(): AppLocale {
 
 export function I18nProvider({
   locale,
+  dictionary,
   syncDocument = true,
   children,
 }: {
   locale: AppLocale;
+  /** The active dictionary, built on the server. Sending only this locale
+   * keeps the inactive dictionary out of the client bundle. */
+  dictionary: Dictionary;
   /** Write `<html lang>` from this provider. The root layout leaves it to the
    * nested dashboard provider, which knows the saved profile locale. */
   syncDocument?: boolean;
@@ -37,8 +41,8 @@ export function I18nProvider({
     if (syncDocument) document.documentElement.lang = locale;
   }, [locale, syncDocument]);
   const value = React.useMemo<I18nContextValue>(
-    () => ({ locale, t: getDictionary(locale) }),
-    [locale],
+    () => ({ locale, t: dictionary }),
+    [locale, dictionary],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
