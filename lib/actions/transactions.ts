@@ -6,8 +6,10 @@ import {
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { settleAutoSavings } from "@/lib/auto-savings";
 import { checkBudgetLimit } from "@/lib/budget-guard";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
+import { isFeatureEnabled } from "@/lib/features";
 import { getServerLocale } from "@/lib/i18n/server";
 import type { createClient } from "@/lib/supabase/server";
 import type { DebtFlow, SavingsFlow, TransactionType } from "@/lib/types";
@@ -142,6 +144,63 @@ export async function createTransaction(
     if (!guard.ok) return guard;
   }
 
+  // A savings-funded expense is one purchase, so the expense and its withdrawal
+  // are inserted together. This block resolves the account first.
+  let fundingCategoryId: string | null = null;
+
+  if (parsed.data.savingsAccountId) {
+    if (parsed.data.type !== "expense") {
+      return {
+        ok: false,
+        error: "Sumber dana tabungan hanya berlaku untuk pengeluaran",
+      };
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("features")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (!isFeatureEnabled(profile, "savings_funded_expense")) {
+      return { ok: false, error: "Fitur ini belum aktif" };
+    }
+
+    const { data: account, error: accountError } = await supabase
+      .from("savings_accounts")
+      .select("category_id")
+      .eq("id", parsed.data.savingsAccountId)
+      .eq("user_id", user.id)
+      .eq("is_archived", false)
+      .maybeSingle();
+
+    if (accountError || !account) {
+      return { ok: false, error: "Rekening tabungan tidak ditemukan" };
+    }
+
+    fundingCategoryId = (account as { category_id: string }).category_id;
+  }
+
+  if (fundingCategoryId) {
+    const { error } = await supabase.rpc("record_savings_funded_expense", {
+      p_category_id: category.category.id,
+      p_savings_category_id: fundingCategoryId,
+      p_amount: parsed.data.amount,
+      p_occurred_on: parsed.data.occurredOn,
+      p_description: parsed.data.description?.trim() || null,
+      p_request_id: parsed.data.requestId ?? null,
+    });
+
+    if (error) {
+      if (isDuplicateRequestError(error)) return { ok: true };
+      return { ok: false, error: error.message };
+    }
+
+    revalidateFinance("transactions");
+
+    return { ok: true };
+  }
+
   if (parsed.data.type === "savings") {
     if (parsed.data.savingsFlow === "withdrawal") {
       const guard = await assertWithdrawalAvailable(
@@ -182,7 +241,20 @@ export async function createTransaction(
     return { ok: false, error: error.message };
   }
 
-  revalidateFinance("transactions");
+  if (parsed.data.type === "income") {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+    await settleAutoSavings(
+      supabase,
+      parsed.data.occurredOn.slice(0, 7),
+      profile,
+    );
+  }
+
+  revalidateFinance("transactions", "savings");
 
   return { ok: true };
 }
@@ -214,7 +286,7 @@ export async function updateTransaction(
   const { data: existing } = await supabase
     .from("transactions")
     .select(
-      "id, type, amount, savings_flow, debt_flow, occurred_on, category_id, recurring_income_id",
+      "id, type, amount, savings_flow, debt_flow, occurred_on, category_id, recurring_income_id, linked_transaction_id",
     )
     .eq("id", id)
     .eq("user_id", user.id)
@@ -233,6 +305,7 @@ export async function updateTransaction(
     occurred_on: string;
     category_id: string | null;
     recurring_income_id: string | null;
+    linked_transaction_id: string | null;
   };
 
   if (row.recurring_income_id) {
@@ -253,6 +326,33 @@ export async function updateTransaction(
       ok: false,
       error:
         "Transaksi hutang/piutang dikelola dari halaman Hutang & Piutang agar sisa hutang tetap akurat.",
+    };
+  }
+
+  if (row.linked_transaction_id) {
+    return {
+      ok: false,
+      error:
+        "Penarikan ini tercatat dari transaksi pengeluaran. Edit transaksi pengeluarannya, bukan penarikan ini.",
+    };
+  }
+
+  // A savings-funded expense owns one withdrawal. Keep the pair in step.
+  const { data: linkedRow } = await supabase
+    .from("transactions")
+    .select("id, amount, category_id")
+    .eq("user_id", user.id)
+    .eq("linked_transaction_id", id)
+    .maybeSingle();
+
+  const linkedWithdrawal = linkedRow as
+    | { id: string; amount: number; category_id: string | null }
+    | null;
+
+  if (linkedWithdrawal && parsed.data.type !== "expense") {
+    return {
+      ok: false,
+      error: "Transaksi ini memakai dana tabungan. Jenisnya tidak dapat diubah.",
     };
   }
 
@@ -302,6 +402,26 @@ export async function updateTransaction(
     }
   }
 
+  if (linkedWithdrawal && linkedWithdrawal.category_id) {
+    const balance = await savingsBalanceForCategory(
+      supabase,
+      user.id,
+      linkedWithdrawal.category_id,
+    );
+
+    if (balance === null) {
+      return { ok: false, error: "Rekening tabungan tidak ditemukan" };
+    }
+
+    // The current withdrawal is still in the balance, so credit it back first.
+    if (parsed.data.amount > balance + Number(linkedWithdrawal.amount)) {
+      return {
+        ok: false,
+        error: "Nominal penarikan melebihi saldo rekening tabungan",
+      };
+    }
+  }
+
   const { error } = await supabase
     .from("transactions")
     .update({
@@ -322,7 +442,36 @@ export async function updateTransaction(
     return { ok: false, error: error.message };
   }
 
-  revalidateFinance("transactions");
+  if (linkedWithdrawal) {
+    const { error: linkedError } = await supabase
+      .from("transactions")
+      .update({
+        amount: parsed.data.amount,
+        description: parsed.data.description?.trim() || null,
+        occurred_on: parsed.data.occurredOn,
+      })
+      .eq("id", linkedWithdrawal.id)
+      .eq("user_id", user.id);
+
+    if (linkedError) {
+      return { ok: false, error: linkedError.message };
+    }
+  }
+
+  if (parsed.data.type === "income") {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+    await settleAutoSavings(
+      supabase,
+      parsed.data.occurredOn.slice(0, 7),
+      profile,
+    );
+  }
+
+  revalidateFinance("transactions", "savings");
 
   return { ok: true };
 }
@@ -336,15 +485,27 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
   // by the monthly posting job. Both must be managed from their source page.
   const { data: existing } = await supabase
     .from("transactions")
-    .select("type, recurring_income_id")
+    .select("type, recurring_income_id, linked_transaction_id")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
 
   const row =
     existing as
-      | { type?: string; recurring_income_id?: string | null }
+      | {
+          type?: string;
+          recurring_income_id?: string | null;
+          linked_transaction_id?: string | null;
+        }
       | null;
+
+  if (row?.linked_transaction_id) {
+    return {
+      ok: false,
+      error:
+        "Penarikan ini terhubung ke transaksi pengeluaran. Hapus transaksi pengeluarannya.",
+    };
+  }
 
   if (row?.recurring_income_id) {
     return {

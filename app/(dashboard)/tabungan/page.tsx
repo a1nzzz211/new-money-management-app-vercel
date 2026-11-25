@@ -6,6 +6,8 @@ import {
   getTransactionTotals,
   listSavingsAccounts,
 } from "@/lib/data";
+import { settleAutoSavings } from "@/lib/auto-savings";
+import { isFeatureEnabled } from "@/lib/features";
 import { netCashFlow } from "@/lib/analytics";
 import { bulanIni } from "@/lib/format";
 import { getDashboardI18n } from "@/lib/i18n/server";
@@ -35,13 +37,17 @@ export default async function TabunganPage({
 }: TabunganPageProps) {
   const params = await searchParams;
   const archivedView = params.arsip === "1";
-  const { locale, t } = await getDashboardI18n();
+  const { locale, t, profile } = await getDashboardI18n();
 
   const supabase = await createClient();
 
   // Deposits are capped by this month's cash flow, so post recurring income
-  // before calculating the available amount.
+  // and settle the automatic rules before calculating the available amount.
   await ensureMonthlyIncomePosted(supabase, bulanIni());
+  const labOn = isFeatureEnabled(profile, "auto_savings");
+  if (labOn) {
+    await settleAutoSavings(supabase, bulanIni(), profile);
+  }
 
   const [accounts, totals] = await Promise.all([
     listSavingsAccounts(supabase, { includeArchived: true }),
@@ -80,6 +86,17 @@ export default async function TabunganPage({
         </span>{" "}
         {t.netCashFlowNote}
       </p>
+
+      {labOn ? (
+        <p className="text-xs text-muted-foreground">
+          <Link
+            href="/anggaran"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            {t.savingsAllocationLink}
+          </Link>
+        </p>
+      ) : null}
 
       <div data-tour="tabungan-stats">
         <SavingsStats

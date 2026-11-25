@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  FEATURES,
   FEATURE_KEYS,
   isFeatureEnabled,
   isFeatureKey,
@@ -51,5 +52,15 @@ describe("isFeatureKey", () => {
     expect(FEATURE_KEYS.every(isFeatureKey)).toBe(true);
     expect(isFeatureKey("command_palette")).toBe(true);
     expect(isFeatureKey("closed_beta")).toBe(false);
+  });
+});
+
+describe("auto savings lab", () => {
+  it("registers auto savings as a lab", () => {
+    expect(FEATURES.auto_savings.stage).toBe("labs");
+    expect(
+      isFeatureEnabled({ features: { auto_savings: true } }, "auto_savings"),
+    ).toBe(true);
+    expect(isFeatureEnabled({ features: {} }, "auto_savings")).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { CategoryName } from "@/components/shared/category-name";
 import { Money } from "@/components/shared/money";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { BudgetStatus } from "@/lib/analytics";
@@ -63,7 +64,11 @@ export function BudgetRow({
             style={{ backgroundColor: budget.category?.color ?? "#3b82f6" }}
           />
           <p className="min-w-0 truncate text-sm font-medium text-foreground">
-            {budget.category?.name ?? t.noCategory}
+            {budget.category ? (
+              <CategoryName name={budget.category.name} />
+            ) : (
+              t.noCategory
+            )}
           </p>
           <span
             title={overridden ? t.modeOwnNote : t.budgetMode}

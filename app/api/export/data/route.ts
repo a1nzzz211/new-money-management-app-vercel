@@ -8,8 +8,10 @@ import {
   listDebts,
   listGoalContributions,
   listGoalsWithProgress,
+  listAllSavingsRuleSettlements,
   listMonthlyIncomes,
   listSavingsAccounts,
+  listSavingsRules,
 } from "@/lib/data";
 import { APP_TIME_ZONE, hariIni } from "@/lib/format";
 import { getServerI18n } from "@/lib/i18n/server";
@@ -54,6 +56,8 @@ export async function GET() {
       transactions,
       budgets,
       savingsAccounts,
+      savingsRules,
+      savingsSettlements,
       goals,
       contributions,
       monthlyIncomes,
@@ -69,6 +73,8 @@ export async function GET() {
       ),
       listAllBudgets(supabase, user.id),
       listSavingsAccounts(supabase, { includeArchived: true }),
+      listSavingsRules(supabase),
+      listAllSavingsRuleSettlements(supabase, user.id),
       listGoalsWithProgress(supabase),
       listGoalContributions(supabase, user.id),
       listMonthlyIncomes(supabase),
@@ -87,6 +93,8 @@ export async function GET() {
       transactions_truncated: transactions.truncated,
       budgets,
       savings_accounts: savingsAccounts,
+      savings_rules: savingsRules,
+      savings_rule_settlements: savingsSettlements,
       savings_goals: goals,
       goal_contributions: contributions,
       monthly_incomes: monthlyIncomes,

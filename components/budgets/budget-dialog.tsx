@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MoneyInput, parseMoneyInput } from "@/components/ui/money-input";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { CategoryName } from "@/components/shared/category-name";
 import { CategorySelect } from "@/components/shared/category-select";
 import {
   Select,
@@ -41,6 +42,7 @@ interface BudgetDialogProps {
   categories: Category[];
   existingBudgets: BudgetWithCategory[];
   incomeBase: number;
+  savingsAmount: number;
   initialData?: BudgetWithCategory | null;
 }
 
@@ -49,6 +51,7 @@ function BudgetFormContent({
   categories,
   existingBudgets,
   incomeBase,
+  savingsAmount,
   initialData,
   onClose,
 }: {
@@ -56,6 +59,7 @@ function BudgetFormContent({
   categories: Category[];
   existingBudgets: BudgetWithCategory[];
   incomeBase: number;
+  savingsAmount: number;
   initialData?: BudgetWithCategory | null;
   onClose: () => void;
 }) {
@@ -111,6 +115,7 @@ function BudgetFormContent({
     existingBudgets,
     incomeBase,
     initialData?.id,
+    savingsAmount,
   );
   const candidateLimit =
     limitMode === "percent" ? percentNominal : toBase(parsedAmount);
@@ -215,7 +220,11 @@ function BudgetFormContent({
               }}
             />
             <span className="text-sm font-medium text-foreground">
-              {initialData?.category?.name ?? t.noCategory}
+              {initialData?.category ? (
+                <CategoryName name={initialData.category.name} />
+              ) : (
+                t.noCategory
+              )}
             </span>
           </div>
         ) : availableCategories.length === 0 ? (
@@ -250,13 +259,27 @@ function BudgetFormContent({
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground">
-            {isEditing ? t.otherCategoryAllocation : t.alreadyAllocated}
+            {savingsAmount > 0
+              ? t.allocationWithSavings
+              : isEditing
+                ? t.otherCategoryAllocation
+                : t.alreadyAllocated}
           </span>
           <span className="font-medium tabular-nums text-foreground">
             {format(allocation.allocated)} (
             {Math.round(allocation.usedPct * 100)}%)
           </span>
         </div>
+        {savingsAmount > 0 ? (
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-muted-foreground">
+              {t.savingsAllocatedBudgetLine}
+            </span>
+            <span className="font-medium tabular-nums text-foreground">
+              {format(savingsAmount)}
+            </span>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-2 border-t pt-1.5">
           <span className="font-medium text-foreground">{t.remainingAllocation}</span>
           <span
@@ -457,6 +480,7 @@ export function BudgetDialog({
   categories,
   existingBudgets,
   incomeBase,
+  savingsAmount,
   initialData,
 }: BudgetDialogProps) {
   const { t } = useI18n();
@@ -481,6 +505,7 @@ export function BudgetDialog({
             categories={categories}
             existingBudgets={existingBudgets}
             incomeBase={incomeBase}
+            savingsAmount={savingsAmount}
             initialData={initialData}
             onClose={() => onOpenChange(false)}
           />

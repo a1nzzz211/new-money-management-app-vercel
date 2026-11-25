@@ -1,6 +1,10 @@
 import type { createClient } from "@/lib/supabase/server";
 import { budgetAllocation, effectiveBudgetLimit } from "@/lib/analytics";
-import { getMonthIncomeBase, listBudgetsForMonth } from "@/lib/data";
+import {
+  getMonthIncomeBase,
+  getSavingsAllocationForMonth,
+  listBudgetsForMonth,
+} from "@/lib/data";
 import { formatMoney, FALLBACK_RATES } from "@/lib/currency";
 import { akhirBulan, awalBulan } from "@/lib/format";
 import type { AppLocale, BudgetLimitMode, BudgetMode } from "@/lib/types";
@@ -129,6 +133,17 @@ export async function checkBudgetAllocation(
 ): Promise<BudgetGuardResult> {
   const income = await getMonthIncomeBase(supabase, month);
   const budgets = await listBudgetsForMonth(supabase, month);
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("features")
+    .eq("id", userId)
+    .maybeSingle();
+  const savingsAmount = await getSavingsAllocationForMonth(
+    supabase,
+    month,
+    income.base,
+    profile,
+  );
   const currentBudget = excludeBudgetId
     ? budgets.find((budget) => budget.id === excludeBudgetId)
     : undefined;
@@ -170,7 +185,12 @@ export async function checkBudgetAllocation(
     return { ok: true };
   }
 
-  const allocation = budgetAllocation(budgets, income.base, excludeBudgetId);
+  const allocation = budgetAllocation(
+    budgets,
+    income.base,
+    excludeBudgetId,
+    savingsAmount,
+  );
 
   const exceeds = allocation.allocated + candidateLimit > income.base + 0.01;
   const increases =
@@ -181,8 +201,8 @@ export async function checkBudgetAllocation(
       ok: false,
       error:
         locale === "en"
-          ? `Total budgets exceed this month's income (${formatIdr(income.base, locale)}). Remaining allocation ${formatIdr(Math.max(allocation.remaining, 0), locale)}.`
-          : `Total anggaran melebihi pemasukan bulan ini (${formatIdr(income.base, locale)}). Sisa alokasi ${formatIdr(Math.max(allocation.remaining, 0), locale)}.`,
+          ? `Budgets and savings allocation exceed this month's income (${formatIdr(income.base, locale)}). Remaining allocation ${formatIdr(Math.max(allocation.remaining, 0), locale)}.`
+          : `Anggaran dan alokasi tabungan melebihi pemasukan bulan ini (${formatIdr(income.base, locale)}). Sisa alokasi ${formatIdr(Math.max(allocation.remaining, 0), locale)}.`,
     };
   }
 

@@ -72,6 +72,7 @@ export type Transaction = {
   savings_flow: SavingsFlow | null;
   debt_flow: DebtFlow | null;
   recurring_income_id: string | null;
+  linked_transaction_id: string | null;
   created_at: string;
   // join
   category?: Category | null;
@@ -129,6 +130,29 @@ export type SavingsAccount = {
 export type SavingsAccountBalance = SavingsAccount & {
   balance: number;
   last_movement_on: string | null;
+};
+
+export type SavingsRule = {
+  id: string;
+  user_id: string;
+  account_id: string;
+  percent: number;
+  is_active: boolean;
+  auto_deposit: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type SavingsRuleSettlement = {
+  id: string;
+  user_id: string;
+  rule_id: string;
+  month: string; // YYYY-MM-01
+  target_amount: number;
+  settled_amount: number;
+  last_transaction_id: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
 export type MonthlyIncome = {
@@ -253,6 +277,18 @@ export interface Database {
         Update: Partial<SavingsAccount>;
         Relationships: [];
       };
+      savings_rules: {
+        Row: SavingsRule;
+        Insert: Partial<SavingsRule>;
+        Update: Partial<SavingsRule>;
+        Relationships: [];
+      };
+      savings_rule_settlements: {
+        Row: SavingsRuleSettlement;
+        Insert: Partial<SavingsRuleSettlement>;
+        Update: Partial<SavingsRuleSettlement>;
+        Relationships: [];
+      };
       monthly_incomes: {
         Row: MonthlyIncome;
         Insert: Partial<MonthlyIncome>;
@@ -333,6 +369,17 @@ export interface Database {
           p_request_id?: string | null;
         };
         Returns: string;
+      };
+      settle_auto_savings: {
+        Args: {
+          p_rule_id: string;
+          p_month: string;
+          p_occurred_on: string;
+          p_max_amount: number;
+          p_description: string;
+          p_manual?: boolean;
+        };
+        Returns: number;
       };
       record_debt: {
         Args: {

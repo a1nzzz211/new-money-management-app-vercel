@@ -12,6 +12,7 @@ interface BudgetOverviewProps {
   statuses: BudgetStatus[];
   incomeBase: number;
   incomeActual: number;
+  savingsAmount: number;
   mode: BudgetMode;
   locale: AppLocale;
 }
@@ -56,6 +57,7 @@ export function BudgetOverview({
   statuses,
   incomeBase,
   incomeActual,
+  savingsAmount,
   mode,
   locale,
 }: BudgetOverviewProps) {
@@ -71,7 +73,9 @@ export function BudgetOverview({
   ).length;
   const unavailableCount = statuses.length - available.length;
   const allocationPct =
-    incomeBase > 0 ? Math.round((totalLimit / incomeBase) * 100) : null;
+    incomeBase > 0
+      ? Math.round(((totalLimit + savingsAmount) / incomeBase) * 100)
+      : null;
   const unpostedIncome = Math.max(incomeBase - incomeActual, 0);
   const usedPct = totalLimit > 0 ? Math.min(totalSpent / totalLimit, 1) : 0;
   const countLabel =
@@ -109,6 +113,14 @@ export function BudgetOverview({
             ) : (
               <p className="mt-1 text-xs text-warning">{t.noIncomeThisMonth}</p>
             )}
+            {savingsAmount > 0 ? (
+              <p className="mt-1 text-xs text-muted-foreground">
+                {t.savingsAllocatedNote}{" "}
+                <span className="font-medium text-foreground">
+                  <Money value={savingsAmount} />
+                </span>
+              </p>
+            ) : null}
           </div>
           <div data-tour="anggaran-mode" className="w-full shrink-0 sm:w-72">
             <BudgetModeToggle mode={mode} />
@@ -218,6 +230,19 @@ export function BudgetOverview({
             </>
           ) : null}
         </p>
+        {savingsAmount > 0 ? (
+          <p className="text-[11px] text-muted-foreground">
+            {t.savingsAllocatedNote}{" "}
+            <span className="font-medium text-foreground">
+              <Money value={savingsAmount} />
+            </span>
+          </p>
+        ) : null}
+        {incomeBase > 0 && totalLimit + savingsAmount > incomeBase + 0.01 ? (
+          <p className="text-[11px] font-medium text-negative">
+            {t.savingsAllocationOver}
+          </p>
+        ) : null}
         {unavailableCount > 0 ? (
           <p className="text-[11px] text-warning">
             {unavailableCount} {t.unavailableBudgetsNote}

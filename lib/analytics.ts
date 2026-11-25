@@ -239,6 +239,35 @@ export function netCashFlow(totals: {
   );
 }
 
+/** The part of a budget a transaction form needs to preview. */
+export interface BudgetPreview {
+  limit: number;
+  spent: number;
+  remaining: number;
+  usedPct: number;
+  enforcement: BudgetMode;
+  limitAvailable: boolean;
+}
+
+export interface BudgetProjection {
+  remainingAfter: number;
+  usedPctAfter: number;
+  overAfter: boolean;
+}
+
+/** Budget position after adding `amount` to a category's spending. */
+export function projectBudget(
+  preview: Pick<BudgetPreview, "limit" | "spent">,
+  amount: number,
+): BudgetProjection {
+  const spentAfter = preview.spent + Math.max(amount, 0);
+  return {
+    remainingAfter: preview.limit - spentAfter,
+    usedPctAfter: preview.limit > 0 ? spentAfter / preview.limit : 0,
+    overAfter: preview.limit > 0 && spentAfter > preview.limit,
+  };
+}
+
 export interface SafeToSpendInput {
   month: string; // yyyy-MM
   income: number; // received income only
@@ -289,6 +318,56 @@ export function safeToSpend(
   };
 }
 
+export interface IncomeScheduleInput {
+  id: string;
+  amount: number;
+  start_month: string;
+  end_month: string | null;
+  is_active: boolean;
+  kind: "income" | "expense";
+}
+
+/**
+ * Income base for a month from rows already in hand. Actual income plus
+ * active recurring income that has not been posted yet, so a small manual
+ * entry cannot hide a scheduled salary that lands later.
+ */
+export function incomeBaseFrom(
+  txs: Array<
+    Pick<TransactionWithCategory, "type" | "amount" | "recurring_income_id">
+  >,
+  incomes: IncomeScheduleInput[],
+  month: string,
+): { actual: number; planned: number; base: number } {
+  const incomeTxs = txs.filter((tx) => tx.type === "income");
+  const actual = incomeTxs.reduce(
+    (sum, tx) => sum + Number(tx.amount),
+    0,
+  );
+  const monthStart = `${month}-01`;
+  const plannedIncomes = incomes.filter(
+    (income) =>
+      income.is_active &&
+      income.kind === "income" &&
+      income.start_month <= monthStart &&
+      (!income.end_month || income.end_month >= monthStart),
+  );
+  const planned = plannedIncomes.reduce(
+    (sum, income) => sum + Number(income.amount),
+    0,
+  );
+  const postedRecurringIds = new Set(
+    incomeTxs
+      .map((tx) => tx.recurring_income_id)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const outstandingPlanned = plannedIncomes
+    .filter((income) => !postedRecurringIds.has(income.id))
+    .reduce((sum, income) => sum + Number(income.amount), 0);
+
+  return { actual, planned, base: actual + outstandingPlanned };
+}
+
 export interface BudgetAllocation {
   incomeBase: number;
   allocated: number;
@@ -304,14 +383,16 @@ export function budgetAllocation(
   budgets: BudgetWithCategory[],
   incomeBase: number,
   excludeBudgetId?: string,
+  savingsAmount = 0,
 ): BudgetAllocation {
-  const allocated = budgets.reduce(
-    (sum, budget) =>
-      budget.id === excludeBudgetId
-        ? sum
-        : sum + effectiveBudgetLimit(budget, incomeBase),
-    0,
-  );
+  const allocated =
+    budgets.reduce(
+      (sum, budget) =>
+        budget.id === excludeBudgetId
+          ? sum
+          : sum + effectiveBudgetLimit(budget, incomeBase),
+      0,
+    ) + Math.max(Number(savingsAmount), 0);
 
   return {
     incomeBase,
@@ -319,6 +400,123 @@ export function budgetAllocation(
     remaining: incomeBase - allocated,
     usedPct: incomeBase > 0 ? allocated / incomeBase : 0,
   };
+}
+
+/** Whole-rupiah savings target for a percentage of income. */
+export function savingsTarget(percent: number, income: number): number {
+  return Math.round((Number(percent) / 100) * Math.max(Number(income), 0));
+}
+
+/** True when expense limits plus savings rules would exceed the income base. */
+export function savingsAllocationExceeds(
+  expenseAmount: number,
+  savingsPercent: number,
+  incomeBase: number,
+): boolean {
+  return (
+    Math.max(Number(expenseAmount), 0) +
+      savingsTarget(savingsPercent, incomeBase) >
+    Math.max(Number(incomeBase), 0) + 0.01
+  );
+}
+
+/** Income dated on or before `asOf`, the basis for an actionable deposit. */
+export function receivedIncomeForMonth(
+  txs: Array<
+    Pick<TransactionWithCategory, "type" | "amount" | "occurred_on">
+  >,
+  asOf: string,
+): number {
+  return txs
+    .filter((tx) => tx.type === "income" && tx.occurred_on <= asOf)
+    .reduce((sum, tx) => sum + Number(tx.amount), 0);
+}
+
+export interface SavingsRulePercentInput {
+  id?: string;
+  percent: number;
+  is_active: boolean;
+  account_archived: boolean;
+}
+
+/** Active rule percentage on non-archived accounts, for the 100% cap. */
+export function savingsRulePercentTotal(
+  rules: SavingsRulePercentInput[],
+  excludeId?: string,
+): number {
+  return rules
+    .filter(
+      (rule) =>
+        rule.is_active &&
+        !rule.account_archived &&
+        rule.id !== excludeId,
+    )
+    .reduce((sum, rule) => sum + Number(rule.percent), 0);
+}
+
+/** Amount still missing before a savings target is funded. */
+export function savingsGap(target: number, funded: number): number {
+  return Math.max(Math.round(Number(target) - Number(funded)), 0);
+}
+
+/** Deposits per savings category for a month, ignoring withdrawals. */
+export function savingsFundedByCategory(
+  txs: Array<
+    Pick<
+      TransactionWithCategory,
+      "type" | "savings_flow" | "category_id" | "amount"
+    >
+  >,
+): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const tx of txs) {
+    if (tx.type !== "savings" || !tx.category_id) continue;
+    if (tx.savings_flow === "withdrawal") continue;
+    totals[tx.category_id] =
+      (totals[tx.category_id] ?? 0) + Number(tx.amount);
+  }
+  return totals;
+}
+
+export interface SavingsRuleAllocationInput {
+  percent: number;
+  is_active: boolean;
+  account_archived: boolean;
+}
+
+export interface SavingsSettlementAllocationInput {
+  month: string; // YYYY-MM
+  target_amount: number;
+}
+
+export interface SavingsAllocationMonthInput {
+  month: string; // YYYY-MM
+  currentMonth: string; // YYYY-MM
+  incomeBase: number;
+  rules: SavingsRuleAllocationInput[];
+  settlements: SavingsSettlementAllocationInput[];
+}
+
+/**
+ * Savings allocation for a month. Current and future months use the active
+ * rules against the income base. Past months use the targets that were
+ * actually settled, so today's percentages cannot rewrite history.
+ */
+export function savingsAllocationForMonth(
+  input: SavingsAllocationMonthInput,
+): number {
+  if (input.month < input.currentMonth) {
+    return input.settlements
+      .filter((item) => item.month.slice(0, 7) === input.month)
+      .reduce((sum, item) => sum + Number(item.target_amount), 0);
+  }
+
+  return input.rules
+    .filter((rule) => rule.is_active && !rule.account_archived)
+    .reduce(
+      (sum, rule) => sum + savingsTarget(rule.percent, input.incomeBase),
+      0,
+    );
 }
 
 /** Resolve a per-budget override against the global profile mode. */

@@ -7,6 +7,7 @@ import {
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { settleAutoSavings } from "@/lib/auto-savings";
 import { bulanIni, bulanValid } from "@/lib/format";
 import {
   monthlyIncomeSchema,
@@ -181,7 +182,7 @@ export async function postMonthlyIncome(
 
   const auth = await requireUser();
   if (!auth.ok) return auth;
-  const { supabase } = auth;
+  const { supabase, user } = auth;
 
   const { data, error } = await supabase.rpc("materialize_monthly_incomes", {
     p_month: monthStart(target),
@@ -192,7 +193,14 @@ export async function postMonthlyIncome(
     return { ok: false, error: error.message };
   }
 
-  revalidateFinance("incomes", "transactions");
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+  await settleAutoSavings(supabase, target, profile);
+
+  revalidateFinance("incomes", "transactions", "savings");
 
   return { ok: true, created: Number(data ?? 0) };
 }

@@ -11,12 +11,20 @@ import type {
   Notification,
   NotificationPreference,
   Profile,
+  SavingsAccount,
   SavingsAccountBalance,
   SavingsFlow,
   SavingsGoal,
+  SavingsRule,
+  SavingsRuleSettlement,
   Transaction,
   TransactionType,
 } from "@/lib/types";
+import {
+  incomeBaseFrom,
+  savingsAllocationForMonth,
+} from "@/lib/analytics";
+import { isFeatureEnabled, type FeatureSnapshot } from "@/lib/features";
 import {
   akhirBulan,
   awalBulan,
@@ -591,30 +599,7 @@ export async function getMonthIncomeBase(
     listMonthlyIncomes(client, { activeOnly: true, kind: "income" }),
   ]);
 
-  const incomeTxs = txs.filter((tx) => tx.type === "income");
-  const actual = incomeTxs.reduce(
-    (sum, tx) => sum + Number(tx.amount),
-    0,
-  );
-  const monthStart = `${month}-01`;
-  const plannedIncomes = incomes.filter((income) =>
-    incomeCoversMonth(income, monthStart),
-  );
-  const planned = plannedIncomes.reduce(
-    (sum, income) => sum + Number(income.amount),
-    0,
-  );
-
-  const postedRecurringIds = new Set(
-    incomeTxs
-      .map((tx) => tx.recurring_income_id)
-      .filter((id): id is string => Boolean(id)),
-  );
-  const outstandingPlanned = plannedIncomes
-    .filter((income) => !postedRecurringIds.has(income.id))
-    .reduce((sum, income) => sum + Number(income.amount), 0);
-
-  return { actual, planned, base: actual + outstandingPlanned };
+  return incomeBaseFrom(txs, incomes, month);
 }
 
 /** Recurring income schedules that already have a transaction this month. */
@@ -762,6 +747,150 @@ export async function listSavingsAccounts(
   if (!options.includeArchived) query = query.eq("is_archived", false);
   const { data } = await query;
   return (data as unknown as SavingsAccountBalance[]) ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// Savings rules
+// ---------------------------------------------------------------------------
+export type SavingsRuleWithAccount = SavingsRule & {
+  account: Pick<
+    SavingsAccount,
+    "id" | "name" | "category_id" | "account_type" | "color" | "is_archived"
+  >;
+};
+
+export async function listSavingsRules(
+  client: Client,
+): Promise<SavingsRuleWithAccount[]> {
+  const { data } = await client
+    .from("savings_rules")
+    .select(
+      "*, account:savings_accounts(id, name, category_id, account_type, color, is_archived)",
+    )
+    .order("created_at", { ascending: true });
+  return (data as unknown as SavingsRuleWithAccount[]) ?? [];
+}
+
+/** Settlement rows for one month. `month` is a YYYY-MM key. */
+export async function listSavingsRuleSettlements(
+  client: Client,
+  month: string,
+): Promise<SavingsRuleSettlement[]> {
+  const { data } = await client
+    .from("savings_rule_settlements")
+    .select("*")
+    .eq("month", `${month}-01`);
+  return (data as SavingsRuleSettlement[]) ?? [];
+}
+
+export async function listAllSavingsRuleSettlements(
+  client: Client,
+  userId: string,
+): Promise<SavingsRuleSettlement[]> {
+  return selectAllRows<SavingsRuleSettlement>(
+    client,
+    userId,
+    "savings_rule_settlements",
+    "month",
+  );
+}
+
+/** Deposits into one savings category for a month, withdrawals excluded. */
+export async function getSavingsAccountDeposits(
+  client: Client,
+  categoryId: string,
+  month: string,
+): Promise<number> {
+  const { data } = await client
+    .from("transactions")
+    .select("amount")
+    .eq("category_id", categoryId)
+    .eq("type", "savings")
+    .gte("occurred_on", awalBulan(month))
+    .lte("occurred_on", akhirBulan(month))
+    .or("savings_flow.is.null,savings_flow.neq.withdrawal");
+
+  return ((data as Array<{ amount: number }> | null) ?? []).reduce(
+    (sum, row) => sum + Number(row.amount),
+    0,
+  );
+}
+
+/** Deposit totals per savings category for a month, in one read. */
+export async function getSavingsDepositsByCategory(
+  client: Client,
+  month: string,
+): Promise<Record<string, number>> {
+  const { data } = await client
+    .from("transactions")
+    .select("category_id, amount, savings_flow")
+    .eq("type", "savings")
+    .gte("occurred_on", awalBulan(month))
+    .lte("occurred_on", akhirBulan(month));
+
+  const totals: Record<string, number> = {};
+  const rows =
+    (data as
+      | Array<{
+          category_id: string | null;
+          amount: number;
+          savings_flow: string | null;
+        }>
+      | null) ?? [];
+
+  for (const row of rows) {
+    if (!row.category_id || row.savings_flow === "withdrawal") continue;
+    totals[row.category_id] =
+      (totals[row.category_id] ?? 0) + Number(row.amount);
+  }
+
+  return totals;
+}
+
+/** Income dated on or before `asOf`, for the rule basis. */
+export async function getReceivedIncome(
+  client: Client,
+  month: string,
+  asOf: string,
+): Promise<number> {
+  const totals = await getTransactionTotals(client, {
+    from: awalBulan(month),
+    to: asOf,
+    type: "income",
+  });
+  return totals.income;
+}
+
+/**
+ * Savings amount that counts against a month's income. Current and future
+ * months use active rules. Past months use the targets that were settled.
+ */
+export async function getSavingsAllocationForMonth(
+  client: Client,
+  month: string,
+  incomeBase: number,
+  profile: FeatureSnapshot,
+): Promise<number> {
+  if (!isFeatureEnabled(profile, "auto_savings")) return 0;
+
+  const [rules, settlements] = await Promise.all([
+    listSavingsRules(client),
+    month < bulanIni()
+      ? listSavingsRuleSettlements(client, month)
+      : Promise.resolve([] as SavingsRuleSettlement[]),
+  ]);
+
+  return savingsAllocationForMonth({
+    month,
+    currentMonth: bulanIni(),
+    incomeBase,
+    rules: rules.map((rule) => ({
+      percent: rule.percent,
+      is_active: rule.is_active,
+      account_archived: rule.account.is_archived,
+    })),
+    settlements,
+  });
 }
 
 // ---------------------------------------------------------------------------

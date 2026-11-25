@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FEATURE_KEYS } from "@/lib/features";
 import {
   budgetSchema,
   categorySchema,
@@ -9,6 +10,7 @@ import {
   featureToggleSchema,
   notificationPreferencesSchema,
   pruneDataSchema,
+  savingsRuleSchema,
   transactionSchema,
 } from "@/lib/validation";
 
@@ -29,6 +31,33 @@ describe("transactionSchema", () => {
       expect(result.data.amount).toBe(1500);
       expect(result.data.description).toBe("lunch");
     }
+  });
+
+  it("accepts a savings account when the expense is funded from savings", () => {
+    const result = transactionSchema.safeParse({
+      type: "expense",
+      categoryId: uuid,
+      amount: 200000,
+      occurredOn: "2026-11-07",
+      savingsAccountId: uuid,
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.savingsAccountId).toBe(uuid);
+    }
+  });
+
+  it("rejects a malformed savings account id", () => {
+    expect(
+      transactionSchema.safeParse({
+        type: "expense",
+        categoryId: uuid,
+        amount: 200000,
+        occurredOn: "2026-11-07",
+        savingsAccountId: "not-a-uuid",
+      }).success,
+    ).toBe(false);
   });
 
   it("rejects zero amounts, invalid types, and malformed dates", () => {
@@ -211,7 +240,19 @@ describe("featureToggleSchema", () => {
   });
 });
 
-describe("featureEventSchema", () => {  it("accepts a vote with a short note", () => {
+describe("featureEventSchema", () => {
+  it("accepts every registered feature key", () => {
+    for (const key of FEATURE_KEYS) {
+      expect(
+        featureToggleSchema.safeParse({ key, enabled: true }).success,
+      ).toBe(true);
+      expect(
+        featureEventSchema.safeParse({ key, kind: "helpful" }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("accepts a vote with a short note", () => {
     expect(
       featureEventSchema.safeParse({
         key: "command_palette",
@@ -250,6 +291,36 @@ describe("dashboardLayoutSchema", () => {
     ).toBe(false);
     expect(
       dashboardLayoutSchema.safeParse({ hidden: ["goals", "goals"] }).success,
+    ).toBe(false);
+  });
+});
+
+describe("savingsRuleSchema", () => {
+  it("accepts a percentage and defaults automatic deposits on", () => {
+    const result = savingsRuleSchema.safeParse({
+      accountId: uuid,
+      percent: "20",
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.percent).toBe(20);
+      expect(result.data.autoDeposit).toBe(true);
+    }
+  });
+
+  it("rejects zero, above 100, and a malformed account", () => {
+    expect(
+      savingsRuleSchema.safeParse({ accountId: uuid, percent: 0 }).success,
+    ).toBe(false);
+    expect(
+      savingsRuleSchema.safeParse({ accountId: uuid, percent: 100.01 }).success,
+    ).toBe(false);
+    expect(
+      savingsRuleSchema.safeParse({
+        accountId: "not-a-uuid",
+        percent: 20,
+      }).success,
     ).toBe(false);
   });
 });

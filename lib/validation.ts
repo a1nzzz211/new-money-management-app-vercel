@@ -85,6 +85,7 @@ export const transactionSchema = z.object({
     .or(z.literal("")),
   occurredOn: isoDate,
   savingsFlow: z.enum(SAVINGS_FLOWS).optional(),
+  savingsAccountId: z.string().uuid().optional(),
   requestId,
 });
 export type TransactionFormValues = z.infer<typeof transactionSchema>;
@@ -268,6 +269,16 @@ export const savingsEntrySchema = z.object({
   requestId,
 });
 export type SavingsEntryFormValues = z.infer<typeof savingsEntrySchema>;
+
+export const savingsRuleSchema = z.object({
+  accountId: z.string().uuid({ message: "Pilih rekening tabungan" }),
+  percent: z.coerce
+    .number({ message: "Persentase harus angka" })
+    .gt(0, "Persentase harus lebih dari 0")
+    .max(100, "Persentase maksimal 100"),
+  autoDeposit: z.boolean().default(true),
+});
+export type SavingsRuleFormValues = z.infer<typeof savingsRuleSchema>;
 
 export const monthlyIncomeSchema = z
   .object({

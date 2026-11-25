@@ -17,6 +17,7 @@ interface BudgetListProps {
   categories: Category[];
   month: string;
   incomeBase: number;
+  savingsAmount: number;
   globalMode: BudgetMode;
 }
 
@@ -25,6 +26,7 @@ export function BudgetList({
   categories,
   month,
   incomeBase,
+  savingsAmount,
   globalMode,
 }: BudgetListProps) {
   const { t } = useI18n();
@@ -125,6 +127,7 @@ export function BudgetList({
         categories={categories}
         existingBudgets={existingBudgets}
         incomeBase={incomeBase}
+        savingsAmount={savingsAmount}
         initialData={editingBudget}
       />
 

@@ -7,6 +7,8 @@ import type { AppLocale } from "@/lib/types";
  */
 const EN: Record<string, string> = {
   "Anggaran tidak ditemukan": "Budget not found",
+  "Aturan tabungan tidak ditemukan": "Savings rule not found",
+  "Aturan tabungan sedang dijeda": "The savings rule is paused",
   "Anggaran untuk kategori ini sudah ada di bulan tersebut":
     "A budget for this category already exists in that month",
   "Bahasa tidak valid": "Invalid language",
@@ -23,6 +25,7 @@ const EN: Record<string, string> = {
   "Data profil tidak valid": "Invalid profile data",
   "Data rekening tidak valid": "Invalid account data",
   "Data setoran tidak valid": "Invalid deposit data",
+  "Data aturan tabungan tidak valid": "Invalid savings rule data",
   "Data transaksi tidak valid": "Invalid transaction data",
   "Email konfirmasi tidak cocok": "Confirmation email does not match",
   "File foto kosong": "The photo file is empty",
@@ -52,6 +55,8 @@ const EN: Record<string, string> = {
     "Failed to move transactions to the replacement category. The category was not deleted.",
   "Gagal memperbarui notifikasi": "Failed to update the notification",
   "Gagal memuat anggaran": "Failed to load budgets",
+  "Gagal memuat aturan tabungan": "Failed to load savings rules",
+  "Gagal menyimpan aturan tabungan": "Failed to save the savings rule",
   "Gagal memuat hutang/piutang": "Failed to load debts/receivables",
   "Gagal memuat kategori pengganti": "Failed to load the replacement category",
   "Gagal memuat kategori": "Failed to load categories",
@@ -142,10 +147,17 @@ const EN: Record<string, string> = {
   "Pemasukan bulanan tidak ditemukan": "Monthly income not found",
   "Pemasukan rutin dikelola dari halaman Pemasukan agar tidak diposting ulang otomatis.":
     "Recurring income is managed on the Income page to avoid being posted again automatically.",
+  "Penarikan ini tercatat dari transaksi pengeluaran. Edit transaksi pengeluarannya, bukan penarikan ini.":
+    "This withdrawal belongs to an expense. Edit the expense instead.",
+  "Penarikan ini terhubung ke transaksi pengeluaran. Hapus transaksi pengeluarannya.":
+    "This withdrawal is linked to an expense. Delete the expense instead.",
   "Penghapusan akun belum dikonfigurasi di server. Hubungi administrator.":
     "Account deletion is not configured on the server. Contact the administrator.",
   "Persentase anggaran harus lebih dari 0":
     "Budget percentage must be greater than 0",
+  "Persentase harus angka": "Percentage must be a number",
+  "Persentase harus lebih dari 0": "Percentage must be greater than 0",
+  "Persentase maksimal 100": "Percentage must be at most 100",
   "Perubahan status Target tidak diizinkan":
     "Changing the goal status is not allowed",
   "Pilih Target": "Choose a goal",
@@ -159,10 +171,13 @@ const EN: Record<string, string> = {
   "Profil tidak ditemukan": "Profile not found",
   "Rekening atau kategori dengan nama tersebut sudah ada":
     "An account or category with that name already exists",
+  "Rekening sudah memiliki aturan tabungan":
+    "This account already has a savings rule",
   "Rekening sudah dipakai untuk setoran Target dan tidak dapat dihapus.":
     "The account is already used for Goal deposits and cannot be deleted.",
   "Rekening sudah memiliki transaksi. Arsipkan rekening agar riwayat tetap tersimpan.":
     "The account already has transactions. Archive it so the history is preserved.",
+  "Rekening tabungan diarsipkan": "The savings account is archived",
   "Rekening tabungan tidak ditemukan": "Savings account not found",
   "Rekening tabungan untuk kategori ini tidak ditemukan. Buat rekening di halaman Tabungan.":
     "The savings account for this category was not found. Create an account on the Savings page.",
@@ -173,7 +188,10 @@ const EN: Record<string, string> = {
   "Setoran hanya dapat dilakukan pada Target yang masih aktif":
     "Deposits can only be made to active goals",
   "Status Target tidak valid": "Invalid goal status",
+  "Status aturan tidak valid": "Invalid rule status",
   "Status hutang/piutang tidak valid": "Invalid debt/receivable status",
+  "Sumber dana tabungan hanya berlaku untuk pengeluaran":
+    "Savings as a money source only applies to expenses",
   "Tanggal dan jenis pemasukan rutin tidak dapat diubah. Koreksi nominal, kategori, atau catatan di sini; ubah jadwal di halaman Pemasukan.":
     "Recurring income dates and types cannot be changed. Correct the amount, category, or notes here; change the schedule on the Income page.",
   "Tanggal harus angka": "Date must be a number",
@@ -187,6 +205,8 @@ const EN: Record<string, string> = {
   "Target yang sudah tercapai tidak dapat diaktifkan kembali":
     "Achieved goals cannot be reactivated",
   "Tema tidak valid": "Invalid theme",
+  "Total anggaran dan tabungan tidak boleh lebih dari 100%":
+    "Budgets and savings cannot exceed 100%",
   "Terlalu banyak percobaan. Coba lagi nanti.":
     "Too many attempts. Try again later.",
   "Terlalu banyak permintaan. Coba lagi nanti.":
@@ -195,6 +215,8 @@ const EN: Record<string, string> = {
     "Too many photo uploads. Try again later.",
   "Transaksi hutang/piutang dikelola dari halaman Hutang & Piutang agar sisa hutang tetap akurat.":
     "Debt and receivable transactions are managed on the Debts & Receivables page so the remaining balance stays accurate.",
+  "Transaksi ini memakai dana tabungan. Jenisnya tidak dapat diubah.":
+    "This expense is funded from savings. Its type cannot be changed.",
   "Transaksi tidak ditemukan": "Transaction not found",
   "Ukuran foto maksimal 2 MB": "Photo size must be at most 2 MB",
   "Warna tidak valid": "Invalid color",

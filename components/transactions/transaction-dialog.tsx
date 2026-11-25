@@ -28,6 +28,7 @@ import {
   createTransaction,
   updateTransaction,
 } from "@/lib/actions/transactions";
+import { getBudgetPreviews } from "@/lib/actions/budgets";
 import { createDebt, payDebt } from "@/lib/actions/debts";
 import { contributeToGoal } from "@/lib/actions/goals";
 import type {
@@ -39,9 +40,10 @@ import type {
 } from "@/lib/types";
 import type { GoalWithProgress, TransactionWithCategory } from "@/lib/data";
 import { useCurrency } from "@/components/providers/currency-provider";
+import { useFeature } from "@/components/providers/feature-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
-import { debtRemaining, debtPaidPct } from "@/lib/analytics";
+import { debtRemaining, debtPaidPct, projectBudget, type BudgetPreview } from "@/lib/analytics";
 import { hariIni, tanggalPendek } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
@@ -141,6 +143,7 @@ function TransactionFormContent({
 }: FormContentProps) {
   const { currency, format, formatIdr, toBase, fromBase } = useCurrency();
   const { t } = useI18n();
+  const savingsFundingEnabled = useFeature("savings_funded_expense");
   const isEditing = Boolean(initialData) && !duplicate;
   const isRecurringIncome =
     !duplicate && Boolean(initialData?.recurring_income_id);
@@ -176,6 +179,12 @@ function TransactionFormContent({
   const [savingsFlow, setSavingsFlow] = React.useState<SavingsFlow>(
     initialData?.savings_flow ?? "deposit",
   );
+  const [fundingSource, setFundingSource] = React.useState<"cash" | "savings">(
+    "cash",
+  );
+  const [fundingAccountId, setFundingAccountId] = React.useState<string>(
+    savingsAccounts[0]?.id ?? "",
+  );
   const [occurredOn, setOccurredOn] = React.useState<string>(
     duplicate ? hariIni() : initialData?.occurred_on ?? hariIni(),
   );
@@ -185,11 +194,44 @@ function TransactionFormContent({
   const { isPending, run } = useSubmitGuard();
   const requestId = useRequestId();
 
+  const budgetPreviewEnabled = useFeature("budget_preview");
+  const previewMonth = occurredOn.slice(0, 7);
+  const [budgetPreviews, setBudgetPreviews] = React.useState<
+    Record<string, BudgetPreview>
+  >({});
+  const [previewLoadedMonth, setPreviewLoadedMonth] = React.useState<
+    string | null
+  >(null);
+
+  React.useEffect(() => {
+    if (!budgetPreviewEnabled) return;
+
+    let cancelled = false;
+
+    void getBudgetPreviews(
+      previewMonth,
+      isEditing ? initialData?.id : undefined,
+    )
+      .then((result) => {
+        if (cancelled) return;
+        setBudgetPreviews(result.ok ? result.previews : {});
+        setPreviewLoadedMonth(previewMonth);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewLoadedMonth(previewMonth);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [budgetPreviewEnabled, previewMonth, isEditing, initialData?.id]);
+
   const isDebtTab = tab === "debt" && !isEditing;
   const isGoalTab = tab === "goals" && !isEditing;
 
   const handleTypeChange = (next: RecordTab) => {
     setTab(next);
+    if (next !== "expense") setFundingSource("cash");
     if (next === "debt" || next === "goals") return;
 
     const available = selectableCategories.filter((c) => c.kind === next);
@@ -208,7 +250,22 @@ function TransactionFormContent({
     initialData?.type === "savings" &&
     (initialData.savings_flow ?? "deposit") === "deposit";
 
+  const showFundingSource =
+    !isEditing && tab === "expense" && savingsFundingEnabled;
+  const fundingAccount = savingsAccounts.find(
+    (account) => account.id === fundingAccountId,
+  );
+
   const parsedAmount = parseMoneyInput(amount);
+
+  const budgetPreview =
+    tab === "expense" && categoryId && previewLoadedMonth === previewMonth
+      ? budgetPreviews[categoryId]
+      : undefined;
+  const budgetProjection =
+    budgetPreview?.limitAvailable
+      ? projectBudget(budgetPreview, toBase(parsedAmount))
+      : undefined;
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -249,6 +306,18 @@ function TransactionFormContent({
       return;
     }
 
+    if (showFundingSource && fundingSource === "savings") {
+      if (!fundingAccount) {
+        toast.error(t.fundingChooseAccount);
+        return;
+      }
+
+      if (toBase(parsedAmount) > fundingAccount.balance) {
+        toast.error(t.withdrawalExceeds);
+        return;
+      }
+    }
+
     run(async () => {
       const payload = {
         type: tab as "income" | "expense" | "savings",
@@ -258,6 +327,10 @@ function TransactionFormContent({
         description: description.trim(),
         savingsFlow:
           tab === "savings" ? savingsFlow : undefined,
+        savingsAccountId:
+          showFundingSource && fundingSource === "savings"
+            ? fundingAccount?.id
+            : undefined,
         requestId: requestId.get(),
       };
 
@@ -347,14 +420,21 @@ function TransactionFormContent({
               value={amount}
               onValueChange={setAmount}
               max={
-                tab === "savings" && savingsFlow === "withdrawal" && selectedAccount
+                showFundingSource &&
+                fundingSource === "savings" &&
+                fundingAccount
                   ? roundForCurrency(
-                      fromBase(selectedAccount.balance),
+                      fromBase(fundingAccount.balance),
                       currency,
                     )
-                  : tab === "savings" && savingsFlow === "deposit" && !isEditing
-                    ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
-                    : undefined
+                  : tab === "savings" && savingsFlow === "withdrawal" && selectedAccount
+                    ? roundForCurrency(
+                        fromBase(selectedAccount.balance),
+                        currency,
+                      )
+                    : tab === "savings" && savingsFlow === "deposit" && !isEditing
+                      ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
+                      : undefined
               }
               required
               disabled={isPending}
@@ -387,7 +467,113 @@ function TransactionFormContent({
                     : t.noCashFlowForDeposit}
               </p>
             )}
+            {showFundingSource &&
+              fundingSource === "savings" &&
+              fundingAccount && (
+                <p className="text-xs text-muted-foreground">
+                  {t.availableBalance} {format(fundingAccount.balance)}
+                </p>
+              )}
           </div>
+
+          {showFundingSource && (
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t.fundingSourceLabel}
+              </Label>
+              <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setFundingSource("cash")}
+                  disabled={isPending}
+                  className={`rounded-md py-1.5 transition-all ${
+                    fundingSource === "cash"
+                      ? "bg-card font-semibold shadow-xs text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.fundingFromCash}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFundingSource("savings")}
+                  disabled={isPending}
+                  className={`rounded-md py-1.5 transition-all ${
+                    fundingSource === "savings"
+                      ? "bg-card font-semibold shadow-xs text-info"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.fundingFromSavings}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {showFundingSource && fundingSource === "savings" && (
+            <>
+              {savingsAccounts.length > 0 ? (
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label className="text-xs font-medium text-muted-foreground">
+                      {t.fundingAccountLabel}
+                    </Label>
+                    <Link
+                      href="/tabungan"
+                      className="text-xs font-medium text-brand hover:underline"
+                    >
+                      {t.fundingManageSavings}
+                    </Link>
+                  </div>
+                  <Select
+                    items={savingsAccounts.map((account) => ({
+                      value: account.id,
+                      label: account.name,
+                    }))}
+                    value={fundingAccountId || null}
+                    onValueChange={(next) =>
+                      setFundingAccountId((next as string) ?? "")
+                    }
+                    disabled={isPending}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder={t.fundingChooseAccount} />
+                    </SelectTrigger>
+                    <SelectContent
+                      alignItemWithTrigger={false}
+                      side="bottom"
+                    >
+                      {savingsAccounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id}>
+                          <span className="flex w-full items-center justify-between gap-3">
+                            <span className="truncate">{account.name}</span>
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              {format(account.balance)}
+                            </span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    {t.fundingSavingsNote}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3 text-xs">
+                  <p className="text-muted-foreground">
+                    {t.noSavingsAccounts}
+                  </p>
+                  <Link
+                    href="/tabungan"
+                    className="font-medium text-brand hover:underline"
+                  >
+                    {t.createAccountFirstLink}
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
 
           {tab === "savings" && (
             <div className="flex flex-col gap-1.5">
@@ -444,6 +630,70 @@ function TransactionFormContent({
               manageHref={tab === "savings" ? "/tabungan" : "/pengaturan#kategori"}
             />
           </div>
+
+          {budgetPreview?.limitAvailable && budgetProjection && (
+            <div className="rounded-lg border bg-muted/30 p-3">
+              <div className="flex items-baseline justify-between gap-3 text-xs">
+                <span className="text-muted-foreground">
+                  {t.remainingBudget}
+                </span>
+                <span
+                  className={`font-semibold tabular-nums ${
+                    budgetPreview.remaining < 0
+                      ? "text-negative"
+                      : budgetPreview.usedPct >= 0.8
+                        ? "text-warning"
+                        : "text-foreground"
+                  }`}
+                >
+                  {budgetPreview.remaining < 0
+                    ? `${t.overBy} ${format(-budgetPreview.remaining)}`
+                    : format(budgetPreview.remaining)}
+                </span>
+              </div>
+              <div
+                className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted"
+                aria-hidden
+              >
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    budgetProjection.overAfter
+                      ? "bg-negative"
+                      : budgetProjection.usedPctAfter >= 0.8
+                        ? "bg-warning"
+                        : "bg-positive"
+                  }`}
+                  style={{
+                    width: `${Math.min(Math.max(budgetProjection.usedPctAfter, 0), 1) * 100}%`,
+                  }}
+                />
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between gap-3 text-[11px] text-muted-foreground">
+                <span className="tabular-nums">
+                  {t.spentLabel} {format(budgetPreview.spent)} {t.budgetOf}{" "}
+                  {format(budgetPreview.limit)}
+                </span>
+                {parsedAmount > 0 && (
+                  <span
+                    className={`tabular-nums ${
+                      budgetProjection.overAfter ? "text-negative" : ""
+                    }`}
+                  >
+                    {t.budgetPreviewAfterThis}{" "}
+                    {budgetProjection.remainingAfter < 0
+                      ? `${t.overBy} ${format(-budgetProjection.remainingAfter)}`
+                      : format(budgetProjection.remainingAfter)}
+                  </span>
+                )}
+              </div>
+              {budgetPreview.enforcement === "strict" &&
+                budgetProjection.overAfter && (
+                  <p className="mt-1.5 text-[11px] font-medium text-negative">
+                    {t.budgetPreviewStrictBlocked}
+                  </p>
+                )}
+            </div>
+          )}
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">

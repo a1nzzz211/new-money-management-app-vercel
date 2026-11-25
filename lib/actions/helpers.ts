@@ -122,6 +122,7 @@ const REVALIDATE_PATHS: Record<FinanceScope, string[]> = {
     "/tabungan",
     "/transaksi",
     "/dashboard",
+    "/anggaran",
     "/analisis",
     "/pengaturan",
     "/goals",

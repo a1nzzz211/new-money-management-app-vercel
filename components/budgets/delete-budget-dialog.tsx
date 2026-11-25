@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { CategoryName } from "@/components/shared/category-name";
 import { deleteBudget } from "@/lib/actions/budgets";
 import type { BudgetWithCategory } from "@/lib/data";
 import { Money } from "@/components/shared/money";
@@ -63,7 +64,13 @@ export function DeleteBudgetDialog({
 
         <div className="space-y-1 rounded-lg border bg-muted/30 p-3 text-xs">
           <div className="flex justify-between font-medium text-foreground">
-            <span>{budget.category?.name ?? t.noCategory}</span>
+            <span>
+              {budget.category ? (
+                <CategoryName name={budget.category.name} />
+              ) : (
+                t.noCategory
+              )}
+            </span>
             <span className="font-semibold tabular-nums">
               {budget.limit_mode === "percent" ? (
                 `${budget.limit_percent}% ${t.percentOfIncome}`

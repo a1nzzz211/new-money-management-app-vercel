@@ -4,7 +4,9 @@ import {
   debtDueLabel,
   debtHealth,
   effectiveBudgetLimit,
+  incomeBaseFrom,
   netCashFlow,
+  projectBudget,
   safeToSpend,
   totalsByMonth,
 } from "@/lib/analytics";
@@ -17,6 +19,116 @@ const totals = {
   debtIn: 400_000,
   debtOut: 100_000,
 };
+
+describe("incomeBaseFrom", () => {
+  const incomes = [
+    {
+      id: "salary",
+      amount: 5_000_000,
+      start_month: "2026-11-01",
+      end_month: null,
+      is_active: true,
+      kind: "income" as const,
+    },
+    {
+      id: "bonus",
+      amount: 10_000_000,
+      start_month: "2026-11-01",
+      end_month: null,
+      is_active: true,
+      kind: "income" as const,
+    },
+    {
+      id: "inactive",
+      amount: 2_000_000,
+      start_month: "2026-11-01",
+      end_month: null,
+      is_active: false,
+      kind: "income" as const,
+    },
+    {
+      id: "expense-schedule",
+      amount: 3_000_000,
+      start_month: "2026-11-01",
+      end_month: null,
+      is_active: true,
+      kind: "expense" as const,
+    },
+  ];
+
+  it("adds unposted planned income and ignores inactive or expense schedules", () => {
+    const txs = [
+      makeTransaction({
+        type: "income",
+        amount: 5_000_000,
+        recurring_income_id: "salary",
+      }),
+      makeTransaction({
+        id: "transaction-2",
+        type: "income",
+        amount: 1_000_000,
+        recurring_income_id: null,
+      }),
+    ];
+
+    expect(incomeBaseFrom(txs, incomes, "2026-11")).toEqual({
+      actual: 6_000_000,
+      planned: 15_000_000,
+      base: 16_000_000,
+    });
+  });
+
+  it("does not count a schedule twice once it is posted", () => {
+    const txs = [
+      makeTransaction({
+        type: "income",
+        amount: 5_000_000,
+        recurring_income_id: "salary",
+      }),
+      makeTransaction({
+        id: "transaction-2",
+        type: "income",
+        amount: 10_000_000,
+        recurring_income_id: "bonus",
+      }),
+    ];
+
+    expect(incomeBaseFrom(txs, incomes, "2026-11")).toEqual({
+      actual: 15_000_000,
+      planned: 15_000_000,
+      base: 15_000_000,
+    });
+  });
+});
+
+describe("projectBudget", () => {
+  const preview = {
+    limit: 1_000_000,
+    spent: 200_000,
+    remaining: 800_000,
+    usedPct: 0.2,
+    enforcement: "flexible" as const,
+    limitAvailable: true,
+  };
+
+  it("leaves the remaining budget after the amount", () => {
+    expect(projectBudget(preview, 150_000)).toEqual({
+      remainingAfter: 650_000,
+      usedPctAfter: 0.35,
+      overAfter: false,
+    });
+  });
+
+  it("flags a spend that crosses the limit", () => {
+    const result = projectBudget(preview, 900_000);
+    expect(result.overAfter).toBe(true);
+    expect(result.remainingAfter).toBe(-100_000);
+  });
+
+  it("treats an empty amount as no change", () => {
+    expect(projectBudget(preview, 0).remainingAfter).toBe(800_000);
+  });
+});
 
 describe("netCashFlow", () => {
   it("subtracts expenses, debt payments, and net savings", () => {

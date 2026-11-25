@@ -8,6 +8,14 @@ import {
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
 import { checkBudgetAllocation } from "@/lib/budget-guard";
+import { budgetStatuses, type BudgetPreview } from "@/lib/analytics";
+import {
+  getMonthIncomeBase,
+  getProfile,
+  listBudgetsForMonth,
+  listMonthTransactions,
+} from "@/lib/data";
+import { isFeatureEnabled } from "@/lib/features";
 import { getServerLocale } from "@/lib/i18n/server";
 import { bulanValid } from "@/lib/format";
 import type { BudgetMode } from "@/lib/types";
@@ -31,6 +39,77 @@ function budgetLimitValues(values: {
     limit_percent:
       values.limitMode === "percent" ? (values.limitPercent ?? null) : null,
   };
+}
+
+export type BudgetPreviewResult =
+  | { ok: true; previews: Record<string, BudgetPreview> }
+  | { ok: false; error: string };
+
+/**
+ * Remaining budget per category for one month, for the transaction form.
+ * Pass the edited transaction so it is not counted against itself.
+ */
+export async function getBudgetPreviews(
+  month: string,
+  excludeTransactionId?: string,
+): Promise<BudgetPreviewResult> {
+  const validMonth = bulanValid(month);
+  if (!validMonth) {
+    return { ok: false, error: "Bulan tidak valid" };
+  }
+
+  const auth = await requireUser();
+  if (!auth.ok) return auth;
+  const { supabase, user } = auth;
+
+  const profile = await getProfile(supabase, user.id);
+  if (!profile) {
+    return { ok: false, error: "Profil tidak ditemukan" };
+  }
+
+  if (!isFeatureEnabled(profile, "budget_preview")) {
+    return { ok: false, error: "Fitur ini belum aktif" };
+  }
+
+  const budgets = await listBudgetsForMonth(supabase, validMonth);
+  if (budgets.length === 0) {
+    return { ok: true, previews: {} };
+  }
+
+  const needsIncome = budgets.some(
+    (budget) => budget.limit_mode === "percent",
+  );
+  const [monthTxs, income] = await Promise.all([
+    listMonthTransactions(supabase, validMonth),
+    needsIncome
+      ? getMonthIncomeBase(supabase, validMonth)
+      : Promise.resolve({ base: 0 }),
+  ]);
+
+  const rows = excludeTransactionId
+    ? monthTxs.filter((tx) => tx.id !== excludeTransactionId)
+    : monthTxs;
+
+  const statuses = budgetStatuses(
+    budgets,
+    rows,
+    income.base,
+    profile.budget_mode ?? "flexible",
+  );
+
+  const previews: Record<string, BudgetPreview> = {};
+  for (const status of statuses) {
+    previews[status.budget.category_id] = {
+      limit: status.limit,
+      spent: status.spent,
+      remaining: status.remaining,
+      usedPct: status.usedPct,
+      enforcement: status.enforcement,
+      limitAvailable: status.limitAvailable,
+    };
+  }
+
+  return { ok: true, previews };
 }
 
 export async function createBudget(

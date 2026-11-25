@@ -1,19 +1,41 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import {
-  getMonthIncomeBase,
-  getProfile,
+  ensureMonthlyIncomePosted,
   listBudgetsForMonth,
   listCategories,
   listMonthTransactions,
+  listMonthlyIncomes,
+  listSavingsAccounts,
+  listSavingsRuleSettlements,
+  listSavingsRules,
+  type SavingsRuleWithAccount,
 } from "@/lib/data";
-import { budgetStatuses } from "@/lib/analytics";
-import { bulanIni, bulanValid, namaBulan } from "@/lib/format";
+import { settleAutoSavings } from "@/lib/auto-savings";
+import {
+  budgetStatuses,
+  incomeBaseFrom,
+  receivedIncomeForMonth,
+  savingsAllocationForMonth,
+  savingsFundedByCategory,
+  savingsGap,
+  savingsTarget,
+} from "@/lib/analytics";
+import { isFeatureEnabled } from "@/lib/features";
+import { bulanIni, bulanValid, hariIni, namaBulan } from "@/lib/format";
 import { getDashboardI18n } from "@/lib/i18n/server";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { PageHeader } from "@/components/shared/page-header";
 import { BudgetOverview } from "@/components/budgets/budget-overview";
 import { BudgetList } from "@/components/budgets/budget-list";
+import {
+  SavingsAllocation,
+  type SavingsRuleRow,
+} from "@/components/budgets/savings-allocation";
+import type {
+  SavingsAccountBalance,
+  SavingsRuleSettlement,
+} from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDashboardI18n();
@@ -32,20 +54,97 @@ export default async function AnggaranPage({
 }: AnggaranPageProps) {
   const params = await searchParams;
   const month = bulanValid(params.month) ?? bulanIni();
-  const { locale, t } = await getDashboardI18n();
+  const currentMonth = bulanIni();
+  const past = month < currentMonth;
+  const { locale, t, profile } = await getDashboardI18n();
 
   const supabase = await createClient();
+  const labOn = isFeatureEnabled(profile, "auto_savings");
 
-  const [budgets, monthTxs, categories, profile, income] = await Promise.all([
+  if (month === currentMonth) {
+    await ensureMonthlyIncomePosted(supabase, month);
+    if (labOn) await settleAutoSavings(supabase, month, profile);
+  }
+
+  const [
+    budgets,
+    monthTxs,
+    categories,
+    monthlyIncomes,
+    savingsRules,
+    savingsAccounts,
+    settlements,
+  ] = await Promise.all([
     listBudgetsForMonth(supabase, month),
     listMonthTransactions(supabase, month),
     listCategories(supabase, "expense"),
-    getProfile(supabase),
-    getMonthIncomeBase(supabase, month),
+    listMonthlyIncomes(supabase, { activeOnly: true, kind: "income" }),
+    labOn
+      ? listSavingsRules(supabase)
+      : Promise.resolve([] as SavingsRuleWithAccount[]),
+    labOn
+      ? listSavingsAccounts(supabase)
+      : Promise.resolve([] as SavingsAccountBalance[]),
+    labOn
+      ? listSavingsRuleSettlements(supabase, month)
+      : Promise.resolve([] as SavingsRuleSettlement[]),
   ]);
 
+  const income = incomeBaseFrom(monthTxs, monthlyIncomes, month);
   const globalMode = profile?.budget_mode ?? "flexible";
   const statuses = budgetStatuses(budgets, monthTxs, income.base, globalMode);
+  const budgetTotal = statuses
+    .filter((status) => status.limitAvailable)
+    .reduce((sum, status) => sum + status.limit, 0);
+
+  const fundedByCategory = savingsFundedByCategory(monthTxs);
+  const receivedIncome = receivedIncomeForMonth(monthTxs, hariIni());
+  const settlementByRule = new Map(
+    settlements.map((item) => [item.rule_id, item]),
+  );
+  const savingsRows: SavingsRuleRow[] = savingsRules.map((rule) => {
+    const settlement = settlementByRule.get(rule.id);
+    const planTarget = past
+      ? Number(settlement?.target_amount ?? 0)
+      : savingsTarget(rule.percent, income.base);
+    const actionTarget = past
+      ? planTarget
+      : savingsTarget(rule.percent, receivedIncome);
+    const funded = fundedByCategory[rule.account.category_id] ?? 0;
+    const actionGap = past ? 0 : savingsGap(actionTarget, funded);
+
+    return {
+      rule,
+      planTarget,
+      funded,
+      planGap: savingsGap(planTarget, funded),
+      actionGap,
+      canSettle:
+        month === currentMonth &&
+        rule.is_active &&
+        !rule.account.is_archived &&
+        actionGap >= 1,
+      past,
+    };
+  });
+  const savingsTotal = labOn
+    ? savingsAllocationForMonth({
+        month,
+        currentMonth,
+        incomeBase: income.base,
+        rules: savingsRules.map((rule) => ({
+          percent: rule.percent,
+          is_active: rule.is_active,
+          account_archived: rule.account.is_archived,
+        })),
+        settlements,
+      })
+    : 0;
+  const eligibleAccounts = savingsAccounts.filter(
+    (account) =>
+      !account.is_archived &&
+      !savingsRules.some((rule) => rule.account_id === account.id),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -68,9 +167,22 @@ export default async function AnggaranPage({
         statuses={statuses}
         incomeBase={income.base}
         incomeActual={income.actual}
+        savingsAmount={savingsTotal}
         mode={globalMode}
         locale={locale}
       />
+
+      {labOn ? (
+        <SavingsAllocation
+          rows={savingsRows}
+          accounts={eligibleAccounts}
+          rules={savingsRules}
+          incomeBase={income.base}
+          savingsTotal={savingsTotal}
+          budgetTotal={budgetTotal}
+          month={month}
+        />
+      ) : null}
 
       <div data-tour="anggaran-list">
         <BudgetList
@@ -78,6 +190,7 @@ export default async function AnggaranPage({
           categories={categories}
           month={month}
           incomeBase={income.base}
+          savingsAmount={savingsTotal}
           globalMode={globalMode}
         />
       </div>

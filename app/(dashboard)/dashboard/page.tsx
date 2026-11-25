@@ -7,8 +7,6 @@ import {
   listGoalsWithProgress,
   listSavingsAccounts,
   listDebts,
-  getMonthIncomeBase,
-  getProfile,
   listMonthlyIncomes,
   ensureMonthlyIncomePosted,
 } from "@/lib/data";
@@ -19,10 +17,12 @@ import {
   budgetStatuses,
   debtRemaining,
   emptyMonthTotals,
+  incomeBaseFrom,
   safeToSpend,
   type MonthTotals,
 } from "@/lib/analytics";
 import { akhirBulan, bulanIni, hariIni, rentangBulan } from "@/lib/format";
+import { getDashboardI18n } from "@/lib/i18n/server";
 import { buildCashForecast } from "@/lib/cash-forecast";
 import { isFeatureEnabled } from "@/lib/features";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
@@ -31,6 +31,7 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const currentMonth = bulanIni();
   const prevMonth = rentangBulan(currentMonth, 2)[0];
+  const { locale, profile } = await getDashboardI18n();
 
   // Idempotent monthly posting; safe to run on every dashboard visit.
   await ensureMonthlyIncomePosted(supabase, currentMonth);
@@ -44,8 +45,6 @@ export default async function DashboardPage() {
     goals,
     savingsAccounts,
     unpaidDebts,
-    incomeBase,
-    profile,
     monthlyIncomes,
   ] = await Promise.all([
     listMonthTransactions(supabase, currentMonth),
@@ -56,12 +55,14 @@ export default async function DashboardPage() {
     listGoalsWithProgress(supabase),
     listSavingsAccounts(supabase),
     listDebts(supabase, { status: "unpaid" }),
-    getMonthIncomeBase(supabase, currentMonth),
-    getProfile(supabase),
     listMonthlyIncomes(supabase),
   ]);
 
-  const locale = profile?.locale ?? "id";
+  const income = incomeBaseFrom(
+    currentMonthTxs,
+    monthlyIncomes,
+    currentMonth,
+  );
   const curTotals =
     totalsByMonth(currentMonthTxs)[currentMonth] ??
     emptyMonthTotals(currentMonth);
@@ -71,7 +72,7 @@ export default async function DashboardPage() {
   const budgetList = budgetStatuses(
     budgets,
     currentMonthTxs,
-    incomeBase.base,
+    income.base,
     profile?.budget_mode ?? "flexible",
   );
 
