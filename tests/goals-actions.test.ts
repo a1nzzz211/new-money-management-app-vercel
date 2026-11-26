@@ -36,6 +36,7 @@ function fakeSupabase(account: { data: unknown; error: unknown } | null) {
   return {
     calls,
     auth: { getUser: async () => ({ data: { user: { id: USER_ID } } }) },
+    rpc: async () => ({ data: true, error: null }),
     from: (table: string) => makeQuery(table),
   };
 }

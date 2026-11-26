@@ -364,3 +364,38 @@ Content-Type: application/json
 Prefer: return=minimal
 
 { "email": "attacker@example.com" }
+
+###
+# =============================================================================
+# STEP 9 - Rate-limit coverage (migration 0027)
+# =============================================================================
+
+# 9a. Unknown actions are rejected before the counter is touched.
+# Expected: 200 false. No public.rate_limits row is written.
+POST {{baseUrl}}/rest/v1/rpc/consume_rate_limit_v2
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{ "p_action": "not-a-real-action", "p_limit": 1, "p_window_seconds": 60 }
+
+###
+# 9b. finance-read is under its 120/minute bucket for a normal call.
+# Expected: 200 true.
+POST {{baseUrl}}/rest/v1/rpc/consume_rate_limit_v2
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{ "p_action": "finance-read", "p_limit": 120, "p_window_seconds": 60 }
+
+###
+# 9c. The old v1 function still exists for rollback and keeps its four actions.
+# finance-write is not in the v1 allow-list, so the call returns false.
+# Expected: 200 false.
+POST {{baseUrl}}/rest/v1/rpc/consume_rate_limit
+apikey: {{apikey}}
+Authorization: Bearer {{tokenA}}
+Content-Type: application/json
+
+{ "p_action": "finance-write", "p_limit": 1, "p_window_seconds": 60 }

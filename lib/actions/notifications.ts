@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import {
   notificationIdSchema,
   notificationPreferencesSchema,
@@ -21,6 +22,9 @@ export async function markNotificationRead(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "notification-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { error } = await supabase
     .from("notifications")
@@ -42,6 +46,9 @@ export async function markAllNotificationsRead(): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "notification-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { error } = await supabase
     .from("notifications")
@@ -75,6 +82,9 @@ export async function updateNotificationPreferences(input: {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "notification-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { error } = await supabase.from("notification_preferences").upsert(
     {

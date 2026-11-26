@@ -2,6 +2,7 @@
 
 import { actionFailure } from "@/lib/actions/action-error";
 import { requireUser, revalidateFinance } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { CATEGORY_FALLBACK_NAMES } from "@/lib/category-labels";
 import type { CategoryKind } from "@/lib/types";
 import {
@@ -42,6 +43,9 @@ export async function createCategory(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { error } = await supabase.from("categories").insert({
     user_id: user.id,
@@ -86,6 +90,9 @@ export async function updateCategory(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("categories")
@@ -178,6 +185,9 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("categories")

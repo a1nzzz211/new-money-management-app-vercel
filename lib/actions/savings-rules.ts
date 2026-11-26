@@ -2,6 +2,7 @@
 
 import { actionFailure } from "@/lib/actions/action-error";
 import { requireUser, revalidateFinance } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import {
   budgetAllocation,
   savingsAllocationExceeds,
@@ -77,6 +78,9 @@ export async function createSavingsRule(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const gate = await requireAutoSavings(supabase, user.id);
   if (!gate.ok) return gate;
@@ -169,6 +173,9 @@ export async function updateSavingsRule(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const gate = await requireAutoSavings(supabase, user.id);
   if (!gate.ok) return gate;
 
@@ -233,6 +240,9 @@ export async function deleteSavingsRule(id: string): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const gate = await requireAutoSavings(supabase, user.id);
   if (!gate.ok) return gate;
 
@@ -269,6 +279,9 @@ export async function setSavingsRuleActive(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const gate = await requireAutoSavings(supabase, user.id);
   if (!gate.ok) return gate;
@@ -335,6 +348,9 @@ export async function settleSavingsRuleAction(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "savings-settle", 30, 3600);
+  if (!rateLimit.ok) return rateLimit;
 
   const gate = await requireAutoSavings(supabase, user.id);
   if (!gate.ok) return gate;

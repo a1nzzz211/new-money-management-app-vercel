@@ -7,6 +7,7 @@ import {
   revalidateFinance,
   verifySavingsAccount,
 } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
 import { getServerLocale } from "@/lib/i18n/server";
 import type { GoalStatus } from "@/lib/types";
@@ -37,6 +38,9 @@ export async function createGoal(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const savingsAccountId = normalizeId(parsed.data.savingsAccountId);
   if (savingsAccountId) {
@@ -80,6 +84,9 @@ export async function updateGoal(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const savingsAccountId = normalizeId(parsed.data.savingsAccountId);
   if (savingsAccountId) {
     const account = await verifySavingsAccount(supabase, user.id, savingsAccountId);
@@ -117,6 +124,9 @@ export async function deleteGoal(id: string): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("savings_goals")
     .delete()
@@ -152,6 +162,9 @@ export async function contributeToGoal(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data: goal, error: goalError } = await supabase
     .from("savings_goals")
@@ -249,6 +262,9 @@ export async function updateGoalStatus(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("savings_goals")

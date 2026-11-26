@@ -8,6 +8,7 @@ import {
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { settleAutoSavings } from "@/lib/auto-savings";
 import { bulanIni, bulanValid } from "@/lib/format";
 import {
@@ -47,6 +48,9 @@ export async function createMonthlyIncome(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const category = await verifyCategoryKind(
     supabase,
@@ -110,6 +114,9 @@ export async function updateMonthlyIncome(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const category = await verifyCategoryKind(
     supabase,
     user.id,
@@ -158,6 +165,9 @@ export async function deleteMonthlyIncome(id: string): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("monthly_incomes")
     .delete()
@@ -197,6 +207,9 @@ export async function postMonthlyIncome(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "income-post", 10, 3600);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase.rpc("materialize_monthly_incomes", {
     p_month: monthStart(target),
     p_include_manual: true,
@@ -230,6 +243,10 @@ export async function postMonthlyIncome(
 export async function revalidatePostedIncomes(): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
+
+  const rateLimit = await enforceRateLimit(auth.supabase, "finance-read", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   revalidatePath("/", "layout");
   return { ok: true };
 }

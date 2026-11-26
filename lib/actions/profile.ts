@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { actionFailure } from "@/lib/actions/action-error";
 import { requireUser } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { FEATURES, isFeatureEnabled } from "@/lib/features";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import {
@@ -78,6 +79,9 @@ export async function updateProfile(values: {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("profiles")
     .update({ display_name: parsed.data.displayName })
@@ -114,6 +118,9 @@ export async function updatePreferences(values: {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("profiles")
     .update({
@@ -149,6 +156,9 @@ export async function updateLocale(locale: AppLocale): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("profiles")
     .update({ locale: parsed.data })
@@ -179,6 +189,9 @@ export async function updateTheme(theme: ThemeMode): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("profiles")
@@ -405,6 +418,9 @@ export async function removeAvatar(): Promise<ActionResult> {  const auth = awai
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data: current, error: currentError } = await supabase
     .from("profiles")
     .select("avatar_url")
@@ -439,6 +455,9 @@ export async function completeOnboarding(): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("profiles")
     .update({ onboarding_completed_at: new Date().toISOString() })
@@ -460,6 +479,9 @@ export async function reopenOnboarding(): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("profiles")
@@ -485,6 +507,9 @@ export async function dismissGettingStarted(): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("profiles")
@@ -520,6 +545,9 @@ export async function setFeatureFlag(values: {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { key, enabled } = parsed.data;
 
@@ -590,6 +618,12 @@ export async function setFeatureFlag(values: {
 
   const { key, kind, note } = parsed.data;
 
+  const rateLimit =
+    kind === "helpful" || kind === "not_helpful"
+      ? await enforceRateLimit(supabase, "feature-vote", 60, 3600)
+      : await enforceRateLimit(supabase, "feature-event", 60, 3600);
+  if (!rateLimit.ok) return rateLimit;
+
   if (kind === "helpful" || kind === "not_helpful") {
     // A vote is standing state, not an append-only event. Replacing the
     // previous vote keeps one row per feature and makes a repeat click
@@ -642,6 +676,9 @@ export async function updateDashboardWidgets(values: {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "profile-write", 60, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data: profile, error: readError } = await supabase
     .from("profiles")

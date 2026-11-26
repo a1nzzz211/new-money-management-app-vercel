@@ -7,6 +7,7 @@ import {
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { settleAutoSavings } from "@/lib/auto-savings";
 import { checkBudgetLimit } from "@/lib/budget-guard";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
@@ -111,6 +112,9 @@ export async function createTransaction(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const category = await verifyCategoryKind(
     supabase,
@@ -283,6 +287,9 @@ export async function updateTransaction(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const category = await verifyCategoryKind(
     supabase,
@@ -497,6 +504,9 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   // Debt flows live on the debt page, and recurring income rows are recreated
   // by the monthly posting job. Both must be managed from their source page.

@@ -5,6 +5,7 @@ import {
   requireUser,
   revalidateFinance,
 } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { hariIni, tanggalValid } from "@/lib/format";
 import {
   debtPaymentSchema,
@@ -37,6 +38,9 @@ export async function createDebt(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data: createdId, error } = await supabase.rpc("record_debt", {
     p_counterparty: parsed.data.counterparty,
@@ -97,6 +101,9 @@ export async function updateDebt(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data: existing, error: existingError } = await supabase
     .from("debts")
     .select("paid_amount")
@@ -153,6 +160,9 @@ export async function deleteDebt(id: string): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { error } = await supabase.rpc("delete_debt", { p_debt_id: id });
 
   if (error) {
@@ -188,6 +198,9 @@ export async function payDebt(
   if (!auth.ok) return auth;
   const { supabase } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { error } = await supabase.rpc("pay_debt", {
     p_debt_id: parsed.data.debtId,
     p_amount: parsed.data.amount,
@@ -219,6 +232,9 @@ export async function deleteDebtPayment(
   if (!auth.ok) return auth;
   const { supabase } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { error } = await supabase.rpc("delete_debt_payment", {
     p_payment_id: paymentId,
   });
@@ -241,6 +257,9 @@ export async function settleDebt(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data: debt, error } = await supabase
     .from("debts")
@@ -293,6 +312,9 @@ export async function reopenDebt(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { error } = await supabase.rpc("reopen_debt", { p_debt_id: id });
 

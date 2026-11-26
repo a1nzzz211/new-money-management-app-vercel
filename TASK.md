@@ -1942,14 +1942,15 @@ Audit: [`docs/superpowers/specs/2026-11-26-security-audit.md`](docs/superpowers/
 - [x] **SEC-11 — Dev advisories (fixed).** `npm audit` and `npm audit --omit=dev` report 0 vulnerabilities; `npm run audit:prod` runs the production-only check.
 - [x] **SEC-12 — CSP trade-offs (accepted).** `style-src 'unsafe-inline'` is required by chart styles, `img-src https:` by OAuth avatars, and `/offline.html` holds no user data.
 - [x] **SEC-13 — XLSX formula guard (no change).** `write-excel-file` writes string cells as shared strings; only the explicit `Formula` type emits `<f>`. Re-check on a major bump.
-- [x] **SEC-14 — Unbounded self-service writes (accepted).** Per-user data growth only; add a coarse mutation limit if hosting cost becomes a concern.
+- [x] **SEC-14 — Unbounded self-service writes (accepted).** Per-user data growth only. The 2026-11-26 coverage pass now puts every app write and amplifying read behind a bucket.
+- [x] **Rate-limit coverage (2026-11-26).** `0027_rate_limit_coverage.sql` adds `consume_rate_limit_v2` with twelve buckets: `finance-write` 120/min, `finance-read` 120/min, `profile-write` 60/min, `notification-write` 120/min, `feature-event` 60/hour, `feature-vote` 60/hour, `income-post` 10/hour, `savings-settle` 30/hour, plus the existing export, avatar, and prune limits. Palette beacons and Labs votes use separate buckets so a busy command palette cannot starve a vote. Every server-action write and amplifying read is gated; the render-time `ensureMonthlyIncomePosted` path stays outside because it is idempotent per month. The legacy export/avatar/prune limits stay on v1 and never go dark; the new buckets use v2 and fail open until `0027` is applied.
 
 Operational rules for new code:
 
-- A new action that calls `consumeRateLimit` needs a new migration (for example `0027_rate_limit_actions.sql`) that `create or replace`s `consume_rate_limit` with the new action in the allow-list, or every call is treated as over the limit.
+- A new action that calls `consumeRateLimit` must be added to `RATE_LIMIT_ACTIONS` in `lib/rate-limit-actions.ts` and to a new migration that redefines `consume_rate_limit_v2` with the action in the allow-list. Do not edit an applied migration. The sync test compares both lists.
 - A new `profiles` column that a server action writes needs a new migration that grants UPDATE on that column, or the write fails with `42501` (shown to the user as a generic error).
 
-Live checks in [`docs/api/smoke.http`](docs/api/smoke.http) (two-user RLS, STEP 7–8) plus the login, export, header, and callback smokes are still pending user verification.
+Live checks in [`docs/api/smoke.http`](docs/api/smoke.http) (two-user RLS, STEP 7–9) plus the login, export, header, and callback smokes are still pending user verification.
 
 ---
 

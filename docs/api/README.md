@@ -217,41 +217,53 @@ Content-Type: application/json
 Returns the new transaction UUID. It is `security invoker`, so the goal must be
 owned by the authenticated user and `p_amount` must be greater than 0.
 
-### 5.2 `consume_rate_limit`
+### 5.2 `consume_rate_limit_v2`
 
-Per-user fixed-window counter for the app's own sensitive actions.
+Per-user fixed-window counter for the app's own sensitive actions. The older
+`consume_rate_limit` remains for rollback and for clients deployed before
+`0027`.
 
 ```http
-POST /rest/v1/rpc/consume_rate_limit
+POST /rest/v1/rpc/consume_rate_limit_v2
 apikey: <anon-key>
 Authorization: Bearer <user-token>
 Content-Type: application/json
 
 {
-  "p_action": "export",
-  "p_limit": 20,
-  "p_window_seconds": 3600
+  "p_action": "finance-write",
+  "p_limit": 120,
+  "p_window_seconds": 60
 }
 ```
 
-Returns `true` while the caller is under the limit and `false` after it. It is
-`security definer` with a pinned `search_path`; execute is granted to
-`authenticated` only.
+Returns `true` while the caller is under the limit and `false` once the count
+exceeds it. It is `security definer` with a pinned `search_path`; execute is
+granted to `authenticated` only.
 
-- **Allow-list:** `export`, `avatar-upload`, `prune-challenge`, `prune-data`.
-  Any other action returns `false` without writing a row.
+- **Allow-list:** `export`, `avatar-upload`, `prune-challenge`, `prune-data`,
+  `finance-write`, `finance-read`, `profile-write`, `feature-event`,
+  `feature-vote`, `notification-write`, `income-post`, `savings-settle`. Any
+  other action returns `false` without writing a row.
 - **Clamps:** `p_limit` is forced into `1..1000`; `p_window_seconds` into a
   minimum of 60.
 - **Retention:** every call deletes windows older than two days, independent of
   `pg_cron`.
-- **Operational rule:** a new action that calls `consumeRateLimit` needs a new
-  migration (for example `0027_rate_limit_actions.sql`) that
-  `create or replace`s `consume_rate_limit` with the new action in the
-  allow-list, or every call is treated as over the limit.
+- **Operational rule:** add the action to `RATE_LIMIT_ACTIONS` in
+  `lib/rate-limit-actions.ts` and add a new migration (for example
+  `0028_rate_limit_actions.sql`) that redefines `consume_rate_limit_v2` with the
+  new action. Do not edit an applied migration. The sync test compares both
+  lists.
+- **Deployment:** the legacy `export`, `avatar-upload`, `prune-challenge`, and
+  `prune-data` limits stay on `consume_rate_limit` (v1) and never depend on
+  `0027`. The new buckets call `consume_rate_limit_v2`; `lib/rate-limit.ts`
+  fails open if v2 is missing, so apply `0027` before the new limits are
+  expected to take effect.
 
-The app uses it as: `export` 20/hour, `avatar-upload` 10/hour,
-`prune-challenge` 10/hour, `prune-data` 3/hour. `lib/rate-limit.ts` fails open
-when the RPC errors, so a missing migration never blocks the user's own data.
+The app uses it as: `finance-write` 120/minute, `finance-read` 120/minute,
+`profile-write` 60/minute, `notification-write` 120/minute, `feature-event`
+60/hour, `feature-vote` 60/hour, `income-post` 10/hour, `savings-settle`
+30/hour, `export` 20/hour, `avatar-upload` 10/hour, `prune-challenge` 10/hour,
+`prune-data` 3/hour.
 
 ### 5.3 `consume_login_attempt`
 

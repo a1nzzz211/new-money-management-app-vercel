@@ -8,6 +8,7 @@ import {
   revalidateFinance,
   verifyCategoryKind,
 } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { checkBudgetAllocation } from "@/lib/budget-guard";
 import { budgetStatuses, type BudgetPreview } from "@/lib/analytics";
 import {
@@ -62,6 +63,9 @@ export async function getBudgetPreviews(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-read", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const profile = await getProfile(supabase, user.id);
   if (!profile) {
@@ -132,6 +136,9 @@ export async function createBudget(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const category = await verifyCategoryKind(
     supabase,
@@ -204,6 +211,9 @@ export async function updateBudget(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data: existing, error: existingError } = await supabase
     .from("budgets")
     .select("id, month")
@@ -259,6 +269,9 @@ export async function deleteBudget(id: string): Promise<ActionResult> {
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("budgets")
     .delete()
@@ -290,6 +303,9 @@ export async function updateBudgetMode(mode: BudgetMode): Promise<ActionResult> 
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data, error } = await supabase
     .from("profiles")

@@ -6,6 +6,7 @@ import {
   requireUser,
   revalidateFinance,
 } from "@/lib/actions/helpers";
+import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
 import { getServerLocale } from "@/lib/i18n/server";
 import {
@@ -34,6 +35,9 @@ export async function createSavingsAccount(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { error } = await supabase.rpc("create_savings_account", {
     p_name: parsed.data.name,
@@ -79,6 +83,9 @@ export async function updateSavingsAccount(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data: existing, error: existingError } = await supabase
     .from("savings_accounts")
@@ -150,6 +157,9 @@ export async function setSavingsAccountArchived(
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
 
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
+
   const { data, error } = await supabase
     .from("savings_accounts")
     .update({ is_archived: archived })
@@ -179,6 +189,9 @@ export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   const { data: existing, error: existingError } = await supabase
     .from("savings_accounts")
@@ -275,6 +288,9 @@ export async function recordSavingsEntry(
   const auth = await requireUser();
   if (!auth.ok) return auth;
   const { supabase, user } = auth;
+
+  const rateLimit = await enforceRateLimit(supabase, "finance-write", 120, 60);
+  if (!rateLimit.ok) return rateLimit;
 
   // A retried request must be treated as success before the cash-flow guard,
   // because the first deposit has already reduced the available amount.
