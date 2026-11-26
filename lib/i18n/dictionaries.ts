@@ -106,8 +106,11 @@ const id = {
   prunePending: "Menghapus...",
   pruneSuccess: "Data keuangan berhasil dihapus",
   logoutConfirmTitle: "Keluar dari akun?",
+  logoutConfirmEyebrow: "Sesi aktif",
   logoutConfirmDesc:
-    "Anda perlu masuk kembali dengan Google untuk mengakses data keuangan Anda.",
+    "Anda perlu masuk kembali untuk membuka data keuangan Anda.",
+  logoutConfirmKeepData:
+    "Data keuangan Anda tetap tersimpan di akun ini.",
   logoutConfirmButton: "Keluar",
   copyright: "Seluruh hak cipta dilindungi.",
   copyrightLabel: "Hak cipta:",
@@ -1344,8 +1347,11 @@ const en: Dictionary = {
   prunePending: "Deleting...",
   pruneSuccess: "Financial data deleted",
   logoutConfirmTitle: "Log out?",
+  logoutConfirmEyebrow: "Active session",
   logoutConfirmDesc:
-    "You will need to sign in again with Google to access your financial data.",
+    "You will need to sign in again to open your financial data.",
+  logoutConfirmKeepData:
+    "Your financial data stays saved in this account.",
   logoutConfirmButton: "Log out",
   copyright: "All rights reserved.",
   copyrightLabel: "Copyright:",

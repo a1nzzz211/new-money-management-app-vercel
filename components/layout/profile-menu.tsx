@@ -185,6 +185,9 @@ export function ProfileMenu({
       <LogoutConfirmDialog
         open={logoutOpen}
         onOpenChange={setLogoutOpen}
+        name={name}
+        email={profile?.email ?? null}
+        initials={initials}
       />
     </>
   );
