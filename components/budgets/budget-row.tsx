@@ -55,7 +55,10 @@ export function BudgetRow({
   const barWidth = limitAvailable ? Math.min(usedPctDisplay, 100) : 0;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-muted/30 lg:grid-cols-[minmax(0,1fr)_minmax(170px,auto)_minmax(150px,auto)] lg:gap-y-0 lg:px-5">
+    <div
+      role="listitem"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3.5 transition-colors last:border-b-0 hover:bg-muted/30 lg:grid-cols-[minmax(0,1fr)_minmax(170px,auto)_minmax(150px,auto)] lg:gap-y-0 lg:px-5"
+    >
       <div className="col-start-1 row-start-1 min-w-0">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span
@@ -70,26 +73,24 @@ export function BudgetRow({
               t.noCategory
             )}
           </p>
-          <span
-            title={overridden ? t.modeOwnNote : t.budgetMode}
-            className={cn(
-              "inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none",
-              strict
-                ? "border-warning/30 bg-warning/10 text-warning"
-                : "border-border bg-muted/50 text-muted-foreground",
-              overridden &&
-                (strict
-                  ? "ring-1 ring-inset ring-warning/30"
-                  : "ring-1 ring-inset ring-border"),
-            )}
-          >
-            {strict ? (
-              <ShieldCheckIcon className="size-3" />
-            ) : (
-              <ShieldOffIcon className="size-3" />
-            )}
-            {strict ? t.strict : t.flexible}
-          </span>
+          {overridden ? (
+            <span
+              title={t.modeOwnNote}
+              className={cn(
+                "inline-flex shrink-0 items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium leading-none",
+                strict
+                  ? "border-warning/30 bg-warning/10 text-warning ring-1 ring-inset ring-warning/30"
+                  : "border-border bg-muted/50 text-muted-foreground ring-1 ring-inset ring-border",
+              )}
+            >
+              {strict ? (
+                <ShieldCheckIcon className="size-3" />
+              ) : (
+                <ShieldOffIcon className="size-3" />
+              )}
+              {strict ? t.strict : t.flexible}
+            </span>
+          ) : null}
           {meta ? (
             <span className="text-[11px] text-muted-foreground">{meta}</span>
           ) : null}
@@ -110,13 +111,18 @@ export function BudgetRow({
 
       <div className="col-start-2 row-start-1 flex items-center justify-self-end gap-1.5 lg:col-start-3">
         <span
+          title={healthLabel}
           className={cn(
             "flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap",
             config.text,
           )}
         >
           <span aria-hidden className={cn("size-1.5 rounded-full", config.dot)} />
-          {healthLabel}
+          {status.status === "safe" ? (
+            <span className="sr-only">{healthLabel}</span>
+          ) : (
+            healthLabel
+          )}
         </span>
         <Button
           variant="ghost"

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Loader2Icon } from "lucide-react";
 import { signInWithPasswordAction } from "@/lib/auth/actions";
+import { TermsAgreement } from "@/components/auth/terms-consent";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,14 +11,16 @@ import { Label } from "@/components/ui/label";
 
 export function PasswordLoginForm() {
   const { t } = useI18n();
+  const [agreed, setAgreed] = React.useState(false);
   const [error, setError] = React.useState<
     "disabled" | "invalid" | "rate_limited" | null
   >(null);
   const [isPending, startTransition] = React.useTransition();
+  const agreeHintId = "password-terms-hint";
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isPending) return;
+    if (!agreed || isPending) return;
 
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email") ?? "");
@@ -66,11 +69,22 @@ export function PasswordLoginForm() {
         </p>
       ) : null}
 
+      <div className="space-y-2">
+        <TermsAgreement
+          id="password-terms"
+          checked={agreed}
+          onChange={setAgreed}
+          disabled={isPending}
+          hintId={agreeHintId}
+        />
+      </div>
+
       <Button
         type="submit"
         size="lg"
         className="w-full gap-2"
-        disabled={isPending}
+        disabled={!agreed || isPending}
+        aria-describedby={!agreed ? agreeHintId : undefined}
       >
         {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}
         {isPending ? t.loginEmailSubmitting : t.loginEmailSubmit}

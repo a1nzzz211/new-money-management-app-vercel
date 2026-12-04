@@ -98,7 +98,7 @@ function IncomeFormContent({
       return;
     }
     if (parsedAmount <= 0) {
-      toast.error(t.incomeAmountPositive);
+      toast.error(isBill ? t.billAmountPositive : t.incomeAmountPositive);
       return;
     }
     if (!categoryId) {
@@ -144,7 +144,15 @@ function IncomeFormContent({
       }
 
       requestId.reset();
-      toast.success(isEditing ? t.incomeUpdated : t.incomeCreated);
+      toast.success(
+        isEditing
+          ? isBill
+            ? t.billUpdated
+            : t.incomeUpdated
+          : isBill
+            ? t.billCreated
+            : t.incomeCreated,
+      );
       onClose();
     });
   };
@@ -219,7 +227,7 @@ function IncomeFormContent({
             htmlFor="income-day"
             className="text-xs font-medium text-muted-foreground"
           >
-            {t.incomeDay}
+            {isBill ? t.billDay : t.incomeDay}
           </Label>
           <Input
             id="income-day"

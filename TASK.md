@@ -1925,6 +1925,101 @@ release request.
 
 ---
 
+### 3.53 Pemasukan Flow Fixes (2026-12-02)
+
+**Status**: code complete 2026-12-03. Migrations `0028` and `0029` are written
+and mirrored to `docs/sql/2026-12-02-pemasukan-flow-fixes.sql`. Apply them to
+preview and production before release.
+
+- **Month guard.** `materialize_monthly_incomes` skips a schedule that already
+  has a transaction inside the target month. Editing `day_of_month` after a
+  posting no longer creates a second row. The unique index stays as the
+  concurrency backstop.
+- **Clock alignment.** The page and the posting RPC now share one app date.
+  `0029` adds `p_today`, clamped to one day either side of the database date,
+  so the 00:00-07:00 WIB window no longer confirms a schedule that posts
+  nothing.
+- **One post action.** The post button moved to the page header and appears
+  with income schedules, bills, or both. It posts due schedules for both kinds.
+- **Manual schedules.** A due schedule with `auto_post = false` is listed in a
+  confirmation before the bulk action records it. The list is grouped into
+  income and bills, and each row shows its amount. The auto-post copy now says
+  the schedule is posted manually.
+- **Runway.** The strip measures posted schedule amount over planned schedule
+  amount, caps at 100%, and shows total recorded income separately when one-off
+  income exists. With no plan it shows the recorded total only.
+- **Budget base.** Percentage budgets size against the scheduled income total
+  for the month (active schedules that cover it), not recorded income. A one-off
+  bonus cannot inflate the plan. Without an applicable schedule the base falls
+  back to recorded income.
+- **Status and next.** Both use the clamped due day and ignore ended, future,
+  paused, and posted schedules.
+- **Bills.** The delete dialog, row tooltips, and post toast use bill wording.
+- **Verification.** `npx tsc --noEmit`, `npm test`, `npm run lint`, and
+  `npm run build` pass. Manual QA: `docs/test-case/pemasukan.md`.
+- **Non-goal.** Deleting a posted schedule and re-adding it in the same month
+  posts again because the old transaction is unlinked. Correct the schedule or
+  the transaction instead.
+
+---
+
+### 3.54 Full audit fixes (2026-12-04)
+
+**Status**: code complete 2026-12-04. 291 tests, `tsc`, lint, and build pass.
+Migrations `0030`-`0033` are applied to preview. Production is pending. Nothing
+committed before this entry.
+
+**Fixed**
+
+- **Income.** Month-level posting guard, one app date for page and RPC, grouped
+  post confirmation with amounts, confirmation lists every due schedule the RPC
+  posts, posting failures are visible, render-time posts invalidate the client
+  cache, and the budget base follows the scheduled plan.
+- **Budgets.** Current and future months size from the plan, past months from
+  recorded income, and savings settle is clamped to `min(received, plan)`.
+- **Data.** Debt and goal status reconcile on edit, a funded goal cannot accept
+  more deposits, analytics counts income only and matches the budget base,
+  deleting a category reassigns recurring schedules, the dashboard counts only
+  payables, and exports follow the ledger filters.
+- **Auth.** OAuth failures show a message, consent gates email login too, the
+  throttle checks before the password call and counts failures only, and the
+  safe-redirect guard rejects dot-segment bypasses.
+- **Savings.** Account notes persist on create, delete order cannot report a
+  false failure, and retries revalidate before returning.
+- **Security.** Posting is limited to the previous, current, or next month.
+  Deferred with reasons: anon-callable login limiter, direct settle call
+  bypassing cash flow, consent record, and category delete atomicity.
+
+**Migrations to apply, in order**
+
+1. `0030_savings_settle_plan_base.sql`
+2. `0031_savings_account_notes.sql`
+3. `0032_login_attempt_peek.sql` (required before deploying login; it fails
+   closed without it)
+4. `0033_posting_month_window.sql`
+
+Apply `0030`-`0033` to production before releasing. `0028`-`0033` are already
+applied to preview.
+
+**Tomorrow**
+
+- Apply the four migrations and test signed-in flows: login after 10 failures,
+  savings settle, savings account create, recurring post, goal overfunding,
+  debt edit/reopen, category delete, filtered export, dashboard safe-to-spend.
+- P2 leftovers: goals contribution dialog still redirects archived accounts,
+  dashboard `hasGoal` counts archived goals, `categoryId` is not UUID-validated,
+  `preferencesSchema` is unused, analytics pluralization and future-dated
+  transactions, public pages have no locale switch, and a few copy/a11y items.
+- UI design discussion before any redesign: budget header wording, how much of
+  the `/pemasukan` strip stays, one shared delete dialog, and the owner's own
+  list.
+- Refactor last: Phase 0 component tests, Phase 1 consolidation, Phase 2 module
+  split, Phase 3 UI decomposition. Plan: `docs/superpowers/plans/2026-12-04-refactor-plan.md`.
+- Audit records: `docs/superpowers/reviews/2026-12-04-full-audit.md`,
+  `docs/superpowers/reviews/2026-12-04-security-reaudit.md`.
+
+---
+
 ## Security hardening (2026-11-26)
 
 Audit: [`docs/superpowers/specs/2026-11-26-security-audit.md`](docs/superpowers/specs/2026-11-26-security-audit.md). Plan: [`docs/superpowers/plans/2026-11-26-security-hardening.md`](docs/superpowers/plans/2026-11-26-security-hardening.md).

@@ -26,6 +26,7 @@ import { bulanIni, bulanValid, hariIni, namaBulan } from "@/lib/format";
 import { getDashboardI18n } from "@/lib/i18n/server";
 import { MonthPicker } from "@/components/shared/month-picker";
 import { PageHeader } from "@/components/shared/page-header";
+import { BudgetAddButton } from "@/components/budgets/budget-add-button";
 import { BudgetOverview } from "@/components/budgets/budget-overview";
 import { BudgetList } from "@/components/budgets/budget-list";
 import {
@@ -91,14 +92,24 @@ export default async function AnggaranPage({
   ]);
 
   const income = incomeBaseFrom(monthTxs, monthlyIncomes, month);
+  // Closed months size percentage limits from what was actually recorded, so
+  // editing a schedule today cannot rewrite past limits, remaining, or status.
+  // The current month keeps the scheduled base. Future months follow the
+  // current-month rule through `income.base`.
+  const base = past ? income.actual : income.base;
   const globalMode = profile?.budget_mode ?? "flexible";
-  const statuses = budgetStatuses(budgets, monthTxs, income.base, globalMode);
+  const statuses = budgetStatuses(budgets, monthTxs, base, globalMode);
   const budgetTotal = statuses
     .filter((status) => status.limitAvailable)
     .reduce((sum, status) => sum + status.limit, 0);
 
   const fundedByCategory = savingsFundedByCategory(monthTxs);
   const receivedIncome = receivedIncomeForMonth(monthTxs, hariIni());
+  // Received income can only fund the scheduled plan. Without a schedule the
+  // recorded income is the only base, so the clamp falls back to it.
+  const planBase = income.planned;
+  const actionBase =
+    planBase > 0 ? Math.min(receivedIncome, planBase) : receivedIncome;
   const settlementByRule = new Map(
     settlements.map((item) => [item.rule_id, item]),
   );
@@ -106,10 +117,10 @@ export default async function AnggaranPage({
     const settlement = settlementByRule.get(rule.id);
     const planTarget = past
       ? Number(settlement?.target_amount ?? 0)
-      : savingsTarget(rule.percent, income.base);
+      : savingsTarget(rule.percent, base);
     const actionTarget = past
       ? planTarget
-      : savingsTarget(rule.percent, receivedIncome);
+      : savingsTarget(rule.percent, actionBase);
     const funded = fundedByCategory[rule.account.category_id] ?? 0;
     const actionGap = past ? 0 : savingsGap(actionTarget, funded);
 
@@ -131,7 +142,7 @@ export default async function AnggaranPage({
     ? savingsAllocationForMonth({
         month,
         currentMonth,
-        incomeBase: income.base,
+        incomeBase: base,
         rules: savingsRules.map((rule) => ({
           percent: rule.percent,
           is_active: rule.is_active,
@@ -151,7 +162,18 @@ export default async function AnggaranPage({
       <PageHeader
         title={t.budgetTitle}
         tour="anggaran-header"
-        actions={<MonthPicker />}
+        actions={
+          <>
+            <MonthPicker />
+            <BudgetAddButton
+              month={month}
+              categories={categories}
+              existingBudgets={statuses.map((status) => status.budget)}
+              incomeBase={base}
+              savingsAmount={savingsTotal}
+            />
+          </>
+        }
         description={
           <>
             {t.budgetPageDescBefore}{" "}
@@ -165,35 +187,36 @@ export default async function AnggaranPage({
 
       <BudgetOverview
         statuses={statuses}
-        incomeBase={income.base}
+        incomeBase={base}
         incomeActual={income.actual}
         savingsAmount={savingsTotal}
         mode={globalMode}
         locale={locale}
       />
 
-      {labOn ? (
-        <SavingsAllocation
-          rows={savingsRows}
-          accounts={eligibleAccounts}
-          rules={savingsRules}
-          incomeBase={income.base}
-          savingsTotal={savingsTotal}
-          budgetTotal={budgetTotal}
-          month={month}
-        />
-      ) : null}
-
       <div data-tour="anggaran-list">
         <BudgetList
           statuses={statuses}
           categories={categories}
           month={month}
-          incomeBase={income.base}
+          incomeBase={base}
           savingsAmount={savingsTotal}
           globalMode={globalMode}
         />
       </div>
+
+      {labOn ? (
+        <SavingsAllocation
+          rows={savingsRows}
+          accounts={eligibleAccounts}
+          rules={savingsRules}
+          incomeBase={base}
+          savingsTotal={savingsTotal}
+          budgetTotal={budgetTotal}
+          month={month}
+          collapsible
+        />
+      ) : null}
     </div>
   );
 }

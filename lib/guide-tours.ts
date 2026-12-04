@@ -278,7 +278,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="pemasukan-stats"]',
         title: "Rencana vs realisasi",
         description:
-          "Bandingkan pemasukan yang direncanakan, yang sudah tercatat bulan ini, jumlah jadwal aktif, dan jadwal otomatis.",
+          "Bandingkan pemasukan dari jadwal dengan rencana, lihat progres, dan jadwal berikutnya.",
       },
       {
         target: '[data-tour="pemasukan-add"]',
@@ -290,7 +290,7 @@ export const GUIDE_TOURS: GuideTour[] = [
         target: '[data-tour="pemasukan-post"]',
         title: "Posting manual",
         description:
-          "Tombol ini memposting jadwal yang belum tercatat bulan ini. Jadwal yang tanggalnya belum tiba tetap menunggu.",
+          "Tombol ini memposting jadwal yang sudah jatuh tempo. Jadwal manual akan dikonfirmasi dulu.",
       },
       {
         target: '[data-tour="pemasukan-list"]',

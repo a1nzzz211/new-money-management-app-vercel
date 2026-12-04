@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import type { SavingsRuleWithAccount } from "@/lib/data";
 import type { SavingsAccount } from "@/lib/types";
 import {
+  ChevronDownIcon,
   LandmarkIcon,
   Loader2Icon,
   PauseIcon,
@@ -56,6 +57,7 @@ interface SavingsAllocationProps {
   savingsTotal: number;
   budgetTotal: number;
   month: string;
+  collapsible?: boolean;
 }
 
 export function SavingsAllocation({
@@ -66,9 +68,14 @@ export function SavingsAllocation({
   savingsTotal,
   budgetTotal,
   month,
+  collapsible = false,
 }: SavingsAllocationProps) {
   const { locale, t } = useI18n();
   const { format } = useCurrency();
+  const contentId = React.useId();
+  const [open, setOpen] = React.useState(
+    () => !collapsible || rows.length === 0,
+  );
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingRule, setEditingRule] =
     React.useState<SavingsRuleWithAccount | null>(null);
@@ -146,15 +153,39 @@ export function SavingsAllocation({
               {t.savingsAllocationDesc}
             </p>
           </div>
-          {accounts.length > 0 ? (
-            <Button onClick={openAdd} size="sm" className="gap-1.5">
-              <PlusIcon className="size-4" />
-              {t.savingsRuleAdd}
-            </Button>
+          {accounts.length > 0 || collapsible ? (
+            <div className="flex items-center gap-1.5">
+              {accounts.length > 0 ? (
+                <Button onClick={openAdd} size="sm" className="gap-1.5">
+                  <PlusIcon className="size-4" />
+                  {t.savingsRuleAdd}
+                </Button>
+              ) : null}
+              {collapsible ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-expanded={open}
+                  aria-controls={contentId}
+                  onClick={() => setOpen((value) => !value)}
+                  title={t.budgetDetails}
+                >
+                  <ChevronDownIcon
+                    className={cn(
+                      "size-4 transition-transform",
+                      open && "rotate-180",
+                    )}
+                  />
+                  <span className="sr-only">{t.budgetDetails}</span>
+                </Button>
+              ) : null}
+            </div>
           ) : null}
         </div>
 
-        {rows.length === 0 ? (
+        <div id={contentId} hidden={collapsible && !open}>
+          {rows.length === 0 ? (
           <div className="flex min-h-[200px] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
             <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <LandmarkIcon className="size-5" />
@@ -384,6 +415,23 @@ export function SavingsAllocation({
               </p>
             ) : null}
           </>
+        ) : null}
+        </div>
+
+        {collapsible && !open ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground lg:px-5">
+            <span>
+              {t.savingsAllocationTotal}{" "}
+              <span className="font-semibold text-foreground">
+                <Money value={savingsTotal} />
+              </span>
+            </span>
+            {savingsPct !== null ? (
+              <span>
+                {savingsPct}% {t.savingsAllocationOf}
+              </span>
+            ) : null}
+          </div>
         ) : null}
       </Card>
 

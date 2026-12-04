@@ -29,6 +29,7 @@ import {
   akhirBulan,
   awalBulan,
   bulanIni,
+  hariIni,
   rentangBulan,
 } from "@/lib/format";
 
@@ -559,36 +560,13 @@ export async function listMonthlyIncomes(
   return (data as MonthlyIncome[]) ?? [];
 }
 
-/** True when a monthly income schedule applies to the given month start. */
-function incomeCoversMonth(income: MonthlyIncome, monthStart: string): boolean {
-  return (
-    income.start_month <= monthStart &&
-    (!income.end_month || income.end_month >= monthStart)
-  );
-}
-
-/** Total planned income for a month key (`yyyy-MM`). */
-export async function getPlannedIncomeTotal(
-  client: Client,
-  month: string,
-): Promise<number> {
-  const incomes = await listMonthlyIncomes(client, {
-    activeOnly: true,
-    kind: "income",
-  });
-  const monthStart = `${month}-01`;
-  return incomes
-    .filter((income) => incomeCoversMonth(income, monthStart))
-    .reduce((sum, income) => sum + Number(income.amount), 0);
-}
-
 /**
  * Income base used by percentage budgets and the allocation cap.
  *
- * Adds planned income that has not been posted yet. This prevents a small
- * actual income entry from hiding a scheduled salary that lands later in the
- * month. Once a recurring schedule posts, its transaction is counted in
- * `actual` and excluded from the outstanding planned amount.
+ * The base is the scheduled income for the month, summed from active schedules
+ * that cover it. Recorded income does not raise the base, so a one-off bonus
+ * cannot inflate the plan. When no schedule applies, the base falls back to
+ * recorded income.
  */
 export async function getMonthIncomeBase(
   client: Client,
@@ -619,16 +597,40 @@ export async function getPostedRecurringIncomeIds(
     .filter((id): id is string => Boolean(id));
 }
 
-/** Idempotently create this month's recurring income transactions. */
+export interface MonthlyIncomePostResult {
+  created: number;
+  error: string | null;
+}
+
+/**
+ * Idempotently create this month's recurring transactions, reporting the RPC
+ * failure instead of hiding it. Use this when the caller can surface an error.
+ */
+export async function ensureMonthlyIncomePostedDetailed(
+  client: Client,
+  month: string,
+  today = hariIni(),
+): Promise<MonthlyIncomePostResult> {
+  const { data, error } = await client.rpc("materialize_monthly_incomes", {
+    p_month: `${month}-01`,
+    p_today: today,
+  });
+  if (error) return { created: 0, error: error.message };
+  return { created: Number(data ?? 0), error: null };
+}
+
+/** Idempotently create this month's recurring transactions. */
 export async function ensureMonthlyIncomePosted(
   client: Client,
   month: string,
+  today = hariIni(),
 ): Promise<number> {
-  const { data, error } = await client.rpc("materialize_monthly_incomes", {
-    p_month: `${month}-01`,
-  });
-  if (error) return 0;
-  return Number(data ?? 0);
+  const { created } = await ensureMonthlyIncomePostedDetailed(
+    client,
+    month,
+    today,
+  );
+  return created;
 }
 
 // ---------------------------------------------------------------------------

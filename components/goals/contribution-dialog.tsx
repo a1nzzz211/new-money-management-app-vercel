@@ -28,7 +28,7 @@ import type { SavingsAccountBalance } from "@/lib/types";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
-import { hariIni } from "@/lib/format";
+import { bulanIni, hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
@@ -64,6 +64,7 @@ function ContributionFormContent({
   );
   const { isPending, run } = useSubmitGuard();
   const requestId = useRequestId();
+  const isCurrentMonth = contributedOn.slice(0, 7) === bulanIni();
 
   const target = Number(goal.target_amount);
   const saved = Number(goal.saved);
@@ -90,7 +91,7 @@ function ContributionFormContent({
       return;
     }
 
-    if (amountBase > netAvailable) {
+    if (isCurrentMonth && amountBase > netAvailable) {
       toast.error(t.depositExceeds);
       return;
     }
@@ -149,7 +150,11 @@ function ContributionFormContent({
           id="contribution-amount"
           value={amount}
           onValueChange={setAmount}
-          max={roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)}
+          max={
+            isCurrentMonth
+              ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
+              : undefined
+          }
           required
           disabled={isPending}
           autoFocus
@@ -159,17 +164,19 @@ function ContributionFormContent({
             {t.equivalentTo} {formatIdr(amountBase)}
           </p>
         )}
-        <p
-          className={
-            netAvailable > 0
-              ? "text-xs text-muted-foreground"
-              : "text-xs text-warning "
-          }
-        >
-          {netAvailable > 0
-            ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
-            : t.noCashFlowForDeposit}
-        </p>
+        {isCurrentMonth && (
+          <p
+            className={
+              netAvailable > 0
+                ? "text-xs text-muted-foreground"
+                : "text-xs text-warning "
+            }
+          >
+            {netAvailable > 0
+              ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
+              : t.noCashFlowForDeposit}
+          </p>
+        )}
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-warning ">
             {t.goalDepositExceedsRemaining}

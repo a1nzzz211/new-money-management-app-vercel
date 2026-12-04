@@ -10,6 +10,8 @@ import {
 import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
 import { getServerLocale } from "@/lib/i18n/server";
+import { reconcileGoalStatus } from "@/lib/goal-status";
+import type { createClient } from "@/lib/supabase/server";
 import type { GoalStatus } from "@/lib/types";
 import {
   GOAL_STATUSES,
@@ -22,6 +24,32 @@ import {
 
 function normalizeId(value: string | undefined): string | null {
   return value?.trim() ? value : null;
+}
+
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+/** Total already deposited into a goal. Every deposit path needs this before
+ * deciding whether the goal may still receive money. */
+async function loadGoalSavedTotal(
+  supabase: SupabaseClient,
+  userId: string,
+  goalId: string,
+): Promise<{ ok: true; savedTotal: number } | { ok: false; error: string }> {
+  const { data, error } = await supabase
+    .from("goal_contributions")
+    .select("amount")
+    .eq("user_id", userId)
+    .eq("goal_id", goalId);
+
+  if (error) {
+    return { ok: false, error: "Gagal memuat setoran Target" };
+  }
+
+  const savedTotal = (
+    (data as Array<{ amount: number }> | null) ?? []
+  ).reduce((sum, row) => sum + Number(row.amount), 0);
+
+  return { ok: true, savedTotal };
 }
 
 export async function createGoal(
@@ -93,6 +121,30 @@ export async function updateGoal(
     if (!account.ok) return account;
   }
 
+  const { data: goal, error: goalError } = await supabase
+    .from("savings_goals")
+    .select("id, status")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (goalError) {
+    return { ok: false, error: "Gagal memuat Target" };
+  }
+
+  if (!goal) {
+    return { ok: false, error: "Target tidak ditemukan" };
+  }
+
+  const saved = await loadGoalSavedTotal(supabase, user.id, id);
+  if (!saved.ok) return saved;
+
+  const status = reconcileGoalStatus(
+    (goal as { status: GoalStatus }).status,
+    parsed.data.targetAmount,
+    saved.savedTotal,
+  );
+
   const { data, error } = await supabase
     .from("savings_goals")
     .update({
@@ -100,6 +152,7 @@ export async function updateGoal(
       target_amount: parsed.data.targetAmount,
       deadline: parsed.data.deadline?.trim() ? parsed.data.deadline : null,
       savings_account_id: savingsAccountId,
+      status,
     })
     .eq("id", id)
     .eq("user_id", user.id)
@@ -168,7 +221,7 @@ export async function contributeToGoal(
 
   const { data: goal, error: goalError } = await supabase
     .from("savings_goals")
-    .select("id, status, savings_account_id")
+    .select("id, status, target_amount, savings_account_id")
     .eq("id", parsed.data.goalId)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -181,7 +234,13 @@ export async function contributeToGoal(
     return { ok: false, error: "Target tidak ditemukan" };
   }
 
-  if ((goal as { status: GoalStatus }).status !== "active") {
+  const goalRow = goal as {
+    status: GoalStatus;
+    target_amount: number;
+    savings_account_id: string | null;
+  };
+
+  if (goalRow.status !== "active") {
     return {
       ok: false,
       error: "Setoran hanya dapat dilakukan pada Target yang masih aktif",
@@ -198,6 +257,16 @@ export async function contributeToGoal(
       .eq("request_id", parsed.data.requestId)
       .maybeSingle();
     if (existing) return { ok: true };
+  }
+
+  const saved = await loadGoalSavedTotal(supabase, user.id, parsed.data.goalId);
+  if (!saved.ok) return saved;
+
+  if (saved.savedTotal >= Number(goalRow.target_amount)) {
+    return {
+      ok: false,
+      error: "Target sudah mencapai nominal, setoran tidak dapat ditambahkan",
+    };
   }
 
   const depositGuard = await checkSavingsDeposit(
@@ -230,7 +299,6 @@ export async function contributeToGoal(
 
   // If the target had no funding account yet, remember the one used so future
   // contributions (and the /transaksi Target tab) keep the same category.
-  const goalRow = goal as { savings_account_id: string | null };
   const accountId = normalizeId(parsed.data.savingsAccountId);
   if (!goalRow.savings_account_id && accountId) {
     await supabase
@@ -268,7 +336,7 @@ export async function updateGoalStatus(
 
   const { data, error } = await supabase
     .from("savings_goals")
-    .select("id, status")
+    .select("id, status, target_amount")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -297,9 +365,23 @@ export async function updateGoalStatus(
     };
   }
 
+  // Reactivating must not bypass funding progress. Reconcile against the
+  // requested status, so a fully funded goal reopens as achieved.
+  let nextStatus: GoalStatus = status;
+  if (status === "active") {
+    const saved = await loadGoalSavedTotal(supabase, user.id, id);
+    if (!saved.ok) return saved;
+
+    nextStatus = reconcileGoalStatus(
+      status,
+      Number((data as { target_amount: number }).target_amount),
+      saved.savedTotal,
+    );
+  }
+
   const { error: updateError } = await supabase
     .from("savings_goals")
-    .update({ status })
+    .update({ status: nextStatus })
     .eq("id", id)
     .eq("user_id", user.id);
 

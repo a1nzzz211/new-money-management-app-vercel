@@ -45,10 +45,16 @@ export async function createSavingsAccount(
     p_opening_balance: parsed.data.openingBalance,
     p_color: parsed.data.color,
     p_request_id: parsed.data.requestId ?? null,
+    p_notes: normalizeNotes(parsed.data.notes),
   });
 
   if (error) {
-    if (isDuplicateRequestError(error)) return { ok: true };
+    // The retried request already created the row, but this render never saw
+    // it. Revalidate first so the UI is not left showing the old list.
+    if (isDuplicateRequestError(error)) {
+      revalidateFinance("savings", "categories");
+      return { ok: true };
+    }
     if (error.code === "23505") {
       return {
         ok: false,
@@ -62,8 +68,7 @@ export async function createSavingsAccount(
     );
   }
 
-  revalidateFinance("savings");
-  revalidateFinance("categories");
+  revalidateFinance("savings", "categories");
 
   return { ok: true };
 }
@@ -255,6 +260,11 @@ export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
     );
   }
 
+  // The account must go first: it holds the restricting reference to the
+  // category, so the category cannot be removed while the account exists.
+  // Because the account is already gone here, the delete the user asked for
+  // has succeeded; a failed category cleanup is logged instead of reported as
+  // a failed delete, which would tell the user nothing changed when it did.
   const { error: deleteCategoryError } = await supabase
     .from("categories")
     .delete()
@@ -262,11 +272,10 @@ export async function deleteSavingsAccount(id: string): Promise<ActionResult> {
     .eq("user_id", user.id);
 
   if (deleteCategoryError) {
-    return actionFailure(
-      "deleteSavingsAccount",
-      deleteCategoryError,
-      "Gagal menghapus rekening",
-    );
+    console.error("[deleteSavingsAccount:category]", {
+      code: deleteCategoryError.code ?? null,
+      message: deleteCategoryError.message ?? null,
+    });
   }
 
   revalidateFinance("savings", "categories");
@@ -293,7 +302,9 @@ export async function recordSavingsEntry(
   if (!rateLimit.ok) return rateLimit;
 
   // A retried request must be treated as success before the cash-flow guard,
-  // because the first deposit has already reduced the available amount.
+  // because the first deposit has already reduced the available amount. The
+  // first attempt's response may have been lost, so revalidate before
+  // returning or the pages keep showing the pre-deposit state.
   if (parsed.data.requestId) {
     const { data: existing } = await supabase
       .from("transactions")
@@ -301,7 +312,10 @@ export async function recordSavingsEntry(
       .eq("user_id", user.id)
       .eq("request_id", parsed.data.requestId)
       .maybeSingle();
-    if (existing) return { ok: true };
+    if (existing) {
+      revalidateFinance("savings", "transactions");
+      return { ok: true };
+    }
   }
 
   if (parsed.data.flow === "deposit") {
@@ -325,7 +339,10 @@ export async function recordSavingsEntry(
   });
 
   if (error) {
-    if (isDuplicateRequestError(error)) return { ok: true };
+    if (isDuplicateRequestError(error)) {
+      revalidateFinance("savings", "transactions");
+      return { ok: true };
+    }
     return actionFailure(
       "recordSavingsEntry",
       error,

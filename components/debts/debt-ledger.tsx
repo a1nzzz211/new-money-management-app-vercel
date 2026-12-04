@@ -26,7 +26,8 @@ interface DebtLedgerProps {
   isStatusPending: boolean;
   onEdit: (debt: Debt) => void;
   onDelete: (debt: Debt) => void;
-  onToggleStatus: (debt: Debt) => void;
+  onSettle: (debt: Debt) => void;
+  onReopen: (debt: Debt) => void;
   onPay: (debt: Debt) => void;
   onHistory: (debt: Debt) => void;
 }
@@ -44,7 +45,8 @@ export function DebtLedger({
   isStatusPending,
   onEdit,
   onDelete,
-  onToggleStatus,
+  onSettle,
+  onReopen,
   onPay,
   onHistory,
 }: DebtLedgerProps) {
@@ -167,7 +169,7 @@ export function DebtLedger({
                         <div className="flex items-center gap-1">
                           {isPaid ? (
                             <Button
-                              onClick={() => onToggleStatus(debt)}
+                              onClick={() => onReopen(debt)}
                               disabled={isStatusPending}
                               size="sm"
                               variant="outline"
@@ -211,7 +213,7 @@ export function DebtLedger({
                             <Button
                               variant="ghost"
                               size="icon-xs"
-                              onClick={() => onToggleStatus(debt)}
+                              onClick={() => onSettle(debt)}
                               disabled={isStatusPending}
                               title={t.settle}
                               className="text-muted-foreground hover:text-foreground"

@@ -9,13 +9,14 @@ import {
   savingsRulePercentTotal,
   savingsTarget,
 } from "@/lib/analytics";
-import { makeBudget, makeTransaction } from "./fixtures";
+import { makeBudget, makeIncome, makeTransaction } from "./fixtures";
 
 const mocks = vi.hoisted(() => ({
   listSavingsRules: vi.fn(),
   getReceivedIncome: vi.fn(),
   getSavingsDepositsByCategory: vi.fn(),
   getTransactionTotals: vi.fn(),
+  listMonthlyIncomes: vi.fn(),
   checkSavingsDeposit: vi.fn(),
 }));
 
@@ -24,6 +25,7 @@ vi.mock("@/lib/data", () => ({
   getReceivedIncome: mocks.getReceivedIncome,
   getSavingsDepositsByCategory: mocks.getSavingsDepositsByCategory,
   getTransactionTotals: mocks.getTransactionTotals,
+  listMonthlyIncomes: mocks.listMonthlyIncomes,
 }));
 
 vi.mock("@/lib/savings-guard", () => ({
@@ -252,6 +254,7 @@ describe("settleSavingsRule error handling", () => {
     ]);
     mocks.getReceivedIncome.mockResolvedValue(1_000_000);
     mocks.getSavingsDepositsByCategory.mockResolvedValue({});
+    mocks.listMonthlyIncomes.mockResolvedValue([]);
     mocks.checkSavingsDeposit.mockResolvedValue({ ok: true });
   });
 
@@ -279,5 +282,74 @@ describe("settleSavingsRule error handling", () => {
       code: "23514",
       message: raw,
     });
+  });
+});
+
+describe("settleSavingsRule plan base", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.listSavingsRules.mockResolvedValue([
+      {
+        id: "rule-1",
+        percent: 10,
+        is_active: true,
+        auto_deposit: true,
+        account: {
+          id: "account-1",
+          name: "Emergency",
+          category_id: "cat-1",
+          is_archived: false,
+        },
+      },
+    ]);
+    mocks.getSavingsDepositsByCategory.mockResolvedValue({});
+    mocks.checkSavingsDeposit.mockResolvedValue({ ok: true });
+  });
+
+  function supabaseMock() {
+    const rpc = vi.fn().mockResolvedValue({ data: 1_000_000, error: null });
+    return { rpc } as unknown as Parameters<typeof settleSavingsRule>[0];
+  }
+
+  it("caps received income above the scheduled plan", async () => {
+    mocks.getReceivedIncome.mockResolvedValue(12_000_000);
+    mocks.listMonthlyIncomes.mockResolvedValue([
+      makeIncome({ amount: 10_000_000 }),
+    ]);
+    const supabase = supabaseMock();
+
+    const result = await settleSavingsRule(supabase, "rule-1", {
+      features: { auto_savings: true },
+    });
+
+    expect(result).toEqual({ ok: true, amount: 1_000_000 });
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "settle_auto_savings",
+      expect.objectContaining({
+        p_max_amount: 1_000_000,
+        p_plan_base: 10_000_000,
+      }),
+    );
+  });
+
+  it("uses received income when no schedule applies", async () => {
+    mocks.getReceivedIncome.mockResolvedValue(12_000_000);
+    mocks.listMonthlyIncomes.mockResolvedValue([
+      makeIncome({ amount: 10_000_000, is_active: false }),
+      makeIncome({ id: "bill-1", kind: "expense", amount: 2_000_000 }),
+    ]);
+    const supabase = supabaseMock();
+
+    await settleSavingsRule(supabase, "rule-1", {
+      features: { auto_savings: true },
+    });
+
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "settle_auto_savings",
+      expect.objectContaining({
+        p_max_amount: 1_200_000,
+        p_plan_base: null,
+      }),
+    );
   });
 });

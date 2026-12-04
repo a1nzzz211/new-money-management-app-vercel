@@ -20,11 +20,11 @@ import type {
 } from "@/lib/types";
 import {
   AVATAR_MAX_BYTES,
+  currencySchema,
   dashboardLayoutSchema,
   featureEventSchema,
   featureToggleSchema,
   localeSchema,
-  preferencesSchema,
   profileSchema,
   themeSchema,
   type ActionResult,
@@ -101,16 +101,27 @@ export async function updateProfile(values: {
   return { ok: true };
 }
 
+/**
+ * Saves language and currency only. Theme has its own action (`updateTheme`)
+ * so saving another preference can never overwrite a newer theme choice.
+ */
 export async function updatePreferences(values: {
   locale: AppLocale;
-  theme: ThemeMode;
   currency: Currency;
 }): Promise<ActionResult> {
-  const parsed = preferencesSchema.safeParse(values);
-  if (!parsed.success) {
+  const parsedLocale = localeSchema.safeParse(values.locale);
+  if (!parsedLocale.success) {
     return {
       ok: false,
-      error: parsed.error.issues[0]?.message ?? "Preferensi tidak valid",
+      error: parsedLocale.error.issues[0]?.message ?? "Bahasa tidak valid",
+    };
+  }
+
+  const parsedCurrency = currencySchema.safeParse(values.currency);
+  if (!parsedCurrency.success) {
+    return {
+      ok: false,
+      error: parsedCurrency.error.issues[0]?.message ?? "Mata uang tidak valid",
     };
   }
 
@@ -124,9 +135,8 @@ export async function updatePreferences(values: {
   const { data, error } = await supabase
     .from("profiles")
     .update({
-      locale: parsed.data.locale,
-      theme: parsed.data.theme,
-      currency: parsed.data.currency,
+      locale: parsedLocale.data,
+      currency: parsedCurrency.data,
     })
     .eq("id", user.id)
     .select("id")
@@ -140,7 +150,10 @@ export async function updatePreferences(values: {
     return { ok: false, error: "Profil tidak ditemukan" };
   }
 
-  await writePreferenceCookies(parsed.data);
+  await writePreferenceCookies({
+    locale: parsedLocale.data,
+    currency: parsedCurrency.data,
+  });
   revalidatePath("/", "layout");
   return { ok: true };
 }

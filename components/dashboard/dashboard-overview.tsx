@@ -285,7 +285,7 @@ export function DashboardOverview({
     0,
   );
   const totalBudgetSpent = budgetList.reduce(
-    (sum, item) => sum + item.spent,
+    (sum, item) => sum + (item.limitAvailable ? item.spent : 0),
     0,
   );
   const budgetLeft = budgetList.reduce(
@@ -381,17 +381,19 @@ export function DashboardOverview({
     color: item.budget.category?.color ?? "var(--muted-foreground)",
   }));
 
-  const goalsView: OverviewGoal[] = goals.map((goal, index) => ({
-    id: goal.id,
-    name: goal.name,
-    collected: goal.saved,
-    target: goal.target_amount,
-    progress:
-      goal.target_amount > 0
-        ? Math.min(goal.saved / goal.target_amount, 1)
-        : 0,
-    color: GOAL_COLORS[index % GOAL_COLORS.length],
-  }));
+  const goalsView: OverviewGoal[] = goals
+    .filter((goal) => goal.status === "active")
+    .map((goal, index) => ({
+      id: goal.id,
+      name: goal.name,
+      collected: goal.saved,
+      target: goal.target_amount,
+      progress:
+        goal.target_amount > 0
+          ? Math.min(goal.saved / goal.target_amount, 1)
+          : 0,
+      color: GOAL_COLORS[index % GOAL_COLORS.length],
+    }));
 
   const accountsView: OverviewAccount[] = activeAccounts
     .slice(0, 4)
@@ -1070,6 +1072,7 @@ export function DashboardOverview({
                   </p>
                 ) : (
                   budgetsView.map((budget) => {
+                    const unavailable = budget.status === "unavailable";
                     const pct = Math.min(
                       100,
                       Math.round(budget.usedPct * 100),
@@ -1086,7 +1089,9 @@ export function DashboardOverview({
                           </span>
                           <span className="font-mono text-[10px] text-muted-foreground">
                             {formatShort(budget.spent)} /{" "}
-                            {formatShort(budget.limit)}
+                            {unavailable
+                              ? t.noLimitValue
+                              : formatShort(budget.limit)}
                           </span>
                         </div>
                         <div className="mt-1.5 h-1.5 rounded-full bg-muted">
@@ -1097,14 +1102,22 @@ export function DashboardOverview({
                                 ? "bg-negative"
                                 : budget.status === "warning"
                                   ? "bg-warning"
-                                  : "bg-positive",
+                                  : unavailable
+                                    ? "bg-muted-foreground"
+                                    : "bg-positive",
                             )}
                             style={{ width: `${pct}%` }}
                           />
                         </div>
                         <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
                           <span>
-                            {pct}% {t.usedPercent}
+                            {unavailable ? (
+                              "—"
+                            ) : (
+                              <>
+                                {pct}% {t.usedPercent}
+                              </>
+                            )}
                           </span>
                           <span
                             className={cn(
@@ -1112,14 +1125,18 @@ export function DashboardOverview({
                                 ? "text-negative"
                                 : budget.status === "warning"
                                   ? "text-warning"
-                                  : "text-positive",
+                                  : unavailable
+                                    ? "text-muted-foreground"
+                                    : "text-positive",
                             )}
                           >
                             {budget.status === "over"
                               ? t.budgetOver
                               : budget.status === "warning"
                                 ? t.budgetWarning
-                                : t.budgetSafe}
+                                : unavailable
+                                  ? t.budgetUnavailable
+                                  : t.budgetSafe}
                           </span>
                         </div>
                       </div>

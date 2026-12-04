@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { DebtLedger } from "@/components/debts/debt-ledger";
 import { DebtDialog } from "@/components/debts/debt-dialog";
 import { DeleteDebtDialog } from "@/components/debts/delete-debt-dialog";
+import { ReopenDebtDialog } from "@/components/debts/reopen-debt-dialog";
 import { DebtPaymentDialog } from "@/components/debts/debt-payment-dialog";
 import { DebtPaymentHistory } from "@/components/debts/debt-payment-history";
-import { reopenDebt, settleDebt } from "@/lib/actions/debts";
+import { settleDebt } from "@/lib/actions/debts";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
@@ -33,6 +34,7 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingDebt, setEditingDebt] = React.useState<Debt | null>(null);
   const [deletingDebt, setDeletingDebt] = React.useState<Debt | null>(null);
+  const [reopeningDebt, setReopeningDebt] = React.useState<Debt | null>(null);
   const [payingDebt, setPayingDebt] = React.useState<Debt | null>(null);
   const [historyDebt, setHistoryDebt] = React.useState<Debt | null>(null);
   const [isStatusPending, startStatusTransition] = React.useTransition();
@@ -54,21 +56,21 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
     setDialogOpen(true);
   };
 
-  const handleToggleStatus = (debt: Debt) => {
-    const isPaid = debt.status === "paid";
-
+  const handleSettle = (debt: Debt) => {
     startStatusTransition(async () => {
-      const res = isPaid ? await reopenDebt(debt.id) : await settleDebt(debt.id);
+      const res = await settleDebt(debt.id);
       if (!res.ok) {
         toastError(res.error);
         return;
       }
 
-      toast.success(
-        isPaid ? t.debtMarkedUnpaid : t.debtSettled,
-      );
+      toast.success(t.debtSettled);
     });
   };
+
+  const reopeningPaymentCount = reopeningDebt
+    ? payments.filter((payment) => payment.debt_id === reopeningDebt.id).length
+    : 0;
 
   const countLabel =
     status === "paid"
@@ -129,7 +131,8 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
               isStatusPending={isStatusPending}
               onEdit={openEdit}
               onDelete={setDeletingDebt}
-              onToggleStatus={handleToggleStatus}
+              onSettle={handleSettle}
+              onReopen={setReopeningDebt}
               onPay={setPayingDebt}
               onHistory={setHistoryDebt}
             />
@@ -166,6 +169,15 @@ export function DebtList({ debts, payments, status }: DebtListProps) {
           if (!open) setDeletingDebt(null);
         }}
         debt={deletingDebt}
+      />
+
+      <ReopenDebtDialog
+        open={Boolean(reopeningDebt)}
+        onOpenChange={(open) => {
+          if (!open) setReopeningDebt(null);
+        }}
+        debt={reopeningDebt}
+        paymentCount={reopeningPaymentCount}
       />
     </>
   );

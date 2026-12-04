@@ -57,6 +57,8 @@ const EN: Record<string, string> = {
   "Gagal memeriksa pemakaian rekening": "Failed to check account usage",
   "Gagal memindahkan transaksi ke kategori pengganti. Kategori belum dihapus.":
     "Failed to move transactions to the replacement category. The category was not deleted.",
+  "Gagal memindahkan jadwal berulang ke kategori pengganti. Kategori belum dihapus.":
+    "Failed to move recurring schedules to the replacement category. The category was not deleted.",
   "Gagal memperbarui aturan tabungan": "Failed to update the savings rule",
   "Gagal memperbarui notifikasi": "Failed to update the notification",
   "Gagal memperbarui rekening": "Failed to update the savings account",
@@ -256,6 +258,8 @@ const EN: Record<string, string> = {
   "Tanggal pembayaran tidak valid": "Invalid payment date",
   "Tanggal setoran di luar bulan yang dipilih":
     "The deposit date is outside the selected month",
+  "Target sudah mencapai nominal, setoran tidak dapat ditambahkan":
+    "This goal has already reached its target, deposits cannot be added",
   "Target tabungan tidak ditemukan": "Savings goal not found",
   "Target tidak ditemukan": "Goal not found",
   "Target yang sudah tercapai tidak dapat diaktifkan kembali":

@@ -245,6 +245,20 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
 
   const fallbackId = (fallback as { id: string }).id;
 
+  const { error: scheduleReassignError } = await supabase
+    .from("monthly_incomes")
+    .update({ category_id: fallbackId })
+    .eq("user_id", user.id)
+    .eq("category_id", category.id);
+
+  if (scheduleReassignError) {
+    return {
+      ok: false,
+      error:
+        "Gagal memindahkan jadwal berulang ke kategori pengganti. Kategori belum dihapus.",
+    };
+  }
+
   const { error: reassignError } = await supabase
     .from("transactions")
     .update({ category_id: fallbackId })

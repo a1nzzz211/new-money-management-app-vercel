@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ deleted?: string }>;
+  searchParams: Promise<{ deleted?: string; error?: string }>;
 }) {
   const params = await searchParams;
   const { t } = await getServerI18n();
@@ -87,7 +87,10 @@ export default async function LoginPage({
               {t.fiturHome}
             </Link>
 
-            <LoginPanel deleted={params.deleted === "1"} />
+            <LoginPanel
+              deleted={params.deleted === "1"}
+              error={params.error ?? null}
+            />
           </div>
         </section>
       </main>

@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { updatePreferences } from "@/lib/actions/profile";
+import { updatePreferences, updateTheme } from "@/lib/actions/profile";
 import {
   CURRENCIES,
   formatRate,
@@ -57,7 +57,6 @@ export function PreferencesForm({
     startTransition(async () => {
       const result = await updatePreferences({
         locale: localeValue,
-        theme: themeValue,
         currency: currencyValue,
       });
 
@@ -66,8 +65,21 @@ export function PreferencesForm({
         return;
       }
 
-      setTheme(themeValue);
       toast.success(t.preferencesSaved);
+      router.refresh();
+    });
+  };
+
+  const handleThemeChange = (next: ThemeMode) => {
+    setThemeValue(next);
+    applyTheme(next, setTheme);
+
+    startTransition(async () => {
+      const result = await updateTheme(next);
+      if (!result.ok) {
+        toastError(result.error);
+        return;
+      }
       router.refresh();
     });
   };
@@ -123,9 +135,7 @@ export function PreferencesForm({
           }))}
           value={themeValue}
           onValueChange={(next) => {
-            const value = (next as ThemeMode) ?? "system";
-            setThemeValue(value);
-            applyTheme(value, setTheme);
+            handleThemeChange((next as ThemeMode) ?? "system");
           }}
           disabled={isPending}
         >

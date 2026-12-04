@@ -44,7 +44,7 @@ import { useFeature } from "@/components/providers/feature-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
 import { debtRemaining, debtPaidPct, projectBudget, type BudgetPreview } from "@/lib/analytics";
-import { hariIni, tanggalPendek } from "@/lib/format";
+import { bulanIni, hariIni, tanggalPendek } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import { toast } from "sonner";
 import { toastError } from "@/components/providers/localized-toast";
@@ -258,6 +258,28 @@ function TransactionFormContent({
 
   const parsedAmount = parseMoneyInput(amount);
 
+  const isCurrentMonth = occurredOn.slice(0, 7) === bulanIni();
+
+  // When editing a savings row in place, the account balance already includes
+  // it. Undo that row before comparing, mirroring the server's guard.
+  const editedAccountDelta =
+    isEditing &&
+    selectedAccount &&
+    initialData?.type === "savings" &&
+    initialData.category_id === categoryId
+      ? (initialData.savings_flow ?? "deposit") === "withdrawal"
+        ? Number(initialData.amount)
+        : -Number(initialData.amount)
+      : 0;
+  const withdrawalAvailable = selectedAccount
+    ? selectedAccount.balance + editedAccountDelta
+    : undefined;
+  const withdrawalAvailableDisplay = Math.max(withdrawalAvailable ?? 0, 0);
+
+  // `netAvailable` only describes the current month, so it cannot cap a
+  // deposit dated in another month.
+  const depositCap = isCurrentMonth ? Math.max(netAvailable, 0) : undefined;
+
   const budgetPreview =
     tab === "expense" && categoryId && previewLoadedMonth === previewMonth
       ? budgetPreviews[categoryId]
@@ -289,8 +311,8 @@ function TransactionFormContent({
     if (
       tab === "savings" &&
       savingsFlow === "withdrawal" &&
-      selectedAccount &&
-      toBase(parsedAmount) > selectedAccount.balance
+      withdrawalAvailable !== undefined &&
+      toBase(parsedAmount) > withdrawalAvailable
     ) {
       toast.error(t.withdrawalExceeds);
       return;
@@ -300,7 +322,8 @@ function TransactionFormContent({
       tab === "savings" &&
       savingsFlow === "deposit" &&
       !isEditing &&
-      toBase(parsedAmount) > netAvailable
+      depositCap !== undefined &&
+      toBase(parsedAmount) > depositCap
     ) {
       toast.error(t.depositExceeds);
       return;
@@ -427,13 +450,18 @@ function TransactionFormContent({
                       fromBase(fundingAccount.balance),
                       currency,
                     )
-                  : tab === "savings" && savingsFlow === "withdrawal" && selectedAccount
+                  : tab === "savings" &&
+                      savingsFlow === "withdrawal" &&
+                      withdrawalAvailable !== undefined
                     ? roundForCurrency(
-                        fromBase(selectedAccount.balance),
+                        fromBase(withdrawalAvailableDisplay),
                         currency,
                       )
-                    : tab === "savings" && savingsFlow === "deposit" && !isEditing
-                      ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
+                    : tab === "savings" &&
+                        savingsFlow === "deposit" &&
+                        !isEditing &&
+                        depositCap !== undefined
+                      ? roundForCurrency(fromBase(depositCap), currency)
                       : undefined
               }
               required
@@ -449,24 +477,26 @@ function TransactionFormContent({
               savingsFlow === "withdrawal" &&
               selectedAccount && (
                 <p className="text-xs text-muted-foreground">
-                  {t.availableBalance} {format(selectedAccount.balance)}
+                  {t.availableBalance} {format(withdrawalAvailableDisplay)}
                 </p>
               )}
-            {tab === "savings" && savingsFlow === "deposit" && (
-              <p
-                className={
-                  netAvailable > 0 || isEditingSavingsDeposit
-                    ? "text-xs text-muted-foreground"
-                    : "text-xs text-warning "
-                }
-              >
-                {isEditingSavingsDeposit
-                  ? t.savingsEditChecked
-                  : netAvailable > 0
-                    ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
-                    : t.noCashFlowForDeposit}
-              </p>
-            )}
+            {tab === "savings" &&
+              savingsFlow === "deposit" &&
+              isCurrentMonth && (
+                <p
+                  className={
+                    netAvailable > 0 || isEditingSavingsDeposit
+                      ? "text-xs text-muted-foreground"
+                      : "text-xs text-warning "
+                  }
+                >
+                  {isEditingSavingsDeposit
+                    ? t.savingsEditChecked
+                    : netAvailable > 0
+                      ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
+                      : t.noCashFlowForDeposit}
+                </p>
+              )}
             {showFundingSource &&
               fundingSource === "savings" &&
               fundingAccount && (
@@ -768,18 +798,30 @@ function GoalPanel({
     [goals],
   );
 
-  const [goalId, setGoalId] = React.useState(activeGoals[0]?.id ?? "");
+  // A goal without an assigned account may use the first active account, which
+  // the server remembers. An assigned account that is missing has been archived
+  // and must never be replaced by an unrelated account.
+  const accountForGoal = (item: GoalWithProgress) =>
+    item.savings_account_id
+      ? savingsAccounts.find((account) => account.id === item.savings_account_id)
+      : savingsAccounts[0];
+
+  const [goalId, setGoalId] = React.useState(
+    (activeGoals.find((item) => accountForGoal(item)) ?? activeGoals[0])?.id ??
+      "",
+  );
   const [amount, setAmount] = React.useState("");
   const [contributedOn, setContributedOn] = React.useState(hariIni());
   const { isPending, run } = useSubmitGuard();
   const requestId = useRequestId();
 
   const goal = activeGoals.find((item) => item.id === goalId);
-  const account = goal
-    ? (savingsAccounts.find(
-        (item) => item.id === goal.savings_account_id,
-      ) ?? savingsAccounts[0])
-    : undefined;
+  const account = goal ? accountForGoal(goal) : undefined;
+  const goalAccountArchived = Boolean(goal?.savings_account_id && !account);
+  const hasArchivedGoalAccounts = activeGoals.some(
+    (item) => item.savings_account_id && !accountForGoal(item),
+  );
+  const isCurrentMonth = contributedOn.slice(0, 7) === bulanIni();
 
   const target = goal ? Number(goal.target_amount) : 0;
   const saved = goal ? Number(goal.saved) : 0;
@@ -796,7 +838,7 @@ function GoalPanel({
     }
 
     if (!account) {
-      toast.error(t.createAccountFirst);
+      toast.error(goalAccountArchived ? t.accountArchived : t.createAccountFirst);
       return;
     }
 
@@ -810,7 +852,7 @@ function GoalPanel({
       return;
     }
 
-    if (amountBase > netAvailable) {
+    if (isCurrentMonth && amountBase > netAvailable) {
       toast.error(t.depositExceeds);
       return;
     }
@@ -893,7 +935,11 @@ function GoalPanel({
                     )
                   : 0;
               return (
-                <SelectItem key={item.id} value={item.id}>
+                <SelectItem
+                  key={item.id}
+                  value={item.id}
+                  disabled={!accountForGoal(item)}
+                >
                   <span className="flex w-full items-center justify-between gap-3">
                     <span className="truncate">{item.name}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
@@ -905,6 +951,17 @@ function GoalPanel({
             })}
           </SelectContent>
         </Select>
+        {hasArchivedGoalAccounts && (
+          <p className="text-xs text-muted-foreground">
+            {t.accountArchived}.{" "}
+            <Link
+              href="/tabungan"
+              className="font-medium text-brand hover:underline"
+            >
+              {t.fundingManageSavings}
+            </Link>
+          </p>
+        )}
       </div>
 
       {goal && (
@@ -948,7 +1005,11 @@ function GoalPanel({
           id="goal-contribution-amount"
           value={amount}
           onValueChange={setAmount}
-          max={roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)}
+          max={
+            isCurrentMonth
+              ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
+              : undefined
+          }
           disabled={isPending || !account}
           required
           autoFocus
@@ -958,17 +1019,19 @@ function GoalPanel({
             {t.equivalentTo} {formatIdr(amountBase)}
           </p>
         )}
-        <p
-          className={
-            netAvailable > 0
-              ? "text-xs text-muted-foreground"
-              : "text-xs text-warning "
-          }
-        >
-          {netAvailable > 0
-            ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
-            : t.noCashFlowForDeposit}
-        </p>
+        {isCurrentMonth && (
+          <p
+            className={
+              netAvailable > 0
+                ? "text-xs text-muted-foreground"
+                : "text-xs text-warning "
+            }
+          >
+            {netAvailable > 0
+              ? `${t.netCashFlowThisMonth} ${format(netAvailable)}. ${t.depositNotExceed}`
+              : t.noCashFlowForDeposit}
+          </p>
+        )}
         {amountBase > remaining && remaining > 0 && (
           <p className="text-xs text-warning ">
             {t.goalDepositExceedsRemaining}
@@ -1000,6 +1063,16 @@ function GoalPanel({
             {t.goalDepositRecorded}{" "}
             <span className="font-medium text-foreground">{account.name}</span>.
             {" "}{t.goalDepositCategory}
+          </p>
+        ) : goalAccountArchived ? (
+          <p className="mt-0.5 text-muted-foreground">
+            {t.accountArchived}.{" "}
+            <Link
+              href="/tabungan"
+              className="font-medium text-brand hover:underline"
+            >
+              {t.fundingManageSavings}
+            </Link>
           </p>
         ) : (
           <p className="mt-0.5 text-muted-foreground">

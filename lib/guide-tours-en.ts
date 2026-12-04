@@ -224,7 +224,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="pemasukan-stats"]',
         title: "Plan vs actual",
         description:
-          "Compare planned income, income already recorded this month, active schedules, and automatic schedules.",
+          "Compare income from schedules with the plan, see progress, and the next schedule.",
       },
       {
         target: '[data-tour="pemasukan-add"]',
@@ -236,7 +236,7 @@ export const GUIDE_TOURS_EN: GuideTour[] = [
         target: '[data-tour="pemasukan-post"]',
         title: "Manual posting",
         description:
-          "This button posts schedules not yet recorded this month. Schedules whose date has not arrived still wait.",
+          "This button posts schedules that are due. Manual schedules are confirmed first.",
       },
       {
         target: '[data-tour="pemasukan-list"]',

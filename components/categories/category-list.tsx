@@ -24,12 +24,14 @@ import {
 interface CategoryListProps {
   categories: Category[];
   usageCounts: Record<string, number>;
+  scheduleCounts: Record<string, number>;
   locale: AppLocale;
 }
 
 export function CategoryList({
   categories,
   usageCounts,
+  scheduleCounts,
   locale,
 }: CategoryListProps) {
   const { t } = useI18n();
@@ -223,6 +225,9 @@ export function CategoryList({
         category={deletingCategory}
         usageCount={
           deletingCategory ? (usageCounts[deletingCategory.id] ?? 0) : 0
+        }
+        scheduleCount={
+          deletingCategory ? (scheduleCounts[deletingCategory.id] ?? 0) : 0
         }
       />
     </>

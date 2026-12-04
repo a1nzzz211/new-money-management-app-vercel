@@ -2,6 +2,7 @@ import {
   getReceivedIncome,
   getSavingsDepositsByCategory,
   getTransactionTotals,
+  listMonthlyIncomes,
   listSavingsRules,
 } from "@/lib/data";
 import { actionFailure } from "@/lib/actions/action-error";
@@ -10,10 +11,38 @@ import { isFeatureEnabled, type FeatureSnapshot } from "@/lib/features";
 import { bulanIni, hariIni } from "@/lib/format";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerLocale } from "@/lib/i18n/server";
+import { scheduleCoversMonth } from "@/lib/income-schedule";
 import { checkSavingsDeposit } from "@/lib/savings-guard";
 import type { createClient } from "@/lib/supabase/server";
+import type { MonthlyIncome } from "@/lib/types";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Scheduled income for the month from active schedules that cover it. Zero
+ * means no schedule applies, so the recorded income becomes the base.
+ */
+function planBaseFor(schedules: MonthlyIncome[], month: string): number {
+  return schedules
+    .filter(
+      (schedule) =>
+        schedule.is_active &&
+        schedule.kind === "income" &&
+        scheduleCoversMonth(schedule, month),
+    )
+    .reduce((sum, schedule) => sum + Number(schedule.amount), 0);
+}
+
+/** Percent target capped by the plan so extra income cannot inflate it. */
+function actionableTarget(
+  percent: number,
+  receivedIncome: number,
+  planBase: number,
+): number {
+  const base =
+    planBase > 0 ? Math.min(receivedIncome, planBase) : receivedIncome;
+  return savingsTarget(percent, base);
+}
 
 export type SettleSavingsRuleResult =
   | { ok: true; amount: number }
@@ -35,12 +64,14 @@ export async function settleAutoSavings(
   if (month !== bulanIni()) return 0;
 
   const asOf = hariIni();
-  const [allRules, income, monthTotals, fundedByCategory] = await Promise.all([
-    listSavingsRules(supabase),
-    getReceivedIncome(supabase, month, asOf),
-    getTransactionTotals(supabase, { month }),
-    getSavingsDepositsByCategory(supabase, month),
-  ]);
+  const [allRules, income, monthTotals, fundedByCategory, schedules] =
+    await Promise.all([
+      listSavingsRules(supabase),
+      getReceivedIncome(supabase, month, asOf),
+      getTransactionTotals(supabase, { month }),
+      getSavingsDepositsByCategory(supabase, month),
+      listMonthlyIncomes(supabase, { activeOnly: true, kind: "income" }),
+    ]);
 
   if (income <= 0) return 0;
 
@@ -50,13 +81,14 @@ export async function settleAutoSavings(
   );
   if (rules.length === 0) return 0;
 
+  const planBase = planBaseFor(schedules, month);
   const locale = await getServerLocale();
   const t = getDictionary(locale);
   let available = netCashFlow(monthTotals);
   let deposited = 0;
 
   for (const rule of rules) {
-    const target = savingsTarget(rule.percent, income);
+    const target = actionableTarget(rule.percent, income, planBase);
     const funded = fundedByCategory[rule.account.category_id] ?? 0;
     const gap = savingsGap(target, funded);
     if (gap < 1) continue;
@@ -69,6 +101,7 @@ export async function settleAutoSavings(
       p_max_amount: gap,
       p_description: `${t.savingsAutoDepositLabel}: ${rule.account.name}`,
       p_manual: false,
+      p_plan_base: planBase > 0 ? planBase : null,
     });
     if (error) break;
 
@@ -96,10 +129,11 @@ export async function settleSavingsRule(
 
   const month = bulanIni();
   const asOf = hariIni();
-  const [rules, income, fundedByCategory] = await Promise.all([
+  const [rules, income, fundedByCategory, schedules] = await Promise.all([
     listSavingsRules(supabase),
     getReceivedIncome(supabase, month, asOf),
     getSavingsDepositsByCategory(supabase, month),
+    listMonthlyIncomes(supabase, { activeOnly: true, kind: "income" }),
   ]);
 
   const rule = rules.find((item) => item.id === ruleId);
@@ -113,7 +147,8 @@ export async function settleSavingsRule(
     return { ok: false, error: "Rekening tabungan diarsipkan" };
   }
 
-  const target = savingsTarget(rule.percent, income);
+  const planBase = planBaseFor(schedules, month);
+  const target = actionableTarget(rule.percent, income, planBase);
   const funded = fundedByCategory[rule.account.category_id] ?? 0;
   const gap = savingsGap(target, funded);
   if (gap < 1) return { ok: true, amount: 0 };
@@ -136,6 +171,7 @@ export async function settleSavingsRule(
     p_max_amount: gap,
     p_description: `${t.savingsAutoDepositLabel}: ${rule.account.name}`,
     p_manual: true,
+    p_plan_base: planBase > 0 ? planBase : null,
   });
 
   if (error) {

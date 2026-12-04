@@ -74,7 +74,6 @@ export function BudgetList({
               onClick={openAdd}
               size="sm"
               className="mt-2 gap-1.5"
-              data-tour="anggaran-add"
             >
               <PlusIcon className="size-4" />
               {t.addBudget}
@@ -84,7 +83,10 @@ export function BudgetList({
           <Card className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 lg:px-5">
               <div>
-                <h2 className="text-sm font-semibold text-foreground">
+                <h2
+                  id="budget-list-title"
+                  className="text-sm font-semibold text-foreground"
+                >
                   {t.budgetPerCategory}
                 </h2>
                 <p className="mt-0.5 text-xs text-muted-foreground">
@@ -94,18 +96,9 @@ export function BudgetList({
                   {countLabel}
                 </p>
               </div>
-              <Button
-                onClick={openAdd}
-                size="sm"
-                className="gap-1.5"
-                data-tour="anggaran-add"
-              >
-                <PlusIcon className="size-4" />
-                {t.addBudget}
-              </Button>
             </div>
 
-            <div>
+            <div role="list" aria-labelledby="budget-list-title">
               {statuses.map((status) => (
                 <BudgetRow
                   key={status.budget.id}

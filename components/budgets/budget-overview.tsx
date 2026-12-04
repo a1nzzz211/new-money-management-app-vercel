@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Money } from "@/components/shared/money";
 import { BudgetModeToggle } from "@/components/budgets/budget-mode-toggle";
@@ -26,7 +26,7 @@ function Stat({
   label: string;
   value: ReactNode;
   note?: ReactNode;
-  tone?: "negative";
+  tone?: "negative" | "warning";
 }) {
   return (
     <div className="min-w-0">
@@ -37,6 +37,7 @@ function Stat({
         className={cn(
           "mt-1 text-[13px] font-semibold whitespace-nowrap tabular-nums sm:text-sm",
           tone === "negative" && "text-negative",
+          tone === "warning" && "text-warning",
         )}
       >
         {value}
@@ -93,7 +94,7 @@ export function BudgetOverview({
   if (statuses.length === 0) {
     return (
       <Card>
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-5 p-5 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
               {t.totalIncome}
@@ -122,8 +123,8 @@ export function BudgetOverview({
               </p>
             ) : null}
           </div>
-          <div data-tour="anggaran-mode" className="w-full shrink-0 sm:w-72">
-            <BudgetModeToggle mode={mode} />
+          <div data-tour="anggaran-mode" className="w-full shrink-0 lg:w-64">
+            <BudgetModeToggle mode={mode} compact />
           </div>
         </div>
       </Card>
@@ -133,7 +134,7 @@ export function BudgetOverview({
   return (
     <Card className="overflow-hidden">
       <div className="flex flex-col gap-5 p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
               {t.remainingBudgetLabel}
@@ -175,8 +176,8 @@ export function BudgetOverview({
             )}
           </div>
 
-          <div data-tour="anggaran-mode" className="w-full shrink-0 sm:w-72">
-            <BudgetModeToggle mode={mode} />
+          <div data-tour="anggaran-mode" className="w-full shrink-0 lg:w-64">
+            <BudgetModeToggle mode={mode} compact />
           </div>
         </div>
 
@@ -208,49 +209,59 @@ export function BudgetOverview({
             tone={
               allocationPct !== null && allocationPct > 100
                 ? "negative"
-                : undefined
+                : allocationPct !== null && allocationPct >= 90
+                  ? "warning"
+                  : undefined
             }
           />
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 border-t px-5 py-3.5">
-        <p className="text-[11px] text-muted-foreground">
-          {t.totalIncome}{" "}
-          <span className="font-medium text-foreground">
-            <Money value={incomeBase} />
-          </span>
-          {unpostedIncome > 0 ? (
-            <>
-              {" · "}
-              {t.includedScheduledIncome}{" "}
-              <span className="font-medium text-foreground">
-                <Money value={unpostedIncome} />
-              </span>
-            </>
-          ) : null}
-        </p>
-        {savingsAmount > 0 ? (
-          <p className="text-[11px] text-muted-foreground">
-            {t.savingsAllocatedNote}{" "}
-            <span className="font-medium text-foreground">
-              <Money value={savingsAmount} />
-            </span>
-          </p>
-        ) : null}
+      <div className="flex flex-col gap-2 border-t px-5 py-3">
         {incomeBase > 0 && totalLimit + savingsAmount > incomeBase + 0.01 ? (
           <p className="text-[11px] font-medium text-negative">
             {t.savingsAllocationOver}
           </p>
         ) : null}
-        {unavailableCount > 0 ? (
-          <p className="text-[11px] text-warning">
-            {unavailableCount} {t.unavailableBudgetsNote}
-          </p>
-        ) : null}
-        <p className="text-[11px] text-muted-foreground">
-          {t.debtPaymentsBudgetNote}
-        </p>
+
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded text-[11px] font-medium text-muted-foreground transition-colors select-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            <ChevronDownIcon className="size-3.5 transition-transform group-open:rotate-180" />
+            {t.budgetDetails}
+          </summary>
+          <div className="mt-2 space-y-1 pl-5 text-[11px] text-muted-foreground">
+            <p>
+              {t.totalIncome}{" "}
+              <span className="font-medium text-foreground">
+                <Money value={incomeBase} />
+              </span>
+              {unpostedIncome > 0 ? (
+                <>
+                  {" · "}
+                  {t.includedScheduledIncome}{" "}
+                  <span className="font-medium text-foreground">
+                    <Money value={unpostedIncome} />
+                  </span>
+                </>
+              ) : null}
+            </p>
+            {savingsAmount > 0 ? (
+              <p>
+                {t.savingsAllocatedNote}{" "}
+                <span className="font-medium text-foreground">
+                  <Money value={savingsAmount} />
+                </span>
+              </p>
+            ) : null}
+            {unavailableCount > 0 ? (
+              <p className="text-warning">
+                {unavailableCount} {t.unavailableBudgetsNote}
+              </p>
+            ) : null}
+            <p>{t.debtPaymentsBudgetNote}</p>
+            <p>{t.modeOwnNote}</p>
+          </div>
+        </details>
       </div>
     </Card>
   );

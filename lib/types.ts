@@ -356,6 +356,7 @@ export interface Database {
           p_opening_balance: number;
           p_color: string;
           p_request_id?: string | null;
+          p_notes?: string | null;
         };
         Returns: string;
       };

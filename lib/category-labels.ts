@@ -39,10 +39,24 @@ export const CATEGORY_FALLBACK_NAMES: Record<CategoryKind, string> = {
 
 /**
  * English labels for system-seeded category names. User-created names pass
- * through unchanged.
+ * through unchanged. The stored names are the Indonesian seed values, so the
+ * map is id to en; a new default must be added here when a migration seeds it.
  */
-const CATEGORY_LABELS_EN: Record<string, string> = {
+export const DEFAULT_CATEGORY_LABELS_EN: Record<string, string> = {
+  "Makanan & Minuman": "Food & Drinks",
+  Transportasi: "Transport",
+  Belanja: "Shopping",
   "Tagihan & Utilitas": "Bills & Utilities",
+  "Hutang/Piutang": "Debt & Receivables",
+  Hiburan: "Entertainment",
+  Kesehatan: "Health",
+  "Lain-lain": "Other",
+  Gaji: "Salary",
+  Bonus: "Bonus",
+  Investasi: "Investment",
+  Lainnya: "Other",
+  Tabungan: "Savings",
+  "Dana Darurat": "Emergency Fund",
 };
 
 export function categoryDisplayName(
@@ -50,5 +64,5 @@ export function categoryDisplayName(
   locale: AppLocale = "id",
 ): string {
   if (locale !== "en") return name;
-  return CATEGORY_LABELS_EN[name] ?? name;
+  return DEFAULT_CATEGORY_LABELS_EN[name] ?? name;
 }

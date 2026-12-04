@@ -6,7 +6,11 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/data";
 import { isPasswordLoginEnabled } from "@/lib/auth/password-login";
-import { consumeLoginAttempt, loginAttemptKey } from "@/lib/auth/login-limit";
+import {
+  loginAttemptKey,
+  peekLoginLimit,
+  recordFailedLoginAttempt,
+} from "@/lib/auth/login-limit";
 import { LOCALE_COOKIE_OPTIONS } from "@/lib/auth/locale-cookie";
 import { siteBaseUrl } from "@/lib/auth/site-url";
 import { passwordLoginSchema } from "@/lib/validation";
@@ -34,12 +38,12 @@ export async function signInWithPasswordAction(input: {
 
   const supabase = await createClient();
 
-  const requestHeaders = await headers();
-  const limit = await consumeLoginAttempt(
-    supabase,
-    loginAttemptKey(requestHeaders),
-  );
-  if (!limit.ok) return { ok: false, error: "rate_limited" };
+  // Check the bucket before the password check, without spending a slot. A
+  // full bucket stops the attempt here, so a correct password cannot walk past
+  // the limit after repeated failures.
+  const ip = loginAttemptKey(await headers());
+  const peek = await peekLoginLimit(supabase, ip);
+  if (!peek.ok) return { ok: false, error: "rate_limited" };
 
   const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
@@ -47,6 +51,10 @@ export async function signInWithPasswordAction(input: {
   });
 
   if (error) {
+    // Count only failed checks. A successful sign-in must not spend a slot, or
+    // ten routine logins from one IP would trigger the lockout.
+    const limit = await recordFailedLoginAttempt(supabase, ip);
+    if (!limit.ok) return { ok: false, error: "rate_limited" };
     return { ok: false, error: "invalid" };
   }
 

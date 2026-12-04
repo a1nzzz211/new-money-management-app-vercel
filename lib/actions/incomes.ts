@@ -10,7 +10,7 @@ import {
 } from "@/lib/actions/helpers";
 import { enforceRateLimit } from "@/lib/actions/rate-limit";
 import { settleAutoSavings } from "@/lib/auto-savings";
-import { bulanIni, bulanValid } from "@/lib/format";
+import { bulanIni, bulanValid, hariIni, tanggalValid } from "@/lib/format";
 import {
   monthlyIncomeSchema,
   type ActionResult,
@@ -200,8 +200,10 @@ export type PostMonthlyIncomeResult =
 /** Post all active monthly incomes for a month (idempotent). */
 export async function postMonthlyIncome(
   month?: string,
+  today?: string,
 ): Promise<PostMonthlyIncomeResult> {
   const target = bulanValid(month) ?? bulanIni();
+  const anchor = tanggalValid(today) ?? hariIni();
 
   const auth = await requireUser();
   if (!auth.ok) return auth;
@@ -213,6 +215,7 @@ export async function postMonthlyIncome(
   const { data, error } = await supabase.rpc("materialize_monthly_incomes", {
     p_month: monthStart(target),
     p_include_manual: true,
+    p_today: anchor,
   });
 
   if (error) {

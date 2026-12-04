@@ -45,7 +45,7 @@ export async function GET(request: Request) {
   try {
     result = await listAllTransactions(
       supabase,
-      { userId: user.id, ...parsed.range },
+      { userId: user.id, ...parsed.filters },
       EXPORT_ROW_LIMIT,
     );
   } catch {

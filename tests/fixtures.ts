@@ -1,4 +1,4 @@
-import type { Category } from "@/lib/types";
+import type { Category, MonthlyIncome } from "@/lib/types";
 import type {
   BudgetWithCategory,
   TransactionWithCategory,
@@ -34,6 +34,28 @@ export function makeBudget(
     enforcement: null,
     created_at: "2026-11-01T00:00:00Z",
     category: null,
+    ...overrides,
+  };
+}
+
+export function makeIncome(
+  overrides: Partial<MonthlyIncome> = {},
+): MonthlyIncome {
+  return {
+    id: "income-1",
+    user_id: "user-1",
+    kind: "income",
+    name: "Salary",
+    amount: 5_000_000,
+    category_id: null,
+    day_of_month: 25,
+    start_month: "2026-01-01",
+    end_month: null,
+    is_active: true,
+    auto_post: true,
+    notes: null,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
     ...overrides,
   };
 }

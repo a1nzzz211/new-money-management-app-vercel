@@ -6,17 +6,13 @@ import { CategoryName } from "@/components/shared/category-name";
 import { Money } from "@/components/shared/money";
 import { IncomeDialog } from "@/components/incomes/income-dialog";
 import { DeleteIncomeDialog } from "@/components/incomes/delete-income-dialog";
-import { postMonthlyIncome } from "@/lib/actions/incomes";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { Category, MonthlyIncome } from "@/lib/types";
-import { bulanIni, hariIni, namaBulan } from "@/lib/format";
-import { toast } from "sonner";
-import { toastError } from "@/components/providers/localized-toast";
+import { namaBulan } from "@/lib/format";
+import { scheduleMonthState } from "@/lib/income-schedule";
 import {
   BanknoteIcon,
-  Loader2Icon,
   PencilIcon,
-  PlayIcon,
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -25,6 +21,8 @@ interface IncomeListProps {
   incomes: MonthlyIncome[];
   categories: Category[];
   postedRecurringIds: string[];
+  month: string;
+  today: string;
   kind?: "income" | "expense";
 }
 
@@ -32,6 +30,8 @@ export function IncomeList({
   incomes,
   categories,
   postedRecurringIds,
+  month,
+  today,
   kind = "income",
 }: IncomeListProps) {
   const { locale, t } = useI18n();
@@ -41,30 +41,10 @@ export function IncomeList({
     React.useState<MonthlyIncome | null>(null);
   const [deletingIncome, setDeletingIncome] =
     React.useState<MonthlyIncome | null>(null);
-  const [isPosting, startPosting] = React.useTransition();
-  const todayDay = Number(hariIni().slice(8, 10));
-  const monthStart = `${bulanIni()}-01`;
 
   const openAdd = () => {
     setEditingIncome(null);
     setDialogOpen(true);
-  };
-
-  const handlePost = () => {
-    startPosting(async () => {
-      const res = await postMonthlyIncome();
-      if (!res.ok) {
-        toastError(res.error);
-        return;
-      }
-
-      if (res.created === 0) {
-        toast.info(t.noIncomeToPost);
-        return;
-      }
-
-      toast.success(`${res.created} ${t.postedCountBefore}`);
-    });
   };
 
   return (
@@ -109,23 +89,6 @@ export function IncomeList({
                     : t.incomeScheduleCount}
               </p>
               <div className="flex items-center gap-2">
-                {!isBill ? (
-                  <Button
-                    onClick={handlePost}
-                    size="sm"
-                    variant="outline"
-                    disabled={isPosting}
-                    className="gap-1.5"
-                    data-tour="pemasukan-post"
-                  >
-                    {isPosting ? (
-                      <Loader2Icon className="size-4 animate-spin" />
-                    ) : (
-                      <PlayIcon className="size-4" />
-                    )}
-                    {t.postThisMonth}
-                  </Button>
-                ) : null}
                 <Button
                   onClick={openAdd}
                   size="sm"
@@ -146,28 +109,30 @@ export function IncomeList({
                     const category = categories.find(
                       (item) => item.id === income.category_id,
                     );
-                    const isPosted = postedRecurringIds.includes(income.id);
-                    const isFuture = income.day_of_month > todayDay;
-                    const appliesThisMonth =
-                      income.start_month <= monthStart &&
-                      (!income.end_month || income.end_month >= monthStart);
+                    const state = scheduleMonthState(income, {
+                      month,
+                      today,
+                      postedIds: postedRecurringIds,
+                    });
 
-                    const statusLabel = !income.is_active
-                      ? t.paused
-                      : !appliesThisMonth
-                        ? t.notApplicable
-                        : isPosted
-                          ? t.posted
-                          : isFuture
-                            ? `${t.waitingDay} ${income.day_of_month}`
-                            : t.notPosted;
+                    const statusLabel =
+                      state.status === "paused"
+                        ? t.paused
+                        : state.status === "not-applicable"
+                          ? t.notApplicable
+                          : state.status === "posted"
+                            ? t.posted
+                            : state.status === "waiting"
+                              ? `${t.waitingDay} ${state.dueDay}`
+                              : t.notPosted;
 
                     const statusTone =
-                      !income.is_active || !appliesThisMonth
+                      state.status === "paused" ||
+                      state.status === "not-applicable"
                         ? "bg-muted text-muted-foreground"
-                        : isPosted
+                        : state.status === "posted"
                           ? "bg-positive/10 text-positive"
-                          : isFuture
+                          : state.status === "waiting"
                             ? "bg-muted text-muted-foreground"
                             : "bg-warning/10 text-warning";
 
@@ -178,7 +143,7 @@ export function IncomeList({
                       >
                         <div className="flex w-14 shrink-0 flex-row items-baseline gap-1.5 rounded-lg bg-muted/50 px-2 py-1.5 sm:flex-col sm:items-center sm:gap-0 sm:py-2">
                           <span className="text-base font-semibold tabular-nums">
-                            {income.day_of_month}
+                            {state.dueDay}
                           </span>
                           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
                             {t.dayShort}
@@ -215,8 +180,8 @@ export function IncomeList({
                             <span>
                               {namaBulan(income.start_month.slice(0, 7), locale)}
                               {income.end_month
-                                ? ` – ${namaBulan(income.end_month.slice(0, 7), locale)}`
-                                : ` – ${t.ongoing}`}
+                                ? ` - ${namaBulan(income.end_month.slice(0, 7), locale)}`
+                                : ` - ${t.ongoing}`}
                             </span>
                             {income.notes ? (
                               <span className="truncate">· {income.notes}</span>
@@ -240,21 +205,25 @@ export function IncomeList({
                                 setEditingIncome(income);
                                 setDialogOpen(true);
                               }}
-                              title={t.editIncome}
+                              title={isBill ? t.editBill : t.editIncome}
                               className="text-muted-foreground hover:text-foreground"
                             >
                               <PencilIcon className="size-3.5" />
-                              <span className="sr-only">{t.editIncome}</span>
+                              <span className="sr-only">
+                                {isBill ? t.editBill : t.editIncome}
+                              </span>
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon-xs"
                               onClick={() => setDeletingIncome(income)}
-                              title={t.deleteIncome}
+                              title={isBill ? t.deleteBill : t.deleteIncome}
                               className="text-muted-foreground hover:text-destructive"
                             >
                               <Trash2Icon className="size-3.5" />
-                              <span className="sr-only">{t.deleteIncome}</span>
+                              <span className="sr-only">
+                                {isBill ? t.deleteBill : t.deleteIncome}
+                              </span>
                             </Button>
                           </div>
                         </div>
@@ -281,6 +250,7 @@ export function IncomeList({
           if (!open) setDeletingIncome(null);
         }}
         income={deletingIncome}
+        kind={isBill ? "expense" : "income"}
       />
     </>
   );

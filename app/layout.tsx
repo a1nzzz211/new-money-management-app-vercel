@@ -5,6 +5,7 @@ import { Roboto, Roboto_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { I18nProvider } from "@/components/providers/i18n-provider";
+import { getCurrentProfile } from "@/lib/auth/current";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getServerI18n } from "@/lib/i18n/server";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
@@ -61,7 +62,14 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
+  // getCurrentProfile is request-cached, so dashboard layouts reuse this call
+  // instead of querying the profile again. Anonymous visitors have no session,
+  // so no auth request or profile query is made for them.
+  const [cookieStore, headerStore, { profile }] = await Promise.all([
+    cookies(),
+    headers(),
+    getCurrentProfile(),
+  ]);
 
   // Set per request in proxy.ts; next-themes' inline script needs it too.
   const nonce = headerStore.get("x-nonce") ?? undefined;
@@ -70,11 +78,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     cookieStore.get("locale")?.value === "en" ? "en" : "id";
   const dictionary = getDictionary(locale);
 
-  const cookieTheme = cookieStore.get("theme")?.value;
+  // A signed-in user's saved theme wins so it follows the account to a new
+  // browser. The cookie is only the fallback for signed-out visitors.
+  const savedTheme = profile?.theme ?? cookieStore.get("theme")?.value;
   const defaultTheme: ThemeMode =
-    cookieTheme === "light" || cookieTheme === "dark"
-      ? cookieTheme
-      : "system";
+    savedTheme === "light" || savedTheme === "dark" ? savedTheme : "system";
 
   return (
     <html

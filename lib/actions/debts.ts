@@ -6,6 +6,7 @@ import {
   revalidateFinance,
 } from "@/lib/actions/helpers";
 import { enforceRateLimit } from "@/lib/actions/rate-limit";
+import { debtStatusAfterEdit } from "@/lib/debt-status";
 import { hariIni, tanggalValid } from "@/lib/format";
 import {
   debtPaymentSchema,
@@ -106,7 +107,7 @@ export async function updateDebt(
 
   const { data: existing, error: existingError } = await supabase
     .from("debts")
-    .select("paid_amount")
+    .select("paid_amount, status, paid_at")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -119,9 +120,13 @@ export async function updateDebt(
     return { ok: false, error: "Hutang/Piutang tidak ditemukan" };
   }
 
-  const paid = Number(
-    (existing as { paid_amount: number | null }).paid_amount ?? 0,
-  );
+  const row = existing as {
+    paid_amount: number | null;
+    status: "unpaid" | "paid";
+    paid_at: string | null;
+  };
+
+  const paid = Number(row.paid_amount ?? 0);
 
   if (parsed.data.amount < paid) {
     return {
@@ -131,6 +136,14 @@ export async function updateDebt(
     };
   }
 
+  const settlement = debtStatusAfterEdit({
+    amount: parsed.data.amount,
+    paidAmount: paid,
+    status: row.status,
+    paidAt: row.paid_at,
+    now: new Date().toISOString(),
+  });
+
   const { error } = await supabase
     .from("debts")
     .update({
@@ -138,6 +151,8 @@ export async function updateDebt(
       amount: parsed.data.amount,
       due_date: dueDate,
       notes: normalizeNotes(parsed.data.notes),
+      status: settlement.status,
+      paid_at: settlement.paid_at,
     })
     .eq("id", id)
     .eq("user_id", user.id);
@@ -263,7 +278,7 @@ export async function settleDebt(id: string): Promise<ActionResult> {
 
   const { data: debt, error } = await supabase
     .from("debts")
-    .select("id, amount, paid_amount, status")
+    .select("id, amount, paid_amount, status, paid_at")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -280,12 +295,44 @@ export async function settleDebt(id: string): Promise<ActionResult> {
     amount: number;
     paid_amount: number;
     status: "unpaid" | "paid";
+    paid_at: string | null;
   };
 
   if (row.status === "paid") return { ok: true };
 
   const remaining = Math.max(Number(row.amount) - Number(row.paid_amount), 0);
-  if (remaining <= 0) return { ok: true };
+
+  // A fully covered debt can still be stored as unpaid when its amount was
+  // lowered to the paid total; close it out instead of leaving 0 remaining.
+  if (remaining <= 0) {
+    const settlement = debtStatusAfterEdit({
+      amount: Number(row.amount),
+      paidAmount: Number(row.paid_amount),
+      status: row.status,
+      paidAt: row.paid_at,
+      now: new Date().toISOString(),
+    });
+
+    if (settlement.status !== row.status || settlement.paid_at !== row.paid_at) {
+      const { error: settleError } = await supabase
+        .from("debts")
+        .update(settlement)
+        .eq("id", id)
+        .eq("user_id", user.id);
+
+      if (settleError) {
+        return actionFailure(
+          "settleDebt",
+          settleError,
+          "Gagal menandai hutang/piutang lunas",
+        );
+      }
+    }
+
+    revalidateFinance("debts");
+
+    return { ok: true };
+  }
 
   const { error: payError } = await supabase.rpc("pay_debt", {
     p_debt_id: id,

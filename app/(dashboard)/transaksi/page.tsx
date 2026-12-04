@@ -211,11 +211,17 @@ export default async function TransaksiPage({ searchParams }: TransaksiPageProps
             <ExportCsvButton
               from={exportFrom}
               to={exportTo}
+              type={filters.type}
+              categoryId={filters.categoryId}
+              search={filters.search}
               disabled={totalCount === 0}
             />
             <ExportXlsxButton
               from={exportFrom}
               to={exportTo}
+              type={filters.type}
+              categoryId={filters.categoryId}
+              search={filters.search}
               disabled={totalCount === 0}
             />
             <Link

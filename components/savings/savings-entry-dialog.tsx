@@ -19,7 +19,7 @@ import { recordSavingsEntry } from "@/lib/actions/savings";
 import { useCurrency } from "@/components/providers/currency-provider";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { roundForCurrency } from "@/lib/currency";
-import { hariIni } from "@/lib/format";
+import { bulanIni, hariIni } from "@/lib/format";
 import { useRequestId, useSubmitGuard } from "@/lib/hooks/use-submit-guard";
 import type { SavingsAccountBalance, SavingsFlow } from "@/lib/types";
 import { toast } from "sonner";
@@ -51,12 +51,15 @@ function EntryFormContent({
   const [description, setDescription] = React.useState("");
   const { isPending, run } = useSubmitGuard();
   const requestId = useRequestId();
+  const isCurrentMonth = occurredOn.slice(0, 7) === bulanIni();
 
   const parsed = parseMoneyInput(amount);
   const max =
     flow === "withdrawal"
       ? roundForCurrency(fromBase(account.balance), currency)
-      : roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency);
+      : isCurrentMonth
+        ? roundForCurrency(fromBase(Math.max(netAvailable, 0)), currency)
+        : undefined;
   const remainingAfterDeposit = Math.max(netAvailable - toBase(parsed), 0);
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -72,7 +75,7 @@ function EntryFormContent({
       return;
     }
 
-    if (flow === "deposit" && toBase(parsed) > netAvailable) {
+    if (isCurrentMonth && flow === "deposit" && toBase(parsed) > netAvailable) {
       toast.error(t.depositExceeds);
       return;
     }
@@ -114,7 +117,7 @@ function EntryFormContent({
         </p>
       </div>
 
-      {flow === "deposit" && (
+      {flow === "deposit" && isCurrentMonth && (
         <div className="space-y-1.5 rounded-lg border bg-muted/30 p-3 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
@@ -163,12 +166,12 @@ function EntryFormContent({
             {t.maxPayment} {format(account.balance)}.{" "}
             {t.autoAdjustedToBalance}
           </p>
-        ) : (
+        ) : isCurrentMonth ? (
           <p className="text-xs text-muted-foreground">
             {t.maxPayment} {format(Math.max(netAvailable, 0))}.{" "}
             {t.depositNotExceed}
           </p>
-        )}
+        ) : null}
         {parsed > 0 && currency !== "IDR" && (
           <p className="text-xs text-muted-foreground">
             {t.equivalentTo} {formatIdr(toBase(parsed))}
@@ -221,7 +224,7 @@ function EntryFormContent({
         <SubmitButton
           pending={isPending}
           pendingText={t.saving}
-          disabled={flow === "deposit" && netAvailable <= 0}
+          disabled={flow === "deposit" && isCurrentMonth && netAvailable <= 0}
         >
           {flow === "deposit" ? t.saveDeposit : t.saveWithdrawal}
         </SubmitButton>

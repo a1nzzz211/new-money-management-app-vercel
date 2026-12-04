@@ -62,7 +62,7 @@ Migrations `supabase/migrations/0001…0020` in order: init, hardening, preferen
 
 Profile/categories/transactions/budgets/incomes/goals/savings/debts. Most-used: `getProfile`, `listTransactions`, `listAllTransactions`, `getTransactionTotals`, `listMonthTransactions`, `listTransactionsSince`, `getMonthlySummary`, `listBudgetsForMonth`, `listBudgetsBetween`, `listMonthlyIncomes`, `getMonthIncomeBase`, `ensureMonthlyIncomePosted`, `listGoalsWithProgress`, `listSavingsAccounts`, `listDebts`, `getClosestUnpaidDebt`, `listDebtPayments`.
 
-`getMonthIncomeBase` returns `actual + planned-but-unposted` as `base`; budgets use it.
+`getMonthIncomeBase` returns the scheduled income total for the month as `base`, falling back to recorded income when no schedule applies; budgets use it.
 
 ## Writes (`lib/actions/*`)
 

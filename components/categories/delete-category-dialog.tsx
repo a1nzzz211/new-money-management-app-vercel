@@ -27,6 +27,7 @@ interface DeleteCategoryDialogProps {
   onOpenChange: (open: boolean) => void;
   category: Category | null;
   usageCount: number;
+  scheduleCount: number;
 }
 
 export function DeleteCategoryDialog({
@@ -34,6 +35,7 @@ export function DeleteCategoryDialog({
   onOpenChange,
   category,
   usageCount,
+  scheduleCount,
 }: DeleteCategoryDialogProps) {
   const { locale, t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
@@ -96,6 +98,15 @@ export function DeleteCategoryDialog({
             </p>
           ) : (
             <p>{t.categoryNoTransactions}</p>
+          )}
+          {scheduleCount > 0 && (
+            <p>
+              {scheduleCount} {t.categoryScheduleReassign}{" "}
+              <span className="font-semibold text-foreground">
+                {fallbackName}
+              </span>
+              .
+            </p>
           )}
           {category.kind === "expense" && (
             <p>{t.categoryBudgetsCascade}</p>

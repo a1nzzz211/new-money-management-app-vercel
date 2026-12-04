@@ -9,7 +9,11 @@ import {
   UserIcon,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getCategoryUsageCounts, listCategories } from "@/lib/data";
+import {
+  getCategoryUsageCounts,
+  listCategories,
+  listMonthlyIncomes,
+} from "@/lib/data";
 import { getNotificationPreferences } from "@/lib/data";
 import { getRates } from "@/lib/currency-server";
 import { resolveAvatarUrl } from "@/lib/supabase/storage";
@@ -65,6 +69,7 @@ export default async function PengaturanPage() {
     notificationPreferences,
     featureVotes,
     categories,
+    schedules,
   ] = await Promise.all([
     resolveAvatarUrl(supabase, profile.avatar_url),
     getRates(),
@@ -75,6 +80,7 @@ export default async function PengaturanPage() {
       .eq("user_id", profile.id)
       .in("kind", ["helpful", "not_helpful"]),
     listCategories(supabase),
+    listMonthlyIncomes(supabase),
   ]);
 
   const votes = Object.fromEntries(
@@ -88,6 +94,12 @@ export default async function PengaturanPage() {
     supabase,
     categories.map((category) => category.id),
   );
+  const scheduleCounts: Record<string, number> = {};
+  for (const schedule of schedules) {
+    if (!schedule.category_id) continue;
+    scheduleCounts[schedule.category_id] =
+      (scheduleCounts[schedule.category_id] ?? 0) + 1;
+  }
   const name = profile.display_name ?? t.guest;
   const memberSince = tanggalPendekWaktu(profile.created_at, locale);
 
@@ -226,6 +238,7 @@ export default async function PengaturanPage() {
             <CategoryList
               categories={categories}
               usageCounts={usageCounts}
+              scheduleCounts={scheduleCounts}
               locale={locale}
             />
           </CardContent>

@@ -3,6 +3,7 @@ import type { MonthlySummaryRow, TransactionWithCategory } from "@/lib/data";
 import type { BudgetWithCategory } from "@/lib/data";
 import type { BudgetMode, Debt, MonthlyIncome } from "@/lib/types";
 import type { AppLocale } from "@/lib/types";
+import { scheduleCoversMonth } from "@/lib/income-schedule";
 import {
   awalBulan,
   hariDalamBulan,
@@ -328,44 +329,43 @@ export interface IncomeScheduleInput {
 }
 
 /**
- * Income base for a month from rows already in hand. Actual income plus
- * active recurring income that has not been posted yet, so a small manual
- * entry cannot hide a scheduled salary that lands later.
+ * Active income schedules that apply to a month. Bills (`kind = "expense"`)
+ * and paused schedules are excluded, matching the `/anggaran` base.
+ */
+function plannedIncomesFor(
+  incomes: IncomeScheduleInput[],
+  month: string,
+): IncomeScheduleInput[] {
+  return incomes.filter(
+    (income) =>
+      income.kind === "income" &&
+      income.is_active &&
+      scheduleCoversMonth(income, month),
+  );
+}
+
+/**
+ * Income base for percentage budgets and the allocation cap.
+ *
+ * The base is the scheduled income for the month, summed from active schedules
+ * that cover it. Recorded income does not raise it, so a one-off bonus cannot
+ * inflate the plan, and a paused or ended schedule does not count. When no
+ * schedule applies, the base falls back to recorded income so a user who only
+ * records one-off amounts still has a base.
  */
 export function incomeBaseFrom(
-  txs: Array<
-    Pick<TransactionWithCategory, "type" | "amount" | "recurring_income_id">
-  >,
+  txs: Array<Pick<TransactionWithCategory, "type" | "amount">>,
   incomes: IncomeScheduleInput[],
   month: string,
 ): { actual: number; planned: number; base: number } {
   const incomeTxs = txs.filter((tx) => tx.type === "income");
-  const actual = incomeTxs.reduce(
-    (sum, tx) => sum + Number(tx.amount),
-    0,
-  );
-  const monthStart = `${month}-01`;
-  const plannedIncomes = incomes.filter(
-    (income) =>
-      income.is_active &&
-      income.kind === "income" &&
-      income.start_month <= monthStart &&
-      (!income.end_month || income.end_month >= monthStart),
-  );
-  const planned = plannedIncomes.reduce(
+  const actual = incomeTxs.reduce((sum, tx) => sum + Number(tx.amount), 0);
+  const planned = plannedIncomesFor(incomes, month).reduce(
     (sum, income) => sum + Number(income.amount),
     0,
   );
-  const postedRecurringIds = new Set(
-    incomeTxs
-      .map((tx) => tx.recurring_income_id)
-      .filter((id): id is string => Boolean(id)),
-  );
-  const outstandingPlanned = plannedIncomes
-    .filter((income) => !postedRecurringIds.has(income.id))
-    .reduce((sum, income) => sum + Number(income.amount), 0);
 
-  return { actual, planned, base: actual + outstandingPlanned };
+  return { actual, planned, base: planned > 0 ? planned : actual };
 }
 
 export interface BudgetAllocation {
@@ -693,9 +693,10 @@ export interface AnalyticsSnapshot {
 }
 
 /**
- * Income base per month: actual income plus planned schedules that have not
- * posted yet. Mirrors `getMonthIncomeBase()` so percentage budgets use the
- * same limit in reports and on `/anggaran`.
+ * Income base per month for report adherence, using the same rule as
+ * `incomeBaseFrom` and `/anggaran`: active income schedules that cover the
+ * month, with recorded income only as the fallback when no schedule applies.
+ * Bills never raise the base and a recorded bonus does not either.
  */
 export function incomeBaseByMonth(
   months: string[],
@@ -705,29 +706,10 @@ export function incomeBaseByMonth(
   const result: Record<string, number> = {};
 
   for (const month of months) {
-    const monthStart = `${month}-01`;
-    const incomeTxs = transactions.filter(
-      (tx) => tx.occurred_on.slice(0, 7) === month && tx.type === "income",
+    const monthTxs = transactions.filter(
+      (tx) => tx.occurred_on.slice(0, 7) === month,
     );
-    const actual = incomeTxs.reduce(
-      (sum, tx) => sum + Number(tx.amount),
-      0,
-    );
-    const plannedIncomes = incomes.filter(
-      (income) =>
-        income.start_month <= monthStart &&
-        (!income.end_month || income.end_month >= monthStart),
-    );
-    const postedRecurringIds = new Set(
-      incomeTxs
-        .map((tx) => tx.recurring_income_id)
-        .filter((id): id is string => Boolean(id)),
-    );
-    const outstandingPlanned = plannedIncomes
-      .filter((income) => !postedRecurringIds.has(income.id))
-      .reduce((sum, income) => sum + Number(income.amount), 0);
-
-    result[month] = actual + outstandingPlanned;
+    result[month] = incomeBaseFrom(monthTxs, incomes, month).base;
   }
 
   return result;

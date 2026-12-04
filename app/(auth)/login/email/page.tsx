@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { PasswordLoginForm } from "@/components/auth/password-login-form";
 import { BrandLogo } from "@/components/layout/brand-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { isPasswordLoginEnabled } from "@/lib/auth/password-login";
+import { isGoogleLoginEnabled, isPasswordLoginEnabled } from "@/lib/auth/password-login";
 import { getServerI18n } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,6 +32,7 @@ export default async function EmailLoginPage() {
   }
 
   const { t } = await getServerI18n();
+  const googleEnabled = isGoogleLoginEnabled();
 
   return (
     <div className="relative flex min-h-screen flex-col bg-background text-foreground">
@@ -58,15 +59,15 @@ export default async function EmailLoginPage() {
           <PasswordLoginForm />
 
           <Link
-            href="/login"
+            href={googleEnabled ? "/login" : "/"}
             className="mt-6 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeftIcon className="size-3.5" />
-            {t.loginEmailBack}
+            {googleEnabled ? t.loginEmailBack : t.loginEmailBackHome}
           </Link>
 
           <p className="mt-8 text-[11px] text-muted-foreground">
-            {t.loginEmailLocalNote}
+            {googleEnabled ? t.loginEmailLocalNote : t.loginEmailModeNote}
           </p>
         </div>
       </main>

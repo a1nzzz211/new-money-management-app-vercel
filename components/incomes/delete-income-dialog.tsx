@@ -21,17 +21,21 @@ interface DeleteIncomeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   income: MonthlyIncome | null;
+  kind?: "income" | "expense";
 }
 
 export function DeleteIncomeDialog({
   open,
   onOpenChange,
   income,
+  kind = "income",
 }: DeleteIncomeDialogProps) {
   const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
 
   if (!income) return null;
+
+  const isBill = kind === "expense";
 
   const handleDelete = () => {
     startTransition(async () => {
@@ -41,7 +45,7 @@ export function DeleteIncomeDialog({
         return;
       }
 
-      toast.success(t.incomeDeleted);
+      toast.success(isBill ? t.billDeleted : t.incomeDeleted);
       onOpenChange(false);
     });
   };
@@ -53,9 +57,11 @@ export function DeleteIncomeDialog({
           <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <Trash2Icon className="size-5" />
           </div>
-          <AlertDialogTitle>{t.deleteIncomeTitle}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {isBill ? t.deleteBillTitle : t.deleteIncomeTitle}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {t.deleteIncomeDesc}
+            {isBill ? t.deleteBillDesc : t.deleteIncomeDesc}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -79,7 +85,7 @@ export function DeleteIncomeDialog({
             onClick={handleDelete}
           >
             {isPending && <Loader2Icon className="mr-1.5 size-4 animate-spin" />}
-            {t.deleteIncome}
+            {isBill ? t.deleteBill : t.deleteIncome}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -11,13 +11,14 @@ import { ShieldCheckIcon, ShieldOffIcon } from "lucide-react";
 
 interface BudgetModeToggleProps {
   mode: BudgetMode;
+  compact?: boolean;
 }
 
 /**
  * Mode as a setting with its consequence spelled out. No card wrapper: this
  * sits inside the overview surface, so it does not add another band.
  */
-export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
+export function BudgetModeToggle({ mode, compact = false }: BudgetModeToggleProps) {
   const { t } = useI18n();
   const [isPending, startTransition] = React.useTransition();
   const [value, setValue] = React.useState<BudgetMode>(mode);
@@ -39,6 +40,69 @@ export function BudgetModeToggle({ mode }: BudgetModeToggleProps) {
   };
 
   const strict = value === "strict";
+
+  const options = (["flexible", "strict"] as const).map((option) => (
+    <button
+      key={option}
+      type="button"
+      onClick={() => change(option)}
+      disabled={isPending}
+      aria-pressed={value === option}
+      className={cn(
+        "rounded-md px-2.5 py-1 transition-all disabled:opacity-60",
+        compact && "flex-1",
+        value === option
+          ? "bg-card font-semibold text-foreground shadow-xs"
+          : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {option === "flexible" ? t.flexible : t.strict}
+    </button>
+  ));
+
+  if (compact) {
+    return (
+      <div
+        className="flex w-full flex-col gap-2"
+        title={strict ? t.modeStrictDesc : t.modeFlexibleDesc}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-foreground">
+            <span
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-md",
+                strict
+                  ? "bg-warning/10 text-warning"
+                  : "bg-positive/10 text-positive",
+              )}
+            >
+              {strict ? (
+                <ShieldCheckIcon className="size-3.5" />
+              ) : (
+                <ShieldOffIcon className="size-3.5" />
+              )}
+            </span>
+            <span className="truncate">{t.budgetMode}</span>
+          </span>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {strict ? t.strict : t.flexible}
+          </span>
+        </div>
+
+        <div
+          role="group"
+          aria-label={t.budgetMode}
+          className="inline-flex w-full items-center gap-0.5 rounded-lg border bg-muted/40 p-0.5 text-xs font-medium"
+        >
+          {options}
+        </div>
+
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          {strict ? t.modeStrictShort : t.modeFlexibleShort}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full flex-col gap-2.5">

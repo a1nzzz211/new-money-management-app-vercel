@@ -8,6 +8,7 @@ import {
 } from "@/lib/currency";
 import { escapeCsvCell } from "@/lib/csv";
 import { tanggalValid } from "@/lib/format";
+import { TRANSACTION_FILTER_TYPES } from "@/lib/validation";
 
 export const CSV_HEADERS = [
   "Tanggal",
@@ -78,16 +79,26 @@ export function transactionTypeLabel(
 export type ExportRange = { from?: string; to?: string };
 
 /**
+ * The ledger filters mirrored by the export routes. `type`, `categoryId`, and
+ * `search` are optional so an unfiltered export keeps returning everything.
+ */
+export type ExportFilters = ExportRange & {
+  type?: TransactionType;
+  categoryId?: string;
+  search?: string;
+};
+
+/**
  * Hard cap so a CSV/XLSX response stays well under Vercel's 4.5 MB function
  * response limit. Users with larger ranges must narrow the dates.
  */
 export const EXPORT_ROW_LIMIT = 10_000;
 
 export type ExportRangeResult =
-  | { ok: true; range: ExportRange }
+  | { ok: true; filters: ExportFilters }
   | { ok: false; error: string };
 
-/** Parse and validate `from`/`to` query params shared by CSV and XLSX export. */
+/** Parse and validate the ledger filters shared by CSV and XLSX export. */
 export function parseExportRange(
   searchParams: URLSearchParams,
   locale: AppLocale = "id",
@@ -115,7 +126,27 @@ export function parseExportRange(
     };
   }
 
-  return { ok: true, range: { from: from ?? undefined, to: to ?? undefined } };
+  // Mirror the ledger page: unknown types are ignored rather than rejected,
+  // and the category id is passed through untouched (no UUID validation).
+  const validTypes: TransactionType[] = [...TRANSACTION_FILTER_TYPES];
+  const rawType = searchParams.get("type");
+  const type = validTypes.includes(rawType as TransactionType)
+    ? (rawType as TransactionType)
+    : undefined;
+
+  const categoryId = searchParams.get("categoryId") || undefined;
+  const search = searchParams.get("search")?.trim() || undefined;
+
+  return {
+    ok: true,
+    filters: {
+      from: from ?? undefined,
+      to: to ?? undefined,
+      type,
+      categoryId,
+      search,
+    },
+  };
 }
 
 /** Build a UTF-8 (BOM-prefixed) CSV document for the given transactions. */

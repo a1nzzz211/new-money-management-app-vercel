@@ -4,13 +4,14 @@ import {
   debtDueLabel,
   debtHealth,
   effectiveBudgetLimit,
+  incomeBaseByMonth,
   incomeBaseFrom,
   netCashFlow,
   projectBudget,
   safeToSpend,
   totalsByMonth,
 } from "@/lib/analytics";
-import { makeCategory, makeTransaction } from "./fixtures";
+import { makeCategory, makeIncome, makeTransaction } from "./fixtures";
 
 const totals = {
   income: 1_000_000,
@@ -56,7 +57,7 @@ describe("incomeBaseFrom", () => {
     },
   ];
 
-  it("adds unposted planned income and ignores inactive or expense schedules", () => {
+  it("uses the scheduled total as the base, not recorded income", () => {
     const txs = [
       makeTransaction({
         type: "income",
@@ -74,29 +75,107 @@ describe("incomeBaseFrom", () => {
     expect(incomeBaseFrom(txs, incomes, "2026-11")).toEqual({
       actual: 6_000_000,
       planned: 15_000_000,
-      base: 16_000_000,
+      base: 15_000_000,
     });
   });
 
-  it("does not count a schedule twice once it is posted", () => {
+  it("does not raise the base when recorded income exceeds the plan", () => {
     const txs = [
       makeTransaction({
         type: "income",
-        amount: 5_000_000,
-        recurring_income_id: "salary",
-      }),
-      makeTransaction({
-        id: "transaction-2",
-        type: "income",
-        amount: 10_000_000,
-        recurring_income_id: "bonus",
+        amount: 20_000_000,
+        recurring_income_id: null,
       }),
     ];
 
-    expect(incomeBaseFrom(txs, incomes, "2026-11")).toEqual({
-      actual: 15_000_000,
-      planned: 15_000_000,
-      base: 15_000_000,
+    expect(incomeBaseFrom(txs, [incomes[0]], "2026-11")).toEqual({
+      actual: 20_000_000,
+      planned: 5_000_000,
+      base: 5_000_000,
+    });
+  });
+
+  it("ignores inactive and expense schedules in the plan", () => {
+    expect(incomeBaseFrom([], [incomes[2], incomes[3]], "2026-11")).toEqual({
+      actual: 0,
+      planned: 0,
+      base: 0,
+    });
+  });
+
+  it("falls back to recorded income when no schedule applies", () => {
+    const txs = [
+      makeTransaction({
+        type: "income",
+        amount: 10_100_000,
+        recurring_income_id: null,
+      }),
+    ];
+
+    expect(incomeBaseFrom(txs, [], "2026-11")).toEqual({
+      actual: 10_100_000,
+      planned: 0,
+      base: 10_100_000,
+    });
+  });
+});
+
+describe("incomeBaseByMonth", () => {
+  it("excludes recurring bills from the income base", () => {
+    const incomes = [
+      makeIncome({ id: "salary", amount: 8_000_000 }),
+      makeIncome({ id: "rent", kind: "expense", amount: 3_500_000 }),
+    ];
+
+    expect(incomeBaseByMonth(["2026-11"], [], incomes)).toEqual({
+      "2026-11": 8_000_000,
+    });
+  });
+
+  it("excludes inactive schedules from the income base", () => {
+    const incomes = [
+      makeIncome({ id: "salary", amount: 8_000_000 }),
+      makeIncome({ id: "paused", amount: 2_000_000, is_active: false }),
+    ];
+
+    expect(incomeBaseByMonth(["2026-11"], [], incomes)).toEqual({
+      "2026-11": 8_000_000,
+    });
+  });
+
+  it("does not raise the base when a recorded bonus exceeds the plan", () => {
+    const incomes = [makeIncome({ id: "salary", amount: 8_000_000 })];
+    const txs = [
+      makeTransaction({
+        id: "tx-salary",
+        type: "income",
+        amount: 8_000_000,
+        recurring_income_id: "salary",
+      }),
+      makeTransaction({
+        id: "tx-bonus",
+        type: "income",
+        amount: 5_000_000,
+        recurring_income_id: null,
+      }),
+    ];
+
+    expect(incomeBaseByMonth(["2026-11"], txs, incomes)).toEqual({
+      "2026-11": 8_000_000,
+    });
+  });
+
+  it("falls back to recorded income when no schedule applies", () => {
+    const txs = [
+      makeTransaction({
+        type: "income",
+        amount: 4_200_000,
+        occurred_on: "2026-11-15",
+      }),
+    ];
+
+    expect(incomeBaseByMonth(["2026-11"], txs, [])).toEqual({
+      "2026-11": 4_200_000,
     });
   });
 });

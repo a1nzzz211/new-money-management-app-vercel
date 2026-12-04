@@ -25,6 +25,7 @@ import { akhirBulan, bulanIni, hariIni, rentangBulan } from "@/lib/format";
 import { getDashboardI18n } from "@/lib/i18n/server";
 import { buildCashForecast } from "@/lib/cash-forecast";
 import { isFeatureEnabled } from "@/lib/features";
+import { scheduleCoversMonth } from "@/lib/income-schedule";
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview";
 
 export default async function DashboardPage() {
@@ -54,7 +55,7 @@ export default async function DashboardPage() {
     listBudgetsForMonth(supabase, currentMonth),
     listGoalsWithProgress(supabase),
     listSavingsAccounts(supabase),
-    listDebts(supabase, { status: "unpaid" }),
+    listDebts(supabase, { status: "unpaid", direction: "payable" }),
     listMonthlyIncomes(supabase),
   ]);
 
@@ -130,7 +131,12 @@ export default async function DashboardPage() {
       layout={profile?.dashboard_layout ?? {}}
       gettingStarted={{
         dismissed: Boolean(profile?.getting_started_dismissed_at),
-        hasIncome: monthlyIncomes.length > 0 || curTotals.income > 0,
+        hasIncome: monthlyIncomes.some(
+          (schedule) =>
+            schedule.kind === "income" &&
+            schedule.is_active &&
+            scheduleCoversMonth(schedule, currentMonth),
+        ),
         hasAccount: savingsAccounts.length > 0,
         hasGoal: goals.length > 0,
         hasBudget: budgets.length > 0,
